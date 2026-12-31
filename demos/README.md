@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (166 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (133 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (134 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -179,7 +179,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-46 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+47 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -194,6 +194,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [A site from a queue of makers](keeperrl-makers.html) | How KeeperRL builds an outdoor map with a row of small programs, each working on the last result. | How the game does it | [KeeperRL](../examples/keeperrl/README.md) |
 | 8 | [Richer where two sides meet](richer-between.html) | How a map gets better things where two players are equally near, and why that alone isn't fair. | How the game does it | [Star Ruler 2](../examples/star-ruler-2/README.md) |
 | 8 | [Ten thousand meadows, and nobody looked](ten-thousand-meadows.html) | How The Sentinel makes 10,000 lands from numbers, and what can go wrong if nobody tests them. | How the game does it | [The Sentinel](../examples/the-sentinel/README.md) |
+| 8 | [How a small map turns into thousands of landscapes](a-view-from-every-square.html) | How a program makes thousands of views from one small map and a few drawings, by painting far things first. | How the game does it, in outline | [The Lords of Midnight and Midwinter](../examples/lords-of-midnight/README.md) |
 | 8 | [Mountains where plates meet](mountains-where-plates-meet.html) | How to fake moving plates so that mountains stand in ranges along borders and not just anywhere. | How the game does it, in outline | [Around The World](../examples/around-the-world/README.md) |
 | 8 | [A globe from one tetrahedron](globe-from-a-tetrahedron.html) | How the height of any single point on a planet is found by itself, without making the rest. | A known method | [Remnants of the Precursors](../examples/remnants-of-the-precursors/README.md) |
 | 8 | [An erosion filter](erosion-filter.html) | How to draw gullies on a mountain with noise alone, without simulating any water. | A known method |  |

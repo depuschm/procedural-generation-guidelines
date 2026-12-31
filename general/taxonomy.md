@@ -86,6 +86,14 @@ The choice between online and offline can change late ([`TAX-3`](#TAX-3)). Some 
 
 </div>
 
+The other way round, a store can be too big for the machine, and a rule that makes each thing when it's asked for takes its place. [The Lords of Midnight](../examples/lords-of-midnight/README.md) could show about 32,000 landscapes on a computer with 48 kilobytes of memory. It stored a map drawn by hand and drawings in several sizes, and put each view together in the moment when the player looked ([Sinclair User Annual, 1984](https://oldwww.nvg.ntnu.no/sinclair/industry/programmers/mikesingleton_sua84.htm)). In the demo you stand on such a map. Put a tower on it, and the tower is in every view that reaches it:
+
+<div class="demo" data-demo="a-view-from-every-square" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: how a small map turns into thousands of landscapes, steps 1 to 8](../demos/a-view-from-every-square.html#step=7&steps=1-8)
+
+</div>
+
 ### People and the generator together
 
 With mixed authorship, somebody who may paint over a generated thing needs to see what a stroke does. [Mapgen4](../examples/mapgen4/README.md#what-was-tried-and-dropped) at first worked the land out from hidden wishes. Its maker dropped that after a test with users, because now and then "nothing happens!" ([Patel, 2018](https://simblob.blogspot.com/2018/09/mapgen4-elevation-painting-revisited.html), [demo](../demos/the-lump-that-stayed.html#step=4)).

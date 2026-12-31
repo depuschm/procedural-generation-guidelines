@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a small map turns into thousands of landscapes</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); min-width: 4.4em; }
+  .pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 0; } .pad .btn { min-height: 46px; padding: 4px 6px; border-radius: 10px; font-size: .92rem; font-weight: 600; min-width: 0; } .pad .ar { font-size: 1.15em; line-height: 1; } .pad .sh { display: none; }
+  .ckey .ctl.pad, .controls .ctl.pad { display: grid; gap: 6px; } .ckey .ctl.pad { flex: 1.6 1 340px; margin: 0; max-width: none; } .ckey .ctl.pad .btn { min-height: 44px; font-size: .86rem; padding: 3px 4px; } .controls .pad { margin: 0; }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 36px; padding: 3px 11px; font-size: .84rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; } .ckey .ctl output { min-width: 4.4em; } .controls .ctl output { min-width: 4.4em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 56px; } #keys { padding: 8px 2px 0; min-height: 52px; } .pad .btn.go { min-width: 0; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 575px; } }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 22px; height: 22px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; }
+  @media (max-width: 480px) { .pad .lg { display: none; } .pad .sh { display: inline; } .pad .btn, .ckey .ctl.pad .btn { min-height: 48px; } .ckey .ctl.pad { flex: 1 1 100%; } }
+  .embed.narrow .ckey { min-height: 106px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a small map turns into thousands of landscapes</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In 1984 The Lords of Midnight could show about 32,000 landscapes on a home computer with 48 kilobytes of memory, and none of them was stored. Mike Singleton, who wrote the game alone, had drawn a map by hand. From it the program made each view in the moment when somebody looked. How can a small map show so much? Walk about on ours and see. <a href="../examples/lords-of-midnight/">Our page on the game</a> tells more. The guidelines behind it are <a href="../general/taxonomy/#TAX-84">TAX-84</a>, on keeping the data apart from the drawing, <a href="../specific/meshes/#MESH-31">MESH-31</a>, on doing only what is seen, and <a href="../specific/vegetation/#VEG-5">VEG-5</a>, on less detail far away.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Mike Singleton and reviews of 1984: a map drawn by hand, squares, eight directions, drawings in several sizes, the farthest painted first, everything in view counts. <b>Our own:</b> the map, all drawings, the perspective, how far and wide you see, which size fits which distance, all counts.</div>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A small map and an evening landscape"></canvas>
+      <div class="ctl pad" id="pad" role="group" aria-label="Turn and walk">
+        <button class="btn" id="left" type="button" aria-label="Turn left"><span class="ar" aria-hidden="true">↺</span> <span class="lg">Turn left</span><span class="sh">Left</span></button>
+        <button class="btn" id="ahead" type="button" aria-label="Walk one square ahead"><span class="ar" aria-hidden="true">↑</span> Walk</button>
+        <button class="btn" id="back" type="button" aria-label="Walk one square back"><span class="ar" aria-hidden="true">↓</span> Back</button>
+        <button class="btn" id="right" type="button" aria-label="Turn right"><span class="lg">Turn right</span><span class="sh">Right</span> <span class="ar" aria-hidden="true">↻</span></button>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl"><span class="lx">Paint one thing after the other</span><div class="line"><button class="btn go" id="play" type="button">Play</button><input type="range" id="done" min="0" max="100" step="1" aria-label="How much of the picture is painted"><output id="doneOut"></output></div></div>
+    <div class="ctl few tog"><span class="lx">What is painted first?</span><span class="ls">First</span><div class="line"><button class="btn" data-near="1" type="button">Near things</button><button class="btn" data-near="0" type="button">Far things</button></div></div>
+    <div class="ctl few"><span class="lx">Or go through the things in view</span><div class="line"><button class="btn" id="nextThing" type="button">Another thing</button></div></div>
+    <div class="ctl few"><span class="lx">Your own things</span><div class="line"><button class="btn" id="elsewhere" type="button">From elsewhere</button><button class="btn" id="clear" type="button">Remove mine</button></div></div>
+    <label><span class="lx">What a tap on the map puts there</span><span class="ls">Put</span><select id="kind" aria-label="What a tap on the map puts there"></select></label>
+    <div class="ctl few"><span class="lx">Open one of the 3,200</span><div class="line"><button class="btn" id="another" type="button">Another landscape</button></div></div>
+    <label><span class="lx">Name of the walk. It decides where you begin; the map stays the same</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the walk, which decides where you begin"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the squares on the ground, and the letters of the map)</span><span class="ls">Show the squares</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> Keep the land and the pictures apart. The land is a small list that anybody can change, square by square. The pictures are made from it when somebody looks. So a change in one place shows up everywhere it can be seen, and nothing has to be drawn again.</p>
+    <p><strong>What is the game’s, and what is ours.</strong> The sources tell of the map drawn by hand, the squares, the eight directions, the drawings stored in several sizes, the farthest things first, and that everything in the picture counts. They don’t tell how far or how wide one sees, where on the screen a square ends up, or which size belongs to which distance. There we used plain perspective: what’s twice as far away gets about half as large and stands half as far below the horizon. The ten sizes and the ten squares of sight are ours. So are the map, the things on it, every drawing and every colour.</p>
+    <p><strong>From far to near?</strong> The magazine Micro Adventurer reported in 1984 that each view is built from the farthest things towards the player. A preview in Your Spectrum had it the other way round. We follow the first, because only that order lets near things cover far ones by themselves.</p>
+    <p><strong>Is every landscape different?</strong> Another magazine passed on the claim that all of the game’s are. We counted ours: among the 3,200 there are 2,990 different ones. 140 look over the edge of the map and show nothing but grass and sky.</p>
+    <p><strong>What we left out.</strong> In the game, whoever stands in the next square appears large and in colour, and at night black takes the place of white. So the same square can look different from day to day, and the 32,000 don’t even count that.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://oldwww.nvg.ntnu.no/sinclair/industry/programmers/mikesingleton_sua84.htm" target="_blank" rel="noopener">Mike Singleton, 1984</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-view-from-every-square.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The outline is from
+      <a href="https://oldwww.nvg.ntnu.no/sinclair/industry/programmers/mikesingleton_sua84.htm">Lord of Midnight</a>, an interview with Mike Singleton in the second Sinclair User Annual, 1984 (the map, the drawings in several sizes, 32,000 views from 4,000 places, pictures that tell you something),
+      <a href="https://www.filfre.net/2014/01/mike-singleton-and-the-lords-of-midnight/">Mike Singleton and The Lords of Midnight</a> by Jimmy Maher, 2014 (the map in felt-tip pen, 64 × 64 squares, eight directions), and
+      <a href="https://spectrumcomputing.co.uk/zxsr.php?id=6604">reviews of 1984</a>: Micro Adventurer (from far to near), Your Spectrum (the program knows the square and the direction) and Sinclair User (the claim that all views differ). No code of the game was used or looked at, nothing here is taken from its pictures, and this demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written apart in another language, looked from every square in every direction. It found as many different and as many empty landscapes. For 41 things put on the map by lot, it also found the same number of landscapes in which each can be seen. “Can be seen” means that at least one of a few test points on the drawing isn’t covered by something nearer.
+    </p>
+    <p>
+      The name, your place and all that you put on the map are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. See also <a href="ten-thousand-meadows.html">Ten thousand meadows, and nobody looked</a>, where the land itself comes from a number, and <a href="a-city-from-nine-windows.html">How a city at night is built from nine pictures of windows</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// The map, made by hand: 20 rows of 20 letters. This is the whole land
+// . meadow   W woods   M mountain   H hills   V village   T tower   L lake
+// ---------------------------------------------------------------------------
+const LAND = [
+  "MMMMHM..H.MMMMMM..TM",
+  "MMMMMMH..T.MMMMMH..M",
+  ".MMHHMM...HMMM.HH.MM",
+  "..H...H....HH...H..M",
+  "T...WW.........V....",
+  "...WWW..V.........W.",
+  ".V..W......LL...H.WW",
+  "...........LLL..HHWW",
+  "......W...LLLL....W.",
+  "H..T..WW...LL.T.....",
+  "HH....W.........V...",
+  "MHH.......WW......H.",
+  "MMH..V...WWWW....HMH",
+  "MMMH......WW..T.HMMM",
+  "MM........W.....MMMM",
+  "MH..T...........HMMH",
+  "H....WW..V.....W..H.",
+  "....WWWW......WWW...",
+  ".V...WW...T..WWWW.V.",
+  "HH..........WWW....T",
+];
+const SIDE = 20, KINDS = ["M", "H", "W", "V", "T", "L"], WORDS = { M: "mountain", H: "hills", W: "woods", V: "village", T: "tower", L: "lake", ".": "meadow" }, ONE = { M: "a mountain", H: "hills", W: "woods", V: "a village", T: "a tower", L: "a lake", ".": "a meadow" };
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), inLand = (x, y) => x >= 0 && y >= 0 && x < SIDE && y < SIDE;
+// ---- Chance: only the place where you begin comes by lot. It follows from the name of the walk ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+// ---- The map with what the reader has put on it: own is a list of { kind, x, y } ----
+function mapWith(own) { const m = LAND.map(r => [...r]); for (const o of own) m[o.y][o.x] = o.kind; return m; }
+// ---------------------------------------------------------------------------
+// Looking: from a square in one of eight directions. u: one step ahead, v: one step to the right
+// ---------------------------------------------------------------------------
+const WAYS = [["north", 0, -1], ["north-east", 1, -1], ["east", 1, 0], ["south-east", 1, 1], ["south", 0, 1], ["south-west", -1, 1], ["west", -1, 0], ["north-west", -1, -1]];
+const REACH = 10, OPEN = 0.785, EYE = 0.33;      // how many squares ahead you see; how far to the side at one square’s distance; how high your eyes are, in squares
+const READY = [1, 1.4, 2, 3, 4, 5, 6, 7, 8.5, 10];      // every thing lies ready in ten sizes, one for each of these distances
+const WIDTH = { M: 2, H: 1.6, W: 1.2, V: 0.86, T: 0.42, L: 0.94 };      // how wide each drawing is, in squares
+const sizeFor = f => { let best = 0; for (let i = 1; i < READY.length; i++) if (Math.abs(Math.log(f / READY[i])) < Math.abs(Math.log(f / READY[best]))) best = i; return best; };      // the ready size that fits best
+const stepsTo = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));      // so many steps you would have to walk
+function lookFrom(map, x, y, d) {      // everything in view, the farthest first. f: how far ahead, s: how far to the right
+  const [, ux, uy] = WAYS[d], slant = ux && uy ? Math.SQRT2 : 1, out = [];
+  for (let j = Math.max(0, y - 15); j < Math.min(SIDE, y + 16); j++) for (let i = Math.max(0, x - 15); i < Math.min(SIDE, x + 16); i++) {
+    const kind = map[j][i]; if (kind === ".") continue; const dx = i - x, dy = j - y, ahead = dx * ux + dy * uy, f = ahead / slant; if (ahead <= 0 || f > REACH + 0.01) continue;
+    const s = (dy * ux - dx * uy) / slant, size = sizeFor(f), at = s / f; if (Math.abs(at) - WIDTH[kind] / 2 / READY[size] >= OPEN) continue; out.push({ kind, x: i, y: j, f, s, at, size });
+  }
+  return out.sort((a, b) => b.f - a.f || Math.abs(b.s) - Math.abs(a.s) || a.s - b.s);
+}
+// ---------------------------------------------------------------------------
+// The outline of each drawing: how high it is at each place from left to right, in squares
+// ---------------------------------------------------------------------------
+const TREES = [[-0.46, 0.47, 0.13], [-0.24, 0.6, 0.15], [0.03, 0.68, 0.16], [0.27, 0.57, 0.15], [0.47, 0.46, 0.13], [-0.38, 0.35, 0.16], [-0.1, 0.41, 0.17], [0.16, 0.37, 0.15], [0.39, 0.33, 0.16]];      // place, height, half the width; five firs, and four round trees in front of them
+const HUMPS = [[-0.33, 0.34, 0.47], [0.24, 0.48, 0.56]];
+const treeTop = (t, x) => { const e = Math.abs(x - t[0]) / t[2]; return e >= 1 ? 0 : TREES.indexOf(t) < 5 ? t[1] * (1 - 0.85 * e) : t[1] - t[1] * 0.42 * (1 - Math.sqrt(1 - e * e)); }, humpTop = (h, x) => { const e = (x - h[0]) / h[2]; return Math.abs(e) >= 1 ? 0 : h[1] * (1 - e * e) * (1 - 0.35 * e * e); };
+const sampled = (w, n, top) => range(n + 1).map(i => { const x = -w / 2 + w * i / n; return [x, top(x)]; });
+const TOPS = {
+  M: [[-1, 0], [-0.76, 0.46], [-0.63, 0.41], [-0.3, 1.18], [-0.17, 1.06], [0.04, 1.6], [0.24, 1.08], [0.35, 1.16], [0.6, 0.55], [0.71, 0.6], [1, 0]],
+  H: sampled(1.6, 32, x => Math.max(...HUMPS.map(h => humpTop(h, x)))), W: sampled(1.2, 48, x => Math.max(...TREES.map(t => treeTop(t, x)))),
+  V: [[-0.43, 0], [-0.43, 0.15], [-0.3, 0.26], [-0.17, 0.16], [-0.17, 0.2], [0, 0.38], [0.17, 0.2], [0.17, 0.13], [0.3, 0.23], [0.43, 0.13], [0.43, 0]],
+  T: [[-0.21, 0], [-0.21, 0.7], [0, 1.03], [0.21, 0.7], [0.21, 0]],
+};
+const topOf = (kind, x) => { const p = TOPS[kind]; for (let i = 1; i < p.length; i++) if (x >= p[i - 1][0] && x <= p[i][0] && p[i][0] > p[i - 1][0]) return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * (x - p[i - 1][0]) / (p[i][0] - p[i - 1][0]); return -1; };
+const pool = r => { const n = 1 / (r - 0.42), m = 1 / (r + 0.42); return { cy: (n + m) / 2, ry: (n - m) / 2 }; };      // a round lake seen from above its shore: from where to where it reaches, for eyes at a height of 1
+function covers(t, px, py) {      // does this drawing cover the point? px, py: place in the view, with 1 for one square at one square’s distance, py down from the horizon
+  const r = READY[t.size]; if (t.kind === "L") { const q = pool(r), a = (px - t.at) / (WIDTH.L / 2 / r), b = (py / EYE - (q.cy + 1 / t.f - 1 / r)) / q.ry; return a * a + b * b <= 1; }
+  const u = (px - t.at) * r, v = (EYE / t.f - py) * r; return v >= 0 && v <= topOf(t.kind, u);
+}
+const SPOTS = { M: [[0.03, 1.4], [-0.29, 1], [0.32, 1], [0, 0.6], [-0.6, 0.25], [0.6, 0.3]], H: [[0.24, 0.42], [-0.33, 0.29], [0, 0.2], [-0.55, 0.1], [0.55, 0.15]], W: [[0.03, 0.56], [-0.24, 0.48], [0.27, 0.45], [-0.45, 0.3], [0.45, 0.3], [0, 0.2]], V: [[0, 0.3], [-0.3, 0.2], [0.3, 0.17], [-0.3, 0.06], [0, 0.1], [0.3, 0.06]], T: [[0, 0.95], [0, 0.8], [0.12, 0.72], [-0.12, 0.72], [0, 0.5], [0, 0.25], [0, 0.08]] };
+function showing(list, t) {      // how much of a thing can be seen: the share of a few test points that lie in the picture with nothing nearer in front
+  const r = READY[t.size], i = list.indexOf(t), pts = t.kind === "L" ? (q => [[-0.6, 0], [-0.3, 0.4], [0, 0], [0.3, -0.4], [0.6, 0]].map(([a, b]) => [t.at + a * WIDTH.L / 2 / r, EYE * (q.cy + 1 / t.f - 1 / r + b * q.ry)]))(pool(r)) : SPOTS[t.kind].map(([u, v]) => [t.at + u / r, EYE / t.f - v / r]);
+  return pts.filter(([a, b]) => Math.abs(a) < OPEN && !list.slice(i + 1).some(n => covers(n, a, b))).length / pts.length;
+}
+// ---------------------------------------------------------------------------
+// Where each step begins. With the name below it’s a place picked by hand, with any other name chance picks one that suits the step
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Evening walk", STARTS = [[9, 10, 6], [4, 13, 1], [9, 11, 0], [2, 8, 0], [12, 13, 2], [12, 4, 4], [8, 12, 5], [12, 10, 7]];
+const stock = new Map(), once = (key, make) => { if (!stock.has(key)) { if (stock.size > 40) stock.delete(stock.keys().next().value); stock.set(key, make()); } return stock.get(key); };
+function freeWay(map, x, y, d) { const [, ux, uy] = WAYS[d]; for (let k = 1; k <= REACH; k++) { const i = x + k * ux, j = y + k * uy; if (!inLand(i, j)) return 0; if (map[j][i] !== ".") return map[j][i] === "T" ? k : 0; } return 0; }      // how many steps to the tower straight ahead, over meadows only
+const SUITS = [
+  (l, c) => c === "." && l.length > 13 && new Set(l.map(t => t.kind)).size > 4 && l.every(t => t.f > 1.8), (l, c) => (c === "." || c === "V") && l.length > 9 && l.every(t => t.f > 1.3), (l, c, m, x, y, d) => c === "." && freeWay(m, x, y, d) > 7 && l.length > 9,
+  (l, c) => c === "." && l.length > 21 && l.length < 45 && l.every(t => t.f > 1.3) && l.some(t => t.kind === "T" && t.f < 8 && Math.abs(t.at) < 0.6 && showing(l, t) > 0.2 && showing(l, t) < 0.9), (l, c) => c === "." && wrongPair(l, 0.5), (l, c) => c === "." && l.length > 13 && l.some(t => t.kind === "T" && t.f > 6 && Math.abs(t.at) < 0.7 && showing(l, t) > 0.8),
+  (l, c) => c === "." && l.length > 7 && l.every(t => t.f > 3.9), (l, c) => c === "." && l.length > 13 && new Set(l.map(t => t.kind)).size > 3 && l.every(t => t.f > 1.8),
+];
+function wrongPair(l, middle = 0.8) {      // a near tower and something far behind it that would be painted over it, if the near things came first
+  const near = l.filter(t => t.kind === "T" && t.f < 3.2 && Math.abs(t.at) < middle && showing(l, t) > 0.8).pop(); if (!near) return null;
+  const r = READY[near.size], over = l.filter(t => t.kind === "M" && t.f > near.f + 1.4 && [0.15, 0.3, 0.45, 0.6, 0.75].some(v => covers(t, near.at, EYE / near.f - v / r))).pop(); return over ? { near, over } : null;
+}
+function startOf(step, name) {
+  if (name === HOME) return STARTS[step]; const land = mapWith([]), all = once("pool " + step, () => { const out = []; for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) for (let d = 0; d < 8; d++) if (SUITS[step](lookFrom(land, x, y, d), land[y][x], land, x, y, d)) out.push([x, y, d]); return out; });
+  return all[hash(name + " step " + step) % all.length];
+}
+// ---- Counting: in how many of all views something can be seen, and how many views show different things ----
+function viewsOf(map, x, y) { const out = []; for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) for (let d = 0; d < 8; d++) { const [, ux, uy] = WAYS[d], n = Math.hypot(ux, uy), f = ((x - i) * ux + (y - j) * uy) / n, s = Math.abs((y - j) * ux - (x - i) * uy) / n; if (f <= 0 || f > REACH + 0.01 || s > OPEN * f + 1.3) continue; const l = lookFrom(map, i, j, d), t = l.find(q => q.x === x && q.y === y); if (t && showing(l, t) > 0) out.push([i, j, d, t]); } return out; }
+function differing(map) { const all = new Set(); for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) for (let d = 0; d < 8; d++) all.add(lookFrom(map, x, y, d).map(t => t.kind + t.f.toFixed(2) + "," + t.s.toFixed(2)).join(" ")); return all.size; }
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const DEFAULTS = { seed: HOME, x: 0, y: 0, look: -1, done: 55, near: -1, pick: 0, kind: 4, inside: false };      // x and y from 1: where you stand, 0: where the step begins. look: 0 north to 7 north-west
+const NUMBERS = { x: [0, SIDE], y: [0, SIDE], look: [-1, 7], done: [0, 100], near: [-1, 1], pick: [0, SIDE * SIDE], kind: [0, 6] }, TICKBOX = ["inside"], MOST_OWN = 30;
+const SHOWN = { pad: [0, 1, 2, 3, 4, 5, 6, 7], done: [3], near0: [4], nextThing: [5], kind: [6], elsewhere: [6], another: [7], inside: [0, 1, 2, 3, 4, 5, 6, 7] };      // which controls belong to which step
+const KEYS = [["pad", "inside"], ["pad", "inside"], ["pad", "inside"], ["done", "pad"], ["near0", "pad"], ["pad", "nextThing"], ["pad", "elsewhere"], ["pad", "another"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, own: [], step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  state.own = []; for (const t of (q.get("own") || "").split("_")) { const p = /^([MHWVTLo])(\d+)-(\d+)$/.exec(t); if (p && +p[2] >= 1 && +p[2] <= SIDE && +p[3] >= 1 && +p[3] <= SIDE && state.own.length < MOST_OWN) state.own.push({ kind: p[1] === "o" ? "." : p[1], x: p[2] - 1, y: p[3] - 1 }); }      // what the reader put on the map, such as T5-12 for a tower in column 5, row 12
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.own.length) q.set("own", state.own.map(o => (o.kind === "." ? "o" : o.kind) + (o.x + 1) + "-" + (o.y + 1)).join("_")); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+const place = (x, y, d) => { state.x = x + 1; state.y = y + 1; state.look = d; };      // stand there and look that way
+const eyeNow = () => measure({ ...state }).eye;
+function plant(x, y) {      // step 7: a tap puts the chosen thing on the map. A second tap with the same thing takes it away again
+  const kind = [...KINDS, "."][state.kind], i = state.own.findIndex(o => o.x === x && o.y === y), was = i >= 0 ? state.own.splice(i, 1)[0] : null, e = eyeNow(); place(e.x, e.y, e.d); if (was && was.kind === kind) return; if (LAND[y][x] === kind) return; state.own.push({ kind, x, y }); if (state.own.length > MOST_OWN) state.own.shift();
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), stop_ = t => (/[.?!]$/.test(t) ? "" : ".");
+const STEPS = [
+  ["Map", D => "A small map, and what you see from it",
+    D => "This map is the whole land: 20 by 20 squares, each with woods, a tower, a lake or only grass. The arrow is you. The picture shows what you see from there. It isn’t stored anywhere: the program makes it from the map while you look. Tap any square, and you stand there.",
+    D => "The picture isn’t stored, it’s made from the map. Tap any square to stand there."],
+  ["Turn", D => "One square, eight landscapes",
+    D => "Stay on your square and turn around. You can look in eight directions, and the bright part of the map is what you see. So one single square gives eight pictures. Turn with the buttons, or tap one of the small pictures.",
+    D => "Turn around: the bright part of the map is what you see."],
+  ["Walk", D => "A dot on the horizon grows into a tower",
+    D => "Walk towards the tower and watch it grow. The program doesn’t stretch a picture for that. Ten drawings of a tower lie ready, from tiny to huge, and it takes the one that fits. The game had several sizes ready as well. Its maker found that a drawing looks bad if a program shrinks it a lot.",
+    D => "Walk: drawings of the tower lie ready in ten sizes, and the program takes the one that fits."],
+  ["Far first", D => "The farthest things are painted first",
+    D => "Press Play and watch the picture being made. The program begins with what’s farthest away and works its way towards you. Nearer things are painted right over the ones behind them. So woods can hide the foot of a tower, and nobody has to work out what’s hidden.",
+    D => "Press Play: far things come first, and nearer ones are painted over them."],
+  ["Near first", D => (D.near ? "Paint the near things first, and the land breaks" : "Far things first, and the land is whole again"),
+    D => (D.near ? "Nothing has moved here. Every thing is in its place and has the right size, only the order of painting is turned round. Now " + (D.pair ? "a mountain far away covers the tower close to you" : "far things cover near ones") + ". Switch to and fro: the order alone decides what stands in front."
+      : "Now the far things come first again, and " + (D.pair ? "the tower close to you stands in front of the mountains" : "near things cover far ones") + ". Every thing has the same place and the same size as before. The order alone decides what stands in front."),
+    D => (D.near ? "Same things, same places, only the order is turned round. Now far things cover near ones." : "Same things, same places: with the far ones first, all is well.")],
+  ["Tap", D => "Everything you see stands on the map",
+    D => "Tap anything in the picture, and the map shows its square. Even the smallest tower on the horizon is a real place, and you can walk there. The game’s maker wanted it like that: pictures in other adventure games looked very nice, but didn’t tell you very much.",
+    D => "Tap anything in the picture: the map shows its square, and you can walk there."],
+  ["Plant", D => "Put a tower on the map, and it stands in the land",
+    D => (D.mine ? "You’ve changed one square of the map, and now your " + WORDS[D.mine.kind] + " can be seen in " + num(seenIn(D).length) + " of the 3,200 landscapes. Nobody had to draw them again. Press “From elsewhere” and look at your " + WORDS[D.mine.kind] + " from another square, near or far. Or put more on the map."
+      : "Choose something and tap a square of the map. If you’re looking that way, it’s in the picture at once. Then walk away and look back: it’s still there, only smaller. Whatever you put on the map belongs to the land."),
+    D => (D.mine ? "One square changed, and " + num(seenIn(D).length) + " of the 3,200 landscapes with it. Look at it from elsewhere." : "Tap a square in the bright part of the map, and a tower appears in the picture.")],
+  ["All", D => "400 squares, 3,200 landscapes",
+    D => "Each little tile is one landscape: 400 squares, and eight directions from each. Your computer has put them together just now, from one map and 60 small drawings. They lie as on the map, so you can make out the mountains and the woods. The game had ten times as many, far too many for its small memory.",
+    D => "Each tile is one landscape, made from one map and 60 small drawings. Tap one to open it."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+const SEEN_AS = ["A small map with an arrow on it, and beside it the evening landscape that is seen from there", "A landscape, the map with the part that is in view, and the eight views from the same square", "A landscape with a tower ahead, the map, and ten drawings of the tower from tiny to huge", "A landscape that is only partly painted, and all its things in the order of painting", "A landscape, the map, and all things in the order of painting", "A landscape in which one thing has an outline, and a line on the map to its square", "A landscape, the map, and seven things to put on it", "A wall of 3,200 tiny landscapes, and one of them opened"];
+// ---------------------------------------------------------------------------
+// Colours: a golden evening on a light page, the blue hour after it on a dark one
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 566], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], rgb = c => "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+const PALETTES = {
+  light: {
+    bg: "#f8f5ee", ink: "#26262b", muted: "#5a5a63", line: "#d8d0be", chip: "#fffdf7", hot: "#b3175f", halo: "#fffdf5", onHot: "#ffffff", card: "#fffdf8", paper: "#efe5cb", rim: "#b9ab88", sel: "#1d5f8a",
+    skyTop: [116, 156, 196], west: [255, 206, 140], east: [226, 204, 214], ground: [172, 176, 98], sun: [255, 246, 214], cloud: [255, 240, 222],
+    rock: [176, 140, 126], rockLit: [226, 180, 146], rockTop: [250, 222, 186], rockDark: [122, 104, 134], wood: [52, 92, 84], woodLit: [126, 150, 82], trunk: [96, 72, 60], hill: [158, 158, 82], hillLit: [204, 188, 104], hillDark: [118, 134, 80],
+    wall: [246, 228, 198], wallDark: [208, 176, 152], roof: [172, 76, 58], roofLit: [212, 112, 76], glow: [255, 214, 112], door: [104, 66, 56], stone: [242, 222, 192], stoneDark: [172, 146, 146], slate: [58, 82, 126], slateLit: [100, 132, 174], flag: [214, 62, 58], water: [132, 184, 202], waterLit: [232, 236, 220], reed: [96, 116, 66],
+    tint: { M: "#d9c2ae", H: "#dccd91", W: "#bccb9c", V: "#efe0c2", T: "#efe0c2", L: "#8fc3d6", ".": "" },
+  },
+  dark: {
+    bg: "#17191f", ink: "#ebe9e4", muted: "#b0b2bc", line: "#3a3e4a", chip: "#22252e", hot: "#ff8fc0", halo: "#14161c", onHot: "#2a0f1c", card: "#20232c", paper: "#454c5e", rim: "#6d7589", sel: "#8cc8ee",
+    skyTop: [26, 34, 74], west: [214, 134, 100], east: [84, 82, 130], ground: [58, 78, 70], sun: [255, 196, 140], cloud: [120, 92, 128],
+    rock: [92, 78, 112], rockLit: [142, 112, 134], rockTop: [196, 154, 156], rockDark: [58, 54, 92], wood: [22, 46, 58], woodLit: [54, 90, 82], trunk: [44, 38, 54], hill: [66, 82, 76], hillLit: [98, 108, 88], hillDark: [46, 64, 72],
+    wall: [150, 134, 156], wallDark: [102, 92, 128], roof: [98, 50, 72], roofLit: [138, 74, 86], glow: [255, 214, 120], door: [50, 36, 56], stone: [168, 156, 176], stoneDark: [94, 88, 126], slate: [36, 48, 92], slateLit: [66, 86, 138], flag: [226, 84, 90], water: [74, 104, 148], waterLit: [190, 160, 164], reed: [40, 62, 58],
+    tint: { M: "#6d6278", H: "#6f6d55", W: "#4a6a5c", V: "#575a66", T: "#575a66", L: "#4f82b0", ".": "" },
+  },
+};
+for (const [name, dim] of [["light", 0], ["dark", 0.16]]) { const day = PALETTES.light, c = PALETTES[name]; c.sign = Object.fromEntries(Object.entries(day).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, mix(v, [40, 48, 84], dim)])); }      // the signs on the map: always in daylight, so that they can be told apart
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let labels = null, hits = [], phone = false, sharp = 1;      // labels: filled only while a test looks for labels that touch each other. hits: the places in the picture that can be tapped
+// ---- Small helpers for text and shapes ----
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = Math.max(o.size || 13, phone ? 13 : 12); setFont(ctx, size, o.bold); if (o.max) while (size > 12 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.25, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.color; ctx.fillText(s, x, y); const w = ctx.measureText(s).width;
+  if (labels) labels.push({ s, x: x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0), y: y - size * 0.55, w, h: size * 1.1, size }); return w;
+}
+const wideOf = (ctx, s, size, bold) => { setFont(ctx, Math.max(size, phone ? 13 : 12), bold); return ctx.measureText(s).width; };
+function linesOf(ctx, s, w, size, bold) { const out = []; let l = ""; for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && wideOf(ctx, n, size, bold) > w) { out.push(l); l = t; } else l = n; } out.push(l); return out; }
+const para = (ctx, s, x, y, w, o = {}) => { const size = o.size || 13, l = linesOf(ctx, s, w, size, o.bold); l.forEach((t, i) => say(ctx, t, x, y + i * (size + 4.5), { ...o, size })); return y + l.length * (size + 4.5); };
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function line(ctx, p, c, w = 1, dash) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), cap = s => s[0].toUpperCase() + s.slice(1);
+// ---------------------------------------------------------------------------
+// The six drawings. x, y: the middle of the foot. u: dots for one square. fine: 0 (the largest, with all details) to 9 (the smallest). tone: mixes the mist in. ground: for a lake, how far away it was drawn for
+// ---------------------------------------------------------------------------
+function art(ctx, kind, x, y, u, fine, c, tone, ground) {
+  const P = p => p.map(([a, b]) => [x + a * u, y - b * u]), fill = (p, k) => { trace(ctx, P(p), true); ctx.fillStyle = tone(c[k]); ctx.fill(); }, bar = (a, b, w, h, k) => { ctx.fillStyle = tone(c[k]); ctx.fillRect(x + a * u, y - (b + h) * u, w * u, h * u); }, hair = (p, k, w) => line(ctx, P(p), tone(c[k]), Math.max(0.6, w * u));
+  if (kind === "M") {
+    fill(TOPS.M, "rockLit"); fill([[0.04, 1.6], [0.24, 1.08], [0.35, 1.16], [0.6, 0.55], [0.71, 0.6], [1, 0], [0.12, 0], [0.24, 0.29], [0.02, 0.58], [0.17, 0.88], [-0.02, 1.2]], "rockDark");
+    if (fine < 9) { fill([[-0.17, 1.06], [0.04, 1.6], [-0.02, 1.2], [-0.09, 1.28]], "rockTop"); fill([[-0.3, 1.18], [-0.17, 1.06], [-0.24, 0.8], [-0.12, 0.53], [-0.33, 0.27], [-0.28, 0], [-0.02, 0], [0.24, 0.29], [0.02, 0.58], [0.1, 0.74], [-0.05, 0.96]], "rock"); }
+    if (fine < 6) { fill([[-0.76, 0.46], [-0.63, 0.41], [-0.6, 0.21], [-0.72, 0], [-0.5, 0], [-0.43, 0.19], [-0.53, 0.45], [-0.51, 0.7]], "rock"); fill([[0.35, 1.16], [0.6, 0.55], [0.53, 0.4], [0.6, 0], [0.41, 0], [0.38, 0.32], [0.46, 0.56], [0.36, 0.8]], "rock"); }
+    if (fine < 3) { for (const [p, q] of [[-0.84, 0.03], [-0.36, 0.04], [0.5, 0.03], [0.8, 0.04]]) fill([[p - 0.06, 0], [p - 0.035, q + 0.025], [p + 0.012, q + 0.04], [p + 0.06, 0]], "rockDark"); hair([[-0.48, 0.8], [-0.41, 0.66], [-0.43, 0.56]], "rockTop", 0.01); hair([[-0.6, 0.34], [-0.53, 0.27]], "rockTop", 0.01); hair([[0.14, 0.66], [0.24, 0.56], [0.22, 0.45]], "rock", 0.01); }
+  } else if (kind === "H") {
+    const hump = (h, k, w = 1, dx = 0, high = 1) => fill(range(25).map(i => { const e = -1 + i / 12; return [h[0] + dx * h[2] + e * h[2] * w, high * humpTop(h, h[0] + e * h[2])]; }), k);
+    HUMPS.slice().reverse().forEach((h, i) => { hump(h, i ? "hill" : "hillDark"); hump(h, i ? "hillLit" : "hill", 0.74, -0.24, 0.96); if (!i && fine < 8) hump(h, "hillLit", 0.42, -0.42, 0.86); });
+    if (fine < 4) for (const [p, q] of [[-0.6, 0.04], [-0.52, 0.06], [0.34, 0.3], [0.4, 0.28], [0.5, 0.1], [-0.12, 0.05]]) { ctx.beginPath(); ctx.ellipse(x + p * u, y - q * u, 0.03 * u, 0.022 * u, 0, 0, TAU); ctx.fillStyle = tone(c.wood); ctx.fill(); }
+    if (fine < 3) { hair([[-0.38, 0], [-0.4, 0.09], [-0.33, 0.17], [-0.36, 0.27]], "hillDark", 0.014); hair([[0.2, 0], [0.26, 0.12], [0.18, 0.22], [0.24, 0.36]], "hillDark", 0.012); }
+  } else if (kind === "W") {
+    const fir = (t, dx, w, h, k) => { trace(ctx, P([[t[0] - t[2] * w + dx, t[1] * 0.12], [t[0] + dx * 0.3, t[1] * h], [t[0] + t[2] * w + dx, t[1] * 0.12]]), true); ctx.fillStyle = tone(k); ctx.fill(); }, crown = (t, dx, dy, rx, r, k) => { ctx.beginPath(); ctx.ellipse(x + (t[0] + dx) * u, y - (t[1] * 0.58 + dy) * u, rx * u, r * u, 0, 0, TAU); ctx.fillStyle = tone(k); ctx.fill(); }, back = mix(c.wood, c.rockDark, 0.3);
+    if (fine > 7) { fill([...TOPS.W, [0.6, 0], [-0.6, 0]], "wood"); for (const t of TREES.slice(5)) crown(t, -0.05, 0.03, t[2] * 0.55, t[1] * 0.26, mix(c.wood, c.woodLit, 0.7)); }
+    else TREES.forEach((t, i) => {
+      if (i < 5) { bar(t[0] - (fine < 6 ? 0.012 : t[2] * 0.6), 0, fine < 6 ? 0.024 : t[2] * 1.2, t[1] * 0.15, "wood"); fir(t, 0, 1, 1, back); fir(t, -t[2] * 0.25, 0.6, 0.94, mix(back, c.woodLit, 0.35)); if (fine < 3) for (const q of [0.3, 0.48, 0.66]) hair([[t[0] - t[2] * (0.95 - q), t[1] * q], [t[0], t[1] * (q - 0.07)], [t[0] + t[2] * (0.95 - q), t[1] * q]], "wood", 0.01); return; }
+      const ry = t[1] * 0.42; bar(t[0] - (fine < 6 ? 0.014 : t[2] * 0.8), 0, fine < 6 ? 0.028 : t[2] * 1.6, t[1] * 0.4, fine < 6 ? "trunk" : "wood"); crown(t, 0, 0, t[2], ry, c.wood); crown(t, -t[2] * 0.16, ry * 0.1, t[2] * 0.74, ry * 0.8, mix(c.wood, c.woodLit, 0.55)); if (fine < 6) crown(t, -t[2] * 0.3, ry * 0.26, t[2] * 0.44, ry * 0.5, c.woodLit);
+      if (fine < 3) for (const [p, q] of [[0.3, -0.3], [0.45, 0.1], [0.1, -0.55], [-0.45, -0.35], [0.05, 0.1]]) crown(t, p * t[2], q * ry, t[2] * 0.1, ry * 0.07, mix(c.wood, c.woodLit, p > 0 ? 0.75 : 1));
+    });
+    if (fine < 7) { ctx.beginPath(); ctx.ellipse(x, y, 0.58 * u, 0.022 * u, 0, 0, TAU); ctx.fillStyle = tone(mix(c.ground, c.wood, 0.6)); ctx.fill(); }
+  } else if (kind === "V") {
+    const house = (a, w, wall, top, over) => { fill([[a - w, 0], [a - w, wall], [a, wall], [a, 0]], "wall"); fill([[a, 0], [a, wall], [a + w, wall], [a + w, 0]], "wallDark"); fill([[a - w - over, wall - 0.01], [a, top], [a + w + over, wall - 0.01]], "roof"); if (fine < 8) fill([[a - w - over, wall - 0.01], [a, top], [a - w * 0.25, wall - 0.01]], "roofLit"); };
+    const pane = (a, b, s) => { bar(a - s / 2, b, s, s * 1.15, "glow"); if (fine < 2) { bar(a - 0.003, b, 0.006, s * 1.15, "door"); bar(a - s / 2, b + s * 0.55, s, 0.006, "door"); } };
+    house(-0.3, 0.1, 0.13, 0.26, 0.03); house(0.3, 0.1, 0.11, 0.23, 0.03); if (fine < 6) bar(0.07, 0.28, 0.035, 0.1, "wallDark"); house(0, 0.14, 0.18, 0.38, 0.03);
+    if (fine < 8) { pane(-0.35, 0.04, 0.04); pane(-0.085, 0.07, 0.045); pane(0.3, 0.04, 0.04); }
+    if (fine < 4) { fill([[0.03, 0], [0.03, 0.1], [0.055, 0.115], [0.08, 0.1], [0.08, 0]], "door"); pane(0, 0.23, 0.035); pane(-0.26, 0.04, 0.035); }
+    if (fine < 2) { for (const a of [-0.17, -0.155, 0.17, 0.185, 0.2]) bar(a - 0.004, 0, 0.008, 0.05, "door"); bar(-0.18, 0.03, 0.04, 0.007, "door"); bar(0.165, 0.03, 0.045, 0.007, "door"); hair([[-0.1, 0.24], [-0.04, 0.24]], "roof", 0.006); hair([[-0.07, 0.29], [-0.03, 0.29]], "roof", 0.006); }
+  } else if (kind === "T") {
+    if (fine > 7) { bar(-0.14, 0, 0.28, 0.7, "stone"); bar(0.02, 0, 0.12, 0.7, "stoneDark"); fill([[-0.21, 0.68], [0, 1.03], [0.21, 0.68]], "slate"); return; }
+    fill([[-0.19, 0], [-0.145, 0.6], [0.145, 0.6], [0.19, 0]], "stone"); fill([[0.03, 0], [0.025, 0.6], [0.145, 0.6], [0.19, 0]], "stoneDark"); fill([[-0.2, 0.62], [-0.2, 0.72], [0.2, 0.72], [0.2, 0.62], [0.15, 0.57], [-0.15, 0.57]], "stone"); fill([[0.035, 0.57], [0.035, 0.72], [0.2, 0.72], [0.2, 0.62], [0.15, 0.57]], "stoneDark");
+    fill([[-0.22, 0.7], [0, 1.03], [0.22, 0.7]], "slate"); fill([[-0.22, 0.7], [0, 1.03], [-0.03, 0.7]], "slateLit"); const arch = (a, b, w, h, k) => { ctx.beginPath(); ctx.moveTo(x + (a - w) * u, y - b * u); ctx.lineTo(x + (a - w) * u, y - (b + h) * u); ctx.arc(x + a * u, y - (b + h) * u, w * u, Math.PI, 0); ctx.lineTo(x + (a + w) * u, y - b * u); ctx.closePath(); ctx.fillStyle = tone(c[k]); ctx.fill(); };
+    arch(-0.05, 0.42, 0.022, 0.05, "glow"); if (fine < 6) { arch(-0.06, 0.62, 0.02, 0.035, "glow"); arch(-0.06, 0, 0.045, 0.09, "door"); hair([[0, 1.03], [0, 1.12]], "door", 0.008); fill([[0, 1.12], [0.12, 1.09], [0, 1.055]], "flag"); }
+    if (fine < 4) { arch(0.07, 0.3, 0.018, 0.04, "glow"); arch(0.09, 0.62, 0.02, 0.035, "glow"); fill([[-0.23, 0], [-0.19, 0.05], [-0.12, 0.04], [-0.12, 0]], "stoneDark"); fill([[0.1, 0], [0.12, 0.05], [0.2, 0.05], [0.23, 0]], "rockDark"); }
+    if (fine < 2) { for (const [a, b] of [[-0.13, 0.2], [-0.1, 0.3], [-0.12, 0.5], [-0.02, 0.24], [-0.01, 0.52], [-0.14, 0.1]]) bar(a, b, 0.04, 0.014, "stoneDark"); for (const [a, b] of [[0.08, 0.18], [0.11, 0.46], [0.05, 0.4], [0.13, 0.12]]) bar(a, b, 0.035, 0.013, "stone"); for (const b of [0.78, 0.86, 0.93]) hair([[-0.2 * (1.03 - b) / 0.33, b], [0.2 * (1.03 - b) / 0.33, b]], "slate", 0.006); bar(-0.032, 0.05, 0.008, 0.012, "glow"); }
+  } else if (kind === "L") {
+    const r = ground || READY[fine], q = pool(r), k = EYE * r, cy = y + (q.cy - 1 / r) * k * u, ry = Math.max(0.7, q.ry * k * u), rx = 0.47 * u, g = ctx.createLinearGradient(0, cy - ry, 0, cy + ry); g.addColorStop(0, tone(c.waterLit)); g.addColorStop(1, tone(c.water));
+    ctx.beginPath(); ctx.ellipse(x, cy, rx, ry, 0, 0, TAU); ctx.fillStyle = g; ctx.fill(); if (fine < 5) for (const [a, b, w] of [[-0.18, 0.2, 0.16], [0.1, 0.45, 0.2], [0.16, -0.1, 0.12], [-0.06, 0.7, 0.14]]) line(ctx, [[x + (a - w / 2) * u, cy + b * ry], [x + (a + w / 2) * u, cy + b * ry]], tone(c.waterLit), Math.max(0.7, 0.008 * u));
+    if (fine < 4) for (const [a, h] of [[-0.45, 0.1], [-0.42, 0.14], [-0.39, 0.09], [0.4, 0.11], [0.43, 0.08]]) line(ctx, [[x + a * u, cy + ry * 0.35], [x + (a + 0.012) * u, cy + ry * 0.35 - h * u]], tone(c.reed), Math.max(0.8, 0.01 * u));
+  }
+}
+// ---------------------------------------------------------------------------
+// The view: the sky, the meadow, and then one thing after the other. No thing is looked at twice
+// ---------------------------------------------------------------------------
+const glowOf = d => 0.5 + 0.5 * Math.cos((d - 6) * Math.PI / 4), mistOf = (c, d) => mix(c.east, c.west, glowOf(d)), haze = f => 0.8 * (1 - Math.exp(-f / 5.5));
+const frameOf = (x, y, w, h) => ({ x, y, w, h, F: w / 2 / OPEN, cx: x + w / 2, hy: y + h * 0.66 });      // F: dots for one square at a distance of one square. hy: the horizon
+function skyAndGround(ctx, V, d, c, plain) {
+  const { x, y, w, h, hy, F, cx } = V, mist = mistOf(c, d), g = ctx.createLinearGradient(0, y, 0, hy); g.addColorStop(0, rgb(mix(c.skyTop, mist, 0.12))); g.addColorStop(0.55, rgb(mix(c.skyTop, mist, 0.62))); g.addColorStop(1, rgb(mist)); ctx.fillStyle = g; ctx.fillRect(x, y, w, hy - y + 1);
+  if (!plain) {
+    const off = [NaN, NaN, NaN, NaN, NaN, 1, 0, -1][d]; if (!Number.isNaN(off)) { const sx = cx + off * F, sy = hy - 0.1 * F, r = F * 0.9, s = ctx.createRadialGradient(sx, sy, 0, sx, sy, r); s.addColorStop(0, rgb(c.sun).replace(")", ",.85)").replace("rgb", "rgba")); s.addColorStop(1, rgb(c.sun).replace(")", ",0)").replace("rgb", "rgba")); ctx.fillStyle = s; ctx.fillRect(x, y, w, hy - y); disc(ctx, sx, sy, F * 0.085, rgb(c.sun)); }
+    ctx.globalAlpha = 0.5; ctx.fillStyle = rgb(mix(c.cloud, mist, 0.25)); for (let i = 0; i < 3; i++) { const n = stir(d * 7 + i * 31 + 5), px = x + w * (0.33 * i + 0.3 * (n % 100) / 100), py = y + (hy - y) * (0.1 + 0.3 * (n >> 16 & 255) / 255), l = w * (0.05 + 0.12 * (n >> 8 & 255) / 255); ctx.beginPath(); ctx.ellipse(px, py, l, h * 0.011, 0, 0, TAU); ctx.ellipse(px + l * 0.35, py - h * 0.014, l * 0.5, h * 0.011, 0, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
+  }
+  const near = mix(c.ground, mist, 0.05), far = mix(c.ground, mist, 0.86), G = ctx.createLinearGradient(0, hy, 0, y + h); G.addColorStop(0, rgb(far)); G.addColorStop(0.2, rgb(mix(near, far, 0.55))); G.addColorStop(1, rgb(near)); ctx.fillStyle = G; ctx.fillRect(x, hy, w, y + h - hy);
+}
+function squaresOnGround(ctx, V, x, y, d, c) {      // the inside: the edges of the map’s squares, drawn on the meadow
+  const [, ux, uy] = WAYS[d], slant = ux && uy ? Math.SQRT2 : 1, to = (X, Y) => { const dx = X - x, dy = Y - y; return [(dx * ux + dy * uy) / slant, (dy * ux - dx * uy) / slant]; }, place = ([f, s]) => [V.cx + s / f * V.F, V.hy + EYE * V.F / f], seg = (a, b) => { let p = to(...a), q = to(...b); if (p[0] > q[0]) [p, q] = [q, p]; if (q[0] < 0.4) return; if (p[0] < 0.4) { const t = (0.4 - p[0]) / (q[0] - p[0]); p = [0.4, p[1] + (q[1] - p[1]) * t]; } line(ctx, [place(p), place(q)], c, 1); };
+  ctx.globalAlpha = 0.5; for (let i = 0; i <= SIDE; i++) for (let j = 0; j < SIDE; j++) { if (Math.hypot(i - x, j - y) < 13) seg([i - 0.5, j - 0.5], [i - 0.5, j + 0.5]); if (Math.hypot(i - y, j - x) < 13) seg([j - 0.5, i - 0.5], [j + 0.5, i - 0.5]); } ctx.globalAlpha = 1;
+}
+const placeOf = (V, t) => ({ x: V.cx + t.at * V.F, y: V.hy + EYE * V.F / t.f, u: V.F / READY[t.size] });      // where the foot of a drawing goes, and how large it is
+function paste(ctx, V, t, d, c, extra = 0) { const p = placeOf(V, t), mist = mistOf(c, d), k = haze(t.f); art(ctx, t.kind, p.x, p.y, p.u, Math.min(9, t.size + extra), c, col => rgb(mix(col, mist, k)), READY[t.size]); }
+function outline(ctx, V, t, ink, width = 2.5) {      // the outline of one drawing
+  const p = placeOf(V, t); let pts; if (t.kind === "L") { const r = READY[t.size], q = pool(r), k = EYE * r * p.u; pts = range(33).map(i => [p.x + 0.47 * p.u * Math.cos(i * TAU / 32), p.y + (q.cy - 1 / r) * k + q.ry * k * Math.sin(i * TAU / 32)]); } else pts = TOPS[t.kind].map(([a, b]) => [p.x + a * p.u, p.y - b * p.u]);
+  const tall_ = pts.map(q => q[1]), wide_ = pts.map(q => q[0]), x0 = Math.min(...wide_), y0 = Math.min(...tall_), h = Math.max(...tall_) - y0, w_ = Math.max(...wide_) - x0, tiny = h < 34 && w_ < 60;      // around something tiny a frame, so that it stays visible
+  for (const [col, w] of [[ink.halo, width + 2.8], [ink.hot, width]]) { if (tiny) { ctx.beginPath(); ctx.roundRect(x0 - 5, y0 - 6, w_ + 10, h + 11, 5); } else trace(ctx, pts, true); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); }
+}
+function view_(ctx, V, D, o = {}) {      // the whole picture. o.list: the things in the order of painting, o.count: only so many of them
+  const { c } = D, { d } = D.eye, list = o.list || D.list; ctx.save(); ctx.beginPath(); ctx.roundRect(V.x, V.y, V.w, V.h, 6); ctx.clip(); skyAndGround(ctx, V, d, c); if (D.P.inside && !o.plain) squaresOnGround(ctx, V, D.eye.x, D.eye.y, d, rgb(mix(c.ground, c.rockDark, 0.7)));
+  list.slice(0, o.count ?? list.length).forEach(t => paste(ctx, V, t, d, c)); if (o.over) o.over(); ctx.restore(); box(ctx, V.x, V.y, V.w, V.h, null, c.line, 1, 6);
+}
+function little(ctx, x, y, w, h, map, eye, c, on) {      // a small picture of another view
+  const V = frameOf(x, y, w, h); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.clip(); skyAndGround(ctx, V, eye.d, c, true); for (const t of lookFrom(map, eye.x, eye.y, eye.d)) paste(ctx, V, t, eye.d, c, 4); ctx.restore(); box(ctx, x, y, w, h, null, on ? c.hot : c.line, on ? 3 : 1, 4);
+}
+// ---------------------------------------------------------------------------
+// The map, as seen from above
+// ---------------------------------------------------------------------------
+const ICON = { M: [0.6, 0.98], H: [0.7, 0.86], W: [1.05, 1], V: [1.6, 0.95], T: [1.45, 1] };      // how large each drawing is as a sign on the map, and where its foot stands
+function sign(ctx, kind, x, y, size, c, what = 0) {      // one square of the map. what: 1 only its colour, 2 only its thing, which may stick out a little
+  if (what !== 2 && c.tint[kind]) { ctx.fillStyle = c.tint[kind]; ctx.fillRect(x, y, size + 0.3, size + 0.3); } if (kind === "." || what === 1) return;
+  if (kind === "L") { ctx.fillStyle = rgb(c.sign.waterLit); for (const [a, b] of [[0.15, 0.32], [0.45, 0.66]]) ctx.fillRect(x + a * size, y + b * size, size * 0.38, Math.max(1, size * 0.08)); return; }
+  const [k, foot] = ICON[kind]; const m = what === 2 ? 1 : Math.min(1, 0.92 / k / (kind === "T" ? 1.12 : kind === "M" ? 1.6 : kind === "V" ? 0.86 : kind === "H" ? 1.6 : 1.2)); art(ctx, kind, x + size / 2, y + (what === 2 ? foot : 0.92) * size, k * m * size, size < 18 ? 7 : 5, c.sign, rgb, null);
+}
+function fanOf(x, y, d) {      // the part of the map that lies in view: a triangle in squares
+  const [, ux, uy] = WAYS[d], n = ux && uy ? Math.SQRT1_2 : 1, r = REACH + 0.5, at = q => [x + 0.5 + (ux * r - uy * q * r) * n, y + 0.5 + (uy * r + ux * q * r) * n]; return [[x + 0.5, y + 0.5], at(-OPEN), at(OPEN)];
+}
+function arrowMan(ctx, x, y, r, d, c) {      // you
+  const a = Math.atan2(WAYS[d][2], WAYS[d][1]), q = (t, k) => [x + Math.cos(a + t) * r * k, y + Math.sin(a + t) * r * k]; disc(ctx, x, y, r + 1.6, c.halo); disc(ctx, x, y, r, c.hot); trace(ctx, [q(0, 0.82), q(2.35, 0.78), q(Math.PI, 0.25), q(-2.35, 0.78)], true); ctx.fillStyle = c.onHot; ctx.fill();
+}
+function mapView(ctx, D, x, y, cell, o = {}) {      // o.marks: squares with a ring, o.soft: how strongly a square is washed out, o.over: drawn last
+  const { c, map, eye } = D, size = cell * SIDE, letters = D.P.inside && cell > 11, at = (i, j) => [x + i * cell, y + j * cell]; ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, size, size, 5); ctx.clip(); ctx.fillStyle = c.paper; ctx.fillRect(x, y, size, size);
+  for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) { const k = map[j][i], [a, b] = at(i, j); if (letters) { if (c.tint[k]) { ctx.fillStyle = c.tint[k]; ctx.fillRect(a, b, cell + 0.3, cell + 0.3); } ctx.fillStyle = k === "." ? c.rim : c.ink; setFont(ctx, 12, true); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(k === "." ? "·" : k, a + cell / 2, b + cell / 2 + 0.5); } else sign(ctx, k, a, b, cell, c, 1); }
+  if (!letters) for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) sign(ctx, map[j][i], ...at(i, j), cell, c, 2);
+  if (o.fan !== false) { const f = fanOf(eye.x, eye.y, eye.d).map(([a, b]) => at(a, b)); ctx.beginPath(); ctx.rect(x, y, size, size); f.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.globalAlpha = 0.55; ctx.fillStyle = c.paper; ctx.fill("evenodd"); ctx.globalAlpha = 1; line(ctx, [f[1], f[0], f[2]], c.hot, 1.2); }
+  if (o.soft) for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) { const k = o.soft(i, j); if (k) { const [a, b] = at(i, j); ctx.globalAlpha = k; ctx.fillStyle = c.paper; ctx.fillRect(a, b, cell + 0.3, cell + 0.3); ctx.globalAlpha = 1; } }
+  if (o.spots) for (const [i, j] of o.spots) { const [a, b] = at(i, j); disc(ctx, a + cell / 2, b + cell / 2, cell * 0.17, c.sel); }
+  if (o.beam) { const [a, b] = at(eye.x + 0.5, eye.y + 0.5), [P, Q] = at(o.beam.x + 0.5, o.beam.y + 0.5), k = Math.max(0, 1 - 0.75 * cell / Math.hypot(P - a, Q - b)), p = a + (P - a) * k, q = b + (Q - b) * k; line(ctx, [[a, b], [p, q]], c.halo, 4); line(ctx, [[a, b], [p, q]], c.hot, 2, [5, 4]); }
+  for (const m of o.marks || []) { const [a, b] = at(m.x, m.y); box(ctx, a - 2, b - 2, cell + 4, cell + 4, null, c.halo, 4.5, 4); box(ctx, a - 2, b - 2, cell + 4, cell + 4, null, m.color || c.hot, 2.4, 4); }
+  ctx.restore(); box(ctx, x, y, size, size, null, c.rim, 1.2, 5); const [a, b] = at(eye.x + 0.5, eye.y + 0.5); arrowMan(ctx, a, b, Math.max(6.5, cell * 0.6), eye.d, c);
+  tap(x, y, size, size, (px, py) => o.go(clamp(Math.floor((px - x) / cell), 0, SIDE - 1), clamp(Math.floor((py - y) / cell), 0, SIDE - 1)));
+}
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const stepsWord = n => n + (n === 1 ? " step" : " steps"), WHERE = { ".": "on a meadow", W: "in the woods", M: "on a mountain", H: "among hills", V: "in a village", T: "at a tower", L: "on a lake, in a boat" }, IS = k => (k === "H" || k === "W" ? "are" : "is"), THE = k => "the " + WORDS[k];
+const whereYouAre = D => "You’re " + WHERE[D.map[D.eye.y][D.eye.x]] + ", looking " + WAYS[D.eye.d][0] + ".";
+function statusOf(D) {      // the line under the map
+  const { s } = D;
+  if (s === 2) return D.goal ? "The tower is " + stepsWord(stepsTo(D.eye, D.goal)) + " away." : D.map[D.eye.y][D.eye.x] === "T" ? "You’ve reached the tower. Look around." : "No tower ahead. Turn, or tap the map.";
+  if (s === 3) return !D.now ? "Nothing is painted yet." : D.n === D.list.length ? "The picture is complete." : "Just painted: " + ONE[D.now.kind] + ", " + stepsWord(stepsTo(D.eye, D.now)) + " away.";
+  if (s === 4) { if (!D.pair) return D.near ? "The near things were painted first." : "The far things were painted first."; const say_ = t => "the " + WORDS[t.kind] + ", " + stepsWord(stepsTo(D.eye, t)) + " away", { near, over } = D.pair; return D.near ? cap(say_(over)) + ", covers " + say_(near) + "." : cap(say_(near)) + ", covers " + say_(over) + "."; }
+  if (s === 5) return D.pick ? cap(ONE[D.pick.kind]) + ", " + stepsWord(stepsTo(D.eye, D.pick)) + " away." : "Nothing stands in this view.";
+  if (s === 6) { const o = D.mine; if (!o) return whereYouAre(D); const w = WORDS[o.kind]; if (o.x === D.eye.x && o.y === D.eye.y) return "You’re standing on your own square. Walk away and look back."; if (!D.mineSeen) return "Your " + w + " " + IS(o.kind) + "n’t in this view. Turn, or walk on."; return "Your " + w + " " + IS(o.kind) + " " + stepsWord(stepsTo(D.eye, o)) + " away" + (D.mineShows ? "." : ", but hidden from here."); }
+  return whereYouAre(D);
+}
+// ---------------------------------------------------------------------------
+// The strip below: what belongs to the step. In a narrow picture it’s a column beside the map
+// ---------------------------------------------------------------------------
+function stripLegend(ctx, D, R) {      // the six things that can be on the map, and the meadow. In step 7 they can be chosen
+  const { c } = D, all = [...KINDS, "."], pickable = D.s === 6, w = R.tall ? R.w : R.w / 7, h = R.tall ? R.h / 7 : R.h;
+  all.forEach((k, i) => {
+    const x = R.tall ? R.x : R.x + i * w, y = R.tall ? R.y + i * h : R.y, on = pickable && D.P.kind === i, size = R.tall ? 22 : pickable ? 30 : 32, word = WORDS[k];
+    if (pickable) { box(ctx, x + 2, y + 2, w - 4, h - 4, c.card, on ? c.hot : c.line, on ? 2.6 : 1, 6); tap(x, y, w, h, () => { state.kind = i; }); }
+    const sx = R.tall ? x + 7 : x + w / 2 - size / 2, sy = R.tall ? y + h / 2 - size / 2 : y + (pickable ? 9 : 4); ctx.save(); ctx.beginPath(); ctx.roundRect(sx, sy, size, size, 4); ctx.clip(); ctx.fillStyle = c.paper; ctx.fillRect(sx, sy, size, size); sign(ctx, k, sx, sy, size, c, D.P.inside ? 1 : 0); ctx.restore(); if (D.P.inside) say(ctx, k.replace(".", "·"), sx + size / 2, sy + size / 2 + 1, { size: 15, bold: true, align: "center", color: c.ink });
+    if (R.tall) say(ctx, word, sx + size + 6, y + h / 2 + 0.5, { size: 13, color: c.ink, bold: on, max: w - size - 15 }); else say(ctx, word, x + w / 2, sy + size + 13, { size: 13, color: c.ink, bold: on, align: "center", max: w - 8 });
+  });
+}
+function stripRound(ctx, D, R) {      // the eight views of one square
+  const { c, eye } = D, cols = R.tall ? 2 : 8, rows = 8 / cols, w = R.w / cols, h = R.h / rows, short_ = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  range(8).forEach(d => { const x = R.x + (d % cols) * w, y = R.y + Math.floor(d / cols) * h, on = d === eye.d; little(ctx, x + 2, y + 2, w - 5, h - 18, D.map, { ...eye, d }, c, on); say(ctx, R.tall ? short_[d] : WAYS[d][0], x + w / 2, y + h - 7, { size: R.tall ? 13 : 12, color: on ? c.hot : c.ink, bold: on, align: "center" }); tap(x, y, w, h, () => { place(eye.x, eye.y, d); }); });
+}
+function stripSizes(ctx, D, R) {      // ten towers, from far to near
+  const { c } = D, on = D.goal ? D.goal.size : -1, one = (i, x, foot, u) => { const w = Math.max(16, 0.46 * u + 8), h = Math.max(20, 1.12 * u + 8); if (i === on) box(ctx, x - w / 2, foot + 4 - h, w, h, c.card, c.hot, 2.4, 4); art(ctx, "T", x, foot, u, i, c, rgb, null); };
+  if (R.tall) { const U = 88; [[9, 14, 40], [8, 38, 40], [7, 62, 40], [6, 86, 40], [5, 16, 78], [4, 47, 78], [3, 80, 78], [2, 26, 134], [1, 72, 146], [0, 48, 246]].forEach(([i, x, foot]) => one(i, R.x + x, R.y + foot, U / READY[i])); return; }
+  const U = 62, foot = R.y + 70; let x = R.x + 96; say(ctx, "far away", R.x + 4, foot - 6, { size: 13, color: c.muted }); for (let i = 9; i >= 0; i--) { one(i, x + 10, foot, U / READY[i]); x += 34 + 34 / READY[i] + (i < 4 ? 9 : 0); } say(ctx, "close by", x + 4, foot - 6, { size: 13, color: c.muted });
+}
+function stripQueue(ctx, D, R) {      // all things in the order of painting
+  const { c } = D, l = D.order, n = D.s === 3 ? D.n : l.length, size = [36, 34, 32, 30, 28, 26, 24, 22, 20, 19, 18, 17, 16, 15].find(z => Math.ceil(l.length / Math.floor(R.w / z)) * (z + 1) <= R.h) || 14, cols = Math.floor(R.w / size); if (!l.length) return;
+  l.forEach((t, i) => { const x = R.x + (i % cols) * size, y = R.y + Math.floor(i / cols) * (size + 1); ctx.globalAlpha = i < n ? 1 : 0.28; ctx.save(); ctx.beginPath(); ctx.rect(x, y, size - 1, size - 1); ctx.clip(); ctx.fillStyle = c.paper; ctx.fillRect(x, y, size, size); sign(ctx, t.kind, x, y, size - 1, c); ctx.restore(); ctx.globalAlpha = 1; });
+  const ring = i => { const x = R.x + (i % cols) * size, y = R.y + Math.floor(i / cols) * (size + 1); box(ctx, x - 1.5, y - 1.5, size + 2, size + 2, null, c.halo, 4, 4); box(ctx, x - 1.5, y - 1.5, size + 2, size + 2, null, c.hot, 2.3, 4); }; if (D.s === 3 && D.now && n < l.length) ring(n - 1); if (D.s === 4 && D.pair) { ring(l.indexOf(D.pair.near)); ring(l.indexOf(D.pair.over)); }
+}
+function stripPick(ctx, D, R) {      // the thing that was tapped
+  const { c, pick } = D; if (!pick) { para(ctx, "Turn or walk until something is in view.", R.x, R.y + 14, R.w, { size: 14, color: c.ink }); return; }
+  const n = stepsTo(D.eye, pick), text = cap(ONE[pick.kind]) + ". On the map " + (IS(pick.kind) === "are" ? "they’re " : "it’s ") + stepsWord(n) + " away from you.", u = (R.tall ? 74 : 62) / Math.max(1.15, pick.kind === "M" ? 1.65 : 1.1);
+  if (R.tall) { box(ctx, R.x, R.y, R.w, 92, c.paper, c.line, 1, 6); art(ctx, pick.kind, R.x + R.w / 2, R.y + (pick.kind === "L" ? 46 : 84), Math.min(u, (R.w - 8) / WIDTH[pick.kind]), 2, c, rgb, 2); const y = para(ctx, text, R.x, R.y + 110, R.w, { size: 13, bold: true, color: c.ink }); para(ctx, "Only the sky isn’t on the map.", R.x, y + 8, R.w, { size: 13, color: c.muted }); return; }
+  box(ctx, R.x, R.y, 118, R.h - 2, c.paper, c.line, 1, 6); art(ctx, pick.kind, R.x + 59, R.y + (pick.kind === "L" ? 34 : R.h - 9), Math.min(u, 108 / WIDTH[pick.kind]), 2, c, rgb, 2); say(ctx, text, R.x + 134, R.y + 26, { size: 16, bold: true, color: c.ink, max: R.w - 140 }); say(ctx, "Everything on the ground is on the map. Only the sky isn’t.", R.x + 134, R.y + 50, { size: 14, color: c.muted, max: R.w - 140 });
+}
+const STRIP = [
+  { head: () => "What can be on the map", tall: () => "On the map", draw: stripLegend }, { head: () => "The eight views from this square", tall: () => "Eight views", draw: stripRound }, { head: D => (D.goal ? "Ten towers lie ready. This one fits now:" : "Ten towers lie ready"), tall: () => "Ten towers", draw: stripSizes },
+  { head: () => "Painted in this order: the farthest first, the nearest last", tall: () => "Far to near", draw: stripQueue }, { head: D => (D.near ? "Painted in this order: the nearest first, the farthest last" : "Painted in this order: the farthest first, the nearest last"), tall: D => (D.near ? "Near to far" : "Far to near"), draw: stripQueue },
+  { head: () => "The thing with the outline", tall: () => "Outlined", draw: stripPick }, { head: () => "What do you want to put on the map? Choose, then tap a square", tall: () => "Put there:", draw: stripLegend },
+];
+// ---------------------------------------------------------------------------
+// The wall of all landscapes: 3,200 small pictures, painted dot by dot because there are so many of them
+// ---------------------------------------------------------------------------
+function wall(map, key, tw, th, gx, gy, cols, c) {      // tw, th: size of one picture in dots of the screen; it shows the middle of the view, 1.5 times as large. cols: how many of the eight stand side by side. gx, gy: gaps between the squares of the map
+  return once("wall " + [key, tw, th, gx, gy, cols, themeName()], () => {
+    const rows = 8 / cols, W = SIDE * cols * tw + (SIDE - 1) * gx, H = SIDE * rows * th + (SIDE - 1) * gy, canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H; const ctx = canvas.getContext("2d"), img = ctx.createImageData(W, H), to = img.data;
+    const F = 1.5 * tw / 2 / OPEN, cw = Math.ceil(2.1 * F) + 3, ch = Math.ceil(2.1 * F) + 3, foot = ch - Math.ceil(0.35 * F) - 1, hy = th * 0.64, fs = d => range(d % 2 ? 14 : 10).map(i => (i + 1) / (d % 2 ? Math.SQRT2 : 1)), sheet = document.createElement("canvas"); sheet.width = 14 * 6 * cw; sheet.height = 8 * ch; const S = sheet.getContext("2d", { willReadFrequently: true });
+    for (let d = 0; d < 8; d++) fs(d).forEach((f, i) => KINDS.forEach((k, n) => { const size = sizeFor(f), mist = mistOf(c, d), z = haze(f), r = READY[size]; art(S, k, (i * 6 + n) * cw + (cw >> 1), d * ch + foot, F / r, 9, c, col => rgb(mix(col, mist, z)), r); }));
+    const from = S.getImageData(0, 0, sheet.width, sheet.height).data, sw = sheet.width, base = range(8).map(d => { const mist = mistOf(c, d); return range(th).map(y => { const q = (y + 0.5 - hy) / (th - hy); return q < 0 ? mix(c.skyTop, mist, clamp((y + 0.5) / hy, 0.1, 1)) : mix(mix(c.ground, mist, 0.86), mix(c.ground, mist, 0.05), clamp(q * 1.4, 0, 1)); }); });
+    for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) for (let d = 0; d < 8; d++) {
+      const X = x * (cols * tw + gx) + (d % cols) * tw, Y = y * (rows * th + gy) + Math.floor(d / cols) * th; for (let j = 0; j < th; j++) { const b = base[d][j]; for (let i = 0; i < tw; i++) { const k = ((Y + j) * W + X + i) * 4; to[k] = b[0]; to[k + 1] = b[1]; to[k + 2] = b[2]; to[k + 3] = 255; } }
+      for (const t of lookFrom(map, x, y, d)) {
+        const n = Math.round(t.f * (d % 2 ? Math.SQRT2 : 1)) - 1, ox = Math.round(tw / 2 + t.at * F) - (cw >> 1), oy = Math.round(hy + EYE * F / t.f) - foot, sx = (n * 6 + KINDS.indexOf(t.kind)) * cw, sy = d * ch;
+        for (let j = Math.max(0, -oy); j < ch && oy + j < th; j++) for (let i = Math.max(0, -ox); i < cw && ox + i < tw; i++) { const p = ((sy + j) * sw + sx + i) * 4, a = from[p + 3] / 255; if (!a) continue; const k = ((Y + oy + j) * W + X + ox + i) * 4; to[k] += (from[p] - to[k]) * a; to[k + 1] += (from[p + 1] - to[k + 1]) * a; to[k + 2] += (from[p + 2] - to[k + 2]) * a; }
+      }
+    }
+    ctx.putImageData(img, 0, 0); return canvas;
+  });
+}
+function wallScene(ctx, D) {
+  const { c, eye, W } = D, tall = phone, cols = tall ? 2 : 4, room = tall ? W - 16 : W - 20, tw = Math.max(1, Math.floor((room * sharp - 19) / (SIDE * cols))), th = Math.max(1, Math.round(tw * (tall ? 0.5 : 0.62))), gx = Math.floor((room * sharp - SIDE * cols * tw) / 19), gy = Math.max(1, Math.round(gx * 0.6)), pic = wall(D.map, D.ownKey, tw, th, gx, gy, cols, c);
+  const w = pic.width / sharp, h = pic.height / sharp, x = Math.round((W - w) / 2 * sharp) / sharp, y = tall ? 28 : 30; say(ctx, tall ? "All 3,200 landscapes. Tap one" : "All 3,200 landscapes of this map, one tile each. Tap one", x, 15, { size: 14, bold: true, color: c.ink, max: w }); ctx.imageSmoothingEnabled = false; ctx.drawImage(pic, x, y, w, h); ctx.imageSmoothingEnabled = true;
+  if (D.P.inside && D.mine) {      // the inside: only the landscapes with your own thing stay bright
+    const lit = new Set(seenIn(D).map(q => (q[1] * SIDE + q[0]) * 8 + q[2])); ctx.fillStyle = c.bg; ctx.globalAlpha = 0.78; for (let i = 0; i < 3200; i++) { if (lit.has(i)) continue; const n = i >> 3, d = i % 8; ctx.fillRect(x + ((n % SIDE) * (cols * tw + gx) + (d % cols) * tw) / sharp, y + (Math.floor(n / SIDE) * (8 / cols * th + gy) + Math.floor(d / cols) * th) / sharp, tw / sharp, th / sharp); } ctx.globalAlpha = 1;
+  }
+  const bw = (cols * tw + gx) / sharp, bh = (8 / cols * th + gy) / sharp, ex = x + eye.x * bw + (eye.d % cols) * tw / sharp, ey = y + eye.y * bh + Math.floor(eye.d / cols) * th / sharp; box(ctx, ex - 2, ey - 2, tw / sharp + 4, th / sharp + 4, null, c.halo, 5, 3); box(ctx, ex - 2, ey - 2, tw / sharp + 4, th / sharp + 4, null, c.hot, 2.6, 3);
+  tap(x, y, w, h, (px, py) => { const i = clamp(Math.floor((px - x) / bw), 0, SIDE - 1), j = clamp(Math.floor((py - y) / bh), 0, SIDE - 1), a = clamp(Math.floor((px - x - i * bw) * sharp / tw), 0, cols - 1), b = clamp(Math.floor((py - y - j * bh) * sharp / th), 0, 8 / cols - 1); place(i, j, b * cols + a); });
+  const top = y + h + 12, H = D.H - top - 10, vw = tall ? 218 : Math.round(H * 1.55), V = frameOf(x, top, vw, H); view_(ctx, V, D);   if (tall) { const tx = x + vw + 10, w2 = W - 8 - tx; let q = para(ctx, "400 squares × 8 directions", tx, top + 10, w2, { size: 13, color: c.ink }); q = para(ctx, "= 3,200 views", tx, q + 2, w2, { size: 14, bold: true, color: c.hot }); para(ctx, whereYouAre(D), tx, q + 8, w2, { size: 13, color: c.muted }); return; }
+  const cell = H / SIDE; mapView(ctx, D, x + vw + 12, top, cell, { go: (i, j) => place(i, j, eye.d) }); const tx = x + vw + 12 + H + 16, w2 = x + w - tx; let q = para(ctx, "400 squares × 8 directions", tx, top + 12, w2, { size: 15, color: c.ink }); q = para(ctx, "= 3,200 landscapes", tx, q + 3, w2, { size: 17, bold: true, color: c.hot }); para(ctx, "The opened one: " + whereYouAre(D).replace("You’re", "you’re"), tx, q + 12, w2, { size: 13, color: c.muted });
+}
+// ---------------------------------------------------------------------------
+// One picture of the page: the view, the map, and the strip that belongs to the step
+// ---------------------------------------------------------------------------
+function measure(P) {
+  const [W, H] = phone ? PHONE : WIDE, s = P.step, start = startOf(s, P.seed), eye = P.x && P.y ? { x: P.x - 1, y: P.y - 1, d: P.look < 0 ? start[2] : P.look } : { x: start[0], y: start[1], d: start[2] }, map = mapWith(P.own), ownKey = P.own.map(o => o.kind + o.x + "." + o.y).join(), list = lookFrom(map, eye.x, eye.y, eye.d), D = { P, s, W, H, eye, map, ownKey, list, c: palette() };
+  if (s === 2) D.goal = list.filter(t => t.kind === "T" && Math.abs(t.at) < 0.5).sort((a, b) => Math.abs(a.s) - Math.abs(b.s) || a.f - b.f)[0]; if (s === 3) { D.n = Math.round(list.length * P.done / 100); D.now = list[D.n - 1]; D.order = list; }
+  if (s === 4) { D.near = P.near !== 0; D.order = D.near ? [...list].reverse() : list; D.pair = wrongPair(list); }
+  if (s === 5) { D.pick = P.pick && list.find(t => t.y * SIDE + t.x + 1 === P.pick); if (!D.pick) { const l = list.filter(t => showing(list, t) > 0.7 && Math.abs(t.at) < 0.75); D.pick = l.find(t => t.kind === "T") || l[0] || list[list.length - 1]; } }
+  if (s > 5 && P.own.length) { D.mine = P.own[P.own.length - 1]; if (D.mine.kind === ".") D.mine = null; if (D.mine) { D.mineSeen = list.find(t => t.x === D.mine.x && t.y === D.mine.y); D.mineShows = D.mineSeen ? showing(list, D.mineSeen) : 0; } }
+  return D;
+}
+const seenIn = D => (D.mine ? once("seen " + D.ownKey, () => viewsOf(D.map, D.mine.x, D.mine.y)) : []);      // all views in which your thing can be seen
+function draw(canvas, P) {
+  const t0 = performance.now(); phone = P.narrow; sharp = Math.min(3, window.devicePixelRatio || 1); hits = []; const D = measure(P), { W, H, c, s, list, eye } = D; canvas.width = Math.round(W * sharp); canvas.height = Math.round(H * sharp); const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+  if (s === 7) wallScene(ctx, D);
+  else {
+    const tall = phone, V = tall ? frameOf(8, 28, 356, 236) : frameOf(272, 32, 418, 290), M = tall ? { x: 8, y: 310, cell: 12.4 } : { x: 10, y: 32, cell: 12.4 }, R = tall ? { x: 266, y: 332, w: 100, h: 228, tall: true } : { x: 10, y: 358, w: 680, h: 74 };
+    const over = () => {
+      if (s === 2 && D.goal && D.goal.size > 1) outlineTag(ctx, V, D.goal, "", c); if (s === 3 && D.now && D.n < list.length) outline(ctx, V, D.now, c); if (s === 4 && D.pair) outline(ctx, V, D.pair.near, c, 2);
+      if (s === 5 && D.pick) { outline(ctx, V, D.pick, c); } if (s === 6 && D.mineSeen && D.mineShows) outlineTag(ctx, V, D.mineSeen, "yours", c);
+    };
+    view_(ctx, V, D, { list: D.order, count: s === 3 ? D.n : undefined, over }); say(ctx, "What you see, looking " + WAYS[eye.d][0], V.x + 1, V.y - 14, { size: 14, bold: true, color: c.ink });
+    if (s === 5) tap(V.x, V.y, V.w, V.h, (px, py) => { const q = [(px - V.cx) / V.F, (py - V.hy) / V.F], t = [...list].reverse().find(n => covers(n, ...q)) || [...list].reverse().find(n => Math.abs(q[0] - n.at) < WIDTH[n.kind] / 2 / READY[n.size] + 0.03 && Math.abs(q[1] - (EYE / n.f - 0.4 / READY[n.size])) < 0.6 / READY[n.size] + 0.03); if (t) state.pick = t.y * SIDE + t.x + 1; });
+    const marks = s === 2 && D.goal ? [D.goal] : s === 3 && D.now && D.n < list.length ? [D.now] : s === 4 && D.pair ? [D.pair.near, D.pair.over] : s === 5 && D.pick ? [D.pick] : s === 6 && D.mine ? [D.mine] : [], done = s === 3 ? new Set(list.slice(0, D.n).map(t => t.y * SIDE + t.x)) : null;
+    say(ctx, "The map" + (s === 6 ? ": tap a square" : ""), M.x + 1, M.y - (tall ? 11 : 14), { size: 14, bold: true, color: c.ink });
+    mapView(ctx, D, M.x, M.y, M.cell, { marks, beam: s === 5 ? D.pick : null, spots: s === 6 && P.inside && D.mine ? [...new Map(seenIn(D).map(([i, j]) => [i + "," + j, [i, j]])).values()] : null, soft: done ? (i, j) => { const t = D.map[j][i] !== "." && list.some(q => q.x === i && q.y === j) && !done.has(j * SIDE + i); return t ? 0.72 : 0; } : null, go: s === 6 ? plant : (i, j) => place(i, j, eye.d) });
+    if (tall) say(ctx, statusOf(D), 9, 280, { size: 13, color: c.ink, max: W - 18 }); else para(ctx, statusOf(D), M.x + 1, 296, 252, { size: 13.5, color: c.ink });
+    const strip = STRIP[s]; if (tall) say(ctx, strip.tall(D), R.x, R.y - 14 - 19, { size: 13, bold: true, color: c.ink, max: R.w }); else say(ctx, strip.head(D), R.x + 1, R.y - 13, { size: 14, bold: true, color: c.ink }); strip.draw(ctx, D, tall ? { ...R, y: 312, h: 246 } : R);
+  }
+  return { D, ms: performance.now() - t0 };
+}
+function outlineTag(ctx, V, t, word, c) {      // a small arrow above a thing, so that it’s found even when it’s tiny
+  const p = placeOf(V, t), high = (t.kind === "L" ? 0.1 : Math.max(...TOPS[t.kind].map(q => q[1])) + (t.kind === "T" && t.size < 6 ? 0.1 : 0)) * p.u, y = Math.max(V.y + (word ? 34 : 18), p.y - high - 6), x = clamp(p.x, V.x + 24, V.x + V.w - 24); trace(ctx, [[x, y], [x - 7, y - 11], [x + 7, y - 11]], true); ctx.lineJoin = "round"; ctx.strokeStyle = c.halo; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = c.hot; ctx.fill();
+  if (word) { const w = wideOf(ctx, word, 13, true) + 12; box(ctx, x - w / 2, y - 31, w, 19, c.hot, c.halo, 1.5, 5); say(ctx, word, x, y - 21, { size: 13, bold: true, align: "center", color: c.onHot }); }
+}
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "You see ten squares ahead. Beyond the edge of the map there’s nothing.", () => "The sun stands in the west. The sky is the only thing in the picture that isn’t on the map.", () => "Farther away also means paler: the program mixes in a little mist.", D => "In this view " + D.list.length + " things stand on the ground.",
+  () => "Painters often work like this too: first the sky, then the hills, and the people in front of them last.", () => "Tap a small thing on the horizon, then turn and walk until you’re there.", () => "Tap your own square once more with the same thing to take it away.", () => "The tiles lie as on the map. The eight tiles of one square lie side by side.",
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P, c, list } = D, p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend");
+  const lg = el("ul", null, "legend"), row = (node, t) => { const li = el("li"); li.append(node, el("span", t)); lg.append(li); }, square = k => { const q = el("canvas", null, "sw"), size = 22; q.width = q.height = size * 2; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = c.paper; ctx.fillRect(0, 0, size, size); if (k === "you") arrowMan(ctx, 11, 11, 8, 1, c); else if (k === "fan") { ctx.fillStyle = c.tint.W; ctx.fillRect(0, 0, size, size); ctx.fillStyle = c.paper; ctx.globalAlpha = 0.62; ctx.fillRect(0, 0, 9, size); ctx.globalAlpha = 1; line(ctx, [[9, 0], [9, 22]], c.hot, 1.4); } else sign(ctx, k, 0, 0, size, c); return q; };
+  row(square("you"), "you, and where you look"); row(square("fan"), "bright: in view; pale: not in view"); for (const k of KINDS) row(square(k), WORDS[k]); box_.append(lg); h3("Good to know"); p(GOOD[s](D)); if (!P.inside) return; h3("The inside");
+  const block = rows => { const w = el("div", null, "long"), pre = el("pre"); pre.textContent = rows.join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "List"); w.append(pre); box_.append(w); }, far = t => t.f.toFixed(1);
+  if (s === 0) { p("The map as the program keeps it: 400 letters."); block(D.map.map(r => r.join(" ").replace(/\./g, "·"))); } if (s === 1 || s === 3 || s === 4) { p((s === 1 ? "What’s in view, the farthest first." : "The order of painting.") + " Ahead: how many squares ahead of you. Side: how many to the left (−) or right."); block(["            ahead   side", ...(D.order || list).map(t => WORDS[t.kind].padEnd(10) + far(t).padStart(7) + ((t.s < 0 ? "−" : "") + Math.abs(t.s).toFixed(1)).padStart(7))]); }
+  if (s === 2) { p("The ready sizes fit a distance of " + READY.join(", ") + " squares. For everything in between, the nearest one is taken."); if (D.goal) p("The tower stands " + far(D.goal) + " squares ahead, so the drawing for " + READY[D.goal.size] + " is used."); } if (s === 5 && D.pick) p("This one stands " + far(D.pick) + " squares ahead and " + Math.abs(D.pick.s).toFixed(1) + " to the " + (D.pick.s < 0 ? "left" : "right") + ". The farther ahead, the smaller it gets and the closer to the horizon and the middle it stands.");
+  if (s === 6) p(D.mine ? "The blue dots on the map are the squares from which it can be seen, if you look the right way." : "Once you’ve put something on the map, blue dots show the squares from which it can be seen."); if (s === 7) p(D.mine ? "Bright: the " + num(seenIn(D).length) + " landscapes in which your " + WORDS[D.mine.kind] + " can be seen." : "Put something on the map in step 7 and come back: then the landscapes in which it can be seen stay bright here."); if (s === 7) p(num(once("differ " + D.ownKey, () => differing(D.map))) + " of the 3,200 lists of things in view are different from each other. Most of the others belong to views over the edge of the map, where there’s nothing.");
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls"); controls.prepend($("pad"));
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder).filter(n => state.embed || n !== $("pad")); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); for (const k of ["x", "y", "look", "done", "near", "pick"]) state[k] = DEFAULTS[k]; state.step = to; update(); }      // each step begins at its own place. What was put on the map stays
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); [...KINDS, "."].forEach((k, i) => { const o = el("option", k === "." ? "a meadow (clears the square)" : ONE[k]); o.value = i; $("kind").append(o); }); document.querySelector("[data-near='0']").id = "near0"; }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---------------------------------------------------------------------------
+// Walking and turning. Nothing moves by itself
+// ---------------------------------------------------------------------------
+function move(what) {
+  halt(); const e = eyeNow(); if (what === "left" || what === "right") place(e.x, e.y, (e.d + (what === "left" ? 7 : 1)) % 8); else { const k = what === "back" ? -1 : 1, x = e.x + k * WAYS[e.d][1], y = e.y + k * WAYS[e.d][2]; if (!inLand(x, y)) return; place(x, y, e.d); } update();
+}
+function nextThing() {      // step 6: the next thing in view, for everybody who doesn’t tap
+  const D = shown.D, l = D.list.filter(t => showing(D.list, t) > 0.5 && Math.abs(t.at) < 0.8); if (!l.length) return; const i = l.findIndex(t => D.pick && t.x === D.pick.x && t.y === D.pick.y), t = l[(i + 1) % l.length]; set("pick", t.y * SIDE + t.x + 1);
+}
+function fromElsewhere() {      // step 7: another square from which your own thing can be seen well
+  const D = shown.D; if (!D.mine) return; halt(); const good = seenIn(D).filter(([x, y, d, t]) => D.map[y][x] === "." && t.f > 1.8 && t.f < 9.5 && Math.abs(t.at) < 0.6), l = (good.length ? good : seenIn(D)).map(([x, y, d]) => [hash(state.seed + D.ownKey + [x, y, d]), x, y, d]).sort((a, b) => a[0] - b[0]); if (!l.length) return;
+  const i = l.findIndex(q => q[1] === D.eye.x && q[2] === D.eye.y && q[3] === D.eye.d), q = l[(i + 1) % l.length]; place(q[1], q[2], q[3]); update();
+}
+function another() { halt(); const e = eyeNow(), i = stir(e.y * 160 + e.x * 8 + e.d + 977) % 3200; place(Math.floor(i / 8) % SIDE, Math.floor(i / 160), i % 8); update(); }
+// ---- The film of step 4 runs only after a click and stops by itself. If less motion is wished for, each click goes on by a tenth instead ----
+let frame_ = 0, playing = false, from_ = 0, startAt = 0;
+function halt() { cancelAnimationFrame(frame_); frame_ = 0; playing = false; }
+function play() { if (playing) { halt(); update(); return; } const v = state.done; if (calm.matches) { set("done", v >= 100 ? 0 : Math.min(100, v + 10)); return; } state.done = v >= 100 ? 0 : v; playing = true; from_ = state.done; startAt = 0; update("run"); frame_ = requestAnimationFrame(goOn); }
+function goOn(now) { if (!playing) return; if (!startAt) startAt = now; const v = Math.min(100, from_ + Math.floor((now - startAt) / 90)); if (v !== state.done) { state.done = v; if (v >= 100) { set("done", 100); return; } update("run"); } frame_ = requestAnimationFrame(goOn); }
+let renderCount = 0, shown = null;
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); if (!quiet) writeHash();      // while something runs or is dragged, the address waits
+  const { D, ms } = draw(view, state), title_ = titleOf(D); shown = { D }; $("kind").value = state.kind; const n = D.s === 3 ? D.n : 0; $("done").value = state.done; $("doneOut").textContent = n + " of " + D.list.length; $("done").setAttribute("aria-valuetext", n + " of " + D.list.length + " things painted"); $("play").textContent = playing ? "Stop" : state.done >= 100 ? "Again" : calm.matches ? "Go on" : "Play";
+  document.querySelectorAll("[data-near]").forEach(b => b.setAttribute("aria-pressed", String((state.near !== 0) === (b.dataset.near === "1")))); for (const [id, k] of [["ahead", 1], ["back", -1]]) $(id).setAttribute("aria-disabled", String(!inLand(D.eye.x + k * WAYS[D.eye.d][1], D.eye.y + k * WAYS[D.eye.d][2]))); $("elsewhere").disabled = !D.mine; for (const [id, k] of Object.entries({ left: 1, right: 1, ahead: 2 })) $(id).classList.toggle("go", s === k); $("elsewhere").classList.toggle("go", !!D.mine); $("clear").disabled = !state.own.length;
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if ((!state.embed || state.more) && quiet !== "run") renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "Tap the map, or use the buttons. Keys: W and S to walk, A and D to turn"; if (quiet !== "run") view.setAttribute("aria-label", SEEN_AS[s] + ". " + whereYouAre(D) + " Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D) + (s > 1 && s < 7 ? " " + statusOf(D) : ""));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- By hand: tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under_ = (x, y) => hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); for (const k of ["left", "ahead", "back", "right"]) on(k, () => move(k)); on("play", play); on("nextThing", nextThing); on("elsewhere", fromElsewhere); on("another", another); on("clear", () => { halt(); const e = eyeNow(); state.own = []; place(e.x, e.y, e.d); update(); });
+  document.querySelectorAll("[data-near]").forEach(b => b.addEventListener("click", () => set("near", b.dataset.near === "1" ? -1 : 0))); $("kind").addEventListener("change", e => set("kind", clamp(parseInt(e.target.value, 10) || 0, 0, 6))); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  on("reroll", () => { const a = ["Morning", "Evening", "Long", "Short", "Windy", "Quiet", "Lost", "Sunday", "Muddy", "Secret", "Slow", "Barefoot"], b = ["walk", "path", "hike", "stroll", "trip", "tour", "ramble", "round"], r = crypto.getRandomValues(new Uint32Array(3)); for (const k of ["x", "y", "look", "pick"]) state[k] = DEFAULTS[k]; set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { for (const k of ["x", "y", "look", "pick"]) state[k] = DEFAULTS[k]; set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  let slow = 0, waiting = 0; $("done").addEventListener("input", e => { halt(); state.done = clamp(parseInt(e.target.value, 10) || 0, 0, 100); if (!waiting) waiting = requestAnimationFrame(() => { waiting = 0; update("run"); }); clearTimeout(slow); slow = setTimeout(() => { if (!playing) update(); }, 220); });
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under_(...placeAt(e)) ? "pointer" : ""; }); view.addEventListener("click", e => { const [x, y] = placeAt(e), h = under_(x, y); if (h) { halt(); h.go(x, y); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1);
+    if (e.key === " " && state.step === 3 && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) play(); return; } const go = { w: "ahead", s: "back", a: "left", d: "right" }[e.key.toLowerCase()]; if (go) { e.preventDefault(); move(go); }
+  });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); calm.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

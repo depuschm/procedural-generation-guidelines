@@ -56,6 +56,14 @@ The table follows one view of The Lords of Midnight from the drawn map to the en
 | 8 | **End the day.** When all lords have used up their hours, the player presses a key for night. Doomdark's armies move, and battles and sieges are decided | [Behaviour during play](../../specific/behaviour/README.md) | Observed | [Micro Adventurer, August 1984](https://spectrumcomputing.co.uk/zxsr.php?id=6604) |
 | 9 | **Report the night.** Fixed sentences take in the names of places and lords, as in "The bloody sword of battle brings death in the domain of Blood and of Marakith". Then dawn comes, and every view is drawn anew | [Filling in templates](../../general/grammars.md) | Observed (that the sentences are templates is this page's reading) | [Super Chart Island, 2025](https://superchartisland.com/the-lords-of-midnight/) |
 
+The demo follows steps 1 to 5 of the table on a small map of its own, 20 by 20 squares. Stand on any square, turn, walk, and watch the land being put together from the farthest things to the nearest. How far one sees, and where things end up on the screen, are guesses there, because the sources don't tell:
+
+<div class="demo" data-demo="a-view-from-every-square" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: how a small map turns into thousands of landscapes, steps 1 to 8](../../demos/a-view-from-every-square.html#step=4&steps=1-8)
+
+</div>
+
 The drawing method came first, and the game was made around it. In September 1983 Singleton offered it to Terry Pratt of Beyond. The plan was to "first implement the technique and then, providing it worked, we'd go ahead with the full game" ([Maher, 2014](https://www.filfre.net/2014/01/mike-singleton-and-the-lords-of-midnight/)).
 
 The pictures and texts were also to make a story. A command of the game prints every screen. Beyond promised that a fantasy writer would turn the printed history of the first player to win into a novel. The first history came after two weeks, but no publisher was found ([Maher, 2014](https://www.filfre.net/2014/01/mike-singleton-and-the-lords-of-midnight/)).
