@@ -68,6 +68,14 @@ Thompson describes the creature's decisions as a [behaviour tree](../halo/README
 
 Its movement is put together during play as well. Nobody knows beforehand where it will go, so the program blends large numbers of animations into the movement that is needed ([Kleanthous, PlayStation Blog, 2014](https://blog.playstation.com/2014/10/07/alien-isolation-out-today-on-ps4-ps3/)). Late in the game there is more than one creature. By Hope's account that was "as easy as just placing another alien in the level", because each looks after itself ([Kelly, PC Gamer, 2021](https://www.pcgamer.com/the-making-of-horror-masterpiece-alien-isolation-it-was-a-giddy-exhausting-intense-time/)).
 
+How rough the hint should be, no source says. The demo lets you try, in a game of hide-and-seek. Grandpa knows where the child sits and only calls "somewhere over there", and Grandma has to find it with her own eyes and ears. A full thermometer calls her to the telephone, as the director sends the creature into the vents. The house, the rules and all counts are the demo's own.
+
+<div class="demo" data-demo="grandpa-knows-grandma-seeks" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: Grandpa knows, Grandma seeks, steps 1 to 10](../../demos/grandpa-knows-grandma-seeks.html#step=4&steps=1-10)
+
+</div>
+
 ### What the player hears
 
 | Step | What happens | Technique | Evidence | Source |

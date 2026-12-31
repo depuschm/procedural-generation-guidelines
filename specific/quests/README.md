@@ -109,6 +109,14 @@ The demo below paces a toy team in the manner of Left 4 Dead's Director: one int
 
 </div>
 
+With a single hunter in place of a horde, the estimate decides when it goes away and comes back, as in [Alien: Isolation](../../examples/alien-isolation/README.md). In the next demo Grandma seeks a hidden child, and a full thermometer calls her to the telephone. That halves the longest pressed stretch, from 3:30 to 1:45 minutes. If hints come only after two quiet minutes, the evenings go nearly as well without any telephone.
+
+<div class="demo" data-demo="grandpa-knows-grandma-seeks" data-step="6" data-steps="4-10" markdown>
+
+[Interactive demo: Grandpa knows, Grandma seeks, steps 4 to 10](../../demos/grandpa-knows-grandma-seeks.html#step=6&steps=4-10)
+
+</div>
+
 Façade's drama manager paces a plot instead. When a beat ends, it keeps the unused beats whose preconditions hold, then only those in the highest priority tier, scores each by how well its effect on tension fits the slope of a target arc, multiplies the score by the beat's weight and draws one at random. Its authors tracked the distance between the tension played and the arc, and read a growing distance or an empty set of candidates as a sign that beats were missing ([Mateas and Stern, GDC 2003](https://faculty.cc.gatech.edu/~isbell/classes/reading/papers/MateasSternGDC03.pdf), [Façade](../../examples/facade/README.md)). The demo below runs that loop on beats of its own, then a thousand plays, as [`QUEST-23`](#QUEST-23) suggests.
 
 <div class="demo" data-demo="tension-beats" data-step="8" data-steps="3-9" markdown>
