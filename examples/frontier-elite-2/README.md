@@ -84,6 +84,14 @@ It has an odd effect. "I, as a player, could explore a galaxy in a game that I h
 
 The graphics follow the same idea. They are drawn while one plays, and hardly any finished pictures are stored ([Edge, December 1993](https://archive.org/stream/Edge_Gaming/Edge%20Gaming%20Magazine%20003_djvu.txt)). This was unusual by then. Braben told Edge of pressure to put the game on more disks, because buyers might take a single one for a sign of a poor game. The answer: what is the use of megabytes of stored graphics "with only 30K allocated to the important bit" ([Edge, December 1993](https://archive.org/stream/Edge_Gaming/Edge%20Gaming%20Magazine%20003_djvu.txt))?
 
+In the demo a snail travels through a galaxy of the same size, with an invented map and invented names. A list of its stars, with one yes or no for each, fills the disk before a single dot of the map is done. Then the stars are worked out from their place instead, and all that has to be written down is the snail's flag. If one dot of the map gets a shade brighter, every star at that place is another one. The dice, the odds and the sizes are ours.
+
+<div class="demo" data-demo="a-galaxy-without-a-list" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: A galaxy without a list, steps 1 to 8](../../demos/a-galaxy-without-a-list.html#step=1&steps=1-8)
+
+</div>
+
 ### How is a star system made? Who says what
 
 The record book Guinness writes that the game made its systems by "aggregating the mass of material within an early solar system into planets and moons" ([Guinness World Records](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/)). That sounds like a simulation in which dust gathers into planets. But Guinness names no source for it, and no maker says it in the texts found for this page.

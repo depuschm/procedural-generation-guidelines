@@ -86,6 +86,14 @@ How much of a trace is it? In the first 64 rows, an example fires in 1 to 64 dif
 
 So a network that gets such a table has to find out by itself how many guns are at work, which rows belong to which of them, and that each gun adds the same angle every time. A language says all this for free. What the table gives in return is that every pattern has the same size, and that small steps in the numbers are small steps in the pattern. That is what a GAN needs.
 
+The demo writes such a table with a clockwork dandelion. Its rule, "10° farther each time", becomes 64 rows with 36 different directions. Then the rule or the finished table is changed by 5%. With the changed rule the seeds fly farther astray, and still they make a spiral. With the changed table they don't. The dandelion and the comparison are ours.
+
+<div class="demo" data-demo="a-spiral-written-as-a-table" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: A spiral written as a table, steps 1 to 7](../../demos/a-spiral-written-as-a-table.html#step=4&steps=1-7)
+
+</div>
+
 **Two places where the last sentence isn't true:**
 
 - **The circle is cut open.** 359 degrees and 1 degree are neighbours, but they stand at opposite ends of the scale. Where the cut lies between two examples, what stands halfway between them is wrong: the middle of 359 and 1 is 180. In 29 of the 34 examples the direction jumps by more than half a turn at least once from one row to the next (our own count, after [data_make.py](https://github.com/PneuC/Keiki/blob/9774c801e3d928d928cff40bbf197a8a421e939a/data_make.py)). Yi Zhou and colleagues show that networks learn turns badly in such a form, with up to 6 to 14 times the average error in one of their tests, which was about turns in space. For an angle in the plane, its sine and cosine together make a form without a cut ([Zhou et al., 2018](https://arxiv.org/abs/1812.07035)).

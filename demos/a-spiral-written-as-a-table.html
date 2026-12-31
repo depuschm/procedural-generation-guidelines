@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A spiral written as a table: what it knows, and what it forgets</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 480px; } .ckey .ctl output, .controls .ctl output { min-width: 3.2em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; } .ckey .ctl:has(input[type="range"]) .line { flex-wrap: nowrap; } .ckey input[type="range"] { min-height: 34px; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons. A tap goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 8px; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 5.8em; }
+  /* ---- This demo: no grips, and a legend with two columns ---- */
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .side p { max-width: 60ch; }
+  .embed.narrow .ccap { min-height: 5.8em; } .embed.narrow .ckey { min-height: 92px; }
+  .embed.narrow .xt { display: none; } .embed.narrow .tog .btn { min-width: 48px; }
+  /* ---- This demo: a sheet with 64 rows ---- */
+  .side pre { font-size: 11px; line-height: 1.4; }
+  .embed.narrow .ckey { min-height: 92px; }
+  .legend { grid-template-columns: minmax(0, 1fr); }
+  #hots button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px #1d5fa8; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A spiral written as a table: what it knows, and what it forgets</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>Keiki is a research project of 2021. Its networks were to learn from 34 examples how to make bullet patterns, the curtains of slow dots that a player slips through in some arcade games. For that, each pattern is written down as a table of 64 rows. What does such a table know about a spiral, and what does it forget? Here a clockwork dandelion puffs out its seeds, and nobody has to dodge. <a href="../examples/keiki/">Our page on Keiki</a> tells more about the project, and the guideline behind it is <a href="../general/machine-learning/#ML-39">ML-39</a>.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> the Keiki paper and code: one row per shot, what it holds, a wait of 0, 64 rows, 5% of noise in a program&#x27;s settings before it writes. <b>Our own:</b> the dandelion, its patterns, errors in the finished table, the guess, sizes, counts, and only five of the fifteen numbers.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="470" role="img" aria-label="A dandelion on a meadow, seen from above, that puffs out its seeds"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl"><span class="lx" id="pullName">Fan</span><span class="ls" id="pullShort">Fan</span><div class="line"><input type="range" id="pull" min="10" max="360" step="10" aria-label="The chosen number"><output id="pullOut"></output></div></div>
+    <div class="ctl"><span class="lx">Wait of the second row</span><span class="ls">Wait of row 2</span><div class="line"><input type="range" id="gap" min="0" max="20" step="1" aria-label="Wait of the second row, in tenths of a second"><output id="gapOut"></output></div></div>
+    <div class="ctl"><span class="lx">Rows written so far</span><span class="ls">Rows</span><div class="line"><input type="range" id="rows" min="1" max="64" step="1" aria-label="Rows written so far"><output id="rowsOut"></output></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="guess1" data-guess="1" type="button">A looks better</button><button class="btn" data-guess="2" type="button">B looks better</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="mode0" data-mode="0" type="button">The rule</button><button class="btn" data-mode="1" type="button">One row</button></div></div>
+    <div class="ctl"><span class="lx">Turn after each puff</span><span class="ls">Turn</span><div class="line"><input type="range" id="turn" min="10" max="30" step="1" aria-label="Turn after each puff"><output id="turnOut"></output></div></div>
+    <div class="ctl"><span class="lx" id="dirName">Direction of row 24</span><span class="ls" id="dirShort">Row 24</span><div class="line"><input type="range" id="dir" min="0" max="359" step="1" aria-label="Direction of the chosen row"><output id="dirOut"></output></div></div>
+    <div class="ctl"><span class="lx">Wait in every row</span><span class="ls">Waits</span><div class="line"><input type="range" id="waits" min="0" max="10" step="1" aria-label="Wait in every row, in hundredths of a second"><output id="waitsOut"></output></div></div>
+    <div class="ctl"><span class="lx">How far off?</span><span class="ls">Off by</span><div class="line"><input type="range" id="pct" min="1" max="20" step="1" aria-label="How far the numbers are off, in percent"><output id="pctOut"></output></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="again" type="button">Draw again</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="fly" type="button">Let it fly</button></div></div>
+    <label><span class="lx">Name of the meadow. It decides all errors</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the meadow, which decides all errors"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every number that the program uses)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the sources say.</strong> In the paper on Keiki, by Ziqi Wang, Jialin Liu and Georgios N. Yannakakis, a pattern is a program with settings. When it runs, each shot becomes one row, with the time since the row before, and a network sees 64 rows. Each time an example is used, its settings get noise of 5% (from a bell curve) before the table is written. In the code a row has 15 numbers, and a wait of 0 means “together with the row before”.</p>
+    <p><strong>What is ours.</strong> The dandelion, its patterns, all sizes and speeds, and every error in a finished table: the paper doesn’t compare the two ways, we do. In step 4 the rule gets a full 5%, up or down, and only the turn and the directions change. In step 7 the speed, the number of seeds and the wait change, too. We show 5 of the 15 numbers. Left out are the kind and colour of a bullet, its place, extra speed and braking, the radius, lines and their twist, and the aim at a player.</p>
+    <p><b>In more detail.</b> Changing training examples a little each time is called data augmentation. In step 4, 5% of the turn is only half a degree, but it adds up: the last puff is 31.5° astray. 5% of a direction can be 17°, and nothing adds up. What the eye follows is the step from one puff to the next. In A it’s the same everywhere, in B it isn’t. At 1% B would still look nearly right, although hardly a step is exact any more. And changing the rule needs a rule: if somebody has only finished tables, there is no setting to change. It may then help to write down the turn since the last shot, and not the direction.</p>
+    <p><strong>Why no network is shown.</strong> No trained network and none of its patterns has been published, the code has no licence, and the examples are mainly imitations of patterns from somebody else’s games. So this page shows how a pattern is written down, and can’t show what a network makes of it.</p>
+    <p><strong>The big bang of step 6.</strong> The paper’s figure shows how fast the patterns of each network fire. 64 rows without any wait, and three seconds for the last bullets to fly off, give 0.356 shots a frame, and more isn’t possible. One curve stays at about 0.35 for long stretches. That these patterns had lost their waits is our reading, not the authors’ words.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://arxiv.org/abs/2107.02991" target="_blank" rel="noopener">Wang et al., 2021</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-spiral-written-as-a-table.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The table, the 64 rows, the noise in the settings and the figure of step 6 are in Ziqi Wang, Jialin Liu and Georgios N. Yannakakis, <a href="https://arxiv.org/abs/2107.02991">Keiki: Towards Realistic Danmaku Generation via Sequential GANs</a>, 2021. What a row holds, and what a wait of 0 means, is in the project’s public code (<a href="https://github.com/PneuC/Keiki/blob/9774c801e3d928d928cff40bbf197a8a421e939a/logic/runtime/bullet_creation.py">bullet_creation.py</a>), as we read it. The wait and its likeness to a chord come from Olof Mogren, <a href="https://arxiv.org/abs/1611.09904">C-RNN-GAN</a>, 2016. No line of the code and no pattern of the project or of any game is used here, and the demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in Python, drew the same errors for 200 names and got the same directions, averages and counts.</p>
+    <p>
+      The name of the meadow and all choices are in the page’s address, so a copied link brings back the same picture. See also <a href="the-sprinkler-that-fools-three-meters.html">The sprinkler that fools three meters</a>, on measures that can’t see the order of such rows, and <a href="which-way-does-the-lamp-turn.html">Which way does the lamp turn next?</a>, on better ways to write a direction down.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), rad = d => d / 360 * TAU;
+// ---- Chance: every lot follows from a text, so the same address gives the same errors ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (...key) => hash(key.join("|")) / 4294967296;      // a number from 0 up to 1
+function bell(...key) {      // a number from a bell curve with the spread 1. Beyond 3 it's drawn again
+  for (let k = 0; ; k++) { const z = Math.sqrt(-2 * Math.log(1 - lot(...key, k, "a"))) * Math.cos(TAU * lot(...key, k, "b")); if (Math.abs(z) <= 3) return z; }
+}
+
+// ---------------------------------------------------------------------------
+// A row says what one puff is like: direction (degrees, clockwise from the top), speed (cm a second),
+// number of seeds, fan (degrees) and wait (seconds since the row before)
+// ---------------------------------------------------------------------------
+const ROWS = 64, HEAD = 22;      // HEAD: how far from the middle a seed starts, in cm
+const MACHINE = { turn: 10, speed: 30, seeds: 3, fan: 360, wait: 0.1 };
+const round360 = d => ((d % 360) + 360) % 360, isRing = row => row.fan > 340;
+const write = (m, n = ROWS) => range(n).map(i => ({ dir: round360(i * m.turn), speed: m.speed, seeds: Math.max(1, Math.round(m.seeds)), fan: m.fan, wait: i ? m.wait : 0 }));      // the machine runs, and each puff becomes a row
+function seedsOf(row) {      // the directions of the seeds of one puff: a ring starts at the direction, a fan has it in its middle
+  const n = row.seeds; if (n === 1) return [row.dir]; return range(n).map(i => (isRing(row) ? row.dir + 360 / n * i : row.dir - row.fan / 2 + row.fan / (n - 1) * i));
+}
+function timesOf(rows) { let t = 0; return rows.map(r => (t += r.wait)); }      // the waits, added up: when each puff goes off
+function astray(rows, right) { return rows.map((r, i) => round360(r.dir - right[i].dir + 180) - 180); }      // how far each direction is from the right one, from -180 to 180
+const averageOf = list => list.reduce((s, v) => s + Math.abs(v), 0) / list.length;
+const differentDirs = rows => new Set(rows.map(r => r.dir.toFixed(4))).size;
+const placesOf = rows => new Set(rows.flatMap(r => seedsOf(r).map(d => round360(Math.round(d * 1e4) / 1e4).toFixed(3)))).size;
+// ---- Errors ----
+const turnOff = seed => (lot(seed, "rule") < 0.5 ? 9.5 : 10.5);      // step 4, A: the rule is off by exactly 5%, up or down
+const spoilDirs = (rows, seed) => rows.map((r, i) => ({ ...r, dir: round360(r.dir * (1 + 0.05 * bell(seed, "row", i))) }));      // step 4, B: each direction is off by about 5%
+const otherMachine = (seed, n, k, pct) => { const m = { ...MACHINE }; for (const key of ["turn", "speed", "seeds", "wait"]) m[key] *= 1 + pct / 100 * bell(seed, "rule", n, k, key); return m; };      // step 7, above
+const spoilRows = (rows, seed, n, k, pct) => rows.map((r, i) => { const off = key => 1 + pct / 100 * bell(seed, "table", n, k, i, key); return { ...r, dir: round360(r.dir * off("dir")), speed: r.speed * off("speed"), seeds: Math.max(1, Math.round(r.seeds * off("seeds"))), wait: r.wait * off("wait") }; });      // step 7, below
+
+// ---------------------------------------------------------------------------
+// Drawing: colours and small tools
+// ---------------------------------------------------------------------------
+const PALETTES = {
+  light: { bg: "#f7f5ee", panel: "#fffdf7", ink: "#25282e", muted: "#5a5f69", line: "#d5d1c4", faint: "#ece9dd", accent: "#1d5fa8", soft: "#dbe8f7", bad: "#b3261e", grass: "#6b9a59", grassA: "#74a361", grassB: "#62904f", blade: "#4f7a40", leaf: "#3f6b35", seed: "#fffef8", core: "#5d4325", guide: "#2c5126", gold: "#ffd84d", wood: "#d9b27c", woodInk: "#3b2a17" },
+  dark: { bg: "#191b21", panel: "#23262e", ink: "#e9e9ea", muted: "#b0b5bf", line: "#424753", faint: "#2d313a", accent: "#7fb2f2", soft: "#26374d", bad: "#f0705f", grass: "#2f4a31", grassA: "#345236", grassB: "#2a432c", blade: "#446845", leaf: "#1f3722", seed: "#f3f0e4", core: "#b89a6c", guide: "#8fb98a", gold: "#ffd84d", wood: "#8a6b45", woodInk: "#fff4e0" },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', DARK = "#2b2622";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, hits = [], labels = null;      // shape: the layout in use, hits: what can be tapped, labels: for the check that no two texts overlap
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "", max = 0 } = {}) {      // one line of text, y is its middle
+  setFont(ctx, size, bold); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); setFont(ctx, size, bold); w = ctx.measureText(text).width; }
+  ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function oval(ctx, x, y, a, b, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function poly(ctx, p, fill, stroke, w = 1) { trace(ctx, p, true); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); } }
+function line(ctx, p, c, w = 1) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt"; }
+const at = (cx, cy, r, d) => [cx + Math.sin(rad(d)) * r, cy - Math.cos(rad(d)) * r];      // d degrees clockwise from the top
+
+// ---------------------------------------------------------------------------
+// The meadow, seen from above
+// ---------------------------------------------------------------------------
+function flower(ctx, x, y, r, kind) { const [petal, heart, n] = [["#e88fb0", "#fff0a8", 5], ["#7f9be6", "#fff0a8", 5], ["#e0705a", "#ffe0a0", 8], ["#b58be0", "#fff0a8", 6]][kind]; for (let i = 0; i < n; i++) { const [a, b] = at(x, y, r * 0.62, i / n * 360); disc(ctx, a, b, r * (n > 6 ? 0.36 : 0.46), petal); } disc(ctx, x, y, r * 0.34, heart); }
+function snail(ctx, x, y, r, d) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rad(d)); ctx.lineCap = "round"; ctx.strokeStyle = "#c9a97c"; ctx.lineWidth = r * 0.62; ctx.beginPath(); ctx.moveTo(0, r * 1.35); ctx.quadraticCurveTo(r * 0.15, 0, 0, -r * 1.25); ctx.stroke(); for (const s of [-1, 1]) { line(ctx, [[s * r * 0.14, -r * 1.4], [s * r * 0.42, -r * 1.95]], "#c9a97c", r * 0.15); disc(ctx, s * r * 0.42, -r * 1.95, r * 0.12, DARK); }
+  disc(ctx, 0, 0, r * 0.86, "#b5643c", DARK, 1); ctx.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 2.3, q = r * 0.74 * (1 - i / 66); const X = Math.sin(a) * q, Y = -Math.cos(a) * q; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); } ctx.strokeStyle = "#f3d9b0"; ctx.lineWidth = r * 0.13; ctx.stroke(); ctx.restore(); ctx.lineCap = "butt";
+}
+function ladybird(ctx, x, y, r, d) { ctx.save(); ctx.translate(x, y); ctx.rotate(rad(d)); disc(ctx, 0, -r * 0.8, r * 0.5, DARK); disc(ctx, 0, 0, r, "#cf3a2a", DARK, 0.8); line(ctx, [[0, -r], [0, r]], DARK, r * 0.14); for (const [a, b] of [[-0.5, -0.3], [0.5, -0.3], [-0.45, 0.4], [0.45, 0.4]]) disc(ctx, a * r, b * r, r * 0.19, DARK); ctx.restore(); }
+function meadow(ctx, x, y, w, h, o) {      // o: cx, cy: the dandelion; keep: no flowers nearer than this; name; plain: a small one. Cuts to its frame, the caller restores
+  const p = palette(), { cx, cy, keep, name } = o; ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, o.r || 8); ctx.clip(); box(ctx, x, y, w, h, p.grass);
+  const n = Math.round(w * h / (o.plain ? 2600 : 5200)); for (let i = 0; i < n; i++) { const a = lot(name, "m", i, "x"), b = lot(name, "m", i, "y"); oval(ctx, x + a * w, y + b * h, 16 + 26 * lot(name, "m", i, "a"), 9 + 12 * lot(name, "m", i, "b"), i % 2 ? p.grassA : p.grassB, null, 1, TAU * lot(name, "m", i, "t")); }
+  const g = Math.round(w * h / (o.plain ? 900 : 1500)); ctx.strokeStyle = p.blade; ctx.lineWidth = o.plain ? 0.8 : 1.1; ctx.lineCap = "round"; ctx.beginPath(); for (let i = 0; i < g; i++) { const X = x + lot(name, "g", i, "x") * w, Y = y + lot(name, "g", i, "y") * h, s = (o.plain ? 2.4 : 3.6) * (0.8 + 0.5 * lot(name, "g", i, "s")); ctx.moveTo(X - s, Y - s); ctx.lineTo(X, Y); ctx.lineTo(X + s * 0.2, Y - s * 1.4); ctx.moveTo(X, Y); ctx.lineTo(X + s, Y - s * 0.8); } ctx.stroke(); ctx.lineCap = "butt";
+  if (o.plain) return; const free = (X, Y, q) => Math.hypot(X - cx, Y - cy) > keep + q && X > x + q && X < x + w - q && Y > y + q && Y < y + h - q && !(o.off || []).some(([a, b, c, d]) => X > a - q && X < a + c + q && Y > b - q && Y < b + d + q);
+  const taken = [], put = (X, Y, q) => { if (!free(X, Y, q) || taken.some(([a, b, c]) => Math.hypot(a - X, b - Y) < c + q + 3)) return false; taken.push([X, Y, q]); return true; };
+  for (let i = 0, k = 0; i < 80 && k < 1; i++) { const X = x + lot(name, "s", i, "x") * w, Y = y + lot(name, "s", i, "y") * h; if (put(X, Y, 21)) { snail(ctx, X, Y, 10.5, 360 * lot(name, "s", i, "d")); k++; } }
+  for (let i = 0, k = 0; i < 60 && k < 2; i++) { const X = x + lot(name, "l", i, "x") * w, Y = y + lot(name, "l", i, "y") * h; if (put(X, Y, 7)) { ladybird(ctx, X, Y, 5, 360 * lot(name, "l", i, "d")); k++; } }
+  for (let i = 0, k = 0; i < 160 && k < (o.flowers || 9); i++) { const X = x + lot(name, "f", i, "x") * w, Y = y + lot(name, "f", i, "y") * h; if (put(X, Y, 10)) { flower(ctx, X, Y, 7 + 2.5 * lot(name, "f", i, "r"), Math.floor(4 * lot(name, "f", i, "k"))); k++; } }
+}
+function dandelion(ctx, x, y, r, { points = [0], left = 1, closed = false } = {}) {      // points: where the spouts point, left: how much of the head is still there
+  const p = palette(); for (let i = 0; i < 9; i++) { ctx.save(); ctx.translate(x, y); ctx.rotate(rad(i * 40 + 17)); const L = r * (2.05 + 0.3 * (i % 3)), q = r * 0.34; poly(ctx, [[-q * 0.3, 0], [-q, -L * 0.34], [-q * 0.4, -L * 0.4], [-q * 1.15, -L * 0.62], [-q * 0.42, -L * 0.68], [-q * 0.8, -L * 0.84], [0, -L], [q * 0.8, -L * 0.84], [q * 0.42, -L * 0.68], [q * 1.15, -L * 0.62], [q * 0.4, -L * 0.4], [q, -L * 0.34], [q * 0.3, 0]], p.leaf); line(ctx, [[0, -r * 0.5], [0, -L * 0.92]], p.blade, Math.max(0.6, r * 0.05)); ctx.restore(); }
+  const teeth = []; for (let i = 0; i < 36; i++) { teeth.push(at(x, y, r * 1.02, i * 10 - 3), at(x, y, r * 1.14, i * 10 - 2), at(x, y, r * 1.14, i * 10 + 2), at(x, y, r * 1.02, i * 10 + 3)); }
+  for (const d of points) poly(ctx, [at(x, y, r * 0.9, d - 17), at(x, y, r * 1.42, d - 6), at(x, y, r * 1.42, d + 6), at(x, y, r * 0.9, d + 17)], "#c9803a", DARK, Math.max(0.5, r * 0.045)); poly(ctx, teeth, "#d8aa48", DARK, Math.max(0.5, r * 0.045)); disc(ctx, x, y, r * 0.9, closed ? "#4e7d3d" : "#86a86b", DARK, Math.max(0.5, r * 0.04));
+  if (closed) { for (const [n, q, c] of [[18, 0.8, "#f2b91f"], [14, 0.58, "#f8cc3c"], [9, 0.34, "#fbdc67"]]) for (let i = 0; i < n; i++) { ctx.save(); ctx.translate(x, y); ctx.rotate(TAU * i / n + q); box(ctx, -r * 0.09, -r * q, r * 0.18, r * q, c, "#c98f14", 0.6, r * 0.08); ctx.restore(); } return; }
+  const n = Math.round(56 * left); if (left > 0) disc(ctx, x, y, r * 0.84, "rgba(255,254,246," + (0.2 + 0.62 * left).toFixed(3) + ")"); for (let i = 0; i < n; i++) { const d = i * 137.508, q = r * 0.84 * Math.sqrt((i + 0.5) / 56); const [a, b] = at(x, y, q, d); line(ctx, [[x, y], [a, b]], "rgba(120,110,90,0.35)", 0.7); disc(ctx, a, b, Math.max(0.6, r * 0.06), "#fffefa", "rgba(120,110,90,0.55)", 0.5); }
+  disc(ctx, x, y, r * 0.24, "#9a7a4a", DARK, Math.max(0.5, r * 0.03));
+}
+function star(ctx, x, y, s, d, color) {      // one seed: a tuft with the grain at its heart
+  const p = palette(); if (s > 4.6) {
+    const n = s > 8 ? 14 : 10; disc(ctx, x, y, s * 0.9, color === p.seed ? "rgba(255,255,250,0.42)" : "rgba(255,216,77,0.55)"); ctx.beginPath(); for (let i = 0; i < n; i++) { const [a, b] = at(x, y, s, d + i * 360 / n); ctx.moveTo(x, y); ctx.lineTo(a, b); } ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, s * 0.13); ctx.stroke(); if (s > 8) for (let i = 0; i < n; i++) disc(ctx, ...at(x, y, s, d + i * 360 / n), 1.1, color); disc(ctx, x, y, Math.max(1.1, s * 0.17), p.core); return;
+  } disc(ctx, x, y, s, color); disc(ctx, x, y, s * 0.36, p.core);
+}
+function sow(ctx, rows, o) {      // all seeds that are in the air at the time T. o: cx, cy, k (pixels for a cm), T, s (size), gold: rows in gold, tint: colours by row, paths: a thin line behind each seed
+  const p = palette(), when = timesOf(rows); let gone = 0; const late = []; if (o.paths) rows.forEach((row, i) => { const t = o.T - when[i]; if (t > 0) for (const d of seedsOf(row)) line(ctx, [at(o.cx, o.cy, HEAD * 1.15 * o.k, d), at(o.cx, o.cy, (HEAD + row.speed * t) * o.k, d)], "rgba(255,255,255,0.3)", 1.4); });
+  rows.forEach((row, i) => { const t = o.T - when[i]; if (t < -1e-9) return; gone++; const r = (HEAD + row.speed * t) * o.k, list = seedsOf(row).map(d => [...at(o.cx, o.cy, r, d), d]); if (o.gold && o.gold.includes(i)) { late.push(list); return; } for (const [x, y, d] of list) star(ctx, x, y, o.s, d, o.tint ? o.tint[i] : p.seed); });
+  for (const list of late) for (const [x, y, d] of list) { disc(ctx, x, y, o.s * 1.3, "rgba(43,38,34,0.55)"); star(ctx, x, y, o.s * 1.15, d, p.gold); } return gone;
+}
+function sign(ctx, x, y, w, h, lines_, on) {      // the wooden sign of the machine, with its rule
+  const p = palette(); box(ctx, x + w / 2 - 3, y + h - 3, 6, 12, p.wood, DARK, 1); box(ctx, x, y, w, h, p.wood, on ? "#ffffff" : DARK, on ? 2.4 : 1.2, 5); const g = (h - 8) / lines_.length; lines_.forEach(([t, size, bold], i) => say(ctx, t, x + w / 2, y + 4 + g * (i + 0.5), { size, bold, align: "center", color: p.woodInk, max: w - 8 }));
+}
+function moment(ctx, x, y, T, size) { const t = "after " + T.toFixed(1) + " s"; setFont(ctx, size, true); const w = ctx.measureText("after 0.0 s").width + 16; box(ctx, x, y - size - 10, w, size + 10, "rgba(43,38,34,0.72)", null, 0, 7); say(ctx, t, x + w / 2, y - size / 2 - 5, { size, bold: true, align: "center", color: "#ffffff" }); }
+
+// ---------------------------------------------------------------------------
+// State and address
+// ---------------------------------------------------------------------------
+const N_STEPS = 7, HOME = "Thistle Meadow";
+const DEFAULTS = { seed: HOME, num: 3, dir1: 40, speed1: 40, seeds1: 7, fan1: 90, gap: 15, rows: 64, tap: 0, guess: 0, mode: 0, turn: 20, row: 24, dir: -1, waits: 10, pct: 5, n: 1, inside: false };
+// Step 1: num, the number of the row that is being pulled, and the four numbers. gap: the wait of step 2, in tenths of a second. rows, tap: how many rows are written in step 3, and the row that was tapped. guess: 1 is A, 2 is B.
+// Step 5: mode 0 pulls the rule (turn, in half degrees), mode 1 one row (row, dir; -1: as it was). waits: step 6, in hundredths of a second. pct, n: step 7, how far off, and which draw
+const NUMBERS = { num: [0, 3], dir1: [0, 350], speed1: [10, 60], seeds1: [1, 24], fan1: [10, 360], gap: [0, 20], rows: [1, 64], tap: [0, 64], guess: [0, 2], mode: [0, 1], turn: [10, 30], row: [1, 64], dir: [-1, 359], waits: [0, 10], pct: [1, 20], n: [1, 999] }, TICKBOX = ["inside"];
+const SHOWN = { pull: [0], gap: [1], rows: [2], guess1: [3], mode0: [4], turn: [4], dir: [4], waits: [5], pct: [6], again: [6], fly: [0, 1, 2, 3, 5], seed: range(N_STEPS), inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["pull", "fly"], ["gap", "fly"], ["rows", "fly"], ["guess1", "fly"], ["mode0", "turn", "dir"], ["waits", "fly"], ["pct", "again"]];      // those that stay in sight in the compact layout
+const hiddenNow = k => (k === "fly" && state.step === 3 && !state.guess) || (k === "turn" && state.mode === 1) || (k === "dir" && state.mode === 0);
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+
+// ---------------------------------------------------------------------------
+// What the program works out for the present state
+// ---------------------------------------------------------------------------
+const RIGHT = write(MACHINE), LAST_PUFF = timesOf(RIGHT)[ROWS - 1], END = [3, 4, 6.4, 6.4, 6.4, 6.4, 6.4];      // END: how long after the first puff the picture is taken, in seconds
+function measure(P) {
+  const s = P.step, D = { P, s, T: END[s] };
+  if (s === 0) D.rows = [{ dir: P.dir1, speed: P.speed1, seeds: P.seeds1, fan: P.fan1, wait: 0 }];
+  if (s === 1) D.rows = [{ dir: 0, speed: 40, seeds: 12, fan: 360, wait: 0 }, { dir: 15, speed: 40, seeds: 12, fan: 360, wait: P.gap / 10 }];
+  if (s === 2) { D.rows = RIGHT.slice(0, P.rows); D.T = timesOf(D.rows)[P.rows - 1] + 0.1; D.dirs = differentDirs(D.rows); D.tap = P.tap <= P.rows ? P.tap : 0; }
+  if (s === 3) { D.turn = turnOff(P.seed); D.a = write({ ...MACHINE, turn: D.turn }); D.b = spoilDirs(RIGHT, P.seed); D.offA = astray(D.a, RIGHT); D.offB = astray(D.b, RIGHT); D.meanA = averageOf(D.offA); D.meanB = averageOf(D.offB); }
+  if (s === 4) { D.turn = P.turn / 2; D.dir = P.dir < 0 ? RIGHT[P.row - 1].dir : P.dir; D.rows = P.mode ? RIGHT.map((r, i) => (i === P.row - 1 ? { ...r, dir: D.dir } : r)) : write({ ...MACHINE, turn: D.turn }); D.moved = astray(D.rows, RIGHT).map((v, i) => (Math.abs(v) > 1e-9 ? i : -1)).filter(i => i >= 0); }
+  if (s === 5) { D.wait = P.waits / 100; D.rows = write({ ...MACHINE, wait: D.wait }); D.places = placesOf(D.rows); }
+  if (s === 6) { D.up = range(3).map(k => otherMachine(P.seed, P.n, k, P.pct)); D.down = range(3).map(k => spoilRows(RIGHT, P.seed, P.n, k, P.pct)); }
+  return D;
+}
+const deg = v => (Math.round(v * 10) / 10).toString() + "°", secs = v => (Math.round(v * 100) / 100).toString() + " s", shapeOf = r => (r.seeds === 1 ? "one seed" : r.seeds + " seeds in " + (isRing(r) ? "a ring" : "a fan of " + deg(r.fan)));
+
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const SIZE = { big: [700, 470], emb: [700, 440], phone: [360, 500] }, FAR = 222;      // FAR: the farthest seed of the right spiral, in cm, with a little room
+const hit = (id, x, y, w, h, label, go, o = {}) => hits.push({ id, x, y, w, h, label, go, ...o });
+const leftOf = (rows, T) => { const when = timesOf(rows), n = when.filter(t => t <= T + 1e-9).length; return { n, last: rows[Math.max(0, n - 1)] }; };
+const spouts = row => (row.seeds <= 4 ? seedsOf(row) : [row.dir]);
+
+// ---- Steps 1 and 2: one row, or two, above the meadow ----
+const COLUMNS = [["Direction", r => deg(r.dir)], ["Speed", r => r.speed + " cm/s"], ["Seeds", r => String(r.seeds)], ["Fan", r => deg(r.fan)], ["Wait", r => secs(r.wait)]], FIELD = ["dir1", "speed1", "seeds1", "fan1"];
+function sceneRow(D, F, ctx, T) {
+  const { P, s, rows } = D, { W, h } = F, phone = F.form === "phone", p = palette(), cols = s ? 5 : 4, mark = s ? (phone ? 26 : 74) : (phone ? 0 : 64), m = phone ? 6 : 8, rh = s ? 31 : 38, top = 24 + rows.length * (rh + 4) + 4, cw = (W - 2 * m - mark) / cols, tints = [p.seed, p.gold];
+  COLUMNS.slice(0, cols).forEach(([t], c) => say(ctx, t, m + mark + cw * (c + 0.5), 13, { size: phone ? 12.5 : 14, align: "center", color: p.muted }));
+  rows.forEach((row, i) => {
+    const y = 24 + i * (rh + 4); if (s) { disc(ctx, m + (phone ? 11 : 58), y + rh / 2, 10, p.grass); star(ctx, m + (phone ? 11 : 58), y + rh / 2, 7, 0, tints[i]); if (!phone) say(ctx, "Row " + (i + 1), m + 2, y + rh / 2, { size: 14, bold: true }); } else if (!phone) say(ctx, "Row 1", m + 4, y + rh / 2, { size: 15, bold: true });
+    COLUMNS.slice(0, cols).forEach(([name, text], c) => { const x = m + mark + c * cw + 2, on = s ? i === 1 && c === 4 : P.num === c; box(ctx, x, y, cw - 4, rh, on ? p.soft : p.panel, on ? p.accent : p.line, on ? 2.4 : 1, 7); say(ctx, text(row), x + cw / 2 - 2, y + rh / 2, { size: phone ? 15 : 18, bold: true, align: "center", color: on ? p.accent : p.ink, max: cw - 10 }); if (!s) hit("cell " + c, x, y, cw - 4, rh, name + ", " + text(row) + ". Choose, to pull it with the slider", () => set("num", c), { on }); });
+  });
+  const x = m, y = top, w = W - 2 * m, mh = h - top - m, cx = W / 2, cy = y + mh / 2, k = Math.min(w, mh) / 2 / (s ? 200 : 210); meadow(ctx, x, y, w, mh, { cx, cy, keep: 205 * k, name: P.seed, off: [[x, y + mh - 34, 106, 34]], flowers: phone ? 5 : 16 }); const { last } = leftOf(rows, T); dandelion(ctx, cx, cy, HEAD * k, { points: spouts(last), left: 0.92 }); sow(ctx, rows, { cx, cy, k, T, s: phone ? 8.5 : 11, tint: tints, paths: true }); moment(ctx, x + 8, y + mh - 8, T, phone ? 13 : 14); ctx.restore();
+}
+
+// ---- Steps 3, 5 and 6: the machine on its meadow, and beside it the sheet with the 64 rows ----
+function sheet(ctx, F, o) {      // o: rows, all 64; n: how many are written; blue: changed rows; gold: the chosen one; now: the row that is being written; wait: shown as the subject; go: what a tap on a row does
+  const { W, h } = F, phone = F.form === "phone", p = palette(), x = phone ? 6 : 452, y = phone ? 262 : 8, w = phone ? 348 : 240, H = h - y - (phone ? 6 : 8), cols = phone ? 8 : 4, each = ROWS / cols, row = o.rows[1] || o.rows[0];
+  box(ctx, x, y, w, H, p.panel, p.line, 1, 8); say(ctx, "The table: " + ROWS + " rows", x + 12, y + (phone ? 13 : 18), { size: phone ? 14 : 16, bold: true }); const pills = [row.speed + " cm/s", row.seeds + " seeds", "a ring", "wait " + secs(row.wait)];
+  if (phone) say(ctx, "the same in every row:", x + w - 10, y + 13, { size: 12.5, color: p.muted, align: "right" }); else say(ctx, "The same in every row:", x + 12, y + 40, { size: 13, color: p.muted });
+  pills.forEach((t, i) => { const c = phone ? i : i % 2, r = phone ? 0 : i >> 1, pw = phone ? (w - 20 - 12) / 4 : (w - 24 - 6) / 2, ph = phone ? 21 : 23, X = x + (phone ? 10 : 12) + c * (pw + (phone ? 4 : 6)), Y = y + (phone ? 24 : 51) + r * (ph + 4), on = o.wait && i === 3; box(ctx, X, Y, pw, ph, on ? p.soft : p.faint, on ? p.accent : null, 2, 6); say(ctx, t, X + pw / 2, Y + ph / 2, { size: phone ? 12.5 : 14, bold: on, align: "center", color: on ? p.accent : p.ink, max: pw - 4 }); });
+  const hy = y + (phone ? 55 : 133), y0 = hy + (phone ? 9 : 11), cw = (w - (phone ? 8 : 16)) / cols, ch = (y + H - (phone ? 4 : 6) - y0) / each, x0 = x + (phone ? 4 : 8); if (!phone) say(ctx, "The direction in each row:", x + 12, y + 115, { size: 13, color: p.muted }); range(cols).forEach(c => say(ctx, c * each + 1 + "–" + (c + 1) * each, x0 + cw * (c + 0.5), hy, { size: 12, align: "center", color: p.muted }));
+  range(ROWS).forEach(i => {
+    const X = x0 + Math.floor(i / each) * cw, Y = y0 + (i % each) * ch, there = i < o.n, blue = o.blue && o.blue.includes(i), gold = o.gold === i, now = o.now === i; if (gold) box(ctx, X + 2, Y + 0.5, cw - 4, ch - 1, p.gold, DARK, 1.4, 5); else if (blue) box(ctx, X + 2, Y + 0.5, cw - 4, ch - 1, p.soft, null, 1, 5); else if (now) box(ctx, X + 2, Y + 0.5, cw - 4, ch - 1, null, p.accent, 1.6, 5);
+    say(ctx, there ? deg(o.rows[i].dir) : "·", X + cw / 2, Y + ch / 2, { size: phone ? 12.5 : 14, bold: blue || gold, align: "center", color: gold ? DARK : blue ? p.accent : there ? p.ink : p.muted, max: cw - 3 }); if (there && o.go) hit("row " + (i + 1), X, Y, cw, ch, "Row " + (i + 1) + ", direction " + deg(o.rows[i].dir), () => o.go(i + 1), { on: gold, cell: i + 1, rest: gold ? 0 : o.gold >= 0 ? -1 : i ? -1 : 0 });
+  });
+}
+function machine(D, F, ctx, T, o) {      // the meadow with the sign. o: gold, ghost: a row whose right place is shown, on: the sign is the subject, turn, go: a tap on a seed
+  const { P, rows } = D, { h } = F, phone = F.form === "phone", p = palette(), x = phone ? 6 : 8, y = phone ? 6 : 8, w = phone ? 348 : 436, H = phone ? 250 : h - 16, cx = phone ? 228 : x + w / 2, cy = y + H / 2, k = (phone ? 122 : Math.min(w, H) / 2 * 0.94) / FAR, S = phone ? [11, 11, 86, 54] : [14, 14, 104, 58];
+  meadow(ctx, x, y, w, H, { cx, cy, keep: FAR * k, name: P.seed, off: [[S[0], S[1], S[2], S[3] + 12], [x, y + H - 34, 106, 34]], flowers: phone ? 4 : 7 }); const { n, last } = leftOf(rows, T); dandelion(ctx, cx, cy, HEAD * k, { points: spouts(last), left: 1 - n / ROWS }); if (o.ghost >= 0) { const r = RIGHT[o.ghost], t = T - timesOf(RIGHT)[o.ghost]; for (const d of seedsOf(r)) { const [a, b] = at(cx, cy, (HEAD + r.speed * t) * k, d); ctx.setLineDash([3, 3]); disc(ctx, a, b, phone ? 6 : 9, null, p.guide, 1.8); ctx.setLineDash([]); } }
+  sow(ctx, rows, { cx, cy, k, T, s: phone ? 4.9 : 7.2, gold: o.gold >= 0 ? [o.gold] : null }); sign(ctx, ...S, [["The rule:", phone ? 12 : 13], [deg(o.turn) + " farther", phone ? 14 : 16, true], ["each time", phone ? 12 : 13]], o.on); moment(ctx, x + 8, y + H - 8, T, phone ? 13 : 14); ctx.restore();
+  if (o.go) hits.push({ id: "meadow", x, y, w, h: H, quiet: true, go: (X, Y) => { let best = 24, row = 0; const when = timesOf(rows); rows.forEach((r, i) => { if (when[i] <= T + 1e-9) for (const d of seedsOf(r)) { const [a, b] = at(cx, cy, (HEAD + r.speed * (T - when[i])) * k, d), q = Math.hypot(a - X, b - Y); if (q < best) { best = q; row = i + 1; } } }); if (row) o.go(row); } }); return n;
+}
+function sceneWrite(D, F, ctx, T, live) { const go = i => set("tap", state.tap === i ? 0 : i), n = machine(D, F, ctx, T, { turn: 10, gold: live ? -1 : D.tap - 1, go }); sheet(ctx, F, { rows: D.rows, n: live ? n : D.rows.length, now: live ? n - 1 : -1, gold: live ? -1 : D.tap - 1, go }); }
+function scenePull(D, F, ctx, T) {
+  const { P } = D, go = i => { halt(); state.row = i; state.dir = -1; update(); }, sel = P.mode ? P.row - 1 : -1; machine(D, F, ctx, T, { turn: P.mode ? 10 : D.turn, on: !P.mode, gold: sel, ghost: P.mode && D.moved.length ? sel : -1, go: P.mode ? go : null }); sheet(ctx, F, { rows: D.rows, n: ROWS, blue: D.moved, gold: sel, go: P.mode ? go : null });
+}
+function sceneWaits(D, F, ctx, T) { machine(D, F, ctx, T, { turn: 10 }); sheet(ctx, F, { rows: D.rows, n: ROWS, wait: true }); }
+
+// ---- Step 4: which of the two still looks good? ----
+function bars(ctx, x, y, w, h, off) { const p = palette(), m = Math.max(...off.map(Math.abs), 32), b = w / off.length; line(ctx, [[x, y + h / 2], [x + w, y + h / 2]], p.muted, 1); off.forEach((v, i) => { ctx.fillStyle = p.accent; ctx.fillRect(x + i * b, y + h / 2 - Math.max(0, v) / m * h / 2, Math.max(1, b - 0.6), Math.abs(v) / m * h / 2); }); }
+function sceneGuess(D, F, ctx, T) {
+  const { P } = D, { W, h } = F, phone = F.form === "phone", p = palette();
+  [["A", D.a, "The rule is 5% off", deg(D.turn) + " farther, not 10°", D.meanA, D.offA, ["The rule", "is 5% off:", deg(D.turn) + ",", "not 10°"]], ["B", D.b, "The table is 5% off", "each direction by itself", D.meanB, D.offB, ["The table", "is 5% off:", "each row", "by itself"]]].forEach(([name, rows, head, sub, mean, off, lines_], i) => {
+    const X = phone ? 0 : 8 + i * 346, Y = phone ? i * 250 : 0, mx = phone ? 6 : X, my = phone ? Y + 6 : 54, mw = phone ? 238 : 338, mh = phone ? 238 : h - 54 - 54, cx = mx + mw / 2, cy = my + mh / 2, k = Math.min(mw, mh) / 2 / (FAR * 1.03), chosen = P.guess === i + 1, bx = phone ? 266 : X + 20, by = phone ? Y + 24 : 27;
+    meadow(ctx, mx, my, mw, mh, { cx, cy, keep: FAR * k, name: P.seed + name, flowers: phone ? 2 : 5 }); if (P.guess) { const { n, last } = leftOf(rows, T); dandelion(ctx, cx, cy, HEAD * k, { points: spouts(last), left: 1 - n / ROWS }); sow(ctx, rows, { cx, cy, k, T, s: phone ? 4.7 : 5.8 }); } else dandelion(ctx, cx, cy, HEAD * k * 1.9, { closed: true }); ctx.restore(); box(ctx, mx, my, mw, mh, null, chosen ? p.accent : p.line, chosen ? 4 : 1, 8);
+    disc(ctx, bx, by, 15, chosen ? p.accent : p.panel, chosen ? p.accent : p.ink, 1.6); say(ctx, name, bx, by, { size: 18, bold: true, align: "center", color: chosen ? (themeName() === "dark" ? "#0d1117" : "#ffffff") : p.ink });
+    if (phone) { lines_.forEach((t, j) => say(ctx, t, 252, Y + 56 + j * 18, { size: 14, bold: j < 2, color: j < 2 ? p.ink : p.muted, max: 104 })); say(ctx, deg(Math.round(mean)), 252, Y + 150, { size: 26, bold: true }); say(ctx, "astray on", 252, Y + 173, { size: 14 }); say(ctx, "average", 252, Y + 191, { size: 14 }); if (P.inside) bars(ctx, 252, Y + 204, 100, 38, off); }
+    else { say(ctx, head, X + 44, 18, { size: 17, bold: true }); say(ctx, sub, X + 44, 39, { size: 14.5, color: p.muted }); const a = P.inside ? 4 : (mw - 176) / 2, y = h - 27, w1 = say(ctx, deg(Math.round(mean)), X + a, y, { size: 27, bold: true }); say(ctx, P.inside ? "on average" : "astray on average", X + a + w1 + 7, y + 3, { size: 15 }); if (P.inside) bars(ctx, X + 136, y - 22, 200, 46, off); }
+    hit("card " + name, X, Y, phone ? W : 338, phone ? 248 : h, name + ": " + head + ", " + sub + ". " + deg(Math.round(mean)) + " astray on average. Choose this one", () => set("guess", i + 1), { on: chosen });
+  });
+}
+// ---- Step 7: many tables from one machine ----
+function sceneMany(D, F, ctx) {
+  const { P } = D, { W, h } = F, phone = F.form === "phone", p = palette(), m = 8, cols = phone ? 2 : 3, g = 8, w = (W - 2 * m - (cols - 1) * g) / cols, head = phone ? 25 : 29, mh = h / 2 - head - 5;
+  [["First the rule is changed, then the table is written", "Rule changed, then written", D.up.map(q => write(q))], ["First the table is written, then its numbers are changed", "Written, then table changed", D.down]].forEach(([long, short_, list], r) => {
+    const y = r * (h / 2); say(ctx, phone ? short_ : long, m + 1, y + head / 2 + 2, { size: phone ? 15 : 17, bold: true });
+    list.slice(0, cols).forEach((rows, k) => { const x = m + k * (w + g), Y = y + head, cx = x + w / 2, cy = Y + mh / 2, z = Math.min(w, mh) / 2 / (FAR * 1.13), T = timesOf(rows)[ROWS - 1] + 0.1; meadow(ctx, x, Y, w, mh, { cx, cy, name: P.seed + r + k, plain: true }); dandelion(ctx, cx, cy, HEAD * z, { points: spouts(rows[ROWS - 1]), left: 0 }); sow(ctx, rows, { cx, cy, k: z, T, s: phone ? 3.2 : 3.7 }); ctx.restore(); });
+  });
+}
+const SCENES = [sceneRow, sceneRow, sceneWrite, sceneGuess, scenePull, sceneWaits, sceneMany];
+function draw(canvas, P, o = {}) {      // o.T: a moment of the flight, while it flies
+  const t0 = performance.now(), D = measure(P), [W, h] = SIZE[P.form], F = { form: P.form, W, h }; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(W * sharp) || canvas.height !== Math.round(h * sharp)) { canvas.width = Math.round(W * sharp); canvas.height = Math.round(h * sharp); }
+  const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, h, palette().bg); hits = []; shape = F; ctx.save(); SCENES[D.s](D, F, ctx, o.T ?? D.T, o.T !== undefined); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four or five short sentences), caption
+// ---------------------------------------------------------------------------
+const stop_ = t => (/[.?!”]$/.test(t) ? "" : "."), cap1 = t => t[0].toUpperCase() + t.slice(1);
+const tighter = D => (D.turn > 10 ? "tighter" : "looser");
+const STEPS = [
+  ["One row", D => "One row is one puff: " + shapeOf(D.rows[0]),
+    D => "The table is a list of puffs, one in each row. A row says in which direction the seeds fly, how fast, how many there are, and how wide their fan is. Tap a number in the row and pull it with the slider. " + (D.rows[0].seeds === 1 ? "Give it more seeds, and you’ll see the fan." : isRing(D.rows[0]) ? "A fan that goes all the way round is a ring." : "What happens if the fan goes all the way round, to 360°?"),
+    D => (isRing(D.rows[0]) && D.rows[0].seeds > 1 ? "A fan that goes all the way round is a ring. Tap another number and pull it." : "Tap a number in the row, and pull it with the slider.")],
+  ["The wait", D => (D.P.gap ? "The second row waits " + secs(D.P.gap / 10) : "No wait: two rows, but one ring"),
+    D => (D.P.gap ? "How does the table know what comes when? The last number in a row says how long to wait after the row before. So the yellow ring is still nearer to the dandelion than the white one. Pull its wait down to 0." : "A wait of 0 means “together with the row before”. Both rows go off at once, and two rings of 12 seeds fly as one ring of 24. The idea comes from music written as a table, where a chord is a few tones without a wait between them."),
+    D => (D.P.gap ? "The yellow ring left later, so it’s still nearer. Pull its wait down to 0." : "A wait of 0 means “together with the row before”, like the tones of a chord.")],
+  ["The rule", D => "One rule, " + D.P.rows + (D.P.rows === 1 ? " row, " : " rows, ") + D.dirs + (D.dirs === 1 ? " direction" : " different directions"),
+    D => "Now the dandelion is a small machine with one rule, written on the sign: after each puff, turn 10° farther. Each puff goes into the table as a row. " + (D.P.rows === ROWS ? "When all 64 are written, the table names " : "So far, the table names ") + D.dirs + (D.dirs === 1 ? " direction" : " different directions") + ", but it doesn’t say “10° farther” anywhere. A person may guess the rule from the numbers. A network has to find it by itself.",
+    D => "The machine writes each puff down as a row. The table names directions, but not the rule."],
+  ["A or B?", D => (D.P.guess ? "A is farther off, and still it’s the better spiral" : "Two spirals went wrong. Which one still looks good?"),
+    D => (D.P.guess ? (D.P.guess === 1 ? "You guessed it. " : "It’s A. ") + "Its puffs are farther from the right directions, but each still comes " + deg(D.turn) + " after the one before. So the spiral only winds a little " + tighter(D) + ". In B every row has an error of its own, a bit too far here and not far enough there, and the arms fall apart." : "In A the rule was 5% off: the machine turned by " + deg(D.turn) + " each time, and not by 10°. In B the rule was right, but afterwards each direction in the table was changed by about 5%. A’s puffs are " + deg(Math.round(D.meanA)) + " astray on average, B’s only " + deg(Math.round(D.meanB)) + ". Which one still looks like a spiral?"),
+    D => (D.P.guess ? "In A each puff still comes " + deg(D.turn) + " after the one before. In B every row errs by itself." : "“Astray” means: this far from the right direction. Take a guess.")],
+  ["Pull one", D => (D.moved.length ? "One number in the " + (D.P.mode ? "table" : "rule") + " moves " + (D.moved.length === 1 ? "one row" : D.moved.length + " rows") : D.P.mode ? "Now pull one row of the table" : "Why? Pull the rule, and then one row"),
+    D => (D.P.mode ? "Pull the direction of the yellow row. " + (D.moved.length ? "Its three seeds leave their places, and no other row follows" : "Does any other row follow? None does") + ", because nothing in the table says that the rows belong together. Only the machine knew that. To try another row, tap it." : "Pull the number on the sign. " + (D.moved.length ? "All rows but the first change (blue), since the machine works out each direction from the one before. That’s why an error in the rule leaves a whole spiral. " : "The machine works out each direction from the one before, so watch how many rows change. ") + "Then press “One row”, and pull a number in the table."),
+    D => (D.P.mode ? "No other row follows, because the table doesn’t say that they belong together." : "Each direction is worked out from the one before. Then try “One row”.")],
+  ["No waits", D => (D.P.waits === 10 ? "Now take away the waits" : D.P.waits ? "Shorter waits: the puffs crowd together" : "Without the waits, it’s one big bang"),
+    D => (D.P.waits ? "Only one number still ties a row to the one before: its wait, here " + secs(D.wait) + ". What if it gets lost? Pull the waits down to 0, and leave everything else as it is." : "All 64 puffs go off at once, and a spiral has become a ring. The directions in the table are all still right. This seems to have happened to Keiki, too: as we read a figure in the paper, the patterns of one network had no waits left during long stretches of its training."),
+    D => (D.P.waits ? "All directions stay as they are. Pull the waits down to 0." : "All 64 puffs go off at once. The directions in the table are all still right.")],
+  ["What helps", D => (D.P.pct > 1 ? "So change the rule, and not the table" : "At 1% even the changed tables look nearly right"),
+    D => "In Keiki each example looks a little different every time a network sees it. For that, nobody touches the table: the program runs again with settings that are about 5% off, and writes a new one. Above, our machine does the same" + (D.P.pct === 5 ? "" : ", here with " + D.P.pct + "%") + ". Below, for comparison, the finished table is changed as much" + ". The table knows every puff, but only the rule knows that they are a spiral.",
+    D => "The table knows every puff, but only the rule knows that they are a spiral."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "Directions are counted clockwise, and 0° is at the top. In a fan the direction is the middle one, in a ring that of the first seed.", () => "The first row has nothing to wait for, so its wait is 0.", () => "Tap a row in the table, or a seed, to see which puff belongs to which row. The rows differ only in their direction, so the sheet shows the rest once, at the top. (Only the first row has no wait.)",
+  () => "Both pictures are taken 6.4 s after the first puff. The first puffs are the farthest out.", D => (D.P.mode ? "By keyboard: go to the yellow row with Tab, then ↑ and ↓." : "After 36 puffs the machine has gone once round, and at 10° the directions repeat."), () => "The picture is always taken 6.4 s after the first puff. Whoever left earlier has flown farther.",
+  () => "Above, one machine has four errors: in its turn, speed, number of seeds and wait. Below, each of the 64 rows has four errors of its own.",
+];
+const listing = rows => "row    dir  cm/s seeds  wait\n" + rows.map((r, i) => String(i + 1).padStart(3) + deg(r.dir).padStart(7) + String(Math.round(r.speed * 10) / 10).padStart(6) + String(r.seeds).padStart(6) + r.wait.toFixed(1).padStart(6)).join("\n");
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, c = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)), pre = (t, name) => { const e = el("pre", t, "long"); e.tabIndex = 0; e.setAttribute("aria-label", name); box_.append(e); }; box_.textContent = ""; h3("Legend"); const lg = el("ul", null, "legend"), keep = labels; labels = null;
+  const row = (draw_, t) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = c.grass; ctx.fillRect(0, 0, 28, 28); draw_(ctx); li.append(q, el("span", t)); lg.append(li); };
+  if (s !== 3 || P.guess) row(ctx => star(ctx, 14, 14, 9, 0, c.seed), s === 1 ? "a seed of row 1" : "a seed"); else row(ctx => dandelion(ctx, 14, 14, 8, { closed: true }), "a dandelion that hasn’t opened yet"); if (s === 1) row(ctx => star(ctx, 14, 14, 9, 0, c.gold), "a seed of row 2");
+  if (s !== 3 || P.guess) row(ctx => dandelion(ctx, 14, 16, 8, { points: [0], left: 0.6 }), s < 2 ? "the dandelion. Its spout shows the direction" : "the machine. Its spouts show the last puff"); if (s === 2 || s === 4 && P.mode) row(ctx => { disc(ctx, 14, 14, 11, "rgba(43,38,34,0.55)"); star(ctx, 14, 14, 9.5, 0, c.gold); }, "the puff of the yellow row");
+  if (s === 4 && P.mode && D.moved.length) row(ctx => { ctx.setLineDash([3, 3]); disc(ctx, 14, 14, 9, null, c.guide, 1.8); ctx.setLineDash([]); }, "where the puff should be"); if (s === 4) row(ctx => { ctx.fillStyle = c.soft; ctx.fillRect(0, 0, 28, 28); say(ctx, "9°", 14, 14, { size: 14, bold: true, align: "center", color: c.accent }); }, "a direction that has changed");
+  box_.append(lg); labels = keep; h3("Good to know"); p(GOOD[s](D)); if (!P.inside) return; h3("The inside");
+  if (s === 0) { const r = D.rows[0], a = seedsOf(r); p(r.seeds === 1 ? "One seed flies in the direction of the row: " + deg(r.dir) + "." : isRing(r) ? "The program divides 360° by " + r.seeds + " seeds, which makes " + deg(360 / r.seeds) + " from seed to seed, and starts at " + deg(r.dir) + "." : "The program starts half a fan before the direction, at " + deg(round360(a[0])) + ", and goes on by " + deg(r.fan / (r.seeds - 1)) + " from seed to seed."); p("After 3 s each seed has flown " + r.speed * 3 + " cm."); }
+  if (s === 1) p("Row 1 leaves at 0 s, row 2 at " + secs(P.gap / 10) + ". The picture is taken after 4 s, so the seeds of row 1 have flown 160 cm, and those of row 2 " + Math.round(40 * (4 - P.gap / 10)) + " cm.");
+  if (s === 2) { p("Row by row: add 10°, and take away 360° when the circle is full. The table as it is written:"); pre(listing(D.rows), "The table"); }
+  if (s === 3) { p("How far each puff is astray, in degrees (+ is clockwise). The bars under the pictures show the same:"); pre("row     A     B\n" + D.offA.map((v, i) => String(i + 1).padStart(3) + ((v > 0 ? "+" : "") + v.toFixed(1)).padStart(6) + ((D.offB[i] > 0 ? "+" : "") + D.offB[i].toFixed(1)).padStart(6)).join("\n"), "How far each puff is astray"); p("In A the error grows evenly from row to row. In B it jumps."); }
+  if (s === 4) { p(P.mode ? "The table keeps one direction for each row. Row " + P.row + " was " + deg(RIGHT[P.row - 1].dir) + " and is now " + deg(D.dir) + "." : "Row 1 is 0°. Each other row is the one before plus " + deg(D.turn) + "."); pre(listing(D.rows), "The table"); }
+  if (s === 5) { p("Each puff goes off when all waits up to its row have passed. For the last one that’s " + secs(timesOf(D.rows)[ROWS - 1]) + "."); if (!P.waits) p("The " + ROWS * 3 + " seeds lie on only " + D.places + " places of the ring, since the directions repeat."); }
+  if (s === 6) { p("The errors come from a bell curve: two of three are smaller than " + P.pct + "%, and none is larger than " + 3 * P.pct + "%. The settings above, from left to right:"); pre("      turn  cm/s seeds   wait\n" + D.up.map((m, i) => i + 1 + ". " + (Math.round(m.turn * 100) / 100 + "°").padStart(7) + m.speed.toFixed(1).padStart(6) + String(Math.max(1, Math.round(m.seeds))).padStart(6) + (m.wait.toFixed(3) + "s").padStart(7)).join("\n"), "The settings of the machines above"); p("Numbers of seeds are rounded. The fan stays a full ring in both rows."); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+const afresh = () => { for (const k of Object.keys(NUMBERS)) state[k] = DEFAULTS[k]; };
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); afresh(); state.step = to; update(); }      // each step begins as it’s meant to be seen first
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+
+// ---------------------------------------------------------------------------
+// What the buttons and taps do. Nothing flies before "Let it fly" is pressed
+// ---------------------------------------------------------------------------
+let film = 0, still = 0, renderCount = 0;
+const flying = () => !!(film || still);
+function halt() { cancelAnimationFrame(film); clearTimeout(still); film = still = 0; }
+function fly() {
+  if (flying()) { halt(); update(); return; } if (state.step === 2 && state.rows !== ROWS) state.rows = ROWS; update(); const T = measure(state).T, frame = t => draw(view, state, { T: t }), done = () => { halt(); update(); };
+  if (calm.matches) { const stills = [0.1, 0.3, 0.5, 0.7, 0.9]; const next = i => { if (i === stills.length) { done(); return; } frame(T * stills[i]); still = setTimeout(() => next(i + 1), 900); }; next(0); label(); return; }      // whoever prefers less motion gets five still pictures
+  let start = 0; const go = now => { if (!start) start = now; const t = (now - start) / 1000; if (t < T) { frame(t); film = requestAnimationFrame(go); } else done(); }; film = requestAnimationFrame(go); label();
+}
+const label = () => { $("fly").textContent = flying() ? "Stop" : state.step === 2 ? "Let it run" : state.step === 3 ? "Let both fly" : "Let it fly"; };
+const NAME_A = ["Snail", "Clover", "Beetle", "Sunny", "Windy", "Sleepy", "Quiet", "Thistle", "Cricket", "Foggy", "Lark", "Upper"], NAME_B = ["Hill", "Meadow", "Bank", "Corner", "Field", "Hollow", "Green", "Slope", "Lawn", "Paddock", "Rise", "Acre"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = [
+  D => "A dandelion on a meadow, seen from above. A row of numbers says: direction " + deg(D.rows[0].dir) + ", speed " + D.rows[0].speed + ", " + shapeOf(D.rows[0]), D => "Two rows of numbers and the two rings of seeds that they make" + (D.P.gap ? ", one inside the other" : ", which are one ring now"), D => "Seeds fly in a spiral with three arms. Beside it is the table with " + D.P.rows + " directions",
+  D => (D.P.guess ? "Two spirals: A is whole, and B has fallen apart" : "Two closed dandelions, A and B. A is " + Math.round(D.meanA) + " degrees astray on average, B " + Math.round(D.meanB)), D => "A spiral and its table. " + (D.moved.length === 1 ? "One row has" : D.moved.length + " rows have") + " changed", D => (D.P.waits ? "A spiral and its table, with a wait of " + secs(D.wait) + " in each row" : "All seeds lie on one ring around the dandelion"), () => "Small meadows in two rows: whole spirals above, damaged ones below",
+];
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const holder_ = $("hots"), W = [shape.W, shape.h], list = hits.filter(h => !h.quiet), old = new Map([...holder_.children].map(b => [b.dataset.id, b])); for (const [id, b] of old) if (!list.some(h => h.id === id)) b.remove();
+  list.forEach((h, i) => {
+    let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => { const q = hits.find(k => k.id === h.id); if (q) q.go(); }); }
+    if (b.textContent !== h.label) { b.textContent = h.label; b.setAttribute("aria-label", h.label); } if (h.on === undefined) b.removeAttribute("aria-pressed"); else b.setAttribute("aria-pressed", String(h.on)); b.tabIndex = h.rest || 0; if (h.cell) b.dataset.cell = h.cell; b.style.cssText = "left:" + h.x / W[0] * 100 + "%;top:" + h.y / W[1] * 100 + "%;width:" + h.w / W[0] * 100 + "%;height:" + h.h / W[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null);
+  });
+}
+const PULL = [["Direction", 0, 350, 10, deg], ["Speed", 10, 60, 5, v => v + " cm/s"], ["Seeds", 1, 24, 1, String], ["Fan", 10, 360, 10, deg]];
+function slider(id, v, text) { const e = $(id); e.value = v; $(id + "Out").textContent = text; e.setAttribute("aria-valuetext", text); }
+function update(o = {}) {      // quiet: a slider is being moved, so the address waits until it’s let go
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s) || hiddenNow(k); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; if (!o.quiet) { syncLayout(); writeHash(); }
+  const { D, ms } = draw(view, state), title_ = titleOf(D); label();
+  if (s === 0) { const [name, lo, hi, by, text] = PULL[state.num], e = $("pull"); e.min = lo; e.max = hi; e.step = by; $("pullName").textContent = $("pullShort").textContent = name; e.setAttribute("aria-label", name + " of the puff"); slider("pull", state[FIELD[state.num]], text(state[FIELD[state.num]])); }
+  slider("gap", state.gap, secs(state.gap / 10)); slider("rows", state.rows, String(state.rows)); slider("turn", state.turn, deg(state.turn / 2)); slider("waits", state.waits, secs(state.waits / 100)); slider("pct", state.pct, state.pct + "%"); if (s === 4) { $("dirName").textContent = "Direction of row " + state.row; $("dirShort").textContent = "Row " + state.row; $("dir").setAttribute("aria-label", "Direction of row " + state.row); slider("dir", D.dir, deg(D.dir)); }
+  for (const k of ["guess", "mode"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[k] === state[k])));
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "The meadow “" + state.seed + "”"; view.setAttribute("aria-label", SEEN_AS[s](D) + ". Step " + (s + 1) + ": " + title_ + stop_(title_));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- Tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.h / r.height]; }, under_ = (x, y) => hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("fly", fly); on("again", () => set("n", state.n % 999 + 1));
+  for (const k of ["guess", "mode"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.dataset[k])));
+  const pulls = { pull: () => FIELD[state.num], gap: () => "gap", rows: () => "rows", turn: () => "turn", dir: () => "dir", waits: () => "waits", pct: () => "pct" }; for (const [id, key] of Object.entries(pulls)) { $(id).addEventListener("input", e => { halt(); state[key()] = +e.target.value; update({ quiet: true }); }); $(id).addEventListener("change", () => update()); } for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = seed => { set("seed", seed); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(2)); fresh(NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under_(...placeAt(e)) ? "pointer" : ""; }); view.addEventListener("click", e => { if (flying()) { halt(); update(); } const where = placeAt(e), h = under_(...where); if (h) h.go(...where); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); else if (e.key === "ArrowLeft") goTo(state.step - 1);
+    else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.dataset && e.target.dataset.cell) { const to = clamp(+e.target.dataset.cell + (e.key === "ArrowDown" ? 1 : -1), 1, state.step === 2 ? state.rows : ROWS); e.preventDefault(); if (state.step === 2) set("tap", to); else { state.row = to; state.dir = -1; update(); } const b = $("hots").querySelector('[data-cell="' + to + '"]'); if (b) b.focus(); }
+  });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && flying()) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (170 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (169 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (173 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (151 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -447,13 +447,14 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Quests, stories and histories
 
-29 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
+30 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A quest, read backwards](a-quest-read-backwards.html) | How to make a quest that can always be finished: start from its last action and work backwards. | How the game does it | [TextWorld](../examples/textworld/README.md) |
 | 9 | [Story beats chosen to follow a tension arc](tension-beats.html) | How Façade picks the next scene of a play so that the tension follows a planned line. | How the game does it | [Façade](../examples/facade/README.md) |
 | 9 | [Grandpa knows, Grandma seeks](grandpa-knows-grandma-seeks.html) | How a hunter stays near without cheating: a helper knows your place but gives only a rough hint. | How the game does it, in outline | [Alien](../examples/alien-isolation/README.md) |
+| 9 | [How two writers who never met tell one story](two-writers-who-never-met.html) | Stories by strangers join up if each leaves a mark on somebody or looks for one, instead of naming another. | How the game does it, in outline | [Old World](../examples/old-world/README.md) |
 | 9 | [The long pause: before or after the big wave?](a-caterer-on-credit.html) | If a program buys waves first and pays afterwards, the same pauses fall after the big ones, not before. | How the game does it, in outline | [Roche Fusion](../examples/roche-fusion/README.md) |
 | 9 | [Four ways to hide the same key](four-ways-to-hide-the-same-key.html) | Each quick way to hide key items favours some results; only throwing until it works is always even. | A known method | [A Link to the Past Randomizer](../examples/alttpr/README.md) |
 | 8 | [Directors that buy monsters with credits](ror2-directors.html) | How Risk of Rain 2 buys its monsters: credits grow with time and are spent on one kind. | How the game does it | [Risk of Rain 2](../examples/risk-of-rain-2/README.md) |
@@ -626,7 +627,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Seeds and randomness
 
-40 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
+41 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -641,6 +642,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Seven kinds of luck](seven-kinds-of-luck.html) | How Tetris versions choose the next piece, and why no rule is even, quick and surprising at once. | How the game does it | [Tetris](../examples/tetris/README.md) |
 | 9 | [Which edit rolls the dice again?](which-edit-rolls-again.html) | Why a small edit can change a whole generated picture, and how random numbers per part limit that. | How the game does it | [Context Free](../examples/context-free/README.md) |
 | 9 | [Which harbour, which parcel?](which-harbour-which-parcel.html) | How two random streams that each look fine can be tied together, and how a plot shows it. | How the game does it | [Slay the Spire 2](../examples/slay-the-spire-2/README.md) |
+| 9 | [A galaxy without a list](a-galaxy-without-a-list.html) | How a galaxy of 100 billion stars fits on one disk, and what must still be stored. | How the game does it, in outline | [Frontier](../examples/frontier-elite-2/README.md) |
 | 9 | [Dice from random bits](ranged-dice.html) | Why the remainder of a random number makes an unfair die, and four methods that are fair. | A known method |  |
 | 9 | [One bit apart: floats that break a seed](float-seeds.html) | Why one seed can give different worlds on two computers: rounding differs, and one decision flips. | A known method | [Valheim](../examples/valheim/README.md) |
 | 8 | [A coast from a handful of dice](a-world-from-dice.html) | How two dice and links between rolls make places whose parts mostly fit each other. | How the game does it | [Traveller](../examples/traveller/README.md) |
@@ -779,13 +781,14 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Search-based and evolutionary generation
 
-22 demos. The guidelines: [Search-based and evolutionary generation](../general/search-based.md).
+23 demos. The guidelines: [Search-based and evolutionary generation](../general/search-based.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A house that follows your fear](a-house-that-follows-your-fear.html) | How a program finds a house for a feeling: change by chance, count points, and let the better ones multiply. | How the game does it | [Sonancia](../examples/sonancia/README.md) |
 | 9 | [A program that reads the dungeon room you drew](a-program-that-reads-your-room.html) | How a program names the parts of a dungeon room, and why its favourite may look nothing like yours. | How the game does it, in outline | [Evolutionary Dungeon Designer](../examples/evolutionary-dungeon-designer/README.md) |
 | 9 | [Genes that can only grow](genes-that-only-grow.html) | If changes can only make a gene longer, everything drifts to extremes, even when nobody chooses. | How the game does it, in outline | [Wobbledogs](../examples/wobbledogs/README.md) |
+| 9 | [How random bodies come to swim](random-bodies-learn-to-swim.html) | Asked only to get far, random bodies come to swim, but whether they can aim is left to luck. | How the game does it, in outline | [Ecosystem](../examples/ecosystem/README.md) |
 | 9 | [Levels by search: one winner, or the best of every kind](map-elites.html) | How a search improves levels bit by bit, and how a map keeps the best of every kind. | A known method |  |
 | 9 | [Sixteen dice full of words](sixteen-dice-full-of-words.html) | How a program finds all words at once, and why accepting a poorer board can lead to a better one. | A known method | [Boggle](../examples/boggle/README.md) |
 | 9 | [Two groups in every cell: what broken scripts are good for](two-groups-per-cell.html) | Why a search should keep broken candidates: two broken parents can have a child that works. | A known method | [Talakat](../examples/talakat/README.md) |
@@ -824,11 +827,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Machine learning
 
-14 demos. The guidelines: [Machine learning](../general/machine-learning.md).
+15 demos. The guidelines: [Machine learning](../general/machine-learning.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [Thirty-two numbers make a level](thirty-two-numbers-make-a-level.html) | How a trained network turns numbers into a level, and how a search finds good numbers for a wish. | How the game does it | [MarioGAN](../examples/mario-gan/README.md) |
+| 9 | [A spiral written as a table](a-spiral-written-as-a-table.html) | A table of shots knows each shot but not the rule behind them, so small errors break the pattern. | How the game does it, in outline | [Keiki](../examples/keiki/README.md) |
 | 9 | [A level evolved to match an example's tile patterns](pattern-divergence.html) | How to grow a level in one example's style: match the counts of its small tile patterns. | A known method |  |
 | 9 | [A Markov chain that obeys constraints](constrained-markov.html) | How to make a level learned from examples obey rules: redraw only the parts that break them. | A known method |  |
 | 8 | [Goals that survive a clean-up](goals-after-cleanup.html) | How to delete bad recipes without breaking goals already planned: protect the nearest days, repair the rest. | How the game does it | [Infinite Alchemy](../examples/infinite-alchemy/README.md) |

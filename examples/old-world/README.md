@@ -57,7 +57,7 @@ The table follows one event from the writer's desk to the next event that it mak
 
 ### How strangers' events find each other
 
-Johnson looked for a model among board games and found Tales of the Arabian Nights, a game with a book of over 2,000 events. A hero who has been put under a spell there keeps this state, later events ask for it, and one of them may lift it. Many threads never end. In return no single missing piece can break a story, as it can in a tree of branches ([Notes #9, 2021](https://www.designer-notes.com/old-world-designer-notes-9-events/)). King of Dragon Pass had shown Johnson how well such events go with a strategy game. But it hides what an answer does, and Johnson didn't want that ([Johnson, 2023, part 3](https://www.designer-notes.com/my-elephant-in-the-room-part-3/)).
+Johnson looked for a model among board games and found Tales of the Arabian Nights, a game with a book of over 2,000 events. A hero who has been put under a spell there keeps this state, later events ask for it, and one of them may lift it. Many threads never end. In return there is "no intricate event tree that could fail if one node was changed or stopped working" ([Notes #9, 2021](https://www.designer-notes.com/old-world-designer-notes-9-events/)). King of Dragon Pass had shown Johnson how well such events go with a strategy game. But it hides what an answer does, and Johnson didn't want that ([Johnson, 2023, part 3](https://www.designer-notes.com/my-elephant-in-the-room-part-3/)).
 
 The example in the design notes is a ruler who drinks. One writer adds an event after which the ruler may be a Drunk. Years later another writer adds one that only comes to a Drunk. Together they are a small story, and the two never spoke about it ([Notes #9, 2021](https://www.designer-notes.com/old-world-designer-notes-9-events/)). The style guide turns this into advice. It names four kinds of mark, and a link for the rare cases in which marks aren't enough:
 
@@ -72,6 +72,14 @@ The example in the design notes is a ruler who drinks. One writer adds an event 
 Two more pieces of advice go with it. The first is to use the marks that exist. If a writer wants a generous character, there is already the trait Gracious. It isn't quite the same, but each further event that asks for it makes it matter more, and the guide finds that worth the loss ([Style guide](https://docs.google.com/document/d/1Id2RskytCz3pjwY-yeUIPYsU7qRI-AbV-PcprmxQhaA/edit)). The second makes the net wider: an event can ask for any trait of a cluster, such as Charming, which covers the diplomat, the cunning, the affable, the eloquent and the witty ([Manual, 1.77](https://store.steampowered.com/manual/597180)).
 
 Many cards begin with something that has happened. Leyla Johnson tells of Olga of Kiev, who took a cruel revenge on the tribe that had killed her husband. The story can come up in the game, but only with a young heir, a queen without a husband and tribes next door ([PC Gamer, 2020](https://www.pcgamer.com/old-world-4x-preview/)). The system grew along with its writers. Whenever one of them had a good idea that it couldn't handle, the makers extended it ([LadiesGamers, 2022](https://ladiesgamers.com/interview-with-mohawk-games-4x-strategy-goodness/)).
+
+The demo plays this in a small guesthouse, with twelve cards by twelve writers and four marks. If the cards are tied to each other by hand, one missing card takes eight others with it. If they only leave and look for marks, it takes none, because three cards leave each mark. A mark that a single card leaves would still be a weak spot. The house, the cards and the counts are ours.
+
+<div class="demo" data-demo="two-writers-who-never-met" data-step="2" data-steps="1-7" markdown>
+
+[Interactive demo: How two writers who never met tell one story, steps 1 to 7](../../demos/two-writers-who-never-met.html#step=2&steps=1-7)
+
+</div>
 
 ### The order of the cast
 
