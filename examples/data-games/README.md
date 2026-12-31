@@ -51,9 +51,9 @@ Two sums, both ours, show how to read the score of 0.95 ([Cardona et al., 2014](
 
 The demo builds such decks from an invented table of 80 islands, scores them, searches for better ones and lets you play ten rounds. Its decks from related columns show how much the blind score depends on the table: columns that rise together score lower than chance, and columns that pull apart score higher. All numbers are the demo's.
 
-<div class="demo" data-demo="a-deck-from-a-table" data-step="5" data-steps="2-9" markdown>
+<div class="demo" data-demo="a-deck-from-a-table" data-step="4" data-steps="2-9" markdown>
 
-[Interactive demo: a deck from a table of facts, steps 2 to 9](../../demos/a-deck-from-a-table.html#step=5&steps=2-9)
+[Interactive demo: a deck from a table of facts, steps 2 to 9](../../demos/a-deck-from-a-table.html#step=4&steps=2-9)
 
 </div>
 

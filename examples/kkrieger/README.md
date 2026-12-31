@@ -53,9 +53,9 @@ So, in .kkrieger, people made everything: the textures, the models, the level, t
 
 The demo below follows the texture and mesh operators of the released tool with recipes, parameters and noise tables of its own: noise and cells with each operator's own seed, distortion, blending, colour, a normal map and a light, results computed once and freed after their last reader, a mesh grown from a ring by extrusion and subdivision, and the size of the recipe in bytes against what it makes.
 
-<div class="demo" data-demo="kkrieger-operators" data-step="8" data-steps="1-12" markdown>
+<div class="demo" data-demo="kkrieger-operators" data-step="1" data-steps="1-12" markdown>
 
-[Interactive demo: content from a recipe of operators, steps 1 to 12](../../demos/kkrieger-operators.html#step=8&steps=1-12)
+[Interactive demo: content from a recipe of operators, steps 1 to 12](../../demos/kkrieger-operators.html#step=1&steps=1-12)
 
 </div>
 
