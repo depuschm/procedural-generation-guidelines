@@ -112,6 +112,14 @@ In the demoscene a texture is stored as its recipe. .kkrieger's tool builds each
 
 </div>
 
+What does such a recipe save, and who pays for it? [RoboBlitz](../../examples/roboblitz/README.md) shipped the steps for most of its textures to fit into 50 MB ([Naked Sky, 2007](https://www.gamedeveloper.com/design/postmortem-naked-sky-entertainment-s-i-roboblitz-i-)). The next demo packs a parcel of its own in four ways, and weighs reading a picture against making it anew ([`TEX-13`](#TEX-13), [`TEX-42`](#TEX-42)).
+
+<div class="demo" data-demo="forty-blankets-by-pigeon" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: forty blankets by pigeon, steps 1 to 10](../../demos/forty-blankets-by-pigeon.html#step=3&steps=1-10)
+
+</div>
+
 A texture's recipe can also be bred. Sims wrote each image as an expression of X and Y, a small tree whose functions, such as noise, blur and colour conversions, each take images and return one; evolution mutates the tree, not the pixels, and the user picks the results to keep ([Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf)). The page on [Genetic Images](../../examples/genetic-images/README.md) has the details, and counts how often random formulas show nothing at all.
 
 <div class="demo" data-demo="evolved-images" data-step="2" data-steps="1-6" markdown>

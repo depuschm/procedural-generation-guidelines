@@ -72,6 +72,14 @@ One kind of step shows well why so few numbers are enough. The tool was based on
 
 The patent application of 2010 describes how such a graph is made ready for a game. Steps that lead nowhere are removed. Two turns in a row become one. Then the graph becomes a plain list, in an order that needs little memory while it runs ([patent application, 2010, editing](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130187940)). A second application of the same month deals with the results in between. They are kept as long as they fit. If memory runs short, the one that is large, quick to make again and not needed soon has to go ([patent application, 2010, cache](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130181994)). Whether the version of 2006 did all this isn't said.
 
+The demo tells it with blankets that a pigeon has to carry to a mountain hut. A finished one weighs 8,192 bytes, its knitting pattern 11. Change one byte of the pattern, and most stitches change with it. The blankets, their patterns and all weights are the demo's own; real recipes are longer.
+
+<div class="demo" data-demo="forty-blankets-by-pigeon" data-step="1" data-steps="1-4" markdown>
+
+[Interactive demo: forty blankets by pigeon, steps 1 to 4](../../demos/forty-blankets-by-pigeon.html#step=1&steps=1-4)
+
+</div>
+
 ### What stayed a picture
 
 "We procedurally generated the textures for everything except Blitz (the hero) and the baddies", says Joshua Glazer, the studio's chief technology officer. "Pretty much every single square inch of the levels" and "most of the props" were made from steps ([Glazer in Griliopoulos, 2015](https://www.pcgamer.com/generation-proc/2/)). He gives no reason for the exception. Deguy names a general one. Some work of artists can't be stored as steps, and "it won't ever totally replace bitmap textures" ([Deguy, interview, 2006](https://www.gamedeveloper.com/game-platforms/q-a-allegorithmic-s-dr-sebastien-deguy-on-profx-procedural-texturing)). His company's own patent application of 2010 is more severe. Procedural textures "cannot be easily created and manipulated by graphics designers, and their use remains restricted to a small number of specific types of material" ([patent application, 2010, editing](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130187940)). It says so to praise the new invention.
@@ -196,6 +204,14 @@ Then we packed the pictures in the ways that a studio had in 2006, or nearly:
 - **No small format is free.** The graphics card wants DXT, so a JPEG must be unpacked and packed again at every loading. In our program, a plain one, making the textures took as long as packing them as DXT afterwards. One core managed 23 MB of DXT a second in all, much like the claim of 2006 ([toolmaker's text, quoted in a blog, 2006](https://tlundmark.blogspot.com/2006/12/allegorithmic-profx-procedural.html); our own test, a rough figure).
 
 **What the test can't show.** These aren't the game's textures, and 14 materials are few. At 1,024 pixels, JPEG at quality 75 takes 14% for our recipes and 28% for the photographs. The lower value would mean 68 MB, still too much. Normal maps are stored with two channels, as one byte for each pixel in DXT and as two grey pictures in JPEG. The error is the average squared difference, map by map, not what an eye sees. A second program, written apart in another language, made the same pictures from the recipes, no value more than 1 of 255 away, and the same ZIP share within half a point. A second JPEG program gave 22% and 26% at quality 75, and 28% and 57% for equal error ([ambientCG, licence CC0](https://docs.ambientcg.com/license/); our own test).
+
+The later steps of the demo ask who pays for the light parcel. Finished blankets can be there sooner or later than knitted ones, depending on the carrier. A patch that a guest wants in red lands elsewhere when the pattern changes. And the same parcel can be called 80%, 99.6% or 555 to 1.
+
+<div class="demo" data-demo="forty-blankets-by-pigeon" data-step="5" data-steps="5-10" markdown>
+
+[Interactive demo: forty blankets by pigeon, steps 5 to 10](../../demos/forty-blankets-by-pigeon.html#step=5&steps=5-10)
+
+</div>
 
 ## Why the pictures came back
 
