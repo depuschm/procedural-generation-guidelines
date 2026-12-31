@@ -131,6 +131,14 @@ The simplest search has no memory at all: it draws again and again until a candi
 
 </div>
 
+**Who may be compared with whom?** A new body is often worse at first, only because nothing else has got used to it yet ([`SBS-41`](#SBS-41)). In the demo beetles get a new oar for their boat, after the notes of [Ecosystem](../examples/ecosystem/README.md#two-schools) ([1.0, 2024](https://store.steampowered.com/news/app/1133120/view/4458094434636005511)) and a study of soft robots ([Cheney et al., 2017](https://arxiv.org/abs/1706.06133)). It compares a race of all against all, a race by age, and a few safe days, which help until the young boats fill the whole club.
+
+<div class="demo" data-demo="the-new-oar-came-last" data-step="6" data-steps="4-9" markdown>
+
+[Interactive demo: the new oar came last, steps 4 to 9](../demos/the-new-oar-came-last.html#step=6&steps=4-9)
+
+</div>
+
 **One look at many, or many generations of few?** Breeding costs time, and it soon forgets most of what it began with. In the demo a class of 15 swimmers has three families left after seven generations. One short test of 120 random swimmers does as well as 30 generations of school with a repair at the end, for a third of the waiting ([`SBS-12`](#SBS-12)). It also shows how little a small extra prize can change.
 
 <div class="demo" data-demo="first-prize-tail-first" data-step="9" data-steps="8-10" markdown>

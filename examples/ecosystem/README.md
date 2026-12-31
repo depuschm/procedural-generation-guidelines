@@ -80,6 +80,14 @@ The order is the order of a life in the sea. Unless a row says otherwise, it fol
 
 **New bodies against old hands.** Later changes are slow: speed creeps up, with a "breakthrough" now and then ([July 2020](https://steamcommunity.com/app/1133120/discussions/0/2570941596749756776/)). Version 1.0 changed that. The game now splits off a subspecies "to protect interesting new mutations and give them time to develop before being put into direct competition with more established peers". The notes promise "much more change in species over longer timeframes" ([1.0, 2024](https://store.steampowered.com/news/app/1133120/view/4458094434636005511)). How long that time lasts isn't told. A player reports that the group later joins its species again ([August 2025](https://steamcommunity.com/app/1133120/discussions/0/4329727543410328528/)). Research on soft robots found the same cure for the same trouble. A new body starts with a brain that fits the old one, looks worse than it is and dies. Cheney and colleagues let a creature lose only against others whose brain had had no more time with its body. In 30 runs each, the robots got 32 cells far on average in place of 22 ([Cheney et al., 2017](https://arxiv.org/abs/1706.06133)).
 
+The demo asks what such a protection is worth, with beetles that row in half eggshells. A new oar makes 92 of 100 boats slower at once. If each boat races only against others of its own age, the best one of a club gets 99 cm far after a year on average, and 72 if all race against all. The boats, the water and the numbers are the demo's own and say nothing about how much the game gains.
+
+<div class="demo" data-demo="the-new-oar-came-last" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: the new oar came last, steps 1 to 10](../../demos/the-new-oar-came-last.html#step=5&steps=1-10)
+
+</div>
+
 ## What evolution found that nobody meant
 
 | What one saw | Why it paid | What was done | Source |
