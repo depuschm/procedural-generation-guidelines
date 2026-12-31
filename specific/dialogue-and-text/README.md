@@ -84,6 +84,14 @@ Two demos follow these grammars with text of their own. The first gives three ad
 
 </div>
 
+**How much does one play see?** If every word is written by hand, most of it is written for other plays ([`DIAL-15`](#DIAL-15)). In [80 Days](../../examples/80-days/README.md) one play shows about 5% of the text ([Humfrey, 2016](https://www.youtube.com/watch?v=KYBf6Ko1I2k)). The next demo counts it on small maps of its own, and compares stories for one town with stories for any town.
+
+<div class="demo" data-demo="the-miller-knows-a-boat" data-step="7" data-steps="7-10" markdown>
+
+[Interactive demo: the miller knows a boat, steps 7 to 10](../../demos/the-miller-knows-a-boat.html#step=7&steps=7-10)
+
+</div>
+
 **Templates and natural language generation.** Research on natural language generation divides the work into choosing what to say, ordering it, grouping it into sentences, choosing words, referring to things and producing the sentences. Templates "allow for full control over the quality of the output", but "do not scale well to applications which require considerable linguistic variation" ([Gatt and Krahmer](https://arxiv.org/abs/1703.09902)). Games have mostly kept to templates and grammars that writers write: Hammurabi's team found the research methods too complex for characters who need a recognisable voice ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)).
 
 Referring to things is a stage that a game can borrow on its own. A character who asks for one of several things must say enough to pick it out: "the black dog" when a large white dog and a small black cat are also there. Dale and Reiter compare ways to choose the words. Always finding the shortest description means trying combinations of properties, shortest first, and their number grows quickly. Their own algorithm goes once through a fixed list of preferred attributes and adds each one that rules out something else in view. It sometimes says a word too many, and the paper reports that people do too ([Dale and Reiter](https://arxiv.org/abs/cmp-lg/9504020)). The demo runs these methods on a shelf of toys, and shows what is said when nothing tells two of them apart:

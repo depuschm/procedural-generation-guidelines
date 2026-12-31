@@ -80,6 +80,14 @@ The game went through "ten or so major iterations" ([inkle, December 2015](https
 
 **The change that made it work.** About halfway, with two hundred thousand words written, the team found that the game "simply wasn't fun". It had taken its pattern from Sorcery!: arrive, read the story, visit the market, move on. The makers themselves skipped the texts, and "the choice of where to go next felt pointless". Small repairs didn't help. Two changes did. The routes were locked, and the city's story moved behind a choice called Explore. Now a story was something you might miss, and it could pay in something you wanted: a route. The price was high. The change broke the logic of most journeys written so far. A story can't begin, for example, with waking up if the player arrives at 11 in the morning and then explores ([Postmortem, 2015](https://www.gamedeveloper.com/business/postmortem-inkle-s-i-80-days-i-)).
 
+The demo makes this change with a dormouse on a stream, and with towns, stories and rules of its own. In step 2 all boats are open, and reading wins nothing. In step 3 stories open the quick boats, and even somebody who only wants to arrive stops for five of the seven.
+
+<div class="demo" data-demo="the-miller-knows-a-boat" data-step="3" data-steps="1-5" markdown>
+
+[Interactive demo: the miller knows a boat, steps 1 to 5](../../demos/the-miller-knows-a-boat.html#step=3&steps=1-5)
+
+</div>
+
 ### How a scene knows what has happened
 
 - **The script remembers by itself.** Writers don't have to plan what to record. In ink the name of a section is also a number: how often the player has seen it. Any later line can ask for it ([Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md), [Humfrey, GDC 2016](https://www.youtube.com/watch?v=KYBf6Ko1I2k)).
@@ -114,6 +122,14 @@ And yet the average trip takes about eighty days: a mean of 75 in the first days
 - **Too few testers.** Perhaps seven or eight friends and relatives had played before the release. Then came letters from players who were stuck in Acapulco or on the road to Houston ([Postmortem, 2015](https://www.gamedeveloper.com/business/postmortem-inkle-s-i-80-days-i-)).
 - **A button saved the day.** It was made for the testers and stayed in the game on a whim. Every message carried the saved game, and a saved game holds all choices made so far, not only the present state. "Without that, we would never have been able to diagnose" the strange faults, the makers write ([Postmortem, 2015](https://www.gamedeveloper.com/business/postmortem-inkle-s-i-80-days-i-)).
 - **No other languages.** Because the text changes word by word, a translator would have to be a writer who knows ink. By 2016 inkle had never tried it ([Humfrey, GDC 2016](https://www.youtube.com/watch?v=KYBf6Ko1I2k), [Humfrey, March 2016](https://www.gamedeveloper.com/design/open-sourcing-80-days-narrative-scripting-language-ink)).
+
+How little of such a network one journey sees can be counted in the demo. On its first map one journey passes 14 of 50 stories, half of them are known after three journeys, and the last one takes about 32. Step 9 leaves out the boat that waits for everybody, and wanderers get stuck. Its dead ends are its own, since the sources don't say why players of 80 Days were stuck.
+
+<div class="demo" data-demo="the-miller-knows-a-boat" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: the miller knows a boat, steps 6 to 10](../../demos/the-miller-knows-a-boat.html#step=7&steps=6-10)
+
+</div>
 
 ### What inkle did with the method later
 
