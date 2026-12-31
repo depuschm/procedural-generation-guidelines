@@ -2154,7 +2154,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dyck, One Musician To Another, Mike Morasky Interview, Original Sound Version (2012)](https://www.originalsoundversion.com/one-musician-to-another-mike-morasky-interview/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 6 | [Dyckhoff, Saved Films/AI Behavior (interview, halo.bungie.org, 2007)](https://halo.bungie.org/misc/kamikazegrunts.html) | [examples/halo](examples/halo/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-22 |
 | 6 | [Dynamic Game Audio Ambience: Bringing Prototype's New York City to Life (Game Developer, 4 June 2009)](https://www.gamedeveloper.com/audio/dynamic-game-audio-ambience-bringing-i-prototype-i-s-new-york-city-to-life) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
-| 6 | [Dynamic Trees wiki, World generation](https://github.com/ferreusveritas/DynamicTrees/wiki/World-generation) | [examples/minecraft/mods](examples/minecraft/mods.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-31 |
+| 6 | [Dynamic Trees wiki, World generation](https://github.com/DynamicTreesTeam/DynamicTrees/wiki/World-generation) | [examples/minecraft/mods](examples/minecraft/mods.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-31 |
 | 6 | [dynamicharmonygenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/dynamicharmonygenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 6 | [Earendel, Friday Facts #386 – Vulcanus](https://factorio.com/blog/post/fff-386) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 6 | [Earendel, Friday Facts #429 – Vulcanus Demolisher Enemies](https://factorio.com/blog/post/fff-429) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
@@ -5120,7 +5120,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Dwarf Fortress Wiki, Reclaim fortress mode](https://dwarffortresswiki.org/index.php/Reclaim_fortress_mode) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [Dwarf Fortress Wiki, Rumor](https://dwarffortresswiki.org/index.php/Rumor) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [Dylan and Demozilla, Making an Audiosurf 2 skin (Steam guide, 2015)](https://steamcommunity.com/sharedfiles/filedetails/?id=413812198) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
-| 5 | [Dynamic Trees wiki, JoCodes](https://github.com/ferreusveritas/DynamicTrees/wiki/JoCodes) | [examples/minecraft/mods](examples/minecraft/mods.md) | 2026-12-31 |
+| 5 | [Dynamic Trees wiki, JoCodes](https://github.com/DynamicTreesTeam/DynamicTrees/wiki/JoCodes) | [examples/minecraft/mods](examples/minecraft/mods.md) | 2026-12-31 |
 | 5 | [Earendel, Friday Facts #432 – Aquilo](https://factorio.com/blog/post/fff-432) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Earendel, kovarex and V453000, Friday Facts #399 – Trash to Treasure](https://factorio.com/blog/post/fff-399) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 5 | [Earendel, Noise Tools (Factorio Mods)](https://mods.factorio.com/mod/noise-tools) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
@@ -9457,7 +9457,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dwarf Fortress Wiki, Engraving](https://dwarffortresswiki.org/index.php/Engraving) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 4 | [Dwarf Fortress Wiki, Legends](https://dwarffortresswiki.org/index.php/Legends) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [Dyer, Review: Blood and Laurels (2014)](https://bluerenga.blog/2014/06/12/review-blood-and-laurels/) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
-| 4 | [Dynamic Trees, BasicBranchBlock.java](https://github.com/ferreusveritas/DynamicTrees/blob/8bf66d83ac3a707fe482782fe21d2cb732527c66/common/src/main/java/com/dtteam/dynamictrees/block/branch/BasicBranchBlock.java) | [examples/minecraft/mods](examples/minecraft/mods.md) | 2026-12-31 |
+| 4 | [Dynamic Trees, BasicBranchBlock.java](https://github.com/DynamicTreesTeam/DynamicTrees/blob/8bf66d83ac3a707fe482782fe21d2cb732527c66/common/src/main/java/com/dtteam/dynamictrees/block/branch/BasicBranchBlock.java) | [examples/minecraft/mods](examples/minecraft/mods.md) | 2026-12-31 |
 | 4 | [Earendel, Alien Biomes (Factorio Mods)](https://mods.factorio.com/mod/alien-biomes) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
 | 4 | [Earendel, Space Exploration (Factorio Mods)](https://mods.factorio.com/mod/space-exploration) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
 | 4 | [EDAstro, Elite Dangerous distribution charts](https://edastro.com/mapcharts/distribution.html) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
@@ -13054,7 +13054,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Dredmor forum, Stuck in tiny mysterious dimension (2016)](https://archive-community.dredmor.com/threads/stuck-in-tiny-mysterious-dimension.17124/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Dungeons of Dredmor (Steam)](https://store.steampowered.com/app/98800/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Dunham, Gold Master (2023)](https://blog.sixages.com/index.php/2023/08/) | [examples/fallen-london](examples/fallen-london/README.md), [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
-| 3 | [Dynamic Trees, LICENSE](https://github.com/ferreusveritas/DynamicTrees/blob/8bf66d83ac3a707fe482782fe21d2cb732527c66/LICENSE) | [examples/minecraft/mods](examples/minecraft/mods.md) | 2026-12-31 |
+| 3 | [Dynamic Trees, LICENSE](https://github.com/DynamicTreesTeam/DynamicTrees/blob/8bf66d83ac3a707fe482782fe21d2cb732527c66/LICENSE) | [examples/minecraft/mods](examples/minecraft/mods.md) | 2026-12-31 |
 | 3 | [EA's announcement of The Sims 2 University (Worthplaying, 2005)](https://worthplaying.com/article/2005/2/28/news/22802-the-sims-2-university-simulates-its-way-into-stores/) | [specific/characters](specific/characters/README.md) | 2026-12-22 |
 | 3 | [EA, Plants vs. Zombies: Heroes](https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies-heroes) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 3 | [Echo, Alpha 21 Dev Stream #4 (YouTube, 2023)](https://www.youtube.com/watch?v=FoxceW-S1U0) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
