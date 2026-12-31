@@ -157,6 +157,14 @@ The demo below shows the difference. Every other demo on this page makes poses; 
 
 </div>
 
+**Recordings until something hits.** A game can play recordings until a body is hit, and then hand it to physics. [Euphoria](../../examples/euphoria/README.md) didn't leave it limp there. Separate behaviours ask for places of the hands, feet and head, a controller for each limb pushes, and physics decides ([Chapman and Lowe, patent application, filed 2012](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130222433)). The next demo builds such a body from a scarecrow, and tries when to take over and when to give back ([`ANIM-16`](#ANIM-16), [`ANIM-48`](#ANIM-48)).
+
+<div class="demo" data-demo="hold-on-to-your-hat" data-step="5" data-steps="1-9" markdown>
+
+[Interactive demo: hold on to your hat, steps 1 to 9](../../demos/hold-on-to-your-hat.html#step=5&steps=1-9)
+
+</div>
+
 **A body without a skeleton.** Physics can also carry a body that has no fixed shape. The monster of [Carrion](../../examples/carrion/README.md) is a bunch of joined circles that pulls itself along with its tentacles ([TweakTown, 2020](https://www.tweaktown.com/articles/9535/carrion-interview-team-phobia-talks-80s-horror-ps4-ports-and-more/index.html)). To make that work was "actually quite simple", writes its programmer, and to make it solid and fun was the real challenge ([Krośkiewicz, 2021](https://blog.playstation.com/2021/10/22/carrion-bursts-onto-ps4-today/)). See [`ANIM-43`](#ANIM-43). The demo below shows with a model of its own why the numbers take so long: when the bunch grows, strings and ribbons that were right for a small one no longer are. The strength of the ribbons has to grow with the weight. More ribbons that share the same strength don't help.
 
 <div class="demo" data-demo="lanterns-that-pull-themselves-along" data-step="8" data-steps="7-10" markdown>

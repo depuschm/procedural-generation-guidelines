@@ -71,6 +71,14 @@ The steps follow the patent application ([Chapman and Lowe, patent application, 
 
 The physics engine is somebody else's. In The Force Unleashed it was Havok, which "drives everything" ([Suey, interview, May 2008](https://www.videogamer.com/previews/star-wars-the-force-unleashed-interview/)). In Max Payne 3 Euphoria "runs on top of" Rockstar's own engine ([Reil in TechRadar, June 2012](https://www.techradar.com/news/gaming/the-technology-of-max-payne-3-1082751)). The product of 2013 needed PhysX ([Topping and Cavanagh, interview, September 2013](https://mcvuk.com/development-news/ecstatic-movement-naturalmotion-on-euphoria/)).
 
+The demo builds up steps 4 to 8 with a scarecrow in the wind. Limp, it falls like a rag, and with stiff springs like a board. Told only where the hand should go, it holds on to a post. And if two behaviours want the same hand, mixing them by weight can lose both. The body, its behaviours and all counts are the demo's own, not Euphoria's.
+
+<div class="demo" data-demo="hold-on-to-your-hat" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: hold on to your hat, steps 1 to 6](../../demos/hold-on-to-your-hat.html#step=3&steps=1-6)
+
+</div>
+
 ### What a behaviour is, and what was bred
 
 The advertising speaks of a body, muscles and a "motor nervous system" ([Reil in PC Gamer, August 2008](https://www.gamesradar.com/walk-this-way/)). The sources that sell nothing sound plainer:
@@ -146,6 +154,14 @@ The numbers are the speed that a sudden push gives to the body. For somebody of 
 A slow body isn't always a standing body. A stumbler who tips back over a badly placed foot is still for a moment, too. If the game takes over there, a figure that still needed a step, or was about to fall, suddenly stands. The balance test alone lets go early, but often in the middle of a swing, so the recording would have to pick up a moving body. A cheap form of the last row needs no formula: slow, and with the weight less than 5 cm from the middle of the foot. It gave no wrong returns either and took 0.95 seconds. A clock and a low speed together aren't enough: slow *and* at least one second after the push still left 9% off balance.
 
 **What the model can't show.** It has one weight, no arms, no hips and moves in one line. It lifts and sets down a foot without a jolt, and that jolt was a main source of trouble for Greer. The share of wrong returns depends on how clumsy the steps are: with errors of at most 10 cm the first row falls to 0% and the second to 3%, with 30 cm they rise to 19% and 25%. It says nothing about how any of these games decides. A second program, written apart in another language and without the closed formulas, gave the limits of the first table to within a thousandth of a metre a second, and the shares of the second to within half a point. A third one, written for a last check, came within one point of those shares. The 9% for a clock and a low speed together come from it alone.
+
+The demo goes through both doors with a whole body in place of the stick. A fifth of a second of delay leaves 50 of 100 scarecrows on their feet, not 76. A clock of one second gives the body back too early in 43 of 100 cases, and slow *and* over its feet in fewer than one.
+
+<div class="demo" data-demo="hold-on-to-your-hat" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: hold on to your hat, steps 7 to 10](../../demos/hold-on-to-your-hat.html#step=8&steps=7-10)
+
+</div>
 
 ## What each number counts
 

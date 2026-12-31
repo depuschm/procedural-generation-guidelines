@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hold on to your hat: how a pushed body staggers, reaches and gets back to its walk</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  .ckey label:has(input[type="range"]) { max-width: 320px; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  .ckey .ctl .btn { min-height: 30px; font-size: .82rem; } #play { min-width: 4.6em; touch-action: manipulation; } .ckey label output, .ckey .ctl output { min-width: 4.6em; } .ckey #wtOut, .ckey #perOut { min-width: 2.7em; }
+  .ckey .ctl:has(input[type="range"]) { max-width: 400px; } canvas#view { user-select: none; -webkit-user-select: none; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Hold on to your hat</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>Somebody in a game is pushed, staggers, reaches for something to hold and falls, and all of it is worked out while it happens. That’s what Euphoria did, a system built into Grand Theft Auto IV and a few other games. What is such a body told to do, what does physics add, and how does it get back to its recorded walk? A scarecrow finds out for us in a windy field. It’s stuffed with straw, so nobody gets hurt. What makers and users of the system say is on <a href="../examples/euphoria/">our page on Euphoria</a>. The rules behind this demo are <a href="../specific/animation/#ANIM-13">ANIM-13</a>, on springs in the joints, <a href="../specific/animation/#ANIM-16">ANIM-16</a>, on behaviours in place of one limp pose, and <a href="../specific/animation/#ANIM-48">ANIM-48</a>, on reacting at once and taking the body back at the right moment.</p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A limp scarecrow in a field, blown over by a gust"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the field. It decides the hundred gusts of the day (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the field, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl"><span class="lx">Time (tap the scene or press Space to play)</span><div class="line"><button class="btn go" id="play" type="button">Play</button><input type="range" id="at" aria-label="Time in the film"><output id="atOut"></output></div></div>
+    <label><span class="lx">Strength of the gust (or drag in the picture, or keys A, D)</span><span class="ls">Gust</span> <output id="vOut"></output><input type="range" id="v" aria-label="Strength and direction of the gust"></label>
+    <label><span class="lx">Where it hits (or keys W, S)</span><span class="ls">Hits the</span> <output id="hOut"></output><input type="range" id="h" aria-label="Where the gust hits"></label>
+    <label><span class="lx">Stiffness of the springs (or keys A, D)</span><span class="ls">Stiffness</span> <output id="stiffOut"></output><input type="range" id="stiff" aria-label="Stiffness of the springs"></label>
+    <label><span class="lx">Damping of the springs (or keys W, S)</span><span class="ls">Damping</span> <output id="dampOut"></output><input type="range" id="damp" aria-label="Damping of the springs"></label>
+    <label><span class="lx">Place of the post (or keys A, D)</span><span class="ls">Post</span> <output id="postOut"></output><input type="range" id="post" aria-label="Place of the post"></label>
+    <label><span class="lx">Strength of the gust (or keys W, S)</span><span class="ls">Gust</span> <output id="pvOut"></output><input type="range" id="pv" aria-label="Strength of the gust"></label>
+    <label><span class="lx">Strength of the gust (or drag in the picture, or keys A, D)</span><span class="ls">Gust</span> <output id="lvOut"></output><input type="range" id="lv" aria-label="Strength and direction of the gust"></label>
+    <div class="ctl few tog"><span class="lx">What it may do (or keys W, S)</span><div class="line"><button class="btn" data-legs="0" type="button">Springs</button><button class="btn" data-legs="1" type="button">Balance</button><button class="btn" data-legs="2" type="button">One step</button><button class="btn" data-legs="3" type="button">Any steps</button></div></div>
+    <label><span class="lx">Weight of the wish for the post; the hat gets the rest (or keys A, D)</span><span class="ls">Weight of the post</span> <output id="wtOut"></output><input type="range" id="wt" aria-label="Weight of the wish for the post"></label>
+    <div class="ctl few tog"><span class="lx">What if two wishes meet? (or keys W, S)</span><div class="line"><button class="btn" data-rule="0" type="button">Mix them</button><button class="btn" data-rule="1" type="button">Stronger wins</button></div></div>
+    <label><span class="lx">Strength of the gust (or drag in the picture)</span><span class="ls">Gust</span> <output id="tvOut"></output><input type="range" id="tv" aria-label="Strength of the gust"></label>
+    <div class="ctl few tog"><span class="lx">What the bodies are told (or keys A, D)</span><span class="ls">Told</span><div class="line"><button class="btn" data-told="0" type="button">Nothing</button><button class="btn" data-told="1" type="button">Springs</button><button class="btn" data-told="2" type="button">+ steps</button><button class="btn" data-told="3" type="button">+ soft fall</button></div></div>
+    <label><span class="lx">How long the recording plays on after the gust (or keys A, D)</span><span class="ls">Too late by</span> <output id="lateOut"></output><input type="range" id="late" aria-label="Delay in pictures"></label>
+    <div class="ctl few tog"><span class="lx">By what sign the simulation stops (or keys A, D)</span><span class="ls">Sign</span><div class="line"><button class="btn" data-sign="0" type="button">Clock</button><button class="btn" data-sign="1" type="button">Slow</button><button class="btn" data-sign="2" type="button">Balance</button><button class="btn" data-sign="3" type="button">Both</button></div></div>
+    <label><span class="lx">Blend between simulation and recording</span><span class="ls">Blend</span> <output id="blendOut"></output><input type="range" id="blend" aria-label="Length of the blend"></label>
+    <label><span class="lx">Steps of physics for each picture (or keys W, S)</span><span class="ls">Steps a picture</span> <output id="perOut"></output><input type="range" id="per" aria-label="Steps of physics for each picture"></label>
+    <label><span class="lx">Strength of the gust (or drag in the picture, or keys A, D)</span><span class="ls">Gust</span> <output id="cvOut"></output><input type="range" id="cv" aria-label="Strength of the gust"></label>
+    <div class="ctl few tog"><span class="lx">Stiffness of the springs</span><span class="ls">Springs</span><div class="line"><button class="btn" data-hard="0" type="button">× 1</button><button class="btn" data-hard="1" type="button">× 3</button><button class="btn" data-hard="2" type="button">× 10</button></div></div>
+    <div class="ctl few tog"><span class="lx">What it may do (or keys W, S)</span><div class="line"><button class="btn" data-ylegs="0" type="button">Springs</button><button class="btn" data-ylegs="1" type="button">Balance</button><button class="btn" data-ylegs="2" type="button">One step</button><button class="btn" data-ylegs="3" type="button">Any steps</button></div></div>
+    <label><span class="lx">How late it reacts (or keys A, D)</span><span class="ls">Reacts late by</span> <output id="ylateOut"></output><input type="range" id="ylate" aria-label="How late it reacts, in pictures"></label>
+    <div class="ctl few tog"><span class="lx">Stiffness of its springs</span><div class="line"><button class="btn" data-ystiff="0" type="button">× 0.5</button><button class="btn" data-ystiff="1" type="button">× 1</button><button class="btn" data-ystiff="2" type="button">× 2</button><button class="btn" data-ystiff="3" type="button">× 5</button><button class="btn" data-ystiff="4" type="button">× 10</button></div></div>
+    <div class="ctl few tog"><span class="lx">A post within reach, and a hand that wants it</span><div class="line"><button class="btn" data-ypost="0" type="button">No post</button><button class="btn" data-ypost="1" type="button">Post</button></div></div>
+    <label><span class="lx">Steps of physics for each picture</span><span class="ls">Steps a picture</span> <output id="yperOut"></output><input type="range" id="yper" aria-label="Steps of physics for each picture"></label>
+    <label><span class="lx">Gust of the day, 1 to 100 (or keys W, S)</span><span class="ls">Gust</span> <output id="lgOut"></output><input type="range" id="lg" aria-label="Number of the gust"></label>
+    <label><span class="lx">Gust of the day, 1 to 100</span><span class="ls">Gust</span> <output id="gOut"></output><input type="range" id="g" aria-label="Number of the gust"></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (all numbers of this moment)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the sources say.</strong> A patent application of 2012 by Danny Chapman and Thomas Lowe describes this kind of system. Behaviours ask for places of the limbs, quarrels are mixed by weight or in “any suitable way”, a controller for each limb turns the goal into forces with a strength and a damping, and physics decides what comes of it. It names neither Euphoria nor its maker, NaturalMotion. David Greer, who wrote a dissertation there, adds that Euphoria also holds each part up against gravity, so that the rest can stay soft.</p>
+    <p><strong>What nobody tells.</strong> We found no source that says how a game with Euphoria decides to take the body back. David Rosen, who makes a rival system, watched Grand Theft Auto IV: “Once balance is regained, the character switches back to motion capture animation.” The public code of Overgrowth waits for one second and a low speed, and the manual of Unreal Engine saves the pose that physics left and blends from there. The four signs in step 8 are ours.</p>
+    <p><strong>Variety.</strong> In 2013 the makers said that the behaviours “number in the tens” and that variety comes from combining them. Their “every time is unique” is a promise, not a count. In step 6 even limp bodies nearly keep it, which says nothing about how Euphoria’s falls look.</p>
+    <p><strong>What it costs.</strong> Greer tried a well-known walking controller with 60 steps of physics a second, as in a typical game, and it fell after one or two rounds of the walk. Its authors had used 2,000 steps, and theirs failed below about 750. In the end a walk of Greer’s did run with 60. For Euphoria itself we have no such number, and those in step 9 are for our scarecrow alone.</p>
+    <p><strong>What isn’t in it.</strong> The field is flat and the scarecrow too: it can’t fall sideways, and its sticks pass through each other. A foot is a point. A step takes about a quarter of a second and reaches at most 66 cm. The walk and the two ways of getting up are a few poses of ours, not recordings of a person. Our page tries the same two doors with something simpler, a weight on a stick, and finds the same: a delay costs strength, and slow isn’t standing.</p>
+  </div>
+  <h2 data-full-only>Eight more fields</h2>
+  <p class="lede" data-full-only>The first gust of the day in each. The names were taken as they came. Click one to see in step 8 how the scarecrow gets back to its walk.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130222433" target="_blank" rel="noopener">Chapman and Lowe, 2012</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="hold-on-to-your-hat.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources: <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130222433">Chapman and Lowe, patent application, filed 2012</a>; <a href="https://eprints.bournemouth.ac.uk/25038/1/GREER%2C%20David_DEng._2015.pdf">Greer, dissertation, 2015</a>; <a href="https://mcvuk.com/development-news/ecstatic-movement-naturalmotion-on-euphoria/">Topping and Cavanagh, interview, 2013</a>; <a href="https://www.wolfire.com/blog/2009/11/why-we-are-not-using-euphoria/">Rosen, 2009</a>; <a href="https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/Scripts/aschar.as">Overgrowth’s script</a>; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-pose-snapshot-in-unreal-engine">Unreal Engine, Animation Pose Snapshot</a>. The equations of the balance point are given by <a href="https://arxiv.org/abs/1612.08034">Shafiee-Ashtiani et al., 2016</a>.
+      The scarecrow, its physics, its behaviours, the gusts, all counts and every picture are this page’s own. The demo has no connection with the makers of any game or system named here.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written separately in C++, draws the same gusts and solves the motion in another way, as one system of 26 equations. All 2,040 numbers behind the maps, curves and bars came out the same. With four times as many steps of physics, the shares in steps 6 to 8 move by hardly more than one point. The hundreds of your own field in steps 6 and 10 are worked out in your browser.
+    </p>
+    <p>
+      The name and all settings are in the address, so a copied link shows this exact picture. Films run only after a click. If your system asks for less motion, each click goes on by a tenth instead. Siblings: <a href="simbicon-walk.html">A walk that keeps its balance</a>, where the walk itself is simulated, and <a href="few-keys-runner.html">A whole run from a few poses</a>, whose last step pulls a limp body towards a pose.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that comes by lot follows from a name
+// ---------------------------------------------------------------------------
+function stir(h) { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return (h ^ h >>> 16) >>> 0; }
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function lots(name) { let a = hash(name); return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const DAY = 100;
+function dayOf(name) { const r = lots("wind:" + name); return Array.from({ length: DAY }, () => { const ahead = r() < 0.5, v = 0.4 + 2 * r(), h = 0.2 + 0.7 * r(), at = r() * 2 * WALK.time; return { v: ahead ? v : -v, h, at }; }); }      // a hundred gusts: half from behind, 0.4 to 2.4 m/s, somewhere between hip and chest, at any moment of the walk
+// ---------------------------------------------------------------------------
+// Angles with nothing but + − × ÷ and square roots, so that every browser gets the same body to the last digit
+// ---------------------------------------------------------------------------
+const PI = 3.141592653589793, TAU = 2 * PI, RAD = PI / 180, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+function flat(z) { const u = z / (1 + Math.sqrt(1 + z * z)), y = u / (1 + Math.sqrt(1 + u * u)), q = y * y; return 4 * y * (1 + q * (-1 / 3 + q * (1 / 5 + q * (-1 / 7 + q * (1 / 9 + q * (-1 / 11 + q * (1 / 13 - q / 15))))))); }      // a quarter of the angle, by its series
+function angle(y, x) { const ax = Math.abs(x), ay = Math.abs(y); if (ax + ay === 0) return 0; let a = ax >= ay ? flat(ay / ax) : PI / 2 - flat(ax / ay); if (x < 0) a = PI - a; return y < 0 ? -a : a; }
+function sin_(a) { a -= TAU * Math.floor(a / TAU + 0.5); if (a > PI / 2) a = PI - a; if (a < -PI / 2) a = -PI - a; const q = a * a; return a * (1 - q / 6 * (1 - q / 20 * (1 - q / 42 * (1 - q / 72 * (1 - q / 110 * (1 - q / 156 * (1 - q / 210 * (1 - q / 272)))))))); }
+const cos_ = a => sin_(a + PI / 2), smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+// ---------------------------------------------------------------------------
+// The scarecrow: nine points with weight, eight sticks between them, seven joints. Metres, kilograms, seconds
+// ---------------------------------------------------------------------------
+const HIP = 0, CHEST = 1, HEAD = 2, ELBOW = 3, HAND = 4, KNEE_A = 5, FOOT_A = 6, KNEE_B = 7, FOOT_B = 8, NP = 9, NS = 8, NJ = 7;
+const MASS = [5.6, 5.6, 2, 0.9, 0.7, 1.5, 1.1, 1.5, 1.1], WEIGHT = 20, G = 9.81, RADIUS = [0.09, 0.09, 0.12, 0.04, 0.05, 0.05, 0.04, 0.05, 0.04];
+const THIGH = 0.42, SHIN = 0.42, UPPER = 0.3, FORE = 0.3;
+const STICKS = [[HIP, CHEST, 0.5], [CHEST, HEAD, 0.24], [CHEST, ELBOW, UPPER], [ELBOW, HAND, FORE], [HIP, KNEE_A, THIGH], [KNEE_A, FOOT_A, SHIN], [HIP, KNEE_B, THIGH], [KNEE_B, FOOT_B, SHIN]];
+const J_NECK = 0, J_SHOULDER = 1, J_ELBOW = 2, J_HIP_A = 3, J_KNEE_A = 4, J_HIP_B = 5, J_KNEE_B = 6;
+// a joint: the stick it hangs on, the stick it turns, stiffness (N·m per radian), damping, and how far it can turn (degrees), with the middle from which full turns are counted
+const JOINTS = [[0, 1, 40, 2.5, -40, 40, 0], [0, 2, 60, 5, -60, 190, 65], [2, 3, 40, 2.5, 0, 145, 70], [0, 4, 260, 18, -35, 120, 40], [4, 5, 220, 12, -140, 0, -70], [0, 6, 260, 18, -35, 120, 40], [6, 7, 220, 12, -140, 0, -70]];
+const LEGS = [[FOOT_A, KNEE_A, J_HIP_A, J_KNEE_A], [FOOT_B, KNEE_B, J_HIP_B, J_KNEE_B]];
+const GROUND_K = 30000, GROUND_D = 180, RUB = 0.8, GRIP_K = 12000, GRIP_D = 120, GRIP = 200, POST = 1.02, GUST = 0.15, SWING = 0.26, MAXSTEP = 0.66, HAT_FROM = 0.4, HAT_TO = 1.2, PER = 16, SOLE = 0.038, SLOW = 0.15;
+const BEND = [0, 0];
+function reach(x, y, a, b, side) {      // how two sticks must bend so that their end gets to (x, y). side 1: like an elbow, −1: like a knee
+  const d = clamp(Math.sqrt(x * x + y * y), 0.12, (a + b) * 0.9995), c1 = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), c2 = clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1);
+  BEND[0] = angle(x, -y) - side * angle(Math.sqrt(1 - c1 * c1), c1); BEND[1] = side * (PI - angle(Math.sqrt(1 - c2 * c2), c2));
+}
+function pose(o) {      // a body from the place of its hip, its lean, its arm and the places of its feet
+  const X = new Float64Array(NP), Y = new Float64Array(NP), put = (p, q, a, l) => { X[q] = X[p] + l * sin_(a); Y[q] = Y[p] - l * cos_(a); }; X[HIP] = o.x; Y[HIP] = o.y; put(HIP, CHEST, o.lean, -0.5); put(CHEST, HEAD, o.lean + o.neck, -0.24); put(CHEST, ELBOW, o.lean + o.sho, UPPER); put(ELBOW, HAND, o.lean + o.sho + o.elb, FORE);
+  for (const [k, f, fx, fy] of [[KNEE_A, FOOT_A, o.ax, o.ay], [KNEE_B, FOOT_B, o.bx, o.by]]) { reach(fx - o.x, fy - o.y, THIGH, SHIN, -1); const a = BEND[0], b = BEND[1]; put(HIP, k, a, THIGH); put(k, f, a + b, SHIN); } return { X, Y };
+}
+// The recorded walk: 42 cm for each step, 0.62 seconds. A foot stands for 62 parts of 100 of its round and swings for the rest
+const WALK = { step: 0.42, time: 0.62, stand: 0.62, lift: 0.07 }, PACE = 0.42 / 0.62;
+function footAt(c) { const n = Math.floor(c), u = c - n, S = 2 * WALK.step, w = clamp((u - WALK.stand) / (1 - WALK.stand), 0, 1); return [(n + smooth(w)) * S, SOLE + WALK.lift * 4 * w * (1 - w)]; }
+function walkPose(t) { const c = t / (2 * WALK.time), S = 2 * WALK.step, s = sin_(TAU * c), [ax, ay] = footAt(c + 0.31), [bx, by] = footAt(c + 0.81); return { x: S * c, y: 0.8 - 0.012 * cos_(2 * TAU * c) + SOLE, lean: -0.04, neck: 0.02, sho: -0.32 * s - 0.02, elb: 0.35 - 0.12 * s, ax, ay, bx: bx - S / 2, by }; }
+const walk = t => pose(walkPose(t));
+function walking(t) { const a = walk(t - 1e-4), b = walk(t + 1e-4), p = walk(t), x = p.X[HIP]; return { X: p.X.map(v => v - x), Y: p.Y, VX: a.X.map((v, i) => (b.X[i] - v) / 2e-4), VY: a.Y.map((v, i) => (b.Y[i] - v) / 2e-4) }; }      // a moment of the recording with its speeds
+const standing = () => pose({ x: 0, y: 0.8 + SOLE, lean: 0, neck: 0, sho: 0.05, elb: 0.25, ax: 0.12, ay: SOLE, bx: -0.12, by: SOLE });
+// ---------------------------------------------------------------------------
+// The simulation. o.start: places (and speeds); o.gusts; o.w: what it’s told (nothing at all: only springs); o.stiff, o.damp: the springs; o.per: steps of physics for each picture
+// ---------------------------------------------------------------------------
+function world(o) {
+  const F = () => new Float64Array(NP), w = { o, t: 0, n: 0, X: Float64Array.from(o.start.X), Y: Float64Array.from(o.start.Y), VX: F(), VY: F(), FX: F(), FY: F(), AX: F(), on: new Uint8Array(NP), A: new Float64Array(NS), W: new Float64Array(NS), T: new Float64Array(NJ), K: new Float64Array(NJ), D: new Float64Array(NJ), U: new Float64Array(NJ), Q: new Float64Array(NJ),
+    mode: "stand", swing: -1, st: 0, sx: 0, sy: 0, tx: 0, dir: 1, steps: 0, grip: false, gripT: -1, letGo: 0, gx: 0, gy: 0, pull: 0, hat: true, hatT: -1, downT: -1, calmT: 0, cx: 0, cy: 0, cvx: 0, xi: 0, speed: 0, wish: null, burst: false, rest: null };
+  if (o.start.VX) { w.VX.set(o.start.VX); w.VY.set(o.start.VY); } sticks(w); w.rest = JOINTS.map((_, j) => turn(w, j)); return w;
+}
+function sticks(w) { const { X, Y, VX, VY, A, W } = w; for (let i = 0; i < NS; i++) { const [p, q, l] = STICKS[i], x = X[q] - X[p], y = Y[q] - Y[p]; A[i] = i < 2 ? angle(-x, y) : angle(x, -y); W[i] = (x * (VY[q] - VY[p]) - y * (VX[q] - VX[p])) / (l * l); } }      // the direction of each stick, and how fast it turns
+function turn(w, j) { const [p, c, , , , , m] = JOINTS[j]; let a = w.A[c] - w.A[p]; if (a < m * RAD - PI) a += TAU; if (a > m * RAD + PI) a -= TAU; return a; }
+function twist(w, i, q) { const [p, r, l] = STICKS[i], x = (w.X[r] - w.X[p]) / l, y = (w.Y[r] - w.Y[p]) / l, f = q / l; w.FX[r] -= y * f; w.FY[r] += x * f; w.FX[p] += y * f; w.FY[p] -= x * f; }
+function brim(w) { const a = w.A[1], s = sin_(a), c = cos_(a); return [w.X[HEAD] + 0.05 * c - 0.12 * s, w.Y[HEAD] + 0.05 * s + 0.12 * c]; }
+function middle(w) { let x = 0, y = 0, v = 0; for (let i = 0; i < NP; i++) { x += MASS[i] * w.X[i]; y += MASS[i] * w.Y[i]; v += MASS[i] * w.VX[i]; } w.cx = x / WEIGHT; w.cy = y / WEIGHT; w.cvx = v / WEIGHT; w.xi = w.cx + w.cvx * Math.sqrt(Math.max(0.2, w.cy) / G); }      // the middle of all weight, and the balance point: where a foot must be for the body to come to rest
+function press(w, leg, fx, fy) {      // the joints of a leg turn so that its foot presses on the ground and the ground answers with (fx, fy)
+  const [f, k, jh, jk] = LEGS[leg], { X, Y } = w; w.U[jk] -= (X[f] - X[k]) * fy - (Y[f] - Y[k]) * fx; w.U[jh] -= (X[f] - X[HIP]) * fy - (Y[f] - Y[HIP]) * fx; w.K[jh] = w.K[jk] = 0; w.D[jh] = w.D[jk] = 0.15;
+}
+function carry(w, j, at, list) { for (const p of list) w.U[j] += (w.X[p] - w.X[at]) * MASS[p] * G; }      // what holds a limb up against its own weight
+function wishes(w) {      // what the body is told to do. It sets a goal for each joint (T), how strongly (K) and how damped (D) the spring there follows, and an extra turning force (U)
+  const { o, X, Y, T, K, D, U } = w, B = o.w; K.fill(1); D.fill(1); U.fill(0); for (let j = 0; j < NJ; j++) T[j] = w.rest[j]; w.wish = null; middle(w); if (!B || w.t < (o.wake || 0)) return;
+  const lean = w.A[0], xa = X[FOOT_A], xb = X[FOOT_B], lo = Math.min(xa, xb), hi = Math.max(xa, xb);
+  if (B.legs && w.mode !== "fall") {      // ---- balance ----
+    if (Y[HIP] < 0.5 || Math.abs(lean) > 60 * RAD) w.mode = "fall";
+    else {
+      const rate = Math.sqrt(G / Math.max(0.4, w.cy)); let p = 0, wide = Math.max(Math.abs(xa - X[HIP]), Math.abs(xb - X[HIP]));
+      if (w.mode === "stand" && w.steps < B.legs - 1 && (w.xi > hi + 0.005 || w.xi < lo - 0.005)) { const ahead = w.xi > hi; w.mode = "step"; w.swing = xa < xb === ahead ? 0 : 1; const f = LEGS[w.swing][0]; w.st = w.t; w.sx = X[f]; w.sy = Y[f]; w.dir = ahead ? 1 : -1; w.steps++; }      // the balance point has left the feet: a step
+      if (w.mode === "step") {
+        const s = w.swing, f = LEGS[s][0], g = X[LEGS[1 - s][0]], u = (w.t - w.st) / SWING, z = rate * Math.max(0, SWING - (w.t - w.st)), grow = 1 + z * (1 + z / 2 * (1 + z / 3 * (1 + z / 4)));      // where the balance point will be when the foot lands
+        w.tx = g + clamp((w.xi - g) * grow + w.dir * 0.1, -MAXSTEP, MAXSTEP); p = g; wide = Math.abs(g - X[HIP]);
+        if ((u > 0.6 && w.on[f]) || u > 1.6) { w.mode = "stand"; w.swing = -1; }
+        else { const c = clamp(u, 0, 1), [, k, jh, jk] = LEGS[s]; reach(w.sx + (w.tx - w.sx) * smooth(u * 1.25) - X[HIP], SOLE + 0.5 * c * (1 - c) - Math.max(0, u - 1) * 0.4 - Y[HIP], THIGH, SHIN, -1); T[jh] = BEND[0] - lean; T[jk] = BEND[1]; carry(w, jh, HIP, [k, f]); carry(w, jk, k, [f]); }
+      }
+      const high = Math.sqrt(Math.max(0.2, Math.min(0.64, 0.680625 - wide * wide))) + RADIUS[FOOT_A], up = WEIGHT * clamp(G + 90 * (high - Y[HIP]) - 16 * w.VY[HIP], 1, 22), right = -(260 * lean + 40 * w.W[0]);      // hip at its height, back upright
+      if (w.mode === "stand") p = clamp(w.xi + 0.9 * (w.xi - (lo + hi) / 2), lo + 0.005, hi - 0.005); const side = clamp((up * (w.cx - p) + right) / w.cy, -0.6 * up, 0.6 * up);
+      if (w.mode === "stand") { const s = hi - lo < 0.02 ? 0.5 : clamp((p - xa) / (xb - xa), 0, 1); press(w, 0, side * (1 - s), up * (1 - s)); press(w, 1, side * s, up * s); } else press(w, 1 - w.swing, side, up);
+    }
+  }
+  const falling = w.mode === "fall" || (!B.legs && (Math.abs(lean) > 25 * RAD || Y[HIP] < 0.6)), way = lean < 0 ? 1 : -1; if (!falling || w.speed > SLOW) w.calmT = w.t; if (falling && w.downT < 0 && (Y[HIP] < 0.3 || w.on[CHEST] || w.on[HEAD] || w.t - w.calmT > 0.5)) w.downT = w.t;
+  if (falling && B.soft) {      // ---- a soft fall: chin away from the ground, legs bent, a hand ahead, and limp once it’s down ----
+    const g = way > 0 ? [30, -60, 10, -35] : [75, -85, 60, -70]; T[J_NECK] = way * 35 * RAD; for (let i = 0; i < 4; i++) { T[J_HIP_A + i] = g[i] * RAD; K[J_HIP_A + i] = 0.25; D[J_HIP_A + i] = 0.7; }
+    if (w.downT >= 0) { const q = Math.max(0.05, 1 - (w.t - w.downT) / 0.35); for (let j = 0; j < NJ; j++) K[j] *= q; if (q < 0.1) return; }
+  } else if (!falling && B.legs) T[J_NECK] = -lean;
+  // ---- the hand ----
+  let hat = B.hat && w.hat && w.t >= (o.from || 0) ? B.hat : 0, post = B.post && o.post != null && w.t >= (o.from || 0) && w.t >= w.letGo && (w.grip || (X[CHEST] - o.post) ** 2 + (Y[CHEST] - POST) ** 2 < 0.7225) ? B.post : 0, sum = 0, tx = 0, ty = 0; const add = (g, x, y) => { sum += g; tx += g * x; ty += g * y; };
+  if (B.rule === 1) { if (B.post >= B.hat) hat = 0; else post = 0; } if (B.rule === 2 && hat && post) { if (w.urgent || falling || w.xi > hi || w.xi < lo) { w.urgent = true; hat = 0; } else post = 0; }
+  if (post) add(post, o.post, POST); if (hat) { const [x, y] = brim(w); add(hat, x, y); } const loose = !sum; if (loose && falling && B.soft) add(1, X[CHEST] + way * 0.38, 0.02);
+  if (!sum) return; tx /= sum; ty /= sum; w.wish = [tx, ty]; let cx = X[CHEST], cy = Y[CHEST]; if (w.grip) { cx += clamp(o.post + (cx < o.post ? -0.38 : 0.38) - cx, -0.2, 0.2); cy += clamp(1.32 - cy, -0.2, 0.2); }      // who holds the post pulls the chest back to where it belongs
+  reach(tx - cx, ty - cy, UPPER, FORE, 1); let a = BEND[0] - lean; while (a < -115 * RAD) a += TAU; while (a > 245 * RAD) a -= TAU; T[J_SHOULDER] = a; T[J_ELBOW] = BEND[1]; const k = loose ? 0.7 : 2, d = w.grip ? 2 : loose ? 1 : 1.5; K[J_SHOULDER] = K[J_ELBOW] = k; D[J_SHOULDER] = D[J_ELBOW] = d; carry(w, J_SHOULDER, CHEST, [ELBOW, HAND]); carry(w, J_ELBOW, ELBOW, [HAND]);
+}
+const JM = new Float64Array(NS * NS), R_ = new Float64Array(NS), EX = new Float64Array(NS), EY = new Float64Array(NS);
+function step(w) {      // one small step of physics
+  const { o, X, Y, VX, VY, FX, FY, W, T, K, D, U, Q } = w, dt = 1 / (60 * (o.per || PER)), stiff = o.stiff ?? 1, damp = o.damp ?? 1; sticks(w);
+  if (o.clip != null && w.t < (o.wake || 0)) { const p = walk(o.clip + w.t), q = { X: p.X, Y: p.Y, VX, VY, A: new Float64Array(NS), W: new Float64Array(NS) }; sticks(q); w.rest = JOINTS.map((_, j) => turn(q, j)); }      // nothing answers yet: the springs still follow the recording
+  wishes(w); for (let i = 0; i < NP; i++) { FX[i] = 0; FY[i] = -MASS[i] * G; }
+  for (let j = 0; j < NJ; j++) {      // springs in the joints, and stops where a joint can’t go on
+    const [p, c, k, d, lo, hi] = JOINTS[j], a = turn(w, j), r = W[c] - W[p]; let q = stiff * K[j] * k * (T[j] - a) - damp * D[j] * d * r + U[j]; if (a < lo * RAD) q += 300 * (lo * RAD - a) - 4 * r; if (a > hi * RAD) q += 300 * (hi * RAD - a) - 4 * r; Q[j] = q; twist(w, c, q); twist(w, p, -q);
+  }
+  for (const g of o.gusts) if (w.t >= g.t - 1e-9 && w.t < g.t + GUST - 1e-9) { const f = WEIGHT * g.v / GUST; FX[HIP] += f * (1 - g.h); FX[CHEST] += f * g.h; }
+  for (let i = 0; i < NP; i++) {      // the ground: a stiff spring upwards, and one along the ground that slips when it’s pulled too hard
+    const deep = RADIUS[i] - Y[i]; if (deep <= 0) { w.on[i] = 0; continue; } if (!w.on[i]) { w.on[i] = 1; w.AX[i] = X[i]; } const n = Math.max(0, GROUND_K * deep - GROUND_D * VY[i]), m = RUB * n; let f = -GROUND_K / 2 * (X[i] - w.AX[i]) - GROUND_D / 2 * VX[i]; if (f > m || f < -m) { f = f > 0 ? m : -m; w.AX[i] = X[i] + f / (GROUND_K / 2); } FX[i] += f; FY[i] += n;
+  }
+  if (o.post != null && o.w && o.w.post) {      // the hand and the post: it closes within 6 cm, holds with 200 newtons at most, and has lost the post when it’s 12 cm away
+    const x = o.post - X[HAND], y = POST - Y[HAND], far = x * x + y * y; if (!w.grip && w.t >= (o.from || 0) && w.t >= w.letGo && far < 0.0036) { w.grip = true; w.gripT = w.t; w.gx = x; w.gy = y; }
+    if (w.grip && far > 0.0144) { w.grip = false; w.letGo = w.t + 9; } if (w.grip) { const e = Math.max(0, 1 - (w.t - w.gripT) / 0.15), d = GRIP_D * (1 - 0.7 * e); let fx = GRIP_K * (x - e * w.gx) - d * VX[HAND], fy = GRIP_K * (y - e * w.gy) - d * VY[HAND]; const f = Math.sqrt(fx * fx + fy * fy); if (f > GRIP) { fx *= GRIP / f; fy *= GRIP / f; } w.pull = Math.min(f, GRIP); FX[HAND] += fx; FY[HAND] += fy; }
+  }
+  if (w.hat && o.hat) { const u = w.t - o.gusts[0].t; if (u >= HAT_FROM && u <= HAT_TO) { const [x, y] = brim(w); if ((X[HAND] - x) ** 2 + (Y[HAND] - y) ** 2 > 0.0144) { w.hat = false; w.hatT = w.t; } } }      // the hat is loose from 0.4 to 1.2 seconds after the gust begins, and flies off if the hand isn’t there
+  for (let i = 0; i < NP; i++) { VX[i] += dt * FX[i] / MASS[i]; VY[i] += dt * FY[i] / MASS[i]; }
+  // the sticks keep their lengths: eight equations for eight pulls, solved exactly
+  for (let i = 0; i < NS; i++) { const [p, q, l] = STICKS[i], x = X[q] - X[p], y = Y[q] - Y[p], e = Math.sqrt(x * x + y * y); EX[i] = x / e; EY[i] = y / e; R_[i] = -0.2 / dt * (e - l) - ((VX[q] - VX[p]) * EX[i] + (VY[q] - VY[p]) * EY[i]); }
+  for (let i = 0; i < NS; i++) for (let j = 0; j <= i; j++) { const [p, q] = STICKS[i], [r, s] = STICKS[j]; JM[i * NS + j] = (EX[i] * EX[j] + EY[i] * EY[j]) * ((q === s ? 1 / MASS[q] : 0) + (p === r ? 1 / MASS[p] : 0) - (q === r ? 1 / MASS[q] : 0) - (p === s ? 1 / MASS[p] : 0)); }
+  for (let i = 0; i < NS; i++) { for (let j = 0; j < i; j++) { let v = JM[i * NS + j]; for (let k = 0; k < j; k++) v -= JM[i * NS + k] * JM[j * NS + k] * JM[k * NS + k]; JM[i * NS + j] = v / JM[j * NS + j]; } let v = JM[i * NS + i]; for (let k = 0; k < i; k++) v -= JM[i * NS + k] * JM[i * NS + k] * JM[k * NS + k]; JM[i * NS + i] = v; }
+  for (let i = 0; i < NS; i++) for (let k = 0; k < i; k++) R_[i] -= JM[i * NS + k] * R_[k]; for (let i = 0; i < NS; i++) R_[i] /= JM[i * NS + i]; for (let i = NS - 1; i >= 0; i--) for (let k = i + 1; k < NS; k++) R_[i] -= JM[k * NS + i] * R_[k];
+  for (let i = 0; i < NS; i++) { const [p, q] = STICKS[i], x = R_[i] * EX[i], y = R_[i] * EY[i]; VX[p] -= x / MASS[p]; VY[p] -= y / MASS[p]; VX[q] += x / MASS[q]; VY[q] += y / MASS[q]; }
+  let e = 0; for (let i = 0; i < NP; i++) { X[i] += dt * VX[i]; Y[i] += dt * VY[i]; e += MASS[i] * (VX[i] * VX[i] + VY[i] * VY[i]); } w.n++; w.t = w.n * dt; w.speed = Math.sqrt(e / WEIGHT); if (!(w.speed < 200)) w.burst = true;
+}
+function picture(w) { for (let i = w.o.per || PER; i > 0 && !w.burst; i--) step(w); }      // on to the next picture, 1/60 second later
+const overFeet = w => w.mode !== "fall" && w.on[FOOT_A] && w.on[FOOT_B] && w.xi >= Math.min(w.X[FOOT_A], w.X[FOOT_B]) && w.xi <= Math.max(w.X[FOOT_A], w.X[FOOT_B]) ? 1 : 0, upright = w => !w.burst && w.Y[HIP] > 0.6 && w.mode !== "fall";
+function film(o, secs, quiet) {      // the whole fall, picture by picture. quiet: stop early once nothing moves any more
+  const w = world(o), n = Math.round(secs * 60) + 1, P = new Float32Array(n * 18), I = [], keep = k => { P.set(w.X, k * 18); P.set(w.Y, k * 18 + 9); I.push({ t: w.t, mode: w.mode, swing: w.swing, steps: w.steps, grip: w.grip, hat: w.hat, xi: w.xi, cx: w.cx, over: overFeet(w), speed: w.speed, wish: w.wish, down: w.downT >= 0, burst: w.burst, pull: w.grip ? w.pull : 0, tx: w.tx }); };
+  middle(w); keep(0); let k = 1, calmFor = 0; for (; k < n; k++) { picture(w); keep(k); if (w.burst) { k++; break; } calmFor = w.speed < 0.03 && w.mode !== "step" ? calmFor + 1 : 0; if (quiet && calmFor > 24 && w.t > quiet) { k++; break; } }
+  return { P, I, n: k, w, up: upright(w), at: i => clamp(i, 0, k - 1) };
+}
+// ---------------------------------------------------------------------------
+// The settings of the ten steps, and the rules by which we count
+// ---------------------------------------------------------------------------
+const STIFFS = [0, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100], DAMPS = [0, 0.05, 0.1, 0.2, 0.5, 1, 2, 4], PERS = [1, 2, 3, 4, 6, 8, 16, 32], HARD = [1, 3, 10], TOLD = [null, { legs: 0 }, { legs: 99 }, { legs: 99, soft: 1 }];
+const gustOf = (v, h = 0.6, t = 0.2) => [{ t, v, h }], SCENE = {
+  limp: (v, h) => ({ start: standing(), gusts: gustOf(v, h), w: null, stiff: 0, damp: 0.15 }),
+  springs: (k, d, v = 0.5) => ({ start: standing(), gusts: gustOf(v), w: null, stiff: k, damp: d }),
+  post: (post, v) => ({ start: standing(), gusts: gustOf(v), from: 0.2, post, w: { legs: 0, post: 1 } }),
+  legs: (n, v) => ({ start: standing(), gusts: gustOf(v), w: { legs: n } }),
+  two: (share, rule, v) => ({ start: standing(), gusts: gustOf(v), from: 0.2, hat: true, post: 0.6, w: { legs: 1, soft: 1, hat: 1 - share, post: share, rule } }),
+  day: (g, told, more = {}) => ({ start: walking(3 + g.at), gusts: [{ t: 0, v: g.v, h: g.h }], w: TOLD[told], stiff: told ? 1 : 0, damp: told ? 1 : 0.15, ...more }),
+  late: (g, pics) => SCENE.day(g, 3, { clip: 3 + g.at, wake: pics / 60 }),
+  cost: (per, hard, v) => ({ start: standing(), gusts: gustOf(v), per, stiff: hard, w: { legs: 99, soft: 1 } }) };
+const SIGNS = [["Clock", "one second after the gust"], ["Slow", "when it hardly moves"], ["Balance", "when it stands over its feet"], ["Both", "slow and over its feet"]];
+function signAt(f, sign) { return f.I.findIndex(l => l.t > 0.16 && ((l.down && l.speed < SLOW) || (sign === 0 ? l.t >= 1 - 1e-9 : sign === 1 ? l.speed < SLOW : sign === 2 ? l.over : l.over && l.speed < SLOW))); }      // the picture in which the game takes the body back. Lying still counts for every sign
+function verdict(f, k) { const l = f.I[k], z = f.I[f.n - 1]; return l.down && l.speed < SLOW ? "lies" : l.mode === "fall" || z.mode === "fall" ? "falls" : z.steps > l.steps ? "steps" : "stands"; }      // what the body would have done if the simulation had gone on
+function apart(a, b) { let s = 0; for (let k = 6; k <= 150; k += 6) for (let i = 0; i < NP; i++) { const p = k * 18 + i, x = a[p] - b[p], y = a[p + 9] - b[p + 9]; s += Math.sqrt(x * x + y * y); } return s / 25 / NP; }      // how far the same joints of two films are apart, on average over 2.5 seconds
+function jump(g, f, late) { const p = walk(3 + g.at + late / 60), x = walk(3 + g.at).X[HIP]; let s = 0; for (let i = 0; i < NP; i++) { const a = f.P[late * 18 + i] - p.X[i] + x, b = f.P[late * 18 + 9 + i] - p.Y[i]; s += Math.sqrt(a * a + b * b); } return s / NP; }
+// ---------------------------------------------------------------------------
+// Counted beforehand, with the rules above. springs: a row for each damping, a cell for each stiffness: how far the joint that gives way most bends before the body is down (degrees),
+// how much it still trembles three seconds later (radians a second), on its feet or not. post: a row for each gust from 2.0 down to 0.3 m/s, a cell for each place of the post from 40 to 130 cm.
+// legs: springs only, no step, one step, any number; a cell for each gust from −2.6 to 2.6 m/s. two: mixed, then the stronger wish alone; for each 5% of weight: hat kept, on its feet, neither, both.
+// told: a limp body, springs, and steps, and a soft fall: look-alikes, mean distance (cm), on its feet. late: for every second picture up to 24: on its feet, jump (cm). back: for each sign: would have
+// fallen, would have stepped again, after how long, how fast it still moves, no sign within six seconds. cost: for each stiffness and number of steps, a cell for each gust from 0 to 2.6 m/s
+// ---------------------------------------------------------------------------
+const DATA = {"springs":[[[129,0,0],[95,0.02,0],[79,1.24,0],[56,1.49,0],[28,2.1,0],[8,1.27,0],[6,1.95,0],[2,2.51,0],[1,3.25,0],[0,3.19,0],[0,3.05,0],[0,1.45,0]],[[121,0,0],[86,3.72,0],[78,0.12,0],[53,0.24,0],[24,0.28,0],[7,0.86,0],[5,0.8,0],[2,0.5,0],[1,1.22,0],[0,1.18,0],[0,0.54,0],[0,0.44,0]],[[120,0,0],[85,0.07,0],[77,0.03,0],[51,0.03,0],[21,0.04,0],[7,0.66,0],[4,0.54,0],[2,0.43,0],[1,1.04,0],[0,1.07,0],[0,0.34,0],[0,0.18,0]],[[95,0,0],[83,0,0],[76,0,0],[48,0,0],[16,0,0],[7,0.26,0],[4,0.2,0],[2,0.43,0],[1,0.77,0],[0,0.48,0],[0,0.19,0],[0,0.03,0]],[[83,2.37,0],[78,0.04,0],[68,0,0],[42,0,0],[14,0,0],[7,0.01,0],[3,0.04,0],[1,0.11,0],[1,0.26,0],[0,0.26,0],[0,0.18,0],[0,0.03,0]],[[74,0.36,0],[65,0.16,0],[56,0.03,0],[36,0,0],[14,0,0],[6,0,0],[3,0,0],[1,0.01,0],[1,0.05,0],[0,0.11,0],[0,0.05,0],[0,0,0]],[[56,0.18,0],[48,0.2,0],[40,0.11,0],[28,0.02,0],[14,0,0],[6,0,0],[3,0,0],[1,0,0],[1,0,0],[0,0.01,0],[0,0.01,0],[0,0,0]],[[31,0.07,0],[27,0.1,0],[24,0.1,0],[20,0.06,0],[11,0,0],[6,0,0],[3,0,0],[1,0,0],[1,0,0],[0,0,0],[0,0,0],[0,0,0]]],"post":["MMMMMMMMMLLLLLHHLLLMMMMMMMMMMMMMMMMMM","LLMMMMMMLLLHHHHHHLLLMMMMMMMMMMMMMMMMM","LLLLMMMMLHHHHHHHHHLLLLMMMMMMMMMMMMMMM","LLLLLMMLHHHHHHHHHHHHLLLLMMMMMMMMMMMMM","LLLLLLHHHHHHHHHHHHHHHHHLLLMMMMMMMMMMM","LLHHHHHHHHHHHHHMHHHHHHHHHHHLMMMMMMMMM","HHHHHHHHHHHHHHMMHHHHHHHHHHHHHLMMMMMMM","HHHHHHHHHHHHHHMMMHHHHHHHHHHHHHHHMMMMM","HHHHHHHHHHHHHMMMMMHHHHHHHHHHHHHHHHMMM","HHHHHHHHHHHHMMMMMMMMHHHHHHHHHHHHHHHMM","HHHHHHHHHHHHMMMMMMMMMMMMHHHHHHHHHHHHH","HHHHHHHHHHHMMMMHMMMMMMMMMMHHHHHHHHHHH","HHHHHHHHHHHMMHHHHHMMMMMMMMMMHHHHHHHHH","HHHHHHHHHHMMHHHHHHHHHHHMMMMMMMHHHHHHH","HHHHHHHHHHHHHHHHHHHHHHHHHHMMMMMMHHHHH","HHHHHHHHHHHHHHHHHHHHHHHHHHHHMMMMMHHHH","HHHHHHHHHHHHHHHHHHHHHHHHHHHHHMMMMMHHH","HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHMMMMHH"],"legs":[".......................00000.........................",".......................0000000.......................",".................11111100000001111111111111..........","..+.6.7........221111110000000111111111143223336456.8"],"two":[[[56,41,44,41],[53,37,47,37],[47,29,53,29],[23,17,61,1],[0,26,74,0],[0,18,82,0],[0,13,87,0],[0,12,88,0],[0,13,87,0],[0,14,86,0],[0,16,84,0],[0,17,83,0],[0,18,82,0],[0,20,80,0],[0,21,79,0],[0,22,78,0],[0,23,77,0],[0,25,75,0],[0,94,6,0],[0,100,0,0],[0,100,0,0]],[[56,41,44,41],[56,41,44,41],[56,41,44,41],[56,41,44,41],[56,41,44,41],[56,41,44,41],[56,41,44,41],[56,41,44,41],[56,41,44,41],[56,41,44,41],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0],[0,100,0,0]]],"told":[[18.1,83,0.1],[51.9,88,11.7],[17.9,170,75.8],[17.8,168,75.8]],"late":[[75.7,0],[77.4,0.9],[76.2,2.5],[69.3,4.7],[62.8,7.6],[56.8,11.1],[50.1,14.8],[46.7,18.6],[42.8,22.5],[38.6,26.5],[34.8,30.6],[30.8,34.9],[27.1,39.3]],"back":[[24.2,19.1,1,0.8,0],[2.6,1,1.5,0.14,0],[0.4,9.1,1.23,0.95,0],[0,0.5,1.52,0.14,0]],"cost":[["XXXXXXXXXXXXXXXXXXXXXXXXXXX","0000XXXXXXXXXXXXXXXXXXXXXXX","000011111111113333333566.7.","00001111111111333233356.67.","00001111111111533533356..9.","00001111111111533233354.8..","0000111111111143223336456.8","00001111111111432233364.6.+"],["XXXXXXXXXXXXXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXXXXXXXXXXXXX","00002XXXXXXXXXXXXXXXXXXXXXX","000023333449......6......+.","000023333346............68.","000023333345......63.....9.","0000233513446.....63.......","0000233513446.....53......."],["XXXXXXXXXXXXXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXXXXXXXXXXXXX","0000XXXXXXXXXXXXXXXXXXXXXXX","0000.342+X.6...68+.88++.+..","000033.34..47..457788.+++..","00003.331..466..++6.788++++","00003.222..44766..6778+9+++","0000..222..448744676+689+++"]]};
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, S_ = { GUST: 0, SPRING: 1, REACH: 2, STEP: 3, TWO: 4, MANY: 5, LATE: 6, BACK: 7, COST: 8, YOU: 9 };
+const DEFAULTS = { seed: "Windy Hollow", at: -1, v: 16, h: 8, stiff: 5, damp: 5, post: 65, pv: 9, legs: 3, lv: 15, wt: 35, rule: 0, tv: 10, told: 3, late: 12, lg: 27, g: 16, sign: 0, blend: 24, per: 1, hard: 0, cv: 9, ylegs: 3, ylate: 0, ystiff: 1, ypost: 0, yper: 6, inside: false };
+const NUMBERS = { at: [-1, 720, 1], v: [-26, 26, 1], h: [2, 9, 1], stiff: [0, STIFFS.length - 1, 1], damp: [0, DAMPS.length - 1, 1], post: [40, 130, 2.5], pv: [3, 20, 1], legs: [0, 3, 1], lv: [-26, 26, 1], wt: [0, 100, 5], rule: [0, 1, 1], tv: [5, 15, 1], told: [0, 3, 1], late: [0, 24, 2], lg: [1, DAY, 1], g: [1, DAY, 1], sign: [0, 3, 1], blend: [0, 60, 6], per: [0, PERS.length - 1, 1], hard: [0, 2, 1], cv: [0, 26, 1], ylegs: [0, 3, 1], ylate: [0, 24, 2], ystiff: [0, 4, 1], ypost: [0, 1, 1], yper: [0, PERS.length - 1, 1] }, TICKBOX = ["inside"];
+const SHOWN = { at: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], v: [0], h: [0], stiff: [1], damp: [1], post: [2], pv: [2], legs0: [3], lv: [3], wt: [4], rule0: [4], tv: [4], told0: [5], late: [6], lg: [6], g: [7, 9], sign0: [7], blend: [7], per: [8], hard0: [8], cv: [8], ylegs0: [9], ylate: [9], ystiff0: [9], ypost0: [9], yper: [9] };
+const KEYS = [["at", "v"], ["stiff", "damp"], ["post", "at"], ["lv", "legs0"], ["wt", "rule0"], ["told0", "at"], ["late", "at"], ["sign0", "at"], ["per", "at"], ["ylegs0", "ylate"]], LEGS_OF = [0, 1, 2, 99], MUSCLE = [0.5, 1, 2, 5, 10];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), num_ = (v, lo, hi) => { const n = parseFloat(v); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp(Math.round(num_(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b, by]] of Object.entries(NUMBERS)) { const v = num_(q.get(k), a, b); state[k] = v === null ? DEFAULTS[k] : a + Math.round((v - a) / by) * by; } for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// Things that are worked out once and kept, and long work in small portions, so that the page stays usable
+// ---------------------------------------------------------------------------
+const kept_ = new Map(); function once(key, make) { if (kept_.has(key)) { const v = kept_.get(key); kept_.delete(key); kept_.set(key, v); return v; } const v = make(); kept_.set(key, v); if (kept_.size > 60) kept_.delete(kept_.keys().next().value); return v; }
+const dayNow = seed => once("day|" + seed, () => dayOf(seed)), jobs = new Map(); function job(key, make) { let j = jobs.get(key); if (!j) { j = make(); j.over = false; jobs.set(key, j); if (jobs.size > 12) jobs.delete(jobs.keys().next().value); } return j; }
+function manyFilms(seed, told) { return job("many|" + seed + "|" + told, () => { const j = { films: [], near: [] }; j.run = (function* () { for (const g of dayNow(seed)) { const f = film(SCENE.day(g, told), 2.5), P = new Float32Array(151 * 18); P.set(f.P.subarray(0, 151 * 18)); j.films.push({ P, up: f.up, ahead: g.v > 0 }); yield; } const n = new Array(DAY).fill(9); let s = 0; for (let a = 0; a < DAY; a++) { for (let b = 0; b < a; b++) { const d = apart(j.films[a].P, j.films[b].P); s += d; n[a] = Math.min(n[a], d); n[b] = Math.min(n[b], d); } if (a % 20 === 19) yield; } j.near = n; j.mean = s / (DAY * (DAY - 1) / 2); j.up = j.films.filter(f => f.up).length; })(); return j; }); }
+const yourOrder = (P, g) => SCENE.day(g, 1, { w: { legs: LEGS_OF[P.ylegs], soft: P.ylegs ? 1 : 0, post: P.ypost ? 1 : 0 }, stiff: MUSCLE[P.ystiff], per: PERS[P.yper], ...(P.ylate ? { clip: 3 + g.at, wake: P.ylate / 60 } : {}), ...(P.ypost ? { post: g.v > 0 ? 0.7 : -0.7 } : {}) });
+const endOf = f => (f.w.burst ? "burst" : f.up ? (f.w.grip ? "holds" : "stands") : "down");
+function yourHundred(P) { return job(["you", P.seed, P.ylegs, P.ylate, P.ystiff, P.ypost, P.yper].join("|"), () => { const j = { ends: [] }; j.run = (function* () { for (const g of dayNow(P.seed)) { const f = film(yourOrder(P, g), 4, 1), k = (f.w.burst ? Math.max(0, f.n - 3) : f.n - 1) * 18; j.ends.push({ end: endOf(f), P: f.P.slice(k, k + 18), steps: f.w.steps }); yield; } })(); return j; }); }
+// ---- The way back: from the pose that physics left into the recording ----
+function linked(x, y, A) { const X = new Float64Array(NP), Y = new Float64Array(NP); X[HIP] = x; Y[HIP] = y; STICKS.forEach(([p, q, l], i) => { const s = sin_(A[i]), c = cos_(A[i]); X[q] = X[p] + l * (i < 2 ? -s : s); Y[q] = Y[p] + l * (i < 2 ? c : -c); }); return { X, Y }; }
+function between(a, b, u) { const get = p => { const w = { X: p.X, Y: p.Y, VX: ZERO, VY: ZERO, A: new Float64Array(NS), W: new Float64Array(NS) }; sticks(w); return w.A; }, A = get(a), B = get(b); return linked(a.X[HIP] + (b.X[HIP] - a.X[HIP]) * u, a.Y[HIP] + (b.Y[HIP] - a.Y[HIP]) * u, A.map((v, i) => { let d = B[i] - v; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return v + d * u; })); }
+const ZERO = new Float64Array(NP), farOf = (a, b) => { let s = 0; for (let i = 0; i < NP; i++) s += Math.sqrt((a.X[i] - b.X[i]) ** 2 + (a.Y[i] - b.Y[i]) ** 2); return s / NP; }, slide = (p, d) => ({ X: p.X.map(v => v + d), Y: p.Y });
+// Two recordings of getting up, one from the front and one from the back: a few poses made by hand, in seconds from the start. Lengths from the hip
+const UP = { front: [[0, { y: 0.12, lean: -1.5, neck: 0.3, sho: 2.2, elb: 0.9, ax: -0.8, ay: 0.05, bx: -0.8, by: 0.05 }], [0.6, { y: 0.46, lean: -1.15, neck: 0.4, sho: 1.15, elb: 0.05, ax: -0.4, ay: 0.05, bx: -0.42, by: 0.05 }], [1.2, { y: 0.5, lean: -0.7, neck: 0.3, sho: 0.9, elb: 0.3, ax: 0.22, ay: SOLE, bx: -0.38, by: 0.05 }]], back: [[0, { y: 0.12, lean: 1.45, neck: -0.2, sho: -0.6, elb: 0.3, ax: 0.7, ay: 0.05, bx: 0.66, by: 0.05 }], [0.6, { y: 0.14, lean: 0.25, neck: -0.2, sho: -0.7, elb: 0.1, ax: 0.42, ay: SOLE, bx: 0.36, by: SOLE }], [1.2, { y: 0.44, lean: -0.55, neck: 0.3, sho: 1.3, elb: 0.3, ax: 0.14, ay: SOLE, bx: 0.02, by: SOLE }]] };
+function getUp(which, t) { const w0 = walkPose(3), last = { ...w0, ax: w0.ax - w0.x, bx: w0.bx - w0.x }, L = [...UP[which], [1.8, last]]; if (t >= 1.8) { const p = walkPose(3 + t - 1.8); return pose({ ...p, x: p.x - w0.x, ax: p.ax - w0.x, bx: p.bx - w0.x }); } let i = 0; while (i < L.length - 2 && t >= L[i + 1][0]) i++; const [a, p] = L[i], [b, q] = L[i + 1], u = smooth((t - a) / (b - a)), o = { x: 0 }; for (const k of Object.keys(UP.front[0][1])) o[k] = p[k] + (q[k] - p[k]) * u; return pose(o); }
+const BEFORE = 45;
+function backFilm(g, sign, blend) {      // recorded walk, gust, simulation, sign, blend, recorded walk
+  const f = film(SCENE.day(g, 3), 8), k0 = signAt(f, sign), end = k0 < 0 ? f.n - 1 : k0, says = k0 < 0 ? "never" : verdict(f, k0), list = [], x0 = walk(3 + g.at).X[HIP]; for (let i = -BEFORE; i < 0; i++) list.push(slide(walk(3 + g.at + i / 60), -x0));
+  const at = k => ({ X: Float64Array.from(f.P.subarray(k * 18, k * 18 + 9)), Y: Float64Array.from(f.P.subarray(k * 18 + 9, k * 18 + 18)) }); for (let k = 0; k <= end; k++) list.push(at(k)); let bridge = 0, clip = "";
+  if (k0 >= 0) {
+    const last = at(end), x = last.X[HIP]; let play; if (says === "lies") { clip = f.I[end].t && last.X[HEAD] > last.X[HIP] ? "front" : "back"; play = t => slide(getUp(clip, t), x); }
+    else { clip = "walk"; let best = 9, from = 0; for (let i = 0; i < 31; i++) { const t = 3 + i * 0.04, p = walk(t), d = farOf(slide(p, x - p.X[HIP]), last); if (d < best) { best = d; from = t; } } const px = walk(from).X[HIP]; play = t => slide(walk(from + t), x - px); }
+    bridge = farOf(play(0), last); const n = blend + (says === "lies" ? 150 : 75); for (let i = 1; i <= n; i++) list.push(i >= blend ? play(i / 60) : between(last, play(i / 60), smooth(i / blend)));
+  }
+  const P = new Float32Array(list.length * 18); list.forEach((p, k) => { P.set(p.X, k * 18); P.set(p.Y, k * 18 + 9); });
+  return { P, n: list.length, sim: f, sign: k0 < 0 ? -1 : BEFORE + k0, end: BEFORE + end, blend: k0 < 0 ? 0 : blend, says, clip, bridge, I: list.map((_, k) => f.I[clamp(k - BEFORE, 0, end)]), at: i => clamp(i, 0, list.length - 1) };
+}
+function lateFilm(g, late) { const f = film(SCENE.late(g, late), 4), n = f.n + BEFORE, P = new Float32Array(n * 18), R = new Float32Array(n * 18), x0 = walk(3 + g.at).X[HIP]; for (let k = 0; k < n; k++) { const p = slide(walk(3 + g.at + (k - BEFORE) / 60), -x0); R.set(p.X, k * 18); R.set(p.Y, k * 18 + 9); } P.set(R.subarray(0, BEFORE * 18)); P.set(f.P.subarray(0, f.n * 18), BEFORE * 18); return { P, R, n, sim: f, take: BEFORE + late, up: f.up, jump: jump(g, f, late), I: Array.from({ length: n }, (_, k) => f.I[clamp(k - BEFORE, 0, f.n - 1)]) }; }
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const NB = " ", f1 = v => v.toFixed(1), f2 = v => v.toFixed(2), whole = v => String(Math.round(v)), num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), cap = t => t[0].toUpperCase() + t.slice(1), ms = v => f1(Math.abs(v) / 10) + NB + "m/s", sec = p => f2(p / 60) + NB + "s", stepsWord = n => (n === 1 ? "one step" : n + NB + "steps");
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 520], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#f6f4ec", ink: "#23272c", muted: "#555c66", line: "#d5d1c2", halo: "#fffdf6", sky: "#dfeaf0", hill: "#c8d6bd", hill2: "#b3c5a4", earth: "#e3cd95", earth2: "#b7985a", cloud: "#f3f8fa", coat: "#2d6b7a", coat2: "#1c4a56", trouser: "#80603f", trouser2: "#5f462d", boot: "#3c322b", sack: "#eed9ae", sack2: "#a98754", straw: "#d19b28", hat: "#9c5a22", hat2: "#6f3c12", band: "#f0d27a", wood: "#8d6b48", wood2: "#5e452c", ghost: "#4d6470", wind: "#3a6f9e", good: "#2f7a4c", goodP: "#bfe0c6", bad: "#b14a1c", badP: "#f3cdb4", none: "#e7e3d6", wish: "#8a2f7a", rec: "#6a4fa3", recP: "#dcd2f0", accent: "#2b6cb0", patch: "#c9803b" },
+  dark: { bg: "#181b21", ink: "#e9e9ea", muted: "#abb1bb", line: "#3b404b", halo: "#101318", sky: "#1c2733", hill: "#26343a", hill2: "#2c3f3c", earth: "#4b4029", earth2: "#8a7443", cloud: "#253441", coat: "#4e9caf", coat2: "#2f6b7a", trouser: "#ab8760", trouser2: "#7f6243", boot: "#1b1613", sack: "#e0c891", sack2: "#8d6f42", straw: "#e6b84a", hat: "#cf8442", hat2: "#8f5423", band: "#f6e0a0", wood: "#a88560", wood2: "#d1b18a", ghost: "#a9bcc8", wind: "#8fc0ea", good: "#7fd09a", goodP: "#23513a", bad: "#f09a66", badP: "#5d3420", none: "#2a2e37", wish: "#e58fd4", rec: "#b7a0ee", recP: "#3b3159", accent: "#6fa8f0", patch: "#d99a55" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, hits = [], phone = false, sharp = 1, stage_ = null;      // labels: filled only while a test looks for labels that touch each other. hits: the places in the picture that can be tapped. stage_: where the scene lies, for dragging
+const fit = size => Math.max(size, phone ? 13.1 : 12); function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = fit(o.size || 12); setFont(ctx, size, o.bold); if (o.max) while (size > 11 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.3, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x: q, y: y - size * 0.55, w, h: size * 1.1, size, max: o.max }); } return w;
+}
+const small = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 12, color: pal.muted, ...o }), head_ = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 13, bold: true, color: pal.ink, ...o });
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function line(ctx, p, c, w = 1, dash) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function area(ctx, p, fill, stroke, w = 1) { trace(ctx, p, true); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function arrow(ctx, x0, y0, x1, y1, c, w = 2, tip = 7) { const a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0); if (l < 2) return; const t = Math.min(tip, l * 0.7); line(ctx, [[x0, y0], [x1 - Math.cos(a) * t * 0.8, y1 - Math.sin(a) * t * 0.8]], c, w); area(ctx, [[x1, y1], [x1 - Math.cos(a - 0.5) * t, y1 - Math.sin(a - 0.5) * t], [x1 - Math.cos(a + 0.5) * t, y1 - Math.sin(a + 0.5) * t]], c); }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), cross = (ctx, x, y, r, c, w = 2) => { line(ctx, [[x - r, y - r], [x + r, y + r]], c, w); line(ctx, [[x - r, y + r], [x + r, y - r]], c, w); };
+// ---- The scarecrow. q: 18 numbers, nine across and nine up, in metres; X, Y: from metres to the picture; k: pixels for a metre ----
+function outline(ctx, q, X, Y, k, c, w = 0.07) { const p = i => [X(q[i]), Y(q[i + 9])]; ctx.save(); line(ctx, [p(FOOT_B), p(KNEE_B), p(HIP), p(KNEE_A), p(FOOT_A)], c, w * k); line(ctx, [p(HIP), p(CHEST), p(HEAD)], c, w * k * 1.3); line(ctx, [p(CHEST), p(ELBOW), p(HAND)], c, w * k * 0.8); disc(ctx, ...p(HEAD), 0.1 * k, c); ctx.restore(); }
+function tuft(ctx, x, y, dx, dy, r, c, w) { for (const a of [-0.55, -0.18, 0.2, 0.6]) { const s = Math.sin(a), e = Math.cos(a); line(ctx, [[x, y], [x + (dx * e - dy * s) * r, y + (dx * s + dy * e) * r]], c, w); } }
+function theHat(ctx, pal, x, y, a, k) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const u = k * 0.01; area(ctx, [[-10 * u, 0], [-6.5 * u, -14 * u], [5.5 * u, -15.5 * u], [10 * u, 0]], pal.hat, pal.hat2, Math.max(0.8, 1.1 * u)); area(ctx, [[-10 * u, 0], [-9 * u, -4 * u], [9 * u, -4 * u], [10 * u, 0]], pal.band); ctx.beginPath(); ctx.ellipse(0, 0, 21 * u, 3.8 * u, 0, 0, TAU); ctx.fillStyle = pal.hat; ctx.fill(); ctx.strokeStyle = pal.hat2; ctx.lineWidth = Math.max(0.8, 1.1 * u); ctx.stroke(); ctx.restore(); }
+function scarecrow(ctx, pal, q, X, Y, k, o = {}) {
+  const p = i => [X(q[i]), Y(q[i + 9])], hip = p(HIP), chest = p(CHEST), head = p(HEAD), u = k * 0.01, up = [(chest[0] - hip[0]) / 0.5 / k, (chest[1] - hip[1]) / 0.5 / k], fw = [-up[1], up[0]], on = (b, a, s) => [b[0] + up[0] * a * u + fw[0] * s * u, b[1] + up[1] * a * u + fw[1] * s * u], thin = Math.max(0.8, 1.2 * u);
+  const leg = (kn, ft, c, c2) => { const a = p(kn), b = p(ft), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], f = [d[1], -d[0]]; line(ctx, [hip, a, b], c2, 13 * u + 2 * thin); line(ctx, [hip, a, [b[0] - d[0] * 7 * u, b[1] - d[1] * 7 * u]], c, 13 * u); tuft(ctx, b[0] - d[0] * 8 * u, b[1] - d[1] * 8 * u, d[0], d[1], 8 * u, pal.straw, thin); const h = [b[0] + d[0] * 1.5 * u, b[1] + d[1] * 1.5 * u]; line(ctx, [[h[0] - f[0] * 2 * u, h[1] - f[1] * 2 * u], [h[0] + f[0] * 9 * u, h[1] + f[1] * 9 * u]], pal.boot, 8 * u); };
+  leg(KNEE_B, FOOT_B, pal.trouser2, pal.trouser2);
+  const el = on(chest, -25, -17); line(ctx, [on(chest, -5, -5), el, on(hip, 6, -4)], pal.coat2, 7 * u);      // the other arm, with its hand in the pocket
+  leg(KNEE_A, FOOT_A, pal.trouser, pal.trouser2);
+  area(ctx, [on(chest, 5, -7), on(chest, 6, 6), on(chest, -10, 12), on(hip, 6, 11), on(hip, -13, 15), on(hip, -15, -13), on(hip, 8, -10), on(chest, -10, -11)], pal.coat, pal.coat2, thin); line(ctx, [on(hip, 7, -10.5), on(hip, 6, 11)], pal.straw, 2.4 * u);
+  if (o.patches !== false) { area(ctx, [on(hip, 18, -6), on(hip, 19, 2), on(hip, 27, 1), on(hip, 26, -7)], pal.patch); }
+  tuft(ctx, ...on(chest, 5, 0), up[0], up[1], 9 * u, pal.straw, thin * 1.2);
+  const hu = [(head[0] - chest[0]), (head[1] - chest[1])], hl = Math.hypot(hu[0], hu[1]) || 1, n = [hu[0] / hl, hu[1] / hl], e = [-n[1], n[0]], hp = (a, s) => [head[0] + n[0] * a * u + e[0] * s * u, head[1] + n[1] * a * u + e[1] * s * u];
+  ctx.beginPath(); ctx.ellipse(head[0], head[1], 11.5 * u, 13 * u, Math.atan2(n[1], n[0]) + PI / 2, 0, TAU); ctx.fillStyle = pal.sack; ctx.fill(); ctx.strokeStyle = pal.sack2; ctx.lineWidth = thin; ctx.stroke(); tuft(ctx, ...hp(4, -9), -e[0] * 0.8 - n[0] * 0.6, -e[1] * 0.8 - n[1] * 0.6, 9 * u, pal.straw, thin * 1.2);
+  if (k > 55) { disc(ctx, ...hp(2, 5), 1.7 * u, pal.boot); line(ctx, [hp(-5, 1.5), hp(-6.5, 5), hp(-5, 8.5)], pal.boot, thin); line(ctx, [hp(-4.4, 4), hp(-7.8, 4.4)], pal.boot, thin * 0.8); area(ctx, [hp(-0.5, 9.5), hp(-2.5, 14), hp(-3, 9)], pal.patch); }
+  if (o.hat !== false) theHat(ctx, pal, ...hp(8, 0), Math.atan2(e[1], e[0]), k);
+  const a = p(ELBOW), b = p(HAND); line(ctx, [on(chest, -2, 0), a, b], pal.coat2, 9.5 * u + 2 * thin); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; line(ctx, [on(chest, -2, 0), a, [b[0] - d[0] * 5 * u, b[1] - d[1] * 5 * u]], pal.coat, 9.5 * u); tuft(ctx, b[0] - d[0] * 4 * u, b[1] - d[1] * 4 * u, d[0], d[1], 10 * u, pal.straw, thin * 1.5);
+}
+function wind(ctx, pal, x, y, l, k) { if (Math.abs(l) < 3) return; const s = l > 0 ? 1 : -1, a = 0.09 * k; for (const [i, q] of [[-1, 0.7], [0, 1], [1, 0.6]]) { const L = Math.abs(l) * q, y0 = y + i * a * 1.4; ctx.beginPath(); ctx.moveTo(x - s * L, y0); ctx.bezierCurveTo(x - s * L * 0.7, y0 - a, x - s * L * 0.4, y0 + a, x - s * 9, y0); ctx.strokeStyle = pal.wind; ctx.lineWidth = i ? 2 : 3; ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt"; if (!i) area(ctx, [[x, y0], [x - s * 11, y0 - 6.5], [x - s * 11, y0 + 6.5]], pal.wind); } }
+function thePost(ctx, pal, x, y0, k) { const u = k * 0.01; box(ctx, x - 3.6 * u, y0 - 98 * u, 7.2 * u, 106 * u, pal.wood, pal.wood2, Math.max(0.8, u)); disc(ctx, x, y0 - 102 * u, 5.6 * u, pal.wood, pal.wood2, Math.max(0.8, u)); }
+function extent(f, from = 0) { return once_(f, "box" + from, () => { let a = 9, b = -9; for (let k = from; k < f.n; k++) for (let i = 0; i < NP; i++) { const x = f.P[k * 18 + i]; if (!(Math.abs(x) < 7)) continue; if (x < a) a = x; if (x > b) b = x; } return [a, b]; }); }
+function once_(f, k, make) { f.memo = f.memo || {}; if (!(k in f.memo)) f.memo[k] = make(); return f.memo[k]; }
+// One scene: field, post, the trail of earlier pictures and the scarecrow now. o.v: the gust; o.from: the first picture of the trail
+function scene(ctx, pal, R, f, k, o = {}) {
+  const S = o.scale || Math.min(R.h / (phone ? 2.75 : 2.4), R.w / 2.9), ground = R.y + R.h - 0.17 * S, wide = R.w / S, [lo0, hi0] = extent(f), lo = Math.min(lo0, o.post ?? 9) - 0.25, hi = Math.max(hi0, o.post ?? -9) + 0.25, ahead = (o.v ?? 1) >= 0, look = kk => { const x = f.P[clamp(kk, 0, f.n - 1) * 18]; return Math.abs(x) < 7 ? x : 0; }; const lead = phone ? 0.38 : 0.3; let left = -wide * (ahead ? lead : 1 - lead);
+  if (f.I.some(i => i.burst)) left += 0; else if (hi - lo <= wide) left = clamp(left, hi - wide, lo); else { left = clamp(left, look(0) - wide * 0.72, look(0) - wide * 0.28); for (let i = 0; i <= k; i++) { const x = look(i); left = clamp(left, x - wide * (o.right || 0.72), x - wide * 0.3); } }      // the picture stays where it is if all of it fits, and otherwise follows the scarecrow
+  const X = x => R.x + (x - left) * S, Y = y => ground - y * S; stage_ = { X, S, ground, R, left }; ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); box(ctx, R.x, R.y, R.w, R.h, pal.sky);
+  const r = lots("field:" + state.seed), c0 = r() * 6; for (let i = 0; i < 2; i++) { const cx = R.x + R.w * (0.18 + 0.5 * i + 0.2 * r()), cy = R.y + R.h * (0.13 + 0.12 * r()), q = 0.16 * S * (0.8 + 0.5 * r()); for (const [a, b] of [[-1.3, 0.2], [0, 0], [1.2, 0.25]]) { ctx.beginPath(); ctx.ellipse(cx + a * q, cy + b * q, q * 1.2, q * 0.55, 0, 0, TAU); ctx.fillStyle = pal.cloud; ctx.fill(); } }
+  for (const [c, h, w, m, z] of [[pal.hill, 0.62, 2.3, 0.25, 0], [pal.hill2, 0.36, 1.5, 0.45, 2]]) { const p = [[R.x, ground + 2]]; for (let x = 0; x <= R.w + 8; x += 8) { const t = (x / S + left * m) / w + c0 + z; p.push([R.x + x, ground - S * (h + 0.16 * Math.sin(t * 1.9) + 0.09 * Math.sin(t * 4.1 + 1))]); } p.push([R.x + R.w, ground + 2]); area(ctx, p, c); }
+  box(ctx, R.x, ground, R.w, R.y + R.h - ground, pal.earth); for (let i = Math.floor(left / 0.16); i < (left + wide) / 0.16 + 1; i++) { const h = stir((i + 4096) * 2654435761 >>> 0) / 4294967296, x = X((i + h * 0.8) * 0.16), y = ground + 0.02 * S + h * 0.1 * S; line(ctx, [[x, y], [x + (h - 0.5) * 4, y - 0.035 * S]], pal.earth2, 1.2); } line(ctx, [[R.x, ground], [R.x + R.w, ground]], pal.earth2, 1.4);
+  if (o.behind) o.behind(X, Y, S); if (o.post != null) thePost(ctx, pal, X(o.post), ground, S);
+  const at = i => f.P.subarray(i * 18, i * 18 + 18), every = o.every || 15, from = o.from ?? 12; if (o.trail !== false) for (let i = from; i < k - 5; i += every) { ctx.globalAlpha = 0.12 + 0.2 * (i / Math.max(1, k)); outline(ctx, at(i), X, Y, S, pal.ghost); } ctx.globalAlpha = 1;
+  const I = f.I[Math.min(k, f.I.length - 1)]; if (o.over) o.over(X, Y, S, at(k), I); if (o.hidden !== true) { if (I.burst && !o.whole) shreds(ctx, pal, f, k, X, Y, S); else scarecrow(ctx, pal, at(k), X, Y, S, { hat: I.hat }); }
+  if (!I.hat && !I.burst) { const h = f.I.findIndex(i => !i.hat), u = (k - h) / 60, q = at(h), s = (o.v ?? 1) >= 0 ? 1 : -1, x = q[HEAD] + s * (0.1 + 1.5 * u - 0.3 * u * u * (u < 2.5 ? 1 : 0)), y = Math.max(0.04, q[HEAD + 9] + 0.12 + 0.9 * u - 1.3 * u * u); theHat(ctx, pal, X(x), Y(y), y > 0.05 ? s * u * 3.4 : 0, S); }
+  if (o.front) o.front(X, Y, S, at(k), I); ctx.restore(); return { X, Y, S, ground, I };
+}
+function shreds(ctx, pal, f, k, X, Y, S) { let b = f.I.findIndex(i => i.burst); while (b > 0 && !(Math.abs(f.P[b * 18]) < 1.5)) b--; const r = lots("shreds"), cx = X(b >= 0 ? f.P[b * 18] : 0), cy = Y(0.9); for (let i = 0; i < 90; i++) { const a = r() * TAU, d = (0.2 + r()) * 0.8 * S, x = cx + Math.cos(a) * d, y = Math.min(cy + Math.sin(a) * d * 0.8, Y(0.02)), t = r() * TAU; line(ctx, [[x, y], [x + Math.cos(t) * 0.08 * S, y + Math.sin(t) * 0.05 * S]], [pal.straw, pal.coat, pal.trouser][i % 9 === 0 ? 1 : i % 11 === 0 ? 2 : 0], 2); } theHat(ctx, pal, cx, cy - 0.75 * S, 0.4, S); }
+function badge(ctx, pal, R, s, x, y, o = {}) { setFont(ctx, fit(13), true); const w = Math.min(R.w - 16, ctx.measureText(s).width + 16); const X = o.align === "right" ? x - w : x; box(ctx, X, y, w, 24, pal.halo, pal.line, 1, 7); say(ctx, s, X + w / 2, y + 12.5, { size: 13, bold: true, color: o.color || pal.ink, align: "center", max: w - 10 }); return w; }
+const second = (ctx, pal, R, s, color) => (phone ? badge(ctx, pal, R, s, 8, 38, { color }) : badge(ctx, pal, R, s, R.x + R.w - 42, 8, { color, align: "right" }));      // what came of it: beside the gust, on a phone below it
+function playBadge(ctx, pal, R, f) { const x = R.x + R.w - 34, y = R.y + 8; box(ctx, x, y, 26, 26, pal.halo, pal.line, 1, 7); if (playing) box(ctx, x + 8, y + 8, 10, 10, pal.accent); else area(ctx, [[x + 9, y + 7], [x + 19, y + 13], [x + 9, y + 19]], pal.accent); }
+function balance(ctx, pal, X, Y, S, q, I) {      // the feet as a bar on the ground, the balance point as a diamond
+  const a = Math.min(q[FOOT_A], q[FOOT_B]), b = Math.max(q[FOOT_A], q[FOOT_B]), y = Y(-0.075), inside = I.xi >= a && I.xi <= b, c = inside ? pal.good : pal.bad; if (I.mode === "fall") return; line(ctx, [[X(a), y], [X(b), y]], pal.ink, 3.5); if (I.mode === "step") disc(ctx, X(I.tx), Y(0), 6, null, pal.wish, 2.2); const x = X(I.xi), r = 7; area(ctx, [[x, y - r], [x + r, y], [x, y + r], [x - r, y]], c, pal.halo, 1.5);
+}
+// ---------------------------------------------------------------------------
+// What each step has to know
+// ---------------------------------------------------------------------------
+const TOPS = [[440, 520], [230, 270], [240, 286], [268, 296], [250, 290], [0, 0], [262, 300], [250, 276], [232, 262], [222, 236]];
+function measure(P) {
+  const s = P.step, D = { s, P }, day = [S_.MANY, S_.LATE, S_.BACK, S_.YOU].includes(s) ? dayNow(P.seed) : null, g = day && day[(s === S_.LATE ? P.lg : P.g) - 1], key = (...a) => a.join("|"), lowAt = (f, y) => { for (let k = 12; k < f.n; k++) if (f.P[k * 18 + 9 + CHEST] < y) return k; return f.n - 1; }; let f, def = 0; D.v = 1;
+  if (s === S_.GUST) { f = once(key("limp", P.v, P.h), () => film(SCENE.limp(P.v / 10, P.h / 10), 3.5)); D.v = P.v / 10; def = lowAt(f, 0.72); }
+  if (s === S_.SPRING) { f = once(key("spring", P.stiff, P.damp), () => film(SCENE.springs(STIFFS[P.stiff], DAMPS[P.damp]), 4)); D.v = 0.5; D.cell = DATA.springs[P.damp][P.stiff]; def = lowAt(f, 0.95); }
+  if (s === S_.REACH) { f = once(key("post", P.post, P.pv), () => film(SCENE.post(P.post / 100, P.pv / 10), 3.5)); D.v = P.pv / 10; D.post = P.post / 100; def = f.up ? 150 : lowAt(f, 0.8); D.end = f.w.grip ? "H" : f.w.gripT >= 0 ? "L" : "M"; }
+  if (s === S_.STEP) { f = once(key("legs", P.legs, P.lv), () => film(SCENE.legs(LEGS_OF[P.legs], P.lv / 10), 5)); D.v = P.lv / 10; def = f.up ? 200 : lowAt(f, 0.8); D.best = DATA.legs.map(r => { const c = [...r], a = c.slice(26), b = c.slice(0, 27).reverse(), run = l => { const i = l.indexOf("."); return (i < 0 ? l.length : i) - 1; }; return [run(a) / 10, run(b) / 10]; }); }
+  if (s === S_.TWO) { f = once(key("two", P.wt, P.rule, P.tv), () => film(SCENE.two(P.wt / 100, P.rule, P.tv / 10), 3.5)); D.v = P.tv / 10; D.post = 0.6; def = 34; D.now = DATA.two[P.rule][P.wt / 5]; }
+  if (s === S_.MANY) { D.job = manyFilms(P.seed, P.told); D.max = 150; def = 90; D.now = DATA.told[P.told]; D.v = 1; f = null; }
+  if (s === S_.LATE) { f = once(key("late", P.seed, P.lg, P.late), () => lateFilm(g, P.late)); D.v = g.v; def = P.late ? f.take : BEFORE + 30; D.now = DATA.late[P.late / 2]; }
+  if (s === S_.BACK) { f = once(key("back", P.seed, P.g, P.sign, P.blend), () => backFilm(g, P.sign, P.blend)); D.v = g.v; def = f.sign < 0 ? f.n - 1 : Math.min(f.n - 1, f.sign + Math.max(24, P.blend)); D.now = DATA.back[P.sign]; }
+  if (s === S_.COST) { f = once(key("cost", P.per, P.hard, P.cv), () => film(SCENE.cost(PERS[P.per], HARD[P.hard], P.cv / 10), 4)); D.v = P.cv / 10; const b = f.I.findIndex(i => i.burst); def = b >= 0 ? b : 75; }
+  if (s === S_.YOU) { D.job = yourHundred(P); f = once(key("you", P.seed, P.g, P.ylegs, P.ylate, P.ystiff, P.ypost, P.yper), () => film(yourOrder(P, g), 4)); D.v = g.v; D.post = P.ypost ? (g.v > 0 ? 0.7 : -0.7) : null; const b = f.I.findIndex(i => i.burst); def = b >= 0 ? b : 150; }
+  D.g = g; D.f = f; if (f) D.max = f.n - 1; D.k = clamp(P.at < 0 ? def : P.at, 0, D.max); D.def = clamp(def, 0, D.max); if (f && f.w) D.end = D.end || endOf(f); return D;
+}
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const top_ = s => ({ x: 0, y: 0, w: phone ? 372 : 700, h: TOPS[s][phone ? 1 : 0] }), toPlay = R => hits.push({ x: R.x, y: R.y, w: R.w, h: R.h, go: () => { toggle_ = true; } });
+let toggle_ = false;
+function mix(a, b, t) { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), p = h(a), q = h(b); return "rgb(" + p.map((v, i) => Math.round(v + (q[i] - v) * t)).join(",") + ")"; }
+function gustSign(ctx, pal, D, start = 12) { return (X, Y, S) => { const v = D.v, x = X(D.x0 ?? 0) - Math.sign(v) * 0.17 * S, y = Y(0.84 + 0.5 * (D.h ?? 0.6)); wind(ctx, pal, x, y, v * 0.42 * S, S); }; }
+function chart(ctx, pal, r, o) {      // a frame with lines across. o.X, o.Y: where values lie; o.ys, o.xs: [value, words]
+  for (const [v, t] of o.ys) { line(ctx, [[r.x, o.Y(v)], [r.x + r.w, o.Y(v)]], pal.line, 1); small(ctx, pal, t, r.x - 6, o.Y(v), { align: "right" }); } for (const [v, t, al] of o.xs) small(ctx, pal, t, o.X(v), r.y + r.h + 11, { align: al || "center" });
+}
+const PIC = [
+  // 1. a limp body
+  function (ctx, pal, D) {
+    const R = top_(0), { f, k } = D; D.h = D.P.h / 10; toPlay(R); scene(ctx, pal, R, f, k, { v: D.v, behind: gustSign(ctx, pal, D), front: D.P.inside ? (X, Y, S, q) => { for (let i = 0; i < NP; i++) disc(ctx, X(q[i]), Y(q[i + 9]), 3 + MASS[i], pal.halo, pal.accent, 1.6); } : null });
+    badge(ctx, pal, R, "Gust " + ms(D.v * 10) + (D.v ? (D.v > 0 ? ", from behind" : ", from the front") : ""), 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f); if (!dragging && !playing) badge(ctx, pal, R, "Drag sideways and let go", R.x + R.w - 8, R.h - 32, { align: "right" });
+  },
+  // 2. springs
+  function (ctx, pal, D) {
+    const R = top_(1), { f, k, P } = D; toPlay(R); D.h = 0.6; scene(ctx, pal, R, f, k, { v: 0.5, behind: gustSign(ctx, pal, D), front: (X, Y, S, q) => { const r = 3 + P.stiff * 0.55; for (const i of [HIP, CHEST, ELBOW, KNEE_A]) { const x = X(q[i]), y = Y(q[i + 9]); disc(ctx, x, y, r + 2, pal.halo, pal.accent, 1.2 + P.stiff * 0.16); ctx.beginPath(); for (let a = 0; a < 11; a += 0.3) { const e = r * a / 11; ctx[a ? "lineTo" : "moveTo"](x + Math.cos(a) * e, y + Math.sin(a) * e); } ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.2; ctx.stroke(); } } });
+    badge(ctx, pal, R, "Gust 0.5 m/s, always the same", 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f);
+    const g = phone ? { x: 12, y: R.h + 30, w: 348, h: 144 } : { x: 88, y: R.h + 26, w: 372, h: 152 }, w = g.w / STIFFS.length, h = g.h / DAMPS.length; small(ctx, pal, "← softer", g.x, g.y - 11); small(ctx, pal, "stiffer springs →", g.x + g.w, g.y - 11, { align: "right" });
+    if (!phone) { small(ctx, pal, "no", g.x - 8, g.y + h * 0.5, { align: "right" }); small(ctx, pal, "damping", g.x - 8, g.y + h * 1.5, { align: "right" }); small(ctx, pal, "strong", g.x - 8, g.y + h * 7.5, { align: "right" }); } else small(ctx, pal, "top row: no damping", g.x + 105, g.y - 11);
+    DAMPS.forEach((_, i) => STIFFS.forEach((_, j) => { const [bend, tr] = DATA.springs[i][j], x = g.x + j * w, y = g.y + i * h; box(ctx, x + 1, y + 1, w - 2, h - 2, mix(pal.none, pal.bad, clamp((bend - 4) / 96, 0, 1) * 0.85)); if (tr >= 0.3) { ctx.beginPath(); for (let a = 0; a <= 18; a++) ctx[a ? "lineTo" : "moveTo"](x + w / 2 - 9 + a, y + h / 2 + Math.sin(a * 1.05) * 3); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.4; ctx.stroke(); } tap(x, y, w, h, () => { state.stiff = j; state.damp = i; state.at = -1; }); }));
+    box(ctx, g.x + P.stiff * w, g.y + P.damp * h, w, h, null, pal.accent, 3, 2); const [bend, tr] = D.cell, tx = phone ? 12 : 478, ty = phone ? R.h + 194 : R.h + 38, W = phone ? 348 : 212;
+    head_(ctx, pal, bend > 45 ? "It folds: " + bend + "°" : bend > 10 ? "It gives way: " + bend + "°" : "A board: it bends " + bend + "°", tx, ty, { max: W }); small(ctx, pal, tr >= 0.3 ? "After 3 seconds it still trembles." : "After 3 seconds it lies still.", tx, ty + 19, { max: W }); const kx = tx, ky = phone ? ty + 40 : ty + 48;
+    for (const [i, t] of [["orange: how far it bends", 0.7], [phone ? "wave: it trembles on" : "wave: it goes on trembling", -1]].map((q, i) => [i, q])) { const y = ky + i * (phone ? 0 : 21), x = kx + (phone ? i * 178 : 0); box(ctx, x, y - 7, 18, 14, t[1] < 0 ? pal.none : mix(pal.none, pal.bad, t[1])); if (t[1] < 0) { ctx.beginPath(); for (let a = 0; a <= 14; a++) ctx[a ? "lineTo" : "moveTo"](x + 2 + a, y + Math.sin(a * 1.05) * 3); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.4; ctx.stroke(); } small(ctx, pal, t[0], x + 24, y, { max: phone ? 150 : 190 }); }
+    if (!phone) { small(ctx, pal, "On its feet: 0 of " + STIFFS.length * DAMPS.length + " squares.", tx, ky + 47, { color: pal.ink, max: W }); }
+  },
+  // 3. a goal for the hand
+  function (ctx, pal, D) {
+    const R = top_(2), { f, k, P } = D; toPlay(R); D.h = 0.6; const s = scene(ctx, pal, R, f, k, { v: D.v, post: D.post, behind: gustSign(ctx, pal, D), front: (X, Y, S, q, I) => { disc(ctx, X(D.post), Y(POST), 11, null, pal.wish, 2.4); if (I.wish && !I.grip) line(ctx, [[X(q[HAND]), Y(q[HAND + 9])], [X(I.wish[0]), Y(I.wish[1])]], pal.wish, 1.8, [4, 4]); } });
+    badge(ctx, pal, R, "Gust " + ms(P.pv) + ", post at " + P.post + " cm", 8, 8); playBadge(ctx, pal, R, f); second(ctx, pal, R, D.end === "H" ? "It holds on" : D.end === "L" ? "It had the post, and lost it" : "The hand never got there", D.end === "H" ? pal.good : pal.bad);
+    const g = phone ? { x: 46, y: R.h + 12, w: 318, h: 162 } : { x: 76, y: R.h + 14, w: 407, h: 153 }, w = g.w / 37, h = g.h / 18; DATA.post.forEach((row, i) => [...row].forEach((c, j) => { const x = g.x + j * w, y = g.y + i * h; box(ctx, x, y, w - 0.8, h - 0.8, c === "H" ? pal.good : c === "L" ? pal.bad : pal.none); }));
+    hits.push({ x: g.x, y: g.y, w: g.w, h: g.h, go: (x, y) => { state.post = 40 + 2.5 * clamp(Math.floor((x - g.x) / w), 0, 36); state.pv = 20 - clamp(Math.floor((y - g.y) / h), 0, 17); state.at = -1; } }); const mx = g.x + (P.post - 40) / 2.5 * w, my = g.y + (20 - P.pv) * h; box(ctx, mx - 2, my - 2, w + 3, h + 3, null, pal.halo, 4.5); box(ctx, mx - 2, my - 2, w + 3, h + 3, null, pal.ink, 2);
+    small(ctx, pal, "2.0", g.x - 6, g.y + 6, { align: "right" }); small(ctx, pal, phone ? "gust" : "gust, m/s", g.x - 6, g.y + g.h / 2, { align: "right" }); small(ctx, pal, "0.3", g.x - 6, g.y + g.h - 6, { align: "right" }); small(ctx, pal, "post at 40 cm", g.x, g.y + g.h + 11); small(ctx, pal, "130 cm", g.x + g.w, g.y + g.h + 11, { align: "right" });
+    [["holds on and stays up", pal.good], ["had the post, lost it", pal.bad], ["never got there", pal.none]].forEach(([t, c], i) => { const x = phone ? [12, 12, 206][i] : 500, y = phone ? R.h + [202, 222, 202][i] : R.h + 24 + i * 22; box(ctx, x, y - 7, 14, 14, c); small(ctx, pal, t, x + 20, y, { max: phone ? 160 : 175 }); }); if (!phone) { small(ctx, pal, "Tap any square. It stands", 500, R.h + 104); small(ctx, pal, "for one post and one gust.", 500, R.h + 121); }
+  },
+  // 4. balance
+  function (ctx, pal, D) {
+    const R = top_(3), { f, k, P } = D; toPlay(R); D.h = 0.6; scene(ctx, pal, R, f, k, { v: D.v || 1, behind: gustSign(ctx, pal, D), front: (X, Y, S, q, I) => balance(ctx, pal, X, Y, S, q, I) }); badge(ctx, pal, R, "Gust " + ms(P.lv) + (P.lv ? (P.lv > 0 ? ", from behind" : ", from the front") : ""), 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f); second(ctx, pal, R, f.up ? (f.w.steps ? "Up again after " + stepsWord(f.w.steps) : "It stays where it is") : "It falls" + (f.w.steps ? " after " + stepsWord(f.w.steps) : ""), f.up ? pal.good : pal.bad);
+    const g = phone ? { x: 8, y: R.h + 24, w: 356, h: 40, r: 19 } : { x: 128, y: R.h + 12, w: 562, h: 31, r: 24 }, w = g.w / 53; ["Springs only", "Balance, no step", "One step", "Any steps"].forEach((t, i) => { const y = g.y + i * g.h, on = i === P.legs; if (phone) small(ctx, pal, t, g.x, y - 10, { color: on ? pal.ink : pal.muted, bold: on }); else small(ctx, pal, t, g.x - 8, y + g.r / 2, { align: "right", color: on ? pal.ink : pal.muted, bold: on }); [...DATA.legs[i]].forEach((c, j) => { const x = g.x + j * w; box(ctx, x, y, w - 1, g.r, c === "." ? pal.none : c === "0" ? pal.goodP : pal.good); if (!phone && c !== "." && c !== "0") say(ctx, c, x + w / 2 - 0.5, y + g.r / 2 + 0.5, { size: 12, color: pal.bg, align: "center", bold: true }); }); hits.push({ x: g.x, y: y - 6, w: g.w, h: g.h, go: x => { state.legs = i; state.lv = clamp(Math.floor((x - g.x) / w), 0, 52) - 26; state.at = -1; } }); });
+    const mx = g.x + (P.lv + 26) * w, my = g.y + P.legs * g.h; box(ctx, mx - 2, my - 2, w + 3, g.r + 4, null, pal.halo, 4.5); box(ctx, mx - 2, my - 2, w + 3, g.r + 4, null, pal.ink, 2); const y = g.y + 3 * g.h + g.r + 13; small(ctx, pal, "← from the front, 2.6 m/s", g.x, y); small(ctx, pal, "0", g.x + 26.5 * w, y, { align: "center" }); small(ctx, pal, "from behind, 2.6 m/s →", g.x + g.w, y, { align: "right" });
+    if (phone) { small(ctx, pal, "Pale: it falls. Green: on its feet, dark if it took steps.", 8, y + 22, { max: 356 }); } else small(ctx, pal, "Pale: it falls. Green: on its feet after 5 seconds; the number counts its steps (+: ten or more).", g.x, y + 19, { max: 562 });
+  },
+  // 5. two wishes for one hand
+  function (ctx, pal, D) {
+    const R = top_(4), { f, k, P } = D, L = f.I[f.n - 1]; toPlay(R); D.h = 0.6; scene(ctx, pal, R, f, k, { v: D.v, post: D.post, behind: gustSign(ctx, pal, D), front: (X, Y, S, q, I) => { const a = Math.atan2(-(q[HEAD] - q[CHEST]), q[HEAD + 9] - q[CHEST + 9]), h = [q[HEAD] + 0.05 * Math.cos(a) - 0.12 * Math.sin(a), q[HEAD + 9] + 0.05 * Math.sin(a) + 0.12 * Math.cos(a)], A = [X(h[0]), Y(h[1])], B = [X(D.post), Y(POST)]; if (I.mode === "fall") return; if (I.hat) disc(ctx, ...A, 9, null, pal.wish, 2.2); disc(ctx, ...B, 11, null, pal.wish, 2.2); if (I.hat && I.wish) { line(ctx, [A, B], pal.wish, 1.4, [3, 5]); disc(ctx, X(I.wish[0]), Y(I.wish[1]), 5, pal.wish, pal.halo, 1.5); } } });
+    badge(ctx, pal, R, "Gust " + ms(P.tv), 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f); second(ctx, pal, R, "In the end: hat " + (f.w.hat ? "kept" : "gone") + ", " + (f.up ? "on its feet" : "fallen"), f.w.hat || f.up ? pal.good : pal.bad);
+    const g = phone ? { x: 40, y: R.h + 40, w: 318, h: 128 } : { x: 60, y: R.h + 18, w: 396, h: 134 }, X = v => g.x + v / 100 * g.w, Y = v => g.y + g.h - v / 100 * g.h, T = DATA.two[P.rule]; chart(ctx, pal, g, { X, Y, ys: [[0, "0"], [50, "50"], [100, "100"]], xs: [[0, "all for the hat", "left"], [50, "half and half"], [100, "all for the post", "right"]] });
+    area(ctx, [[X(0), Y(0)], ...T.map((t, i) => [X(i * 5), Y(t[2])]), [X(100), Y(0)]], mix(pal.bg, pal.bad, 0.28)); line(ctx, T.map((t, i) => [X(i * 5), Y(t[0])]), pal.hat, 3); line(ctx, T.map((t, i) => [X(i * 5), Y(t[1])]), pal.good, 3); line(ctx, [[X(P.wt), g.y - 4], [X(P.wt), g.y + g.h]], pal.ink, 1.6); for (const [i, c] of [[0, pal.hat], [1, pal.good]]) disc(ctx, X(P.wt), Y(D.now[i]), 5, c, pal.halo, 1.5); hits.push({ x: g.x - 8, y: g.y - 6, w: g.w + 16, h: g.h + 12, go: x => { state.wt = clamp(Math.round((x - g.x) / g.w * 20), 0, 20) * 5; state.at = -1; } });
+    const items = [["keeps the hat: " + D.now[0], pal.hat], ["stays on its feet: " + D.now[1], pal.good], ["neither: " + D.now[2], mix(pal.bg, pal.bad, 0.45)]], x0 = 478; if (phone) { small(ctx, pal, "Of 100 gusts", 12, R.h + 14, { color: pal.ink, bold: true }); items.forEach(([t, c], i) => { const x = [12, 176, 12][i], y = R.h + [202, 202, 222][i]; box(ctx, x, y - 6, 14, 12, c); small(ctx, pal, t, x + 20, y, { color: pal.ink }); }); }
+    else { head_(ctx, pal, "Of 100 gusts", x0, g.y + 8); items.forEach(([t, c], i) => { box(ctx, x0, g.y + 26 + i * 22, 14, 12, c); small(ctx, pal, t, x0 + 21, g.y + 32 + i * 22, { color: pal.ink, max: 190 }); }); small(ctx, pal, "gusts from 0.5 to 1.5 m/s,", x0, g.y + 106, { max: 210 }); small(ctx, pal, "its feet stay put here", x0, g.y + 123, { max: 210 }); }
+  },
+  // 6. a hundred gusts
+  function (ctx, pal, D) {
+    const { P, job: j, k } = D, W = phone ? 372 : 700, ph = phone ? 172 : 226, R1 = phone ? { x: 0, y: 0, w: 372, h: ph } : { x: 0, y: 0, w: 290, h: ph }, R2 = phone ? { x: 0, y: ph + 4, w: 372, h: ph } : { x: 294, y: 0, w: 406, h: ph }, F = j.films, S = phone ? 50 : 57;
+    const back = (R, by = 0) => { ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); box(ctx, R.x, R.y, R.w, R.h, pal.sky); const gy = R.y + R.h - 0.16 * S; box(ctx, R.x, gy, R.w, R.h, pal.earth); line(ctx, [[R.x, gy], [R.x + R.w, gy]], pal.earth2, 1.4); return { X: x => R.x + R.w * 0.5 + (x + by) * S, Y: y => gy - y * S }; };
+    const draw1 = (M, f, al, w) => { ctx.globalAlpha = al; outline(ctx, f.P.subarray(k * 18, k * 18 + 18), M.X, M.Y, S, f.ahead ? pal.coat : pal.bad, w); ctx.globalAlpha = 1; }; toPlay(R1); toPlay(R2);
+    const three = D.three = pickThree(P.seed), ex = three.films.map(f => { let a = 9, b = -9; for (let i = 0; i < f.P.length; i++) if (i % 18 < NP) { a = Math.min(a, f.P[i]); b = Math.max(b, f.P[i]); } return [a, b]; }), M1 = back(R1, -(Math.min(...ex.map(e => e[0])) + Math.max(...ex.map(e => e[1]))) / 2); three.films.forEach(f => draw1(M1, f, 0.85, 0.075)); ctx.restore(); badge(ctx, pal, R1, "Three recordings", R1.x + 8, R1.y + 8); small(ctx, pal, "each plays " + three.n[0] + ", " + three.n[1] + " and " + three.n[2] + " times", R1.x + 12, R1.y + 44, { color: pal.ink });
+    const M2 = back(R2); if (j.over) F.forEach(f => draw1(M2, f, 0.3, 0.05)); ctx.restore(); badge(ctx, pal, R2, TOLD_WORDS[P.told], R2.x + 8, R2.y + 8); if (!j.over) say(ctx, F.length + " of 100 worked out", R2.x + R2.w / 2, R2.y + R2.h / 2, { size: 13, color: pal.ink, align: "center" }); playBadge(ctx, pal, R2, null);
+    const y0 = phone ? 2 * ph + 4 : ph, g = phone ? { x: 14, w: 344 } : { x: 24, w: 430 }, X = v => g.x + Math.min(v, 0.4) / 0.4 * g.w, yy = y0 + (phone ? 92 : 128); small(ctx, pal, phone ? "How far is each from its nearest look-alike?" : "How far is each of the hundred from its nearest look-alike?", g.x, y0 + 16, { color: pal.ink, bold: true, max: g.w }); box(ctx, X(0), y0 + 30, X(0.05) - X(0), yy - y0 - 30, mix(pal.bg, pal.bad, 0.22)); line(ctx, [[X(0), yy], [X(0.4), yy]], pal.muted, 1.4); for (const [v, t, al] of [[0, "0", "left"], [0.05, "5 cm", "center"], [0.2, "20 cm", "center"], [0.4, "40 cm or more", "right"]]) small(ctx, pal, t, X(v), yy + 12, { align: al });
+    if (j.over) { const bins = {}, col = d => Math.min(39, Math.floor(d * 100)); j.near.forEach(d => { bins[col(d)] = (bins[col(d)] || 0) + 1; }); const gap = Math.min(phone ? 5.2 : 5.6, (yy - y0 - 38) / Math.max(...Object.values(bins))); for (const [b, n] of Object.entries(bins)) for (let i = 0; i < n; i++) disc(ctx, X((+b + 0.5) / 100), yy - 4.5 - i * gap, Math.min(phone ? 2.5 : 2.7, gap * 0.55), pal.ink); D.twins = j.near.filter(d => d < 0.05).length; const x = phone ? 14 : 476, y = phone ? yy + 32 : y0 + 26; if (phone) { small(ctx, pal, D.twins + " of 100 have a look-alike (under 5 cm).", x, y, { color: pal.ink, max: 344 }); small(ctx, pal, "Two of them are " + whole(j.mean * 100) + " cm apart on average. " + j.up + " stand.", x, y + 18, { max: 344 }); } else { head_(ctx, pal, D.twins + " of 100 have a look-alike,", x, y, { max: 214 }); small(ctx, pal, "less than 5 cm away on average", x, y + 18, { max: 214 }); small(ctx, pal, "Two of them are on average", x, y + 48, { max: 214 }); small(ctx, pal, whole(j.mean * 100) + " cm apart.", x, y + 65, { max: 214 }); small(ctx, pal, "On its feet after 2.5 seconds: " + j.up, x, y + 95, { max: 214 }); } }
+    if (!phone) { disc(ctx, 30, yy + 44, 5, pal.coat); small(ctx, pal, "gust from behind", 42, yy + 44); disc(ctx, 176, yy + 44, 5, pal.bad); small(ctx, pal, "from the front", 188, yy + 44); }
+  },
+  // 7. too late
+  function (ctx, pal, D) {
+    const R = top_(6), { f, k, P } = D, late = k < f.take, rec = f.R.subarray(k * 18, k * 18 + 18); toPlay(R); D.h = D.g.h; scene(ctx, pal, R, { ...f, P: late ? f.R : f.P, memo: f.memo }, k, { v: D.v, trail: !late || k <= BEFORE, from: BEFORE + 6, whole: true, behind: (X, Y, S) => { gustSign(ctx, pal, D)(X, Y, S); if (late && k > BEFORE) { outline(ctx, f.P.subarray(k * 18, k * 18 + 18), X, Y, S, pal.bad, 0.05); } if (!late && P.late && k < f.take + 40) { ctx.globalAlpha = 0.75; outline(ctx, k === f.take ? rec : f.R.subarray(f.take * 18, f.take * 18 + 18), X, Y, S, pal.rec, 0.05); ctx.globalAlpha = 1; } } });
+    badge(ctx, pal, R, "Gust no. " + P.lg + ": " + ms(D.v * 10) + (D.v > 0 ? " from behind" : " from the front"), 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f); second(ctx, pal, R, k <= BEFORE ? "The recorded walk" : late ? "The recording plays on; orange: the pushed body" : P.late && k === f.take ? "It jumps by " + whole(f.jump * 100) + " cm. Violet: the last picture of the recording" : "Simulation: " + (f.up ? "it stays on its feet" : "it falls"), k <= BEFORE || late ? pal.rec : f.up ? pal.good : pal.bad);
+    const g = phone ? { x: 34, y: R.h + 42, w: 330, h: 116 } : { x: 48, y: R.h + 34, w: 440, h: 108 }, w = g.w / 13, Y = v => g.y + g.h - v / 100 * g.h; small(ctx, pal, "On its feet, of 100 gusts", g.x, g.y - 24, { color: pal.ink, bold: true }); chart(ctx, pal, g, { X: v => v, Y, ys: [[0, "0"], [50, "50"], [100, "100"]], xs: [] }); DATA.late.forEach(([up, j], i) => { const x = g.x + i * w, on = i * 2 === P.late; box(ctx, x + 3, Y(up), w - 6, g.y + g.h - Y(up), on ? pal.good : mix(pal.bg, pal.good, 0.45)); if (!phone || i % 2 === 0) small(ctx, pal, whole(up), x + w / 2, Y(up) - 8, { align: "center", color: on ? pal.ink : pal.muted, bold: on }); if (!phone || i % 2 === 0) small(ctx, pal, String(i * 2), x + w / 2, g.y + g.h + 11, { align: "center", color: on ? pal.ink : pal.muted, bold: on }); tap(x, g.y - 12, w, g.h + 28, () => { state.late = i * 2; state.at = -1; }); });
+    small(ctx, pal, "pictures too late (60 make a second)", g.x + g.w / 2, g.y + g.h + 27, { align: "center" }); if (phone) small(ctx, pal, P.late + " late: " + whole(D.now[0]) + " of 100 stand, and it jumps by " + whole(D.now[1]) + " cm.", 8, g.y + g.h + 48, { color: pal.ink, max: 356 }); else { const x = 508; head_(ctx, pal, P.late ? P.late + " pictures late, " + f2(P.late / 60) + " s:" : "At once:", x, g.y + 6, { max: 184 }); small(ctx, pal, whole(D.now[0]) + " of 100 stay on their feet.", x, g.y + 28, { max: 184, color: pal.ink }); small(ctx, pal, "The picture then jumps", x, g.y + 56, { max: 184 }); small(ctx, pal, "by " + f1(D.now[1]) + " cm on average.", x, g.y + 73, { max: 184 }); }
+  },
+  // 8. and back
+  function (ctx, pal, D) {
+    const R = top_(7), { f, k, P } = D, zone = k < BEFORE ? 0 : k <= f.end ? 1 : k < f.sign + f.blend ? 2 : 3; toPlay(R); D.h = D.g.h; const ghostOn = f.sign >= 0 && k > f.sign && f.says !== "lies"; scene(ctx, pal, R, f, k, { v: D.v, right: 0.5, trail: zone === 1, from: BEFORE + 6, whole: true, behind: (X, Y, S) => { gustSign(ctx, pal, D)(X, Y, S); if (ghostOn) { const i = clamp(k - BEFORE, 0, f.sim.n - 1); outline(ctx, f.sim.P.subarray(i * 18, i * 18 + 18), X, Y, S, pal.bad, 0.05); } }, front: (X, Y, S, q, I) => { if (zone === 1) balance(ctx, pal, X, Y, S, q, I); } });
+    badge(ctx, pal, R, "Gust no. " + P.g + ": " + ms(D.v * 10) + (D.v > 0 ? " from behind" : " from the front"), 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f); second(ctx, pal, R, zone === 0 ? "The recorded walk" : zone === 1 ? (f.sign < 0 && k === f.end ? "The sign never came" : "Simulation") : ghostOn ? (f.says === "falls" ? "Walks on. Orange: it would have fallen" : f.says === "steps" ? "Walks on. Orange: it still had to step" : "Walks on. Orange: physics would stand") : f.says === "lies" ? "The recording of getting up" : "Recording again", zone === 1 ? pal.ink : zone > 1 && (f.says === "falls" || f.says === "steps") ? pal.bad : pal.rec);
+    const T = phone ? { x: 10, w: 352 } : { x: 24, w: 652 }, y = R.h + 12, x = v => T.x + v / (f.n - 1) * T.w; for (const [a, b, c] of [[0, BEFORE, pal.rec], [BEFORE, f.end, pal.coat], [f.sign < 0 ? f.end : f.sign, f.sign < 0 ? f.end : f.sign + f.blend, "mix"], [f.sign < 0 ? f.end : f.sign + f.blend, f.n - 1, pal.rec]]) { if (b <= a) continue; if (c === "mix") { const q = ctx.createLinearGradient(x(a), 0, x(b), 0); q.addColorStop(0, pal.coat); q.addColorStop(1, pal.rec); box(ctx, x(a), y, x(b) - x(a), 12, q); } else box(ctx, x(a), y, x(b) - x(a), 12, c); }
+    line(ctx, [[x(k), y - 4], [x(k), y + 16]], pal.ink, 2.6); hits.push({ x: T.x, y: y - 6, w: T.w, h: 24, go: v => { state.at = clamp(Math.round((v - T.x) / T.w * (f.n - 1)), 0, f.n - 1); } }); small(ctx, pal, "recorded", x(0), y + 24); const mid = small(ctx, pal, "simulated", Math.max(x(BEFORE), x(0) + 62), y + 24); if (f.sign >= 0) small(ctx, pal, "recorded", x(f.n - 1), y + 24, { align: "right" });
+    const y1 = y + (phone ? 50 : 48), row = phone ? 44 : 26, bx = phone ? 10 : 150, bw = phone ? 352 : 300; SIGNS.forEach(([t, u], i) => { const [fall, st, after, speed, never] = DATA.back[i], yy = y1 + i * row, on = i === P.sign, by = phone ? yy + 9 : yy - 8, h = 16; say(ctx, t + (phone ? ": " + u : ""), phone ? bx : 24, phone ? yy : yy, { size: 12.5, bold: on, color: on ? pal.ink : pal.muted, max: phone ? 352 : 120 }); box(ctx, bx, by, bw, h, pal.goodP); box(ctx, bx, by, bw * fall / 100, h, pal.bad); box(ctx, bx + bw * fall / 100, by, bw * st / 100, h, mix(pal.bg, pal.bad, 0.5)); if (on) box(ctx, bx - 1.5, by - 1.5, bw + 3, h + 3, null, pal.ink, 2);
+      if (!phone) small(ctx, pal, f1(fall + st) + " of 100 too early, after " + f1(after) + " s", bx + bw + 12, yy, { color: on ? pal.ink : pal.muted, bold: on, max: 232 }); else say(ctx, f1(fall + st) + " of 100 too early", bx + bw - 6, by + 8.5, { size: 12, color: pal.ink, align: "right" }); tap(phone ? 0 : 16, phone ? yy - 9 : yy - 13, phone ? 372 : 676, row, () => { state.sign = i; state.at = -1; }); });
+    if (!phone) { const yy = y1 + 4 * row + 2; box(ctx, 150, yy - 6, 14, 12, pal.bad); small(ctx, pal, "would have fallen", 170, yy); box(ctx, 290, yy - 6, 14, 12, mix(pal.bg, pal.bad, 0.5)); small(ctx, pal, "still had to step", 310, yy); box(ctx, 424, yy - 6, 14, 12, pal.goodP); small(ctx, pal, "fine", 444, yy); }
+  },
+  // 9. what it costs
+  function (ctx, pal, D) {
+    const R = top_(8), { f, k, P } = D; toPlay(R); D.h = 0.6; scene(ctx, pal, R, f, k, { v: D.v || 1, behind: gustSign(ctx, pal, D) }); badge(ctx, pal, R, "Gust " + ms(P.cv) + ", " + (PERS[P.per] === 1 ? "1 step" : PERS[P.per] + " steps") + " a picture", 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f); second(ctx, pal, R, f.w.burst ? "Burst after " + f2(f.w.t) + " s" : f.up ? (f.w.steps ? "Up again after " + stepsWord(f.w.steps) : "It stays where it is") : "It falls", f.up ? pal.good : pal.bad);
+    const g = phone ? { x: 92, y: R.h + 30, w: 272, h: 23, r: 20 } : { x: 150, y: R.h + 24, w: 404, h: 19.6, r: 16.6 }, w = g.w / 27, T = DATA.cost[P.hard]; small(ctx, pal, phone ? "steps a picture" : "steps for each picture", phone ? 8 : g.x - 10, g.y - 12, { align: phone ? "left" : "right" }); small(ctx, pal, "gust 0", g.x + (phone ? 12 : 0), g.y - 12); small(ctx, pal, "2.6 m/s", g.x + g.w, g.y - 12, { align: "right" });
+    PERS.forEach((n, i) => { const y = g.y + i * g.h, on = i === P.per; small(ctx, pal, n + (phone ? "" : " (" + num(n * 60) + " a second)"), g.x - 10, y + g.r / 2, { align: "right", bold: on, color: on ? pal.ink : pal.muted }); [...T[i]].forEach((c, j) => { const x = g.x + j * w; box(ctx, x, y, w - 1, g.r, c === "X" ? pal.badP : c === "." ? pal.none : c === "0" ? pal.goodP : pal.good); if (c === "X") cross(ctx, x + w / 2 - 0.5, y + g.r / 2, 3, pal.bad, 1.6); else if (c !== "." && c !== "0") say(ctx, c, x + w / 2 - 0.5, y + g.r / 2 + 0.5, { size: 12, color: pal.bg, align: "center", bold: true, max: w }); }); hits.push({ x: g.x, y, w: g.w, h: g.h, go: x => { state.per = i; state.cv = clamp(Math.floor((x - g.x) / w), 0, 26); state.at = -1; } }); });
+    const mx = g.x + P.cv * w, my = g.y + P.per * g.h; box(ctx, mx - 2, my - 2, w + 3, g.r + 4, null, pal.halo, 4.5); box(ctx, mx - 2, my - 2, w + 3, g.r + 4, null, pal.ink, 2); const it = [["burst", pal.badP, 1], ["it falls", pal.none], ["on its feet", pal.goodP], ["after steps", pal.good]]; it.forEach(([t, c, x_], i) => { const x = phone ? 8 + [0, 70, 142, 240][i] : 574, y = phone ? g.y + 8 * g.h + 12 : g.y + 8 + i * 22; box(ctx, x, y - 6, 14, 12, c); if (x_) cross(ctx, x + 7, y, 3, pal.bad, 1.6); small(ctx, pal, t, x + 19, y, { max: 100 }); }); if (!phone) small(ctx, pal, "springs × " + HARD[P.hard], 574, g.y + 104, { color: pal.ink });
+  },
+  // 10. your own
+  function (ctx, pal, D) {
+    const R = top_(9), { f, k, P, job: j } = D; toPlay(R); D.h = D.g.h; scene(ctx, pal, R, f, k, { v: D.v, post: D.post, behind: gustSign(ctx, pal, D), from: 6, front: (X, Y, S, q, I) => { if (P.inside && P.ylegs && !I.burst) balance(ctx, pal, X, Y, S, q, I); } }); badge(ctx, pal, R, "Gust no. " + P.g + ": " + ms(D.v * 10) + (D.v > 0 ? " from behind" : " from the front"), 8, 8, { color: pal.wind }); playBadge(ctx, pal, R, f); second(ctx, pal, R, { stands: "It stays on its feet", holds: "It holds on to the post", down: "It falls", burst: "It bursts" }[D.end], f.up ? pal.good : pal.bad);
+    const cols = phone ? 20 : 25, rows = DAY / cols, g = phone ? { x: 6, y: R.h + 28, w: 360, h: 215 } : { x: 10, y: R.h + 28, w: 680, h: 184 }, w = g.w / cols, h = g.h / rows, n = { stands: 0, holds: 0, down: 0, burst: 0 }; j.ends.forEach(e => n[e.end]++); D.tally = n;
+    head_(ctx, pal, j.over ? n.stands + n.holds + " of 100 on their feet" + (P.ypost ? " (" + n.holds + " at the post)" : "") + ", " + n.down + " down" + (n.burst ? ", " + n.burst + " burst" : "") : "A hundred gusts: " + j.ends.length + " worked out", g.x + 2, R.h + 14, { max: g.w });
+    for (let i = 0; i < DAY; i++) { const x = g.x + (i % cols) * w, y = g.y + Math.floor(i / cols) * h, e = j.over ? j.ends[i] : null; box(ctx, x + 1, y + 1, w - 2, h - 2, !e ? pal.none : e.end === "burst" ? pal.badP : e.end === "down" ? mix(pal.bg, pal.bad, 0.3) : pal.goodP, null, 1, 3); if (e && e.end !== "burst") { const S = Math.min((h - 6) / 1.75, (w - 3) / (e.end === "down" ? 1.35 : 0.72)); let a = 9, b = -9; for (let q = 0; q < NP; q++) { a = Math.min(a, e.P[q]); b = Math.max(b, e.P[q]); } const cx = x + w / 2 - (a + b) / 2 * S; ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip(); outline(ctx, e.P, q => cx + q * S, q => y + h - 3 - q * S, S, e.end === "down" ? pal.bad : pal.good, 0.09); ctx.restore(); } if (e && e.end === "burst") cross(ctx, x + w / 2, y + h / 2, 5, pal.bad, 2); if (i + 1 === P.g) box(ctx, x + 1, y + 1, w - 2, h - 2, null, pal.ink, 2.4, 3); tap(x, y, w, h, () => { state.g = i + 1; state.at = -1; }); }
+  },
+];
+const TOLD_WORDS = ["A hundred limp bodies", "A hundred bodies of springs", "Springs, balance and steps", "Balance, steps and a soft fall"];
+const pickThree = seed => once("three|" + seed, () => makeThree(seed));
+function makeThree(seed) { const day = dayNow(seed), pick = day.slice(0, 3), films = pick.map(g => { const f = film(SCENE.day(g, 3), 2.5), P = new Float32Array(151 * 18); P.set(f.P.subarray(0, 151 * 18)); return { P, ahead: g.v > 0 }; }), n = [0, 0, 0]; day.forEach(g => { let b = 0, d = 99; pick.forEach((q, i) => { const e = Math.abs(q.v - g.v); if (e < d) { d = e; b = i; } }); n[b]++; }); return { films, n }; }
+let dragging = false;
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); PIC[P.step](ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const reachOf = (b, i) => (b[i] < 0 ? "0" : f1(b[i]));
+const STEPS = [
+  ["Gust", D => (Math.abs(D.v) < 0.05 ? "Even without a gust it sinks to the ground" : "A limp body falls like a dropped rag"),
+    () => "This scarecrow is stuffed with straw and quite limp: sticks for bones, joints that turn freely, and weight. Drag sideways to set the gust, and let go. Nobody drew this fall. It’s worked out while it happens, in 960 small steps a second.",
+    () => "Only sticks, joints and weight. Drag sideways, let go, and watch it fall."],
+  ["Springs", D => { const [bend, tr] = D.cell; return bend > 45 ? "Soft springs: it folds" : tr >= 0.3 ? "Too little damping: it trembles on the ground" : bend < 10 ? "Stiff springs: it falls like a board" : "In between: it gives way, and still falls"; },
+    () => "Now a spring in every joint pulls it back to its standing pose, and damping slows the swinging. Soft springs fold, stiff ones make a board, and with too little damping it trembles on the ground. Look for a square that keeps it on its feet: none of the " + STIFFS.length * DAMPS.length + " does. A spring knows the angle of its joint, but not where the ground is.",
+    D => "Bends by " + D.cell[0] + "°" + (D.cell[1] >= 0.3 ? " and trembles on" : "") + ". No setting keeps it on its feet."],
+  ["Reach", D => (D.end === "H" ? "Told only where the hand should go, it holds on" : D.end === "L" ? "It had the post, and lost it" : "This time the hand never gets there"),
+    () => "This time the arm gets a goal and no movement: hand to the post. Springs pull the hand there, and the gust, the weight and the length of the arm decide what comes of it. Move the post by a few centimetres, or tap another square. The wish stays the same, and it’s another fall.",
+    () => "The only wish is “hand to the post”. Move the post a little, or tap a square, and it’s another fall."],
+  ["Steps", D => (!D.f.up ? ["Springs know nothing about balance", "Without a step this gust is too strong", "One step isn’t enough here", "This gust is too strong"][D.P.legs] : D.f.w.steps ? "It catches itself with " + stepsWord(D.f.w.steps) : "It stays on its feet without a step"),
+    D => { const b = D.best; return "A behaviour watches the balance point, the diamond on the ground: there a foot has to be if the body is to come to rest. When the point leaves the feet, the scarecrow steps after it. On springs alone it withstands every gust from behind up to " + reachOf(b[0], 0) + NB + "m/s, with balance but no step up to " + reachOf(b[1], 0) + ", with one step up to " + reachOf(b[2], 0) + " and with any number up to " + reachOf(b[3], 0) + ". Beyond that it’s luck, and a stronger gust can end better than a weaker one."; },
+    D => ["Springs alone withstand", "Balance without a step withstands", "Balance and one step withstand", "Balance and any number of steps withstand"][D.P.legs] + " every gust from behind up to " + reachOf(D.best[D.P.legs], 0) + NB + "m/s."],
+  ["Two wishes", D => (D.P.rule ? (D.P.wt >= 50 ? "The stronger wish wins: the post" : "The stronger wish wins: the hat") : D.now[2] >= 60 ? "A bit of both gets neither" : D.P.wt === 0 ? "All for the hat" : D.P.wt < 50 ? "Nearly all for the hat" : D.P.wt === 100 ? "All for the post" : "Nearly all for the post"),
+    D => "The gust lifts the hat, and only one hand is free. One behaviour wants it at the hat, another at the post. " + (D.P.rule ? "Here the stronger wish gets the whole hand: " + (D.P.wt >= 50 ? "the hat is gone, but " + (D.now[1] === 100 ? "all 100" : D.now[1] + " of 100") + " stay up." : "the hat stays on in " + D.now[0] + " of 100 gusts, and " + D.now[1] + " stay up.") + " Losing both is never more frequent than with the mixture, and mostly far less." : "Mixed by weight, the hand goes to a point in between, where there’s neither a hat nor a post. With " + D.P.wt + "% for the post, " + D.now[2] + " of 100 gusts take the hat and throw it over as well."),
+    D => (D.P.rule ? "The stronger wish alone. " : D.P.wt + "% for the post, " + (100 - D.P.wt) + "% for the hat. ") + "Neither hat nor footing: " + D.now[2] + " of 100."],
+  ["A hundred", D => ["Hardly two falls alike, and that comes free", "Springs alone make falls alike", "A few behaviours, twice the spread", "A few behaviours, twice the spread"][D.P.told],
+    D => "The same hundred gusts hit a hundred scarecrows in mid-walk. With three recordings there are three falls, over and over. Variety comes free with physics: even of a hundred limp bodies only " + whole(DATA.told[0][0]) + " have a look-alike (the average of ten days). What the behaviours add is that the bodies do different things: two of them are " + f1(DATA.told[3][1] / 100) + NB + "m apart instead of " + f1(DATA.told[0][1] / 100) + ", and " + whole(DATA.told[3][2]) + " of 100 stay on their feet.",
+    D => (D.job.over ? TOLD_WORDS[D.P.told] + ": " + D.twins + " have a look-alike, " + D.job.up + " end on their feet." : "A hundred gusts, a hundred falls. They’re being worked out.")],
+  ["Too late", D => (D.P.late === 0 ? "At once: nothing jumps, and most stay up" : D.P.late <= 4 ? "A few pictures late do little harm" : D.P.late < 12 ? "Each picture of delay costs some falls" : "A fifth of a second late, and a third of them is lost").replace("A fifth of a second late, and a third of them is lost", D.P.late === 12 ? "A fifth of a second late costs a third of them" : "So late, most of them fall"),
+    D => "The scarecrow walks, and this walk is a recording. When the gust comes, the simulation must take over. If the recording plays on for a while, the gust goes on working underneath and nothing answers it. " + (D.P.late ? "After " + D.P.late + " pictures " + whole(D.now[0]) + " of 100 stay on their feet instead of " + whole(DATA.late[0][0]) + ", and the picture has to jump by " + whole(D.now[1]) + NB + "cm on average." : "Taken over at once, " + whole(D.now[0]) + " of 100 stay on their feet, and nothing jumps."),
+    D => (D.P.late ? D.P.late + " pictures late: " : "At once: ") + whole(D.now[0]) + " of 100 stay on their feet" + (D.P.late ? ", and the picture jumps." : ".")],
+  ["And back", D => ["A clock doesn’t know whether it stands", "Slow isn’t the same as standing", "Over its feet, but still in full swing", "Slow and over its feet: nearly always right"][D.P.sign],
+    D => "Now back into the recording. The game needs a sign that the simulation may stop, and then it blends from the pose that physics left into the walk, or into getting up. " + ["One second after the gust, " + whole(D.now[0] + D.now[1]) + " of 100 bodies aren’t done: " + whole(D.now[0]) + " would have fallen, and suddenly they walk.", "Who tips back is still for a moment, too. So " + f1(D.now[0] + D.now[1]) + " of 100 are taken back although they would have fallen or stepped again.", "Nearly nobody would have fallen, but " + f1(D.now[1]) + " of 100 still had to step, and half of the bodies move faster than " + f1(D.now[3]) + NB + "m/s when the recording takes over.", "Only " + f1(D.now[0] + D.now[1]) + " of 100 come too early, and the body hardly moves. It takes " + f1(D.now[2]) + " seconds on average."][D.P.sign],
+    D => "Taken back " + ["one second after the gust", "when it hardly moves", "when it’s over its feet", "when it’s slow and over its feet"][D.P.sign] + ": " + f1(D.now[0] + D.now[1]) + " of 100 too early."],
+  ["Cost", D => (D.f.w.burst ? (PERS[D.P.per] === 1 ? "One step a picture tears it apart" : "Too few steps: it bursts") : "With " + PERS[D.P.per] + " steps a picture it holds together"),
+    D => "Every spring must be worked out again and again. If the next moment comes too late, it pulls too far, then farther the other way, until the body bursts. " + ["With one step of physics for each picture this body always bursts, with two from a gust of 0.4" + NB + "m/s on, and from three on it holds.", "With springs three times as stiff, three steps are no longer enough, and it takes four.", "With springs ten times as stiff even four steps aren’t quite safe."][D.P.hard] + " And each number of steps gives another stagger, so a game that wants the same fall twice must keep to one.",
+    D => PERS[D.P.per] + (PERS[D.P.per] === 1 ? " step" : " steps") + " of physics a picture: " + (D.f.w.burst ? "it bursts after " + f2(D.f.w.t) + NB + "seconds." : D.f.up ? "it stays on its feet." : "it falls, but stays whole.")],
+  ["Yours", D => (D.job.over ? "Your scarecrow: " + (D.tally.stands + D.tally.holds) + " of 100 stay up" : "Your scarecrow meets a hundred gusts"),
+    () => "Choose how many steps it may take, how late it reacts, how strong its springs are, and whether there’s a post within reach. The same hundred gusts come each time, so you change one thing alone. Tap a small scarecrow to see how it got there.",
+    D => ["Springs only", "Balance, no step", "One step", "Any steps"][D.P.ylegs] + ", " + (D.P.ylate ? D.P.ylate + " pictures late" : "at once") + (D.P.ypost ? ", with a post" : "") + ". " + (D.job.over ? "Tap a small scarecrow to see how it got there." : "The hundred falls are being worked out.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what is counted, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep_ = [labels, phone, hits, sharp, stage_]; labels = null; phone = false; hits = []; paint(); [labels, phone, hits, sharp, stage_] = keep_; }      // drawing outside the picture leaves no trace in it
+const COUNTS = [
+  () => "A gust of 0.9 m/s is a push that would set the whole body moving at 0.9 metres a second. It lasts 0.15 seconds. The scarecrow is 1.7 m tall and weighs 20 kg.",
+  () => "Each square is one fall under the same gust. Bend: how far the joint that gives way most is from its pose before the body is down. Tremble: how fast the sticks still turn after three seconds.",
+  () => "Each square is one fall. Here the legs have springs only, so without the post it always goes down. The hand closes within 6 cm of the post and holds with at most 200 newtons, about what the scarecrow weighs.",
+  () => "Each square is one gust, looked at after five seconds. The bar on the ground runs from foot to foot. Diamond green: the balance point is inside. Orange: it’s outside.",
+  () => "A hundred gusts for each weight. The hat is loose from 0.4 to 1.2 seconds after the gust begins and flies off if the hand isn’t there. The other hand is in the pocket. Without any wish for the hand all 100 fall: raising the arm fast helps the balance a little.",
+  () => "Two falls are look-alikes if the same joints are less than 5 cm apart, on average over 2.5 seconds. The three recordings are what the first three gusts of the day did, played back. Each gust gets the one whose gust is nearest in strength and direction.",
+  () => "The bars were counted on 1,000 gusts of 0.4 to 2.4 m/s, half of them from the front, at any moment of the walk. A jump is how far the same joints of the recorded and the simulated body are apart at the moment of the change, on average.",
+  () => "Counted on the same 1,000 gusts. Too early: with the simulation running on, it would have fallen or taken another step. Slow: below 0.15 m/s. Whoever lies still goes over to the recording of getting up with every sign.",
+  () => "A picture lasts 1/60 second. Each square is one gust from behind, looked at after four seconds.",
+  () => "Counted after four seconds, or earlier if nothing moves any more. The post stands 70 cm away on the side to which the gust blows.",
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P, f, k } = D, pal = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend");
+  aside(() => {
+    const lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 76; c.height = 48; c.style.width = "38px"; c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 19, 12); li.append(c, el("span", text)); lg.append(li); }, small_ = c => ctx => { disc(ctx, 19, 4.6, 3.6, c); line(ctx, [[19, 8], [19, 14]], c, 3.4); line(ctx, [[15, 22], [19, 14], [23, 22]], c, 2.8); line(ctx, [[18, 9.5], [23.5, 14]], c, 2.2); };
+    if (s !== S_.MANY) item((c, x, y) => wind(c, pal, x + 14, y, 28, 40), "the gust, from where it blows");
+    if (![S_.MANY, S_.LATE].includes(s)) item(small_(mix(pal.bg, pal.ghost, 0.5)), "where it was, every quarter of a second");
+    if (s === S_.SPRING) item((c, x, y) => disc(c, x, y, 7, pal.halo, pal.accent, 2.4), "a spring in a joint"); if (s === S_.REACH || s === S_.TWO) item((c, x, y) => disc(c, x, y, 8, null, pal.wish, 2.2), "where the hand is wanted"); if (s === S_.TWO) item((c, x, y) => disc(c, x, y, 5, pal.wish, pal.halo, 1.5), "where it’s sent");
+    if (s === S_.STEP || s === S_.BACK) { item((c, x, y) => { line(c, [[x - 14, y], [x + 14, y]], pal.ink, 3.5); area(c, [[x, y - 6], [x + 6, y], [x, y + 6], [x - 6, y]], pal.good, pal.halo, 1.5); }, "from foot to foot, and the balance point"); if (s === S_.STEP) item((c, x, y) => disc(c, x, y, 6, null, pal.wish, 2.2), "where the foot is going"); }
+    if (s === S_.LATE) { item(small_(pal.rec), "what the recording shows"); item(small_(pal.bad), "where the pushed body really is"); } if (s === S_.BACK) item(small_(pal.bad), "what physics would have done"); if (s === S_.MANY) { item(small_(pal.coat), "the gust came from behind"); item(small_(pal.bad), "it came from the front"); } box_.append(lg);
+  });
+  h3("What counts"); p(COUNTS[s]()); if (!P.inside) { p("Tick “Show the inside” for the numbers behind this step."); return; } h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(r => r.map(String)), wd = hd.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => (i ? c.padStart(wd[i]) : c.padEnd(wd[i]))).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); box_.append(w); };
+  if (s === S_.MANY) { if (D.job.over) table(["gust", "m/s", "nearest, cm"], dayNow(P.seed).map((g, i) => [i + 1, f1(g.v), f1(D.job.near[i] * 100)])); else p("The hundred falls are being worked out."); return; }
+  if (s === S_.YOU && D.job.over) table(["gust", "m/s", "steps", "end"], dayNow(P.seed).map((g, i) => [i + 1, f1(g.v), D.job.ends[i].steps, D.job.ends[i].end]));
+  const o = [() => SCENE.limp(P.v / 10, P.h / 10), () => SCENE.springs(STIFFS[P.stiff], DAMPS[P.damp]), () => SCENE.post(P.post / 100, P.pv / 10), () => SCENE.legs(LEGS_OF[P.legs], P.lv / 10), () => SCENE.two(P.wt / 100, P.rule, P.tv / 10), null, () => SCENE.late(D.g, P.late), () => SCENE.day(D.g, 3), () => SCENE.cost(PERS[P.per], HARD[P.hard], P.cv / 10), () => yourOrder(P, D.g)][s](), at = s === S_.LATE ? Math.max(0, k - BEFORE) : s === S_.BACK ? clamp(k - BEFORE, 0, f.end - BEFORE) : k, w = world(o); for (let i = 0; i < at && !w.burst; i++) picture(w); if (w.burst) { p("The body has burst. No numbers are left."); return; } sticks(w); wishes(w);
+  p("Picture " + at + ", " + sec(at) + ". " + ({ stand: "Both feet on the ground.", step: "In a step, " + stepsWord(w.steps) + " so far.", fall: "It gives up standing and falls." }[w.mode]) + " Speed " + f2(w.speed) + " m/s, balance point at " + f2(w.xi) + " m, feet at " + f2(w.X[FOOT_A]) + " and " + f2(w.X[FOOT_B]) + " m." + (w.grip ? " The hand pulls with " + whole(w.pull) + " newtons." : ""));
+  table(["joint", "angle", "goal", "force"], ["neck", "shoulder", "elbow", "hip 1", "knee 1", "hip 2", "knee 2"].map((n, j) => [n, whole(turn(w, j) / RAD) + "°", w.K[j] * (o.stiff ?? 1) ? whole(w.T[j] / RAD) + "°" : "–", whole(w.Q[j])])); p("Force: the turning force in newton-metres. A joint without a goal is told directly how hard to push.");
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return; const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; state.at = -1; update(); }
+const GROUPS = { legs: 0, rule: 0, told: 0, sign: 0, hard: 0, ylegs: 0, ystiff: 0, ypost: 0 };      // rows of buttons, one of which is pressed
+const wind_ = v => (v ? ms(v) + (v > 0 ? " →" : " ←") : "none"), SLIDERS = {
+  at: v => sec(v), v: wind_, h: v => ["", "", "hip", "hip", "belly", "belly", "belly", "chest", "chest", "chest"][v], stiff: v => "× " + STIFFS[v], damp: v => "× " + DAMPS[v], post: v => v + NB + "cm", pv: ms, lv: wind_, wt: v => v + "%", tv: ms, late: v => (v ? v + NB + "pict." : "at once"), lg: v => "no. " + v, g: v => "no. " + v, blend: v => (v ? f1(v / 60) + NB + "s" : "none"), per: v => String(PERS[v]), cv: ms, ylate: v => (v ? v + NB + "pict." : "at once"), yper: v => String(PERS[v]) };
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); for (const [k, v] of Object.entries(GROUPS)) document.querySelector("[data-" + k + "='" + v + "']").id = k + v; }
+function set(k, v) { halt(); state[k] = v; if (k !== "at" && k !== "inside") state.at = -1; update(); }
+// ---------------------------------------------------------------------------
+// The films run only after a click and stop by themselves. If less motion is wished for, each click goes on by a tenth instead
+// ---------------------------------------------------------------------------
+let frame_ = 0, playing = false, from_ = 0, startAt = 0, lastAt = 0;
+function halt() { cancelAnimationFrame(frame_); frame_ = 0; playing = false; }
+function play(again) { if (!shown || !shown.max) return; if (playing) { halt(); update(); return; } const end = shown.max, now = shown.k; if (calm.matches) { state.at = now >= end ? 0 : Math.min(end, now + Math.round(end / 10)); update(); return; } from_ = again || state.at < 0 || now >= end ? 0 : now; state.at = from_; playing = true; startAt = lastAt = 0; update("run"); frame_ = requestAnimationFrame(goOn); }
+function goOn(now) { if (!playing) return; if (!startAt) startAt = now; const end = shown.max, v = Math.min(end, from_ + Math.floor((now - startAt) * 0.06)); if (v !== state.at && now - lastAt > 14) { lastAt = now; state.at = v; if (v >= end) { halt(); update(); return; } update("run"); } frame_ = requestAnimationFrame(goOn); }
+// ---- Long work, a small portion at a time and only for the step on show ----
+let working = 0, renderCount = 0, drawnAt = 0; const jobNow = D => D && D.job && !D.job.over ? D.job : null;
+function workOn() { clearTimeout(working); working = 0; const j = jobNow(shown); if (!j || document.hidden || playing) return; working = setTimeout(() => { working = 0; const n = jobNow(shown); if (n !== j) return; const t0 = performance.now(); let r; do r = j.run.next(); while (!r.done && performance.now() - t0 < 14); if (r.done) { j.over = true; update("work"); return; } if (performance.now() - drawnAt > 900) { update("work"); return; } workOn(); }, 5); }
+let galleryTimer = 0, galleryFor = "", shown = null, pull = null, swallow = false;
+const SOME_NAMES = ["Oat Lane", "Crow Hill", "Long Acre", "Barley Mow", "Magpie Field", "Stony Rise", "Hay Bottom", "Lark Meadow"];
+function drawGallery() {               // other names
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; box_.textContent = "";
+  SOME_NAMES.forEach((seed, i) => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 440; cv.height = 240; const t = el("span", seed); b.append(cv, t); box_.appendChild(b); b.addEventListener("click", () => { halt(); Object.assign(state, { step: clamp(S_.BACK, state.lo, state.hi), seed, g: 1, at: -1 }); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; const c = cv.getContext("2d"), pal = palette(), g = dayNow(seed)[0], f = film(SCENE.day(g, 3), 2.5); aside(() => { const was = state.seed; state.seed = seed; c.setTransform(2, 0, 0, 2, 0, 0); scene(c, pal, { x: 0, y: 0, w: 220, h: 120 }, f, 100, { v: g.v, from: 0, every: 20, scale: 46 }); state.seed = was; }); t.textContent = seed + ": " + ms(g.v * 10) + (g.v > 0 ? " from behind, " : " from the front, ") + (f.up ? "stays up" : "falls"); }, 60 * i);
+  });
+}
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A limp scarecrow in a field, blown over by a gust", "A scarecrow with springs in its joints falling, and a map of 96 settings of stiffness and damping", "A scarecrow reaching for a post, and a map of falls by the place of the post and the strength of the gust", "A scarecrow catching its balance, and four rows of gusts that it stands or doesn’t", "A scarecrow with one hand between its hat and a post, and a chart of what it keeps by the weight of the two wishes", "Three recorded falls laid over each other beside a hundred simulated ones, and a row of dots for how alike they are", "A walking scarecrow at the moment when the simulation takes over, and bars for how many stay on their feet by the delay", "A scarecrow between recording and simulation, a strip of time, and four signs with their mistakes", "A scarecrow worked out with few or many steps of physics, and a map of where it bursts", "One scarecrow in a field and a hundred small ones, standing or fallen"];
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto")))); drawnAt = performance.now();
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout(); if (!quiet) writeHash();      // while something runs or is worked out, the address waits
+  const { D, ms: took } = draw(view, state); shown = D; const title_ = titleOf(D); for (const [k, say_] of Object.entries(SLIDERS)) { const e = $(k), [a, b, by] = NUMBERS[k], v = k === "at" ? D.k : state[k], t = say_(v); e.min = k === "at" ? 0 : a; e.max = k === "at" ? D.max : b; e.step = by; e.value = v; $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); } $("play").textContent = playing ? "Stop" : calm.matches ? (D.k >= D.max ? "Again" : "Go on") : "Play";
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if ((!state.embed || state.more) && quiet !== "run") renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (took < 10 ? f1(took) : Math.round(took)) + " ms"; $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"; if (quiet !== "run") view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms: took, busy: !!jobNow(D) }; clearTimeout(galleryTimer); if (!state.embed && !playing) galleryTimer = setTimeout(drawGallery, 400); workOn();
+}
+// ---- By hand: tap, drag, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under_ = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+const DRAGS = { [S_.GUST]: "v", [S_.STEP]: "lv", [S_.TWO]: "tv", [S_.COST]: "cv" }, inScene = (x, y) => y < TOPS[state.step][state.narrow ? 1 : 0];
+function byKey(e) {      // true if the key was for the picture. A and D turn the first thing of the step, W and S the second
+  const key = e.key.toLowerCase(), s = state.step, dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0; if (!dx && !dy) return false; const turn_ = (k, d) => { const [a, b, by] = NUMBERS[k]; set(k, clamp(state[k] + d * by, a, b)); return true; };
+  const [a, b] = [["v", "h"], ["stiff", "damp"], ["post", "pv"], ["lv", "legs"], ["wt", "rule"], ["told", "told"], ["late", "lg"], ["sign", "g"], ["cv", "per"], ["ylate", "ylegs"]][s]; return dx ? turn_(a, dx) : turn_(b, dy);
+}
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("play", () => play());
+  on("reroll", () => { const a = ["Windy", "Oat", "Crow", "Long", "Barley", "Magpie", "Stony", "Hay", "Lark", "Upper", "Lower", "North", "Mossy", "Quiet", "Rye", "Clover", "Fox", "Apple", "Linden", "Thistle"], b = ["Hollow", "Lane", "Hill", "Acre", "Field", "Rise", "Bottom", "Meadow", "Corner", "End"], r = crypto.getRandomValues(new Uint32Array(3)); set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => set(k, parseFloat(e.target.value) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointerdown", e => { const [x, y] = placeAt(e), k = DRAGS[state.step]; swallow = false; if (k && inScene(x, y) && e.button === 0) { pull = { x, y, k, on: false, was: state[k] }; } });
+  view.addEventListener("pointermove", e => { const [x, y] = placeAt(e); if (pull) { if (!pull.on && Math.abs(x - pull.x) > 7) { pull.on = dragging = true; halt(); try { view.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ } } if (pull.on) { const [a, b] = NUMBERS[pull.k], v = clamp(Math.round((x - pull.x) / (state.narrow ? 6.5 : 9)), a, b), h = pull.k === "v" && stage_ ? clamp(Math.round(((stage_.ground - y) / stage_.S - 0.84) / 0.05), 2, 9) : state.h; if (v !== state[pull.k] || h !== state.h || state.at !== 0) { state[pull.k] = v; state.h = h; state.at = 0; update("run"); } } return; } if (e.pointerType === "mouse") view.style.cursor = DRAGS[state.step] && inScene(x, y) ? "ew-resize" : under_(x, y) ? "pointer" : ""; });
+  const done = e => { if (!pull) return; const was = pull; pull = null; dragging = false; if (was.on) { swallow = true; if (e.type === "pointercancel") { state[was.k] = was.was; state.at = -1; update(); return; } state.at = -1; update(); play(true); } }; view.addEventListener("pointerup", done); view.addEventListener("pointercancel", done);
+  view.addEventListener("click", e => { if (swallow) { swallow = false; return; } const [x, y] = placeAt(e), h = under_(x, y); if (!h) return; toggle_ = false; h.go(x, y); if (toggle_) { toggle_ = false; play(); } else { halt(); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (e.key === " " && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) play(); return; } if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); calm.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } else if (!document.hidden) workOn(); });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
