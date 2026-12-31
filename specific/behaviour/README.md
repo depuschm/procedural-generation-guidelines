@@ -117,6 +117,14 @@ A program can also copy a player without learning anything. It writes down what 
 
 </div>
 
+The hero of [Guild of Dungeoneering](../../examples/guild-of-dungeoneering/README.md#how-the-hero-chooses) works in the same way, without any draw: every room gets a score, the best one is the goal, and the player can only change what lies in the rooms ([Colm Larkin, July 2015](https://steamcommunity.com/app/317820/discussions/0/535150948594903473/?ctp=2#c535150948597741168)). The next demo follows the maker's rules, with our own numbers where none were told. It also shows how a penalty that cured one fault caused the next.
+
+<div class="demo" data-demo="the-hedgehog-decides" data-step="3" data-steps="3-7" markdown>
+
+[Interactive demo: the hedgehog decides, steps 3 to 7](../../demos/the-hedgehog-decides.html#step=3&steps=3-7)
+
+</div>
+
 **Chosen from an ordered list during play.** Another way is an ordered list. In [Halo 2](../../examples/halo/README.md) each option answers yes or no, and the first yes wins; an event can add an option for a second or two, and it wins only if nothing above it says yes ([Isla, GDC 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai)). The demo below runs such a list for a night porter in a small hotel. It shows the list next to scores that are tuned to give the same order, an option that an event adds, and a random outburst that first counts how many others are at it. Its counts are its own ([`BHV-35`](#BHV-35), [`BHV-36`](#BHV-36), [`BHV-37`](#BHV-37)).
 
 <div class="demo" data-demo="first-yes-wins" data-step="5" data-steps="5-9" markdown>

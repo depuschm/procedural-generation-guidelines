@@ -68,6 +68,14 @@ A new hand comes each turn: a trait of November 2015 speaks of the "first tile c
 
 Each line takes away one kind of useless hand: the room without a place, the monster nobody can beat, the turn without a fight (our reading). None speaks of a room that *leads* somewhere. In August 2015 a player had a single room card in the first turn, and it was a dead end ([Dead end on turn 1, August 2015](https://steamcommunity.com/app/317820/discussions/0/535152511345993371/)). By the rule of fit alone, that card is fine. In 2023 another player waited hundreds of turns for two certain shapes and suspected that the game held them back ([Missing tiles, October 2023](https://steamcommunity.com/app/317820/discussions/1/3874844033650113007/)). We found no answer from the makers.
 
+In step 8 the demo deals first hands by lot under each year's promises and counts the useless ones. The promises are the makers', the shares of the cards are our guess. Step 9 shows what holding a card over the dungeon has told since 2021.
+
+<div class="demo" data-demo="the-hedgehog-decides" data-step="8" data-steps="8-9" markdown>
+
+[Interactive demo: the hedgehog decides, steps 8 to 9](../../demos/the-hedgehog-decides.html#step=8&steps=8-9)
+
+</div>
+
 ## What is a promise worth?
 
 No source says how often a hand fails, so we built a small model from the rules above. *Fits* means that a room card can be laid at one of the hero's open doors. Five cards a turn, each a room with a chance of one half, all 15 shapes of doors alike: these are our guesses.
@@ -113,6 +121,14 @@ The hero of the alpha was worse to lead. In rooms they had already seen they wen
 - **Equal scores.** Something has to break a tie. A player supposed that this is the one place for chance, and Larkin agreed ([Equal scores, July 2015](https://steamcommunity.com/app/317820/discussions/0/535150948594903473/?ctp=3#c535150948609280120)).
 
 **How it's shown.** Blue footprints were meant to make the hero's goal plain. "Obviously as you've seen this isn't enough", Larkin wrote to the player who had asked ([Footsteps, July 2015](https://steamcommunity.com/app/317820/discussions/0/535150948594903473/?ctp=3#c535150948599277051)). Two weeks later Tom Chick wrote that the hero's free will is really a set of rules "that I'm apparently supposed to suss out" ([Quarter to Three, July 2015](https://www.quartertothree.com/fp/2015/07/29/this-is-the-guild-of-dungeoneering-without-a-school-its-less-endearing/)). A year later a review of the phone version still called it "a silent hoping" ([Pocket Gamer, 2016](https://www.pocketgamer.com/guild-of-dungeoneering/review/)). Since 2021 a card that is held over the dungeon shows beforehand how the way would change ([What's new in Ultimate Edition](http://guildofdungeoneering.com/ultimate_changes.html)).
+
+The demo plays these rules with a hedgehog in a cellar that a mouse lays out card by card. Each picture says what the makers told, with the year, and what is our guess, above all how much each thing counts. Step 3 shows the scores, step 6 the two equal ways, and step 7 the trap from testing with its cure and what the cure did later.
+
+<div class="demo" data-demo="the-hedgehog-decides" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: the hedgehog decides, steps 1 to 7](../../demos/the-hedgehog-decides.html#step=3&steps=1-7)
+
+</div>
 
 ## Can such a hero be led?
 

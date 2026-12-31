@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The hedgehog decides: how a hero picks its way through a dungeon that you lay</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo ---- */
+  .ckey .ctl .btn, .ckey .ctl.few .btn { min-height: 31px; padding: 3px 9px; font-size: .82rem; touch-action: manipulation; } .ckey label output, .ckey .ctl output { min-width: 2.6em; } .ckey #shapeOut { min-width: 6.8em; }
+  .ckey label:has(input[type="range"]) { max-width: 320px; } .ckey .ctl.few { flex: 0 1 auto; } #next5, #next7 { min-width: 5.6em; }
+  .embed.narrow canvas#view { width: 100%; }
+  .side b { font-weight: 600; } .w-told { color: var(--told); } .w-seen { color: var(--seen); } .w-ours { color: var(--ours); } .side p { line-height: 1.45; } .side p + h3 { margin-top: 12px; }
+  :root { --told: #1a6350; --seen: #3b588a; --ours: #a04a08; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --told: #77d3b4; --seen: #a4bff0; --ours: #f5ab66; } }
+  :root[data-theme="dark"] { --told: #77d3b4; --seen: #a4bff0; --ours: #f5ab66; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The hedgehog decides</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In the game Guild of Dungeoneering the player lays a dungeon card by card, and a hero walks through it by rules of their own. Here a mouse lays a cellar for a hedgehog, and the rules are the makers’ own, as they told them from 2013 to 2022. <strong>What they never told is our guess, and every picture says which is which.</strong> Beetles stand for the game’s monsters, apples for treasure, a basket for a chest, dark rooms for rooms under clouds, and puddles for fountains. <a href="../examples/guild-of-dungeoneering/">Our page on the game</a> has the whole story.</p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" tabindex="0" aria-label="A cellar from above with a hedgehog and five cards"></canvas>
+      <div class="meta">
+        <span id="nameLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Who says so, legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the cellar. It decides everything that comes by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the cellar, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl few tog"><span class="lx">Your turn (Space: walk; A, D: place; W, S: card; Enter: lay)</span><div class="line"><button class="btn go" id="walk" type="button">Let it walk</button><button class="btn" id="undo" type="button">Take back</button><button class="btn" id="again" type="button">Start again</button></div></div>
+    <div class="ctl few tog"><span class="lx">Neighbours of the gap (or tap it, or keys W, S)</span><span class="ls">Neighbours</span><div class="line"><button class="btn" data-gap="0" type="button">1</button><button class="btn" data-gap="1" type="button">2</button><button class="btn" data-gap="2" type="button">3</button><button class="btn" data-gap="3" type="button">4</button></div></div>
+    <label><span class="lx">The shape that you try (or tap it, or keys A, D)</span><span class="ls">Shape</span> <output id="shapeOut"></output><input type="range" id="shape" aria-label="Which of the fifteen shapes"></label>
+    <div class="ctl few tog"><span class="lx">The number that you change (or tap it, or keys W, S)</span><div class="line"><button class="btn" data-pick="0" type="button">Own level</button><button class="btn" data-pick="1" type="button">Stronger</button><button class="btn" data-pick="2" type="button">Apples</button><button class="btn" data-pick="3" type="button">Dark</button></div></div>
+    <label><span class="lx">A beetle of its own level counts (our guess)</span><span class="ls">counts</span> <output id="ownOut"></output><input type="range" id="own" aria-label="What a beetle of its own level counts"></label>
+    <label><span class="lx">A stronger beetle counts (our guess)</span><span class="ls">counts</span> <output id="aboveOut"></output><input type="range" id="above" aria-label="What a stronger beetle counts"></label>
+    <label><span class="lx">Each apple counts (our guess)</span><span class="ls">counts</span> <output id="applesOut"></output><input type="range" id="apples" aria-label="What each apple counts"></label>
+    <label><span class="lx">A dark room counts (our guess)</span><span class="ls">counts</span> <output id="darkOut"></output><input type="range" id="dark" aria-label="What a dark room counts"></label>
+    <div class="ctl few tog"><span class="lx">Your card (or keys W, S)</span><span class="ls">Card</span><div class="line"><button class="btn" data-c4="0" type="button">Apples</button><button class="btn" data-c4="1" type="button">Beetle</button><button class="btn" data-c4="2" type="button">Room</button><button class="btn" id="back4" type="button">Take it back</button></div></div>
+    <div class="ctl few tog"><span class="lx">Walk (or Space)</span><div class="line"><button class="btn go" id="next5" type="button">Next turn</button></div></div>
+    <div class="ctl few tog"><span class="lx">Fill the row</span><span class="ls">Rooms</span><div class="line"><button class="btn" data-hall="000000" type="button">All known</button><button class="btn" data-hall="111111" type="button">All dark</button><button class="btn" data-hall="001002" type="button">Mixed</button></div></div>
+    <div class="ctl few tog"><span class="lx">Of two equal ways the program finds first (or keys A, D)</span><span class="ls">Found first</span><div class="line"><button class="btn" data-how="0" type="button">Up</button><button class="btn" data-how="1" type="button">Right</button><button class="btn" data-how="2" type="button">Ranked</button></div></div>
+    <label><span class="lx">The basket counts (our guess; or keys W, S)</span><span class="ls">Basket</span> <output id="pullOut"></output><input type="range" id="pull" aria-label="What the basket counts"></label>
+    <div class="ctl few tog"><span class="lx">Version (or keys A, D)</span><div class="line"><button class="btn" data-v7="0" type="button">Testing</button><button class="btn" data-v7="1" type="button">July 2015</button><button class="btn" data-v7="2" type="button">v1.01</button></div></div>
+    <div class="ctl few tog"><span class="lx">Turn (or Space), and a card of the mouse’s (or key W)</span><div class="line"><button class="btn go" id="next7" type="button">Next turn</button><button class="btn" id="card7" type="button">Beetle in the dead end</button></div></div>
+    <div class="ctl few tog"><span class="lx">Year (or keys A, D)</span><div class="line"><button class="btn" data-y8="0" type="button">To 2021</button><button class="btn" data-y8="1" type="button">Nov 2021</button><button class="btn" data-y8="2" type="button">Dec 2021</button><button class="btn" data-y8="3" type="button">Mar 2022</button></div></div>
+    <div class="ctl few tog"><span class="lx">Open doors at the start (or keys W, S)</span><span class="ls">Doors</span><div class="line"><button class="btn" data-doors8="1" type="button">1</button><button class="btn" data-doors8="2" type="button">2</button><button class="btn" data-doors8="3" type="button">3</button><button class="btn" data-doors8="4" type="button">4</button></div></div>
+    <label><span class="lx">Rooms among the cards (our guess). Of the rest, three in five are beetles</span><span class="ls">Rooms</span> <output id="share8Out"></output><input type="range" id="share8" aria-label="Share of rooms among the cards"></label>
+    <div class="ctl few tog"><span class="lx">Year</span><div class="line"><button class="btn" data-v9="0" type="button">July 2015</button><button class="btn" data-v9="1" type="button">Since 2021</button></div></div>
+    <div class="ctl few tog"><span class="lx">Your card (A, D: place; W, S: card; Enter: lay)</span><div class="line"><button class="btn go" id="lay9" type="button">Lay it here</button><button class="btn" id="again9" type="button">Start again</button></div></div>
+    <div class="ctl few tog"><span class="lx">Rules (a new choice starts again)</span><span class="ls">Rules</span><div class="line"><button class="btn" data-rules="0" type="button">2015</button><button class="btn" data-rules="1" type="button">Since 2022</button></div></div>
+    <div class="ctl few tog"><span class="lx">Hedgehog (a new choice starts again)</span><div class="line"><button class="btn" data-trait="0" type="button">Ordinary</button><button class="btn" data-trait="1" type="button">Seeks stronger</button><button class="btn" data-trait="2" type="button">Likes puddles</button></div></div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (all numbers of this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What was told.</strong> Two days after the game came out in July 2015, Colm Larkin explained the hero’s rules on the forum, because a player had asked whether dice were at work. Steps 3 to 7 follow that thread. The promises about the hand and the look ahead come from notes of 2021 and 2022. “Players” marks what we have from a player’s guide: five cards, three to lay, and the rule for doors.</p>
+    <p><strong>What wasn’t.</strong> Nobody told how much each like and fear counts, or which cards are in a deck. “They always fit” doesn’t say whether a card is drawn again or picked from those that fit; ours are picked. What else changed for the hero in 2021 isn’t told either, only that pathfinding got better “in several very useful ways”. So steps 3 to 7 show 2015. We found nothing on turning cards, so ours can’t be turned.</p>
+    <p><strong>Our numbers.</strong> A step costs 1. A beetle of the hedgehog’s level counts +6, a weaker one +3, a stronger one −4, each apple +2, a dark room +2, a basket +12, the stag beetle +10. In step 10 a stronger beetle counts +8 for the hedgehog that seeks them, and a puddle +8 for the one that likes them. Half of the cards are rooms, with all 15 shapes alike, 30% are beetles and 20% apples, of levels 1 to 3 alike.</p>
+    <p><strong>Our rules where we know none.</strong> A room without a way to it gets no mark. Of equal marks the first room found wins; Larkin agreed with a player that chance may decide there. The edge of the cellar is a wall. The hedgehog beats beetles up to its own level, or one above if it seeks them, and a stronger one chases it back to the first room. “2015” in step 10 means v1.01, without the penalty. The game’s fights with cards and the loot after them are left out.</p>
+    <p><strong>Does looking ahead help?</strong> <a href="../examples/guild-of-dungeoneering/#can-such-a-hero-be-led">In a model on our page</a>, a player who must guess the numbers brings the hero to a chosen room within ten turns in 52 of 100 cases, with footprints after each card in 61, and with the look ahead in 65. Rules that this touches: keep behaviour regular if learning it is the game (<a href="../specific/behaviour/#BHV-1">BHV-1</a>), show why a character acts (<a href="../specific/behaviour/#BHV-33">BHV-33</a>), and work out how often a hand lacks what it needs (<a href="../general/randomness/#SEED-54">SEED-54</a>).</p>
+  </div>
+  <h2 data-full-only>Eight more cellars</h2>
+  <p class="lede" data-full-only>The names were taken as they came. Click one to see it in step 3.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://steamcommunity.com/app/317820/discussions/0/535150948594903473/?ctp=2#c535150948597741168" target="_blank" rel="noopener">Larkin, 2015</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-hedgehog-decides.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. The rules are from <a href="https://steamcommunity.com/app/317820/discussions/0/535150948594903473/?ctp=2#c535150948597741168">Colm Larkin’s explanation of 16 July 2015</a> and the answers after it, <a href="https://steamcommunity.com/games/317820/announcements/detail/47636288939082903">v1.01</a>, <a href="https://steamcommunity.com/games/317820/announcements/detail/45395274258949706">v1.05</a>, <a href="https://steamcommunity.com/app/317820/discussions/0/1751232561624558657/#c3104564981102055453">an answer of 2018</a>, <a href="http://guildofdungeoneering.com/ultimate_changes.html">What’s new in Ultimate Edition</a>, and the notes of <a href="https://steamcommunity.com/games/317820/announcements/detail/3114798907256123433">December 2021</a> and <a href="https://steamcommunity.com/games/317820/announcements/detail/5032215335970234774">March 2022</a>. Beside each picture stands the source of each statement. The hedgehog, the mouse, all cellars, numbers and drawings are this demo’s own. It has no connection with the game’s makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written separately in Python, works out the marks, the best rooms under all 288 settings and all single cards of step 9 for 1,000 cellars, the turns of step 5 for all 4,096 rows, and the hands of step 8 for all settings of years, doors and shares. All agree.
+    </p>
+    <p>
+      The name of the cellar, all settings and the cards that you lay are stored in the page’s address, so a copied link gives this exact picture. “Quince Corner” was chosen because its marks answer to every slider; the eight cellars above weren’t chosen. The hedgehog runs only after a click. There’s no sound.
+      Sibling demos: <a href="objects-that-advertise.html">Objects that offer, people who choose</a>, on another walker that goes by scores, and <a href="giraffe-no-a-tree.html">Giraffe! No, a tree</a>, on characters that go to and fro.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that comes by lot follows from a name
+// ---------------------------------------------------------------------------
+const TAU = 2 * Math.PI, range = n => Array.from({ length: n }, (_, i) => i), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function lots(name) {      // a row of numbers from 0 up to 1 that follows from the name
+  let a = hash(name + "|1") | 0, b = hash(name + "|2") | 0, c = hash(name + "|3") | 0, d = 1;
+  const raw = () => { const t = (a + b | 0) + d | 0; d = d + 1 | 0; a = b ^ b >>> 9; b = c + (c << 3) | 0; c = c << 21 | c >>> 11; c = c + t | 0; return (t >>> 0) / 4294967296; };
+  for (let i = 0; i < 12; i++) raw(); return raw;
+}
+// ---------------------------------------------------------------------------
+// The cellar: 6 by 5 places. A room has doors (north 1, east 2, south 4, west 8), maybe a beetle of level 1 to 3, one to three apples,
+// the stag beetle, a basket or a puddle, and it is either seen (the hedgehog has been there) or dark
+// ---------------------------------------------------------------------------
+const GW = 6, GH = 5, CELLS = GW * GH, SIDE = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]], ORDER = [0, 1, 2, 3];
+const beside = (i, s) => { const x = i % GW + SIDE[s][0], y = Math.floor(i / GW) + SIDE[s][1]; return x < 0 || y < 0 || x >= GW || y >= GH ? -1 : y * GW + x; };
+const nameOf = i => "ABCDEF"[i % GW] + (1 + Math.floor(i / GW)), doorsOf = d => [1, 2, 4, 8].filter(b => d & b).length, apart = (i, j) => Math.abs(i % GW - j % GW) + Math.abs(Math.floor(i / GW) - Math.floor(j / GW));
+const SHAPES = range(15).map(i => i + 1), room = (d, o) => ({ d, b: 0, a: 0, boss: false, basket: false, puddle: false, seen: false, ...o }), isEmpty = r => !r.b && !r.a && !r.boss && !r.basket;
+const cellar = (at, level = 1) => ({ R: Array(CELLS).fill(null), at, start: at, last: -1, level, apples: 0, won: false }), copyOf = C => ({ ...C, R: C.R.map(r => r && { ...r }) });
+// A room fits if every side agrees with its neighbour, door to door and wall to wall, and if at least one door leads into a room. The edge of the cellar is a wall
+function sideOf(C, i, d, s) { const j = beside(i, s), mine = !!(d & SIDE[s][2]); if (j < 0) return mine ? "edge" : "ok"; const r = C.R[j]; if (!r) return "free"; const theirs = !!(r.d & SIDE[s][3]); return mine === theirs ? (mine ? "door" : "wall") : "clash"; }
+function fits(C, i, d) { if (C.R[i]) return false; let joined = false; for (const s of ORDER) { const q = sideOf(C, i, d, s); if (q === "clash" || q === "edge") return false; if (q === "door") joined = true; } return joined; }
+function openPlaces(C) { return range(CELLS).filter(i => !C.R[i] && ORDER.some(s => { const j = beside(i, s); return j >= 0 && C.R[j] && C.R[j].d & SIDE[s][3]; })); }
+// ---------------------------------------------------------------------------
+// The marks. Which things count, and for or against, was told by the makers. Every number here is our guess
+// ---------------------------------------------------------------------------
+const OURS = { own: 6, above: 4, apples: 2, dark: 2, boss: 10, basket: 12, last: 12, strong: 8, puddle: 8 };
+function search(C, order = ORDER) {      // rooms in the order in which the program finds them: the near ones first
+  const dist = Array(CELLS).fill(-1), from = Array(CELLS).fill(-1), row = [C.at]; dist[C.at] = 0;
+  for (let n = 0; n < row.length; n++) for (const s of order) { const i = row[n], j = beside(i, s); if (j < 0 || dist[j] >= 0 || !C.R[j] || !(C.R[i].d & SIDE[s][2]) || !(C.R[j].d & SIDE[s][3])) continue; dist[j] = dist[i] + 1; from[j] = i; row.push(j); }
+  return { dist, from, row };
+}
+const beetleMark = (r, level, W, trait) => (r.boss ? W.boss : !r.b ? 0 : r.b === level ? W.own : r.b < level ? W.own / 2 : trait === 1 ? W.strong : -W.above);
+function look(C, W = OURS, o = {}) {      // marks for all rooms that can be reached, the best of them, and the way there
+  const S = search(C, o.order), M = C.R.map((r, i) => { if (!r || i === C.at || S.dist[i] < 0) return null;
+    const m = { far: -S.dist[i], beetle: beetleMark(r, C.level, W, o.trait), apples: r.a * W.apples + (r.basket ? W.basket : 0), dark: r.seen ? 0 : W.dark, puddle: o.trait === 2 && r.puddle ? W.puddle : 0, last: o.penalty && i === C.last ? -W.last : 0 }; m.sum = m.far + m.beetle + m.apples + m.dark + m.puddle + m.last; return m; });
+  let goal = -1; for (const i of S.row) if (M[i] && (goal < 0 || M[i].sum > M[goal].sum)) goal = i;      // of equal marks the first one found
+  const way = []; if (o.ranked && goal >= 0) way.push(...bestWay(C, S, M, goal)); else for (let i = goal; i >= 0 && i !== C.at; i = S.from[i]) way.unshift(i); return { ...S, M, goal, way };
+}
+function bestWay(C, S, M, goal) {      // not in the game as told: of all shortest ways the one with the most to like on it
+  const nice = i => (i === goal ? 0 : M[i].beetle + M[i].apples + M[i].dark), first = []; for (let i = goal; i !== C.at; i = S.from[i]) first.unshift(i); let best = { sum: first.reduce((a, i) => a + nice(i), 0), way: first };      // of equally good ways still the first one
+  const go = (i, way, sum) => { if (i === C.at) { if (sum > best.sum) best = { sum, way }; return; } for (const s of ORDER) { const j = beside(i, s); if (j >= 0 && C.R[j] && S.dist[j] === S.dist[i] - 1 && C.R[i].d & SIDE[s][2] && C.R[j].d & SIDE[s][3]) go(j, [i, ...way], sum + nice(i)); } }; go(goal, [], 0); return best.way;
+}
+// One walk: one room, and a second one if the first is known and holds neither beetle nor apples. Tussles are our own rule: up to its own level the hedgehog wins, a stronger beetle chases it back to the first room
+function walk(C, W, o = {}) {
+  const L = look(C, W, o), trip = [C.at], log = []; if (L.goal < 0) return { trip, log, L };
+  const into = i => { const r = C.R[i], known = r.seen, empty = isEmpty(r), power = r.boss ? 3 : r.b; C.last = C.at; C.at = i; r.seen = true; trip.push(i);
+    if (power > C.level + (o.trait === 1 ? 1 : 0)) { log.push(["chased", power]); if (!o.stay) { C.at = C.start; C.last = -1; trip.push(C.start); } return false; }
+    if (power) { const up = power >= C.level && C.level < 3; if (up) C.level++; log.push([r.boss ? "won" : "beat", power, up]); if (r.boss) C.won = true; r.b = 0; r.boss = false; }
+    if (r.a) { log.push(["apples", r.a]); C.apples += r.a; r.a = 0; } if (r.basket) { log.push(["basket"]); C.apples += 6; r.basket = false; } return known && empty; };
+  if (into(L.way[0]) && L.way.length > 1) into(L.way[1]); return { trip, log, L };
+}
+// ---------------------------------------------------------------------------
+// The hand: five cards by lot. Kinds, shapes and levels have shares of our own; the promises are the makers'
+// promise 0: none, 1: rooms fit (2021), 2: and levels within one of the hedgehog's (December 2021), 3: and always a beetle (March 2022)
+// ---------------------------------------------------------------------------
+const SHARE = { room: 0.5, beetle: 0.3 }, HAND = 5, ALLOWED = 3;
+function deal(name, C, promise, trait) {
+  const u = lots(name), good = SHAPES.filter(d => range(CELLS).some(i => fits(C, i, d))), levels = promise >= 2 ? [1, 2, 3].filter(l => Math.abs(l - C.level) <= 1) : [1, 2, 3], of = (l, v) => l[Math.floor(v * l.length)]; let first = true;
+  const H = range(HAND).map(() => { const k = u(), v = u(), w = u(); if (k < SHARE.room) { const c = { kind: "room", d: of(promise >= 1 && good.length ? good : SHAPES, v), puddle: w < 0.12 || trait === 2 && first }; first = false; return c; } return k < SHARE.room + SHARE.beetle ? { kind: "beetle", n: of(levels, v) } : { kind: "apples", n: of(levels, v) }; });
+  if (promise >= 3 && !H.some(c => c.kind === "beetle")) H[HAND - 1] = { kind: "beetle", n: of(levels, u()) }; return H;
+}
+const placesFor = (C, c) => (c.kind === "room" ? range(CELLS).filter(i => fits(C, i, c.d)) : range(CELLS).filter(i => { const r = C.R[i]; return r && i !== C.at && (c.kind === "beetle" ? !r.b && !r.boss : !r.a && !r.basket); }));
+function lay(C, c, i) { if (c.kind === "room") C.R[i] = room(c.d, { puddle: !!c.puddle }); else if (c.kind === "beetle") C.R[i].b = c.n; else C.R[i].a = c.n; }
+// ---- A first cellar for the steps that are played: a few rooms round the hedgehog, and two islands ----
+function firstCellar(name, quest) {
+  for (let go = 0; ; go++) { const u = lots(name + "|start " + quest + "|" + go), pick = l => l[Math.floor(u() * l.length)], at = GW * (1 + Math.floor(u() * 3)) + Math.floor(u() * 2), C = cellar(at), R = C.R; R[at] = room(0, { seen: true }); const own = [at];
+    for (let n = 0; n < 60 && own.length < (quest ? 4 : 3); n++) { const i = pick(own), s = pick(ORDER), j = beside(i, s); if (j < 0 || R[j] || j % GW > 3) continue; R[j] = room(SIDE[s][3]); R[i].d |= SIDE[s][2]; own.push(j); }
+    const den = pick(range(CELLS).filter(i => i % GW === 5 && apart(i, at) >= 5)); if (den === undefined || own.some(i => apart(i, den) < 3)) continue; R[den] = room(8, quest ? { boss: true } : { basket: true });
+    const far = range(CELLS).filter(i => !R[i] && i % GW > 1 && apart(i, den) >= 2 && own.every(j => apart(i, j) >= 2)); if (!far.length) continue; const isle = pick(far); R[isle] = room(0, quest ? { a: 2 } : { b: 1 });
+    const outward = i => ORDER.filter(s => { const j = beside(i, s); return j >= 0 && !R[j] && !(R[i].d & SIDE[s][2]); }); let open = 0; for (const i of [isle, isle, den]) { const s = pick(outward(i)); if (s !== undefined) R[i].d |= SIDE[s][2]; }
+    for (let n = 0; n < 40 && open < (quest ? 4 : 3); n++) { const i = pick(own), s = pick(outward(i)); if (s === undefined) continue; R[i].d |= SIDE[s][2]; open++; } if (open < 3) continue;
+    const west = beside(den, 3); if (R[west]) continue; const rest = own.slice(1); if (quest) { R[rest[0]].b = 1; R[rest[1]].b = 2; R[rest[2]].puddle = true; } else { R[rest[0]].a = 1; if (u() < 0.5) R[rest[1]].puddle = true; } if (openPlaces(C).length < 4) continue; return C; }
+}
+// A game from the address: two signs for each card that is laid (which card, which place), a dot for each walk
+function play(name, moves, o) {
+  const C = firstCellar(name, o.quest), G = { C, turn: 1, laid: 0, used: [], log: [], trip: null, before: null, over: "", good: "" }, deal_ = () => { G.hand = deal(name + "|hand " + o.quest + "|" + G.turn, C, o.promise, o.trait); G.used = []; G.laid = 0; }; deal_();
+  for (let n = 0; n < moves.length && !G.over; n++) { if (moves[n] === ".") { G.before = copyOf(C); const w = walk(C, OURS, { trait: o.trait }); G.trip = w.trip; G.log = w.log; G.good += "."; G.turn++; if (C.won) G.over = "won"; else if (o.limit && G.turn > o.limit) G.over = "late"; if (!G.over) deal_(); else { G.used = []; G.laid = 0; } continue; }
+    const k = parseInt(moves[n], 10), i = parseInt(moves[n + 1], 36); n++; if (!(k >= 0 && k < HAND) || G.used.includes(k) || G.laid >= ALLOWED || !placesFor(C, G.hand[k]).includes(i)) continue; lay(C, G.hand[k], i); G.used.push(k); G.laid++; G.log = []; G.trip = null; G.good += k + i.toString(36); }
+  return G;
+}
+// ---- The cellar of steps 3, 4 and 9: 15 rooms by lot, thrown away and drawn again until it has something to show ----
+const OWNS = [2, 4, 6, 8], ABOVES = [1, 2, 3, 4, 5, 6], APPLES = [1, 2, 3], DARKS = [1, 2, 3, 4], ROOMS = 15;
+const ALL = []; for (const own of OWNS) for (const above of ABOVES) for (const apples of APPLES) for (const dark of DARKS) ALL.push({ ...OURS, own, above, apples, dark });
+function winners(C) {      // for how many of all settings each room is the best one
+  const S = search(C), L = S.row.slice(1).map(i => { const r = C.R[i]; return { i, d: S.dist[i], own: r.b === C.level ? 1 : r.b && r.b < C.level ? 0.5 : 0, above: r.b > C.level ? 1 : 0, a: r.a, dark: r.seen ? 0 : 1 }; }), n = Array(CELLS).fill(0);
+  for (const W of ALL) { let best = -1e9, who = -1; for (const q of L) { const m = q.own * W.own - q.above * W.above + q.a * W.apples + q.dark * W.dark - q.d; if (m > best) { best = m; who = q.i; } } n[who]++; } return n;
+}
+const HELD = [{ kind: "apples", n: 1 }, { kind: "apples", n: 2 }, { kind: "apples", n: 3 }, { kind: "beetle", n: 2 }, { kind: "beetle", n: 3 }];
+function after(C, c, i) { const E = copyOf(C); lay(E, c, i); return E; }
+const known = new Map();
+function bigCellar(name) {
+  if (known.has(name)) return known.get(name); let best = null, tries = 0;
+  for (let go = 0; go < 700; go++) { tries++; const u = lots(name + "|cellar|" + go), pick = l => l[Math.floor(u() * l.length)], C = cellar(pick(range(CELLS)), 2), R = C.R, own = [C.at]; R[C.at] = room(0);
+    for (let n = 0; n < 400 && own.length < ROOMS; n++) { const i = u() < 0.55 ? own[own.length - 1] : pick(own), s = pick(ORDER), j = beside(i, s); if (j < 0 || R[j]) continue; R[j] = room(SIDE[s][3]); R[i].d |= SIDE[s][2]; own.push(j); } if (own.length < ROOMS) continue;
+    for (const i of own) for (const s of [1, 2]) { const j = beside(i, s); if (j >= 0 && R[j] && !(R[i].d & SIDE[s][2]) && u() < 0.08) { R[i].d |= SIDE[s][2]; R[j].d |= SIDE[s][3]; } }
+    // the place where one more room shortens the most ways, and the two doors that wait for it
+    const S0 = search(C); let gap = null; for (let e = 0; e < CELLS; e++) if (!R[e]) for (const s of ORDER) for (const t of ORDER) if (s < t) { const a = beside(e, s), b = beside(e, t); if (a < 0 || b < 0 || !R[a] || !R[b]) continue; const E = copyOf(C); E.R[a].d |= SIDE[s][3]; E.R[b].d |= SIDE[t][3]; E.R[e] = room(SIDE[s][2] | SIDE[t][2]); const T = search(E), n = own.filter(i => T.dist[i] !== S0.dist[i]).length; if (!gap || n > gap.n) gap = { e, a, b, s, t, n }; }
+    if (!gap || gap.n < 5) continue; R[gap.a].d |= SIDE[gap.s][3]; R[gap.b].d |= SIDE[gap.t][3];
+    S0.row.forEach((i, n) => { R[i].seen = n < 9; }); const rest = own.slice(1); for (let n = rest.length - 1; n > 0; n--) { const m = Math.floor(u() * (n + 1)); [rest[n], rest[m]] = [rest[m], rest[n]]; }
+    [{ b: 1 }, { b: 2 }, { b: 3 }, { b: 3, a: 2 }, { a: 1 }, { a: 2 }, { a: 3 }, { puddle: true }, { puddle: true }].forEach((q, n) => Object.assign(R[rest[n]], q));
+    const L = look(C), top = L.row.slice(1).map(i => L.M[i].sum).sort((a, b) => b - a), n = winners(C), can = n.filter(v => v > 0).length, card = { kind: "room", d: SIDE[gap.s][2] | SIDE[gap.t][2] }, G = after(C, card, gap.e), K = look(G);
+    const sweep = [["own", OWNS], ["above", ABOVES], ["apples", APPLES], ["dark", DARKS]].filter(([k, l]) => new Set(l.map(v => look(C, { ...OURS, [k]: v }).goal)).size > 1).length;
+    const wish = L.row.filter(i => R[i].seen && isEmpty(R[i]) && !R[i].puddle && L.dist[i] >= 2 && !L.way.includes(i) && look(after(C, HELD[0], i)).goal !== i && look(after(C, HELD[1], i)).goal !== i && look(after(C, HELD[2], i)).goal === i)[0];
+    const pts = [top[0] > top[1], L.dist[L.goal] >= 3, can >= 4 && can <= 7, sweep >= 2, K.goal !== L.goal, L.way[0] !== K.way[0], gap.n >= 6].filter(Boolean).length + (wish !== undefined ? 5 : 0), r = { C, gap: gap.e, card, wish, n, can, pts };
+    if (!best || pts > best.pts) best = r; if (pts === 12) break; }
+  if (best.wish === undefined) { const L = look(best.C); best.wish = L.row.filter(i => isEmpty(best.C.R[i]) && i !== L.goal).pop() ?? L.row[L.row.length - 1]; } best.tries = tries; if (known.size > 40) known.clear(); known.set(name, best); return best;
+}
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, S_ = { TURN: 0, FIT: 1, MARKS: 2, ANEW: 3, TWO: 4, WAY: 5, TRAP: 6, HAND: 7, HOLD: 8, YOU: 9 }, LIMIT = 12;
+const DEFAULTS = { seed: "Quince Corner", c1: 0, gap: 1, shape: 10, own: 2, above: 3, apples: 1, dark: 1, pick: 0, c4: 2, p4: -2, t5: 0, how: 0, pull: 12, v7: 1, t7: 0, card7: 0, y8: 0, doors8: 1, share8: 50, v9: 1, c9: 2, h9: -2, rules: 1, trait: 0, c10: 0, inside: false };
+const NUMBERS = { c1: [0, 4, 1], gap: [0, 3, 1], shape: [1, 15, 1], own: [0, 3, 1], above: [0, 5, 1], apples: [0, 2, 1], dark: [0, 3, 1], pick: [0, 3, 1], c4: [0, 2, 1], p4: [-2, 29, 1], t5: [0, 7, 1], how: [0, 2, 1], pull: [2, 16, 1], v7: [0, 2, 1], t7: [0, 8, 1], card7: [0, 1, 1], y8: [0, 3, 1], doors8: [1, 4, 1], share8: [30, 70, 5], v9: [0, 1, 1], c9: [0, 4, 1], h9: [-2, 29, 1], rules: [0, 1, 1], trait: [0, 2, 1], c10: [0, 4, 1] };
+const TEXTS = { m1: ["", /[^0-9a-t.]/g, 300], hall: ["001002", /[^0-3]/g, 6], bait: ["100", /[^0-3]/g, 3], m9: ["", /[^0-9a-t]/g, 10], m10: ["", /[^0-9a-t.]/g, 300] }, TICKBOX = ["inside"];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false }; for (const k in TEXTS) state[k] = TEXTS[k][0];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); }
+  state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b, by]] of Object.entries(NUMBERS)) { const v = whole(q.get(k), a, b); state[k] = v === null ? DEFAULTS[k] : a + Math.round((v - a) / by) * by; }
+  for (const [k, [v, not, n]] of Object.entries(TEXTS)) { const t = q.has(k) ? q.get(k).replace(not, "").slice(0, n) : v; state[k] = (k === "hall" || k === "bait") && t.length !== n ? v : t; } for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k in TEXTS) if (state[k] !== TEXTS[k][0]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What each step shows
+// ---------------------------------------------------------------------------
+let hover = -1, held = -1, spot = -1;      // the place under the mouse, a card held there on a touch screen, the place chosen with the keys. None of them is in the address
+const YEARS = [["2013 to 2021", "no promise told"], ["November 2021", "drawn cards always fit"], ["December 2021", "and are within one level"], ["March 2022", "and there’s always a beetle"]];
+const DOORS8 = [2, 3, 7, 15], NEEDS8 = [8, 12, 13, 15];      // step 8: the hedgehog's room with one to four doors, and the doors of which a new room needs at least one
+// All hands of five, by six kinds of card: 0 room that fits and leads on, 1 dead end that fits, 2 room that doesn't fit, 3 beetle of level 1 or 2, 4 beetle of level 3, 5 apples
+function handOdds(promise, doors, share) {
+  const r = share / 100, b = (1 - r) * 0.6, a = (1 - r) * 0.4, good = SHAPES.filter(d => d & doorSet(doors)), ends = good.filter(d => doorsOf(d) === 1), g = good.length, e = ends.length, fit = promise >= 1, close = promise >= 2;
+  const p = [r * (fit ? (g - e) / g : (g - e) / 15), r * (fit ? e / g : e / 15), r * (fit ? 0 : (15 - g) / 15), b * (close ? 1 : 2 / 3), b * (close ? 0 : 1 / 3), a], out = [0, 0, 0, 0, 0];
+  const go = (n, q, seen) => { if (n < HAND) { for (let k = 0; k < 6; k++) if (p[k]) go(n + 1, q * p[k], seen | 1 << k); return; } const t = troublesOf(seen); t.forEach((v, i) => { if (v) out[i] += q; }); if (!t.some(Boolean)) out[4] += q; };
+  const go2 = (n, q, seen) => { if (n < HAND - 1) { for (const k of [0, 1, 2, 5]) if (p[k]) go2(n + 1, q * p[k], seen | 1 << k); return; } for (const k of [0, 1, 2, 5]) if (p[k]) { const t0 = troublesOf(seen | 1 << k), t1 = troublesOf(seen | 8), w = q * p[k]; t0.forEach((v, i) => { if (v) out[i] -= w; }); if (!t0.some(Boolean)) out[4] -= w; t1.forEach((v, i) => { if (v) out[i] += w; }); if (!t1.some(Boolean)) out[4] += w; } };
+  go(0, 1, 0); if (promise >= 3) go2(0, 1, 0); return out.map(v => Math.max(0, 100 * v));      // a hand without a beetle: the last card becomes one
+}
+const doorSet = n => NEEDS8[n - 1], troublesOf = seen => [!(seen & 3), !(seen & 1) && !!(seen & 2), !!(seen & 16), !(seen & 24)];
+const TROUBLES = [["No room that fits", "2021"], ["Only dead ends fit", ""], ["A level 3 beetle", "December 2021"], ["No beetle at all", "March 2022"]];
+function handBy(name, n, promise, doors, share) {      // hand number n of step 8; the same lots under every promise
+  const u = lots(name + "|deal|" + n), good = SHAPES.filter(d => d & doorSet(doors)), r = share / 100, lv = promise >= 2 ? 2 : 3, one = (k, v, set) => (k < r ? { kind: "room", d: set[Math.floor(v * set.length)] } : k < r + (1 - r) * 0.6 ? { kind: "beetle", n: 1 + Math.floor(v * lv) } : { kind: "apples", n: 1 + Math.floor(v * lv) });
+  const H = range(HAND).map(() => { const k = u(), v = u(); return one(k, v, promise >= 1 ? good : SHAPES); }); if (promise >= 3 && !H.some(c => c.kind === "beetle")) H[HAND - 1] = { kind: "beetle", n: 1 + Math.floor(u() * lv), put: true };
+  let seen = 0; for (const c of H) { c.fits = c.kind !== "room" || !!(c.d & doorSet(doors)); seen |= c.kind === "room" ? (!c.fits ? 4 : doorsOf(c.d) === 1 ? 2 : 1) : c.kind === "beetle" ? (c.n === 3 ? 16 : 8) : 32; } return { H, bad: troublesOf(seen) };
+}
+function fitCellar() { const C = cellar(13, 1), at = (x, y, d, o) => { C.R[y * GW + x] = room(d, { seen: true, ...o }); }; at(0, 1, 2); at(1, 0, 4); at(2, 1, 2); at(1, 2, 5); at(1, 3, 3); at(3, 3, 2); at(5, 3, 4); at(4, 4, 1); return C; }
+const GAPS = [9, 20, 22, 7];      // places with one, two, three and four neighbours
+function hallOf(code) { const C = cellar(0, 2); for (let i = 0; i < 6; i++) C.R[i] = null; const row = [{ seen: true }, ...[...code].map(k => ({ seen: k !== "1", a: k === "2" ? 2 : 0, b: k === "3" ? 2 : 0 })), { basket: true }]; return row; }
+function hallWalk(row, twice) { const rs = row.map(r => ({ ...r })), trips = []; let at = 0; while (at < row.length - 1 && trips.length < 20) { const trip = [at], into = () => { at++; const r = rs[at], ok = r.seen && !r.a && !r.b && !r.basket; Object.assign(r, { seen: true, a: 0, b: 0 }); trip.push(at); return ok; }; if (into() && twice && at < row.length - 1) into(); trips.push(trip); } return trips; }
+const RING = { S: 12, G: 2, wet: [6, 0, 1], dry: [13, 14, 8] };
+function ringCellar(bait) { const C = cellar(12, 2), put = (i, d, o) => { C.R[i] = room(d, { seen: true, ...o }); }; put(12, 3); put(6, 5); put(0, 6, { puddle: true }); put(1, 10); put(2, 12, { basket: true, seen: false }); put(13, 10); put(14, 9); put(8, 5); RING.dry.forEach((i, n) => { C.R[i].a = +bait[n]; }); return C; }
+const HOWS = [[0, 1, 2, 3], [1, 0, 2, 3], [0, 1, 2, 3]];
+function trapCellar(scene, v) { const C = cellar(1, 2), put = (i, d, o) => { C.R[i] = room(d, o); }; put(0, 2, scene ? {} : { b: 3 }); put(1, 10, { seen: true }); put(2, 8, { seen: true }); if (scene) { C.last = 2; C.R[2].a = 2; if (v) C.R[2].b = 2; } return C; }      // in testing no beetle could be laid in a known room
+function trapRun(scene, v, card) { const C = trapCellar(scene, v), o = { penalty: v === 1, stay: true }, out = []; if (!scene && card && v) C.R[2].b = 2; for (let t = 0; t <= 8; t++) { const L = look(C, OURS, o), was = copyOf(C); let w = null, met = false; if (t < 8) { w = walk(C, OURS, o); met = w.log.some(l => l[0] === "chased") || C.R.every(r => !r || isEmpty(r)); } out.push({ C: was, L, trip: w ? w.trip : [], log: w ? w.log : [], met }); if (met) { out.push({ C: copyOf(C), L: null, trip: [], log: [], over: true }); break; } } return out; }
+function measure(P) {
+  const s = P.step, D = { P, s };
+  if (s === S_.TURN || s === S_.YOU) { const you = s === S_.YOU, o = you ? { quest: 1, promise: P.rules ? 3 : 0, trait: P.trait, limit: LIMIT } : { quest: 0, promise: 3, trait: 0, limit: 0 }, G = play(P.seed, you ? P.m10 : P.m1, o); D.G = G; D.L = look(G.C, OURS, o); D.o = o; let k = you ? P.c10 : P.c1; if (G.used.includes(k)) k = range(HAND).find(i => !G.used.includes(i)); D.k = k; D.free = !G.over && G.laid < ALLOWED; D.places = D.free ? placesFor(G.C, G.hand[k]) : [];
+    const at = D.places.includes(hover) ? hover : D.places.includes(held) ? held : D.places.includes(spot) ? spot : -1; D.at = at; if (you && P.rules && at >= 0) { D.E = after(G.C, G.hand[k], at); D.LE = look(D.E, OURS, o); } }
+  if (s === S_.FIT) { D.C = fitCellar(); D.i = GAPS[P.gap]; D.ok = SHAPES.filter(d => fits(D.C, D.i, d)); D.sides = ORDER.map(q => sideOf(D.C, D.i, P.shape, q)); D.fits = D.ok.includes(P.shape); D.nb = P.gap + 1; }
+  if (s === S_.MARKS) { D.B = bigCellar(P.seed); D.W = { ...OURS, own: OWNS[P.own], above: ABOVES[P.above], apples: APPLES[P.apples], dark: DARKS[P.dark] }; D.L = look(D.B.C, D.W); D.can = range(CELLS).filter(i => D.B.n[i] > 0); D.never = D.L.row.length - 1 - D.can.length; }
+  if (s === S_.ANEW) { D.B = bigCellar(P.seed); D.cards = [{ kind: "apples", n: 3 }, { kind: "beetle", n: 2 }, D.B.card]; D.L = look(D.B.C); D.card = D.cards[P.c4]; D.places = placesFor(D.B.C, D.card); const p = P.p4 === -2 ? (P.c4 === 2 ? D.B.gap : -1) : P.p4; D.at = D.places.includes(p) ? p : -1; if (D.at >= 0) { D.E = after(D.B.C, D.card, D.at); D.LE = look(D.E); D.changed = range(CELLS).filter(i => D.L.M[i] && D.LE.M[i] && D.L.M[i].sum !== D.LE.M[i].sum); } }
+  if (s === S_.TWO) { D.row = hallOf(P.hall); D.trips = hallWalk(D.row, true); D.one = hallWalk(D.row, false).length; D.t = Math.min(P.t5, D.trips.length); D.pos = D.t ? D.trips[D.t - 1][D.trips[D.t - 1].length - 1] : 0; }
+  if (s === S_.WAY) { D.C = ringCellar(P.bait); D.L = look(D.C, { ...OURS, basket: P.pull }, { order: HOWS[P.how], ranked: P.how === 2 }); D.wet = D.L.way.includes(0); D.heap = [...P.bait].reduce((a, b) => a + +b, 0); D.lured = D.L.goal !== RING.G; }
+  if (s === S_.TRAP) { D.runs = [0, 1].map(q => trapRun(q, P.v7, P.card7)); D.at = D.runs.map(r => r[Math.min(P.t7, r.length - 1)]); }
+  if (s === S_.HAND) { D.odds = YEARS.map((_, y) => handOdds(y, P.doors8, P.share8)); D.now = D.odds[P.y8]; D.hands = range(24).map(n => handBy(P.seed, n, P.y8, P.doors8, P.share8)); }
+  if (s === S_.HOLD) { const B = D.B = bigCellar(P.seed); D.wish = B.wish; const C = D.C = copyOf(B.C); D.used = []; D.good = ""; for (let n = 0; n + 1 < P.m9.length; n += 2) { const k = +P.m9[n], i = parseInt(P.m9[n + 1], 36); if (k < 5 && !D.used.includes(k) && placesFor(C, HELD[k]).includes(i)) { lay(C, HELD[k], i); D.used.push(k); D.good += k + i.toString(36); } } D.L = look(C); D.there = D.L.goal === D.wish; let k = P.c9; if (D.used.includes(k)) k = range(5).find(i => !D.used.includes(i)) ?? -1; D.k = k; D.places = k >= 0 && !D.there ? placesFor(C, HELD[k]) : [];
+    const want = P.h9 === -2 && !D.used.length ? D.wish : P.h9; D.hold = D.places.includes(want) ? want : -1; D.at = D.places.includes(hover) ? hover : D.places.includes(spot) ? spot : D.hold; if (P.v9 === 0 && D.at === D.hold) D.at = D.places.includes(hover) ? hover : -1; if (P.v9 && D.at >= 0) { D.E = after(C, HELD[k], D.at); D.LE = look(D.E); }
+    D.all = []; HELD.forEach((c, q) => { for (const i of placesFor(B.C, c)) D.all.push([q, i, look(after(B.C, c, i)).goal]); }); D.lead = D.all.filter(a => a[2] === D.wish).length; }
+  return D;
+}
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => WORDS[n] || String(n), cap = t => t[0].toUpperCase() + t.slice(1), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), plural = (n, w) => word(n) + " " + w + (n === 1 ? "" : "s");
+const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + String(Math.abs(v)), pc = v => (v > 0 && v < 0.5 ? "under 1" : v > 99.5 && v < 100 ? "over 99" : String(Math.round(v))), f1 = v => v.toFixed(1);
+const cardWord = c => (c.kind === "room" ? (c.puddle ? "a room with a puddle" : "an empty room") : c.kind === "beetle" ? "a beetle of level " + c.n : c.n === 1 ? "one apple" : word(c.n) + " apples"), aim = L => (L.goal >= 0 ? nameOf(L.goal) : "nowhere");
+const logWord = G => G.log.map(l => (l[0] === "chased" ? "a beetle of level " + l[1] + " chased it back to the first room" : l[0] === "beat" ? "it beat a beetle of level " + l[1] + (l[2] ? " and is now level " + G.C.level : "") : l[0] === "won" ? "it beat the stag beetle" : l[0] === "apples" ? "it took " + (l[1] === 1 ? "one apple" : word(l[1]) + " apples") : "it found the basket")).join(", ");
+// Who says so: "told" by the makers, "seen" by players, or "ours". The last entry names the source in LINKS
+const FORUM = "https://steamcommunity.com/app/317820/discussions/0/535150948594903473/", NEWS = "https://steamcommunity.com/games/317820/announcements/detail/";
+const LINKS = { rules: ["Larkin’s explanation, 16 July 2015", FORUM + "?ctp=2#c535150948597741168"], two: ["Two steps, July 2015", FORUM + "?ctp=2#c535150948598878178"], anew: ["Marks anew, July 2015", FORUM + "?ctp=2#c535150948598881964"], bait: ["Treasure as bait, July 2015", FORUM + "?ctp=2#c535150948598609333"], prints: ["Footsteps, July 2015", FORUM + "?ctp=3#c535150948599277051"], taps: ["Fountains, July 2015", FORUM + "?ctp=3#c535150948601008798"], ways: ["Equal ways, July 2015", FORUM + "?ctp=3#c535150948609290564"], weak: ["Known weakness, November 2018", "https://steamcommunity.com/app/317820/discussions/0/1751232561624558657/#c3104564981102055453"], chest: ["Chests, August 2021", "https://steamcommunity.com/app/317820/discussions/0/3033725235499814594/#c3033725235511865725"], classes: ["Classes, June 2015", NEWS + "166978598616130972"], v101: ["v1.01, July 2015", NEWS + "47636288939082903"], v105: ["v1.05, November 2015", NEWS + "45395274258949706"], dec21: ["Patch, December 2021", NEWS + "3114798907256123433"], mar22: ["Hardcore Mode, March 2022", NEWS + "5032215335970234774"], ue: ["What’s new in Ultimate Edition, 2021", "http://guildofdungeoneering.com/ultimate_changes.html"], y13: ["Under construction, October 2013", "http://blog.gambrinous.com/2013/10/19/guild-of-dungeoneering-now-under-construction/"], guide: ["A player’s guide, July 2015", "https://steamcommunity.com/sharedfiles/filedetails/?id=489266817"], level: ["Levels, July 2015", "https://steamcommunity.com/app/317820/discussions/0/530647080135250953/#c530647080135481783"], shop: ["Pictures in the shop, 2021", "https://store.steampowered.com/app/317820/Guild_of_Dungeoneering_Ultimate_Edition/"] };
+const WHO = [
+  () => [["told", "2015", "The hero follows rules of their own, one room a turn as a rule. Footsteps show the aim.", ["two", "prints"]], ["seen", "2015", "Five cards a turn, and up to three of them to lay.", ["guide", "shop"]], ["ours", "", "The start, the shares of the cards, and who wins a tussle."]],
+  () => [["seen", "2015", "Door to door, wall to wall, on every side.", ["guide"]], ["told", "2013", "On the list of faults: rooms “that you can’t fit anywhere”.", ["y13"]], ["told", "2021", "The drawn cards “always fit”.", ["ue"]], ["ours", "", "All 15 shapes are possible, and one door must lead into a room."]],
+  () => [["told", "2015", "Liked: near rooms, monsters of the hero’s level, more loot, unseen rooms. Not fountains.", ["rules", "taps"]], ["told", "2015", "Most heroes try to avoid monsters above their level.", ["classes"]], ["ours", "", "Every number. How much each thing counts was never told."]],
+  () => [["told", "2015", "Scores are worked out anew each time anything is laid.", ["anew"]], ["told", "2015", "The footsteps are there so that players can try what a card does.", ["prints"]], ["ours", "", "The cellar and all numbers."]],
+  () => [["told", "2015", "One room. If it’s known and has no monster or treasure, one more.", ["two"]], ["told", "2015", "That’s to speed up the way back, for example out of a dead end.", ["two"]], ["ours", "", "This row of rooms, and that the goal stays the same."]],
+  () => [["told", "2015", "First the goal, then the shortest way. Of equal ways, the first one found.", ["ways"]], ["told", "2018", "It’s still so: “a known weakness”.", ["weak"]], ["ours", "", "Which way the program finds first, and all numbers."]],
+  D => [D.P.v7 < 2 ? ["told", "2015", D.P.v7 ? "The cure for the trap: a “strong negative score” for the room just left." : "The trap, and the ban on laying monsters in known rooms.", ["rules"]] : ["told", "2015", "v1.01 takes the penalty out: “too many WTF moments”.", ["v101"]], D.P.v7 === 0 ? ["told", "2015", "There was no open door to build at, so hero and player were stuck.", ["rules"]] : D.P.v7 === 1 ? ["told", "2015", "Later the ban went and the penalty stayed. So a hero left gold behind.", ["rules"]] : ["told", "2015", "Monsters may be laid in known rooms. A won fight raises the level.", ["rules", "level"]], ["ours", "", "The size of the penalty (12), of the fear (4), and these rooms."]],
+  () => [["told", "2013", "On the list of faults: rooms that fit nowhere.", ["y13"]], ["told", "2021–22", "The three promises, in the words under each year.", ["ue", "dec21", "mar22"]], ["ours", "", "Shares and shapes of the cards, and how a promise is kept. So all counts too."]],
+  D => [D.P.v9 ? ["told", "2021", "A card held over the dungeon shows how the way will change.", ["ue"]] : ["told", "2015", "Footsteps show the aim after each card, not before.", ["prints"]], ["told", "2015", "To get the hero to a place: put “a nice fat treasure” on it.", ["bait"]], ["ours", "", "The cellar, the cards and all numbers."]],
+  D => [D.P.trait === 1 ? ["told", "2015", "The Barbarian is drawn to monsters of a higher level.", ["classes"]] : D.P.trait === 2 ? ["told", "2015", "A “Fountain addict” is drawn to fountains, and draws one each turn.", ["v105"]] : ["told", "2015", "Bosses pull even more. Beating the hero’s own level or above raises it.", ["rules", "level"]], D.P.rules ? ["told", "2021–22", "The hand keeps three promises, and a held card shows the way.", ["ue", "dec21", "mar22"]] : ["told", "2015", "Footsteps show the aim after each card, not before.", ["prints"]], ["ours", "", "Cellar, shares, numbers, the limit of " + LIMIT + " turns, and who wins a tussle."]],
+];
+const turnTail = D => (D.G.over ? "" : D.L.goal < 0 ? "It can go nowhere." : "It’s heading for " + nameOf(D.L.goal) + ".");
+const STEPS = [
+  ["One turn", D => (D.G.turn > 1 && !D.G.laid ? "Turn " + D.G.turn + ": five new cards" : D.G.laid ? cap(plural(D.G.laid, "card")) + " laid, and the hedgehog walks when you say so" : "Five cards, up to three to lay, then the hedgehog walks"),
+    () => "You’re the mouse. Tap a card and then a marked place, up to three times, and then let the hedgehog walk. It goes where it likes, and you can’t order it. The footprints show where it’s heading.",
+    D => (D.G.log.length ? cap(logWord(D.G)) + ". " : "") + (D.G.laid >= ALLOWED ? "Three cards are laid. Now let it walk. " : D.G.log.length ? "" : D.G.laid ? "You may lay " + word(ALLOWED - D.G.laid) + " more, or let it walk. " : "Tap a card, then a marked place. ") + turnTail(D)],
+  ["It must fit", D => cap(plural(D.nb, "neighbour")) + ": " + D.ok.length + " of 15 shapes fit",
+    D => "A room can only be laid where every side fits: door to door, wall to wall. With one neighbour 8 of 15 shapes will do, and each further neighbour halves that. In 2013 cards that fit nowhere were on the maker’s list of faults, and since 2021 the drawn cards always fit. Tap another gap or another shape.",
+    D => (D.fits ? "This shape fits here: every side agrees." : "This shape doesn’t fit: " + (D.sides.includes("clash") ? "a door meets a wall." : "none of its doors leads into a room.")) + " Tap another gap or shape."],
+  ["Marks", D => "Every room gets a mark, and " + nameOf(D.L.goal) + " has the best one",
+    D => "The hedgehog likes what’s near, apples and dark rooms, and of the beetles those of its own level best. It fears stronger ones, and a puddle counts for nothing. That much the makers told, but not how much each of these counts. So slide our numbers: " + word(D.can.length) + " rooms can win, depending on the numbers, and " + word(D.never) + " never do.",
+    D => "What counts was told, how much is our guess. With some numbers " + word(D.can.length) + " rooms can win (stars), the other " + word(D.never) + " never."],
+  ["Anew", D => (D.at < 0 ? "Lay one card, and all marks are worked out anew" : "One card, and " + word(D.changed.length) + " of " + (D.L.row.length - 1) + " marks change"),
+    D => (D.at < 0 ? "Lay the card in a marked place and watch the marks. " : D.card.kind === "room" ? "There’s nothing in the new room. But it makes ways shorter, so rooms far away get a better mark. " : "A thing changes the mark of one room only, the one it lies in. ") + "After every card the hedgehog marks all rooms anew, picks the best one, and the footprints show the way there. Take the card back and try another one.",
+    D => (D.at < 0 ? "Now it’s heading for " + aim(D.L) + ". Tap a marked place to lay the card." : D.LE.goal === D.L.goal ? "It’s still heading for " + aim(D.L) + "." : "It was heading for " + aim(D.L) + ", now for " + aim(D.LE) + ".")],
+  ["Two steps", D => "Seven rooms in " + word(D.trips.length) + " turns" + (D.trips.length < 7 ? ", not in seven" : ""),
+    D => "The hedgehog goes one room a turn. If it knows that room, and there’s neither beetle nor apples in it, it goes on one more. So a walk back out of a dead end takes about half the time. Tap a room to change it.",
+    D => (D.trips.length === 7 ? "Here every room stops it." : ["", "Once", "Twice", "Three times"][7 - D.trips.length] + " it goes on into a second room.") + " Tap a room to make it dark, or to lay apples or a beetle."],
+  ["The way", D => (D.lured ? "Now the apples themselves are the goal" : D.P.how === 2 ? "If equal ways were ranked, the fuller one would win" : D.wet ? "Two equal ways, and it takes the one through the puddle" : "Two equal ways, and it takes the one with the apples"),
+    D => (D.lured ? "You made the basket so weak that a room with apples has the best mark. That’s the only way in which bait works: the baited room must win." : D.P.how === 2 ? "Colm Larkin, who led the making of the game, wished for this in 2015 and again in 2018: of equal ways, take the one with more to like. The edition of 2021 promises better pathfinding, but doesn’t say whether this is in it." : "The hedgehog chooses the goal first: the basket. Then it takes the shortest way, and what lies on it doesn’t count. If two ways are equally short, it takes the one that the program found first" + (D.wet ? ", even through a cold puddle and past your apples." : ".")) + " Tap the rooms on the right to heap up apples.",
+    D => (D.lured ? "The best mark is now " + nameOf(D.L.goal) + ", not the basket." : D.P.how === 2 ? "Of two equal ways the one with more to like: wished for, but not in the game as told." : (D.heap ? cap(D.heap === 1 ? "one apple lies" : word(D.heap) + " apples lie") + (D.wet ? " on the other way, and that makes no difference." : " on its way, but it didn’t choose it for them.") : "Tap the rooms on the right to lay apples there.") + " Only the length counts.")],
+  ["The trap", D => ["In testing: to and fro for ever", "July 2015: the cure works, and does harm next door", "v1.01, a few days later: the penalty is gone"][D.P.v7],
+    D => ["Above, the hedgehog stands between a dead end and a beetle that it fears. So it goes to and fro for ever. The mouse can’t help: there’s no open door, and in testing no beetle could be laid in a room that the hedgehog had seen.", "The cure was a heavy penalty on the room just left. It drives the hedgehog out of the trap. Then the ban on beetles in known rooms went, but the penalty stayed. Below, the mouse has laid apples and a beetle in the room just left, and the hedgehog walks away from them.", "Without the penalty the hedgehog takes the beetle and the apples next door. " + (D.P.card7 ? "And the trap has a way out now: the mouse lays a beetle of level 2 in the dead end. The hedgehog beats it, rises to level 3, and the big beetle is no longer above its level." : "The trap above is back, but the ban isn’t. Lay a beetle in the dead end and see what happens.")][D.P.v7],
+    D => ["Above: no way out. Below: apples next door are taken.", "Above: out of the trap. Below: away from the apples next door.", D.P.card7 ? "Above: the beetle in the dead end is the way out. Below: the apples are taken." : "Below: the apples are taken. Above: the old trap, until you lay a beetle in the dead end."][D.P.v7]],
+  ["The hand", D => ["No promise: " + pc(D.now[0]) + " of 100 first hands have no room that fits", "Rooms fit: " + pc(D.now[0]) + " in place of " + pc(D.odds[0][0]) + " of 100 hands without one", "No beetle of level 3 on the first turn", "Three promises, and " + pc(D.now[4]) + " of 100 first hands are free of trouble"][D.P.y8],
+    D => ["Five cards by lot can go wrong in several ways, and in 2013 rooms that fit nowhere stood on the maker’s list of faults.", "Since November 2021 the drawn cards always fit. What’s left are hands with no room card at all.", "In December 2021 the level of the cards came within one of the hero’s: “No more L3 monsters on your first turn.”", "Since March 2022 there’s always a monster in the hand."][D.P.y8] + " Each promise takes away one kind of trouble. We found none about rooms that lead on: in " + pc(D.now[1]) + " of 100 hands only dead ends fit." + " Change our shares, and the counts change with them.",
+    D => "Free of all four troubles: " + pc(D.now[4]) + " of 100 first hands" + (D.P.y8 ? ", without any promise " + pc(D.odds[0][4]) : "") + ". The shares are our guess."],
+  ["Look ahead", D => (D.there ? "It’s heading for the cushion, after " + plural(D.used.length, "card") : D.P.v9 ? (D.LE ? (D.LE.goal === D.wish ? "Held here, this card would be enough" : "Held here, this card wouldn’t be enough") : "Since 2021: hold a card and see the way beforehand") : "In 2015 you saw the way only when the card lay"),
+    D => (D.P.v9 ? "The mouse wants the hedgehog on the cushion in " + nameOf(D.wish) + ". Its wish has no mark, only what lies there counts. Hold a card over a room, and outlined footprints show how the way would change; tap again to lay it. " : "The mouse wants the hedgehog on the cushion in " + nameOf(D.wish) + ". Its wish has no mark, only what lies there counts. Lay a card, and only then do the footprints move; a card that was too weak stays where it is. ") + "Of all " + D.all.length + " ways to lay one of the five cards, " + word(D.lead) + " would do it." + (D.P.v9 ? "" : " Which one, you have to guess."),
+    D => (D.there ? "Done with " + plural(D.used.length, "card") + "." : D.P.v9 && D.LE ? "It’s heading for " + aim(D.L) + ". With " + cardWord(HELD[D.k]) + " in " + nameOf(D.at) + " " + (D.LE.goal === D.L.goal ? "it still would." : "it would head for " + aim(D.LE) + ".") : "It’s heading for " + aim(D.L) + ". " + (D.k < 0 ? "All cards are used up." : (D.P.v9 ? "Tap a room to hold the card there." : "Tap a room to lay the card there.")))],
+  ["Yours", D => (D.G.over === "won" ? "The stag beetle is beaten, in turn " + (D.G.turn - 1) + " of " + LIMIT : D.G.over === "late" ? "Morning has come, and the stag beetle is still there" : "Turn " + D.G.turn + " of " + LIMIT + ": beat the stag beetle"),
+    D => "A stag beetle of level 3 sits in F" + (1 + Math.floor(range(CELLS).find(i => i % GW === 5 && firstDen(D) === i) / GW)) + ". Let the hedgehog grow on small beetles, and don’t open a way there too early. " + ["An ordinary hedgehog avoids stronger beetles, but a boss pulls it at any level (that’s our reading).", "This one seeks what’s above its level, like the game’s Barbarian, and can beat it by one level.", "This one is drawn to puddles, like a hero with the trait “Fountain addict”, and its first room card each turn has one."][D.P.trait] + (D.P.rules ? " The hand keeps the promises of 2022, and a held card shows the way beforehand." : " The hand promises nothing, for we know of no promise from 2015, and you see the way only when the card lies."),
+    D => (D.G.over ? (D.G.over === "won" ? "Well laid." : "Try again, or another hedgehog.") : (D.G.log.length ? cap(logWord(D.G)) + ". " : "") + (!D.G.good ? "Let the hedgehog grow, and build a way to the den. " : "") + turnTail(D))],
+];
+const dens = new Map(), firstDen = D => { const k = D.P.seed; if (!dens.has(k)) dens.set(k, firstCellar(k, 1).R.findIndex(r => r && r.boss)); return dens.get(k); };
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Drawing: the tools
+// ---------------------------------------------------------------------------
+const WIDE = [700, 450], PHONE = [360, 640], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#f3eee2", ink: "#26231e", muted: "#5b554c", line: "#d8d0be", halo: "#fffdf6", wall: "#957c61", floor: "#fcf5e3", shade: "#aca5bd", hatch: "#9790ab", accent: "#7a2f8a", accentP: "#ecd9f0", told: "#1a6350", toldP: "#d7ebe3", ours: "#a04a08", oursP: "#fbe5cd", seen: "#3b588a", seenP: "#dde5f3", good: "#2c6a41", bad: "#a3262e", apple: "#c4403c", leaf: "#4f7f35", bug: "#3f4f70", bug2: "#1f2a44", spot: "#ffd46b", stag: "#6d2f22", stag2: "#3a150e", hog: "#6a5140", hog2: "#40301f", face: "#ecd0a8", lamp: "#ffc93c", water: "#7fb4d2", water2: "#4c86a8", basket: "#c08d4a", basket2: "#7d5524", cushion: "#b8569c", cushion2: "#6f2a5b", mouse: "#a9a4a0" },
+  dark: { bg: "#17171b", ink: "#ece8e0", muted: "#b5afa5", line: "#3d3b42", halo: "#0e0e11", wall: "#7a6650", floor: "#40392f", shade: "#262335", hatch: "#3c3751", accent: "#dc9fea", accentP: "#43294a", told: "#77d3b4", toldP: "#1d3b33", ours: "#f5ab66", oursP: "#46301c", seen: "#a4bff0", seenP: "#27324a", good: "#8ed0a0", bad: "#f28a8a", apple: "#e0605a", leaf: "#86b866", bug: "#8c9fcb", bug2: "#d3dcf5", spot: "#2b2f45", stag: "#c9765f", stag2: "#f3c3b4", hog: "#a68a72", hog2: "#e0cdb9", face: "#e8cfa9", lamp: "#ffd357", water: "#3f7593", water2: "#8fc6e2", basket: "#bf9152", basket2: "#f0d3a2", cushion: "#c566aa", cushion2: "#f1bfe1", mouse: "#98938f" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, hits = [], phone = false, sharp = 1;      // labels: filled only while a test looks for labels that touch each other. hits: the places in the picture that can be tapped
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; };
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = Math.max(o.size || 12.5, phone ? 12.6 : 12); setFont(ctx, size, o.bold); if (o.max) while (size > 11 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.3, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels && !o.quiet) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x: q, y: y - size * 0.5, w, h: size, size, max: o.max }); } return w;
+}
+const small = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 12.2, color: pal.muted, ...o }), head = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 13, bold: true, color: pal.ink, ...o });
+const wide = (ctx, s, size, bold) => { setFont(ctx, Math.max(size, phone ? 12.6 : 12), bold); return ctx.measureText(s).width; };
+function wrap(ctx, s, w, size, bold) { const out = []; let l = ""; for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && wide(ctx, n, size, bold) > w) { out.push(l); l = t; } else l = n; } out.push(l); return out; }
+function flow(ctx, pal, s, x, y, w, o = {}) { const L = wrap(ctx, s, w, o.size || 12.5, o.bold), h = o.h || 16; L.forEach((l, i) => say(ctx, l, x, y + i * h, { color: pal.ink, ...o })); return y + L.length * h; }
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0, dash) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function line(ctx, p, c, w = 1, dash) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function disc(ctx, x, y, r, fill, stroke, w = 1, ry = r, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, r), Math.max(0.1, ry), turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+const tick = (ctx, x, y, r, c, w = 2.2) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], c, w), cross = (ctx, x, y, r, c, w = 2.2) => { line(ctx, [[x - r, y - r], [x + r, y + r]], c, w); line(ctx, [[x - r, y + r], [x + r, y - r]], c, w); };
+function star(ctx, x, y, r, fill, stroke, w = 1.3) { trace(ctx, range(10).map(i => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), true); if (fill) { ctx.fillStyle = fill; ctx.fill(); } ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); }
+const tap = (x, y, w, h, go, i = -1) => hits.push({ x, y, w, h, go, i });
+// ---- Who says so: a filled sign for the makers, an outlined one for players, a dashed one for our guesses. Returns nothing; its height is asked for beforehand ----
+const SIGN = { told: y => "Told " + y, seen: y => "Players " + y, ours: () => "Our guess" };
+function sign(ctx, pal, kind, year, x, y, w) { const c = pal[kind]; box(ctx, x, y - 8, w, 16, kind === "told" ? c : pal[kind + "P"], c, 1.2, 8, kind === "ours" ? [3, 2.2] : null); say(ctx, SIGN[kind](year), x + w / 2, y + 0.5, { size: 12, bold: true, color: kind === "told" ? (themeName() === "dark" ? "#0d2019" : "#fff") : c, align: "center" }); }
+const signWidth = (ctx, k, y) => wide(ctx, SIGN[k](y), 12, true) + 16;
+function whoRows(ctx, D) { const W = phone ? 348 : 684; return WHO[D.s](D).map(r => { const w = phone ? signWidth(ctx, r[0], r[1]) : 98; if (!phone) return { r, w, L: wrap(ctx, r[2], W - w - 8, 12.4) }; const out = [""]; for (const t of r[2].split(" ")) { const i = out.length - 1, n = out[i] ? out[i] + " " + t : t; if (wide(ctx, n, 12.4) > (i ? W : W - w - 7)) out.push(t); else out[i] = n; } return { r, w, L: out }; }); }
+function strip(ctx, pal, D) {
+  const rows = whoRows(ctx, D), h = phone ? 16 : 17, gap = phone ? 3 : 2, tall = rows.reduce((a, q) => a + q.L.length * h + gap, 0) + 9, [W, H] = phone ? PHONE : WIDE, y0 = H - tall; box(ctx, 0, y0, W, tall, pal.halo); line(ctx, [[0, y0], [W, y0]], pal.line, 1);
+  let y = y0 + 6 + h / 2; for (const { r, w, L } of rows) { sign(ctx, pal, r[0], r[1], phone ? 6 : 8, y, w); L.forEach((l, i) => say(ctx, l, phone ? (i ? 6 : 6 + w + 7) : 8 + w + 8, y + i * h, { size: 12.4, color: pal.ink })); y += L.length * h + gap; }
+}
+// ---------------------------------------------------------------------------
+// Drawing: hedgehog, beetles, apples and the cellar
+// ---------------------------------------------------------------------------
+function hedgehog(ctx, pal, x, y, k, o = {}) {      // k: half its length
+  ctx.save(); ctx.translate(x, y); if (o.back) ctx.scale(-1, 1); const P = (a, b) => [a * k, b * k]; disc(ctx, k * 0.95, k * 0.42, k * 0.62, pal.lamp + "55");
+  for (const a of [-0.45, -0.05, 0.4]) disc(ctx, a * k, k * 0.66, k * 0.16, pal.face, pal.hog2, 0.8, k * 0.1);
+  const n = 25, p = range(n).map(i => { const a = Math.PI * (0.94 + 0.98 * i / (n - 1)), r = i % 2 ? 0.74 : 0.98; return P(-0.16 + Math.cos(a) * r * 0.86, 0.36 + Math.sin(a) * r * 1.02); }); trace(ctx, [P(0.42, 0.62), P(-0.8, 0.62), ...p], true); ctx.fillStyle = pal.hog; ctx.fill(); ctx.strokeStyle = pal.hog2; ctx.lineWidth = Math.max(0.8, k * 0.05); ctx.lineJoin = "round"; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(k * 0.3, -k * 0.3); ctx.quadraticCurveTo(k * 0.72, -k * 0.2, k * 1.02, k * 0.24); ctx.quadraticCurveTo(k * 0.98, k * 0.44, k * 0.7, k * 0.5); ctx.quadraticCurveTo(k * 0.45, k * 0.66, k * 0.2, k * 0.62); ctx.quadraticCurveTo(k * 0.02, k * 0.15, k * 0.3, -k * 0.3); ctx.fillStyle = pal.face; ctx.fill(); ctx.stroke();
+  disc(ctx, k * 0.3, -k * 0.2, k * 0.13, pal.face, pal.hog2, 0.9); disc(ctx, k * 0.6, k * 0.08, Math.max(1.1, k * 0.075), "#1d1712"); disc(ctx, k * 1.02, k * 0.24, Math.max(1.3, k * 0.1), "#1d1712");
+  line(ctx, [P(0.72, 0.5), P(0.98, 0.42)], pal.hog2, Math.max(1, k * 0.07)); box(ctx, k * 0.88, k * 0.46, k * 0.24, k * 0.3, pal.lamp, pal.hog2, 0.9, k * 0.06); ctx.restore();
+  if (o.level) { const r = Math.max(8.2, k * 0.42), a = x + (o.back ? 0.62 : -0.62) * k, b = y - k * 0.62; disc(ctx, a, b, r, pal.halo, pal.hog2, 1.3); say(ctx, String(o.level), a, b + 0.5, { size: 12, bold: true, color: pal.ink, align: "center", quiet: true }); }
+}
+function beetle(ctx, pal, x, y, k, n, o = {}) {      // n: its level, as spots; the stag beetle has pincers
+  const boss = o.boss, c = boss ? pal.stag : pal.bug, c2 = boss ? pal.stag2 : pal.bug2, q = k * (boss ? 1.05 : 0.72 + 0.1 * n), w = Math.max(1, q * 0.09);
+  for (const s of [-1, 1]) for (const [a, b] of [[-0.42, 0.95], [0.02, 1.02], [0.42, 0.92]]) line(ctx, [[x + a * q, y + s * q * 0.35], [x + (a - 0.06) * q, y + s * q * 0.66], [x + (a - 0.2) * q, y + s * q * b * 0.86]], c2, w);
+  if (boss) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + q * 0.86, y + s * q * 0.16); ctx.quadraticCurveTo(x + q * 1.34, y + s * q * 0.66, x + q * 1.62, y + s * q * 0.1); ctx.strokeStyle = c2; ctx.lineWidth = w * 1.9; ctx.lineCap = "round"; ctx.stroke(); line(ctx, [[x + q * 1.28, y + s * q * 0.4], [x + q * 1.3, y + s * q * 0.17]], c2, w * 1.4); } else for (const s of [-1, 1]) line(ctx, [[x + q * 0.84, y + s * q * 0.12], [x + q * 1.12, y + s * q * 0.36]], c2, w);
+  disc(ctx, x + q * 0.72, y, q * 0.28, c2); disc(ctx, x - q * 0.08, y, q * 0.76, c, c2, w, q * 0.56); line(ctx, [[x - q * 0.84, y], [x + q * 0.6, y]], c2, w);
+  const S = boss ? [] : [[], [[-0.1, -0.27]], [[-0.36, -0.25], [0.18, 0.25]], [[-0.4, -0.23], [0.2, -0.25], [-0.1, 0.27]]][n]; for (const [a, b] of S) disc(ctx, x + a * q, y + b * q, Math.max(1.9, q * 0.16), pal.spot, c2, 0.8);
+}
+function apples(ctx, pal, x, y, k, n) { const P = [[], [[0, 0.1]], [[-0.42, 0.12], [0.42, 0.12]], [[-0.44, 0.36], [0.44, 0.36], [0, -0.38]]][n]; for (const [a, b] of P) { const u = x + a * k, v = y + b * k, r = k * 0.42; disc(ctx, u, v, r, pal.apple, pal.ink, 0.9); line(ctx, [[u, v - r * 0.8], [u + r * 0.2, v - r * 1.4]], pal.ink, 1.2); disc(ctx, u + r * 0.55, v - r * 1.2, r * 0.42, pal.leaf, null, 1, r * 0.2, -0.5); disc(ctx, u - r * 0.35, v - r * 0.3, r * 0.17, "#ffffffaa"); } }
+function basket(ctx, pal, x, y, k) { const w = Math.max(1, k * 0.09); ctx.beginPath(); ctx.ellipse(x, y - k * 0.1, k * 0.62, k * 0.72, 0, Math.PI, TAU); ctx.strokeStyle = pal.basket2; ctx.lineWidth = w * 1.5; ctx.stroke(); for (const a of [-0.38, 0, 0.38]) disc(ctx, x + a * k, y - k * 0.16, k * 0.24, pal.apple, pal.ink, 0.8); trace(ctx, [[x - k * 0.8, y - k * 0.06], [x + k * 0.8, y - k * 0.06], [x + k * 0.58, y + k * 0.68], [x - k * 0.58, y + k * 0.68]], true); ctx.fillStyle = pal.basket; ctx.fill(); ctx.strokeStyle = pal.basket2; ctx.lineWidth = w; ctx.stroke(); line(ctx, [[x - k * 0.72, y + k * 0.2], [x + k * 0.72, y + k * 0.2]], pal.basket2, w); line(ctx, [[x - k * 0.66, y + k * 0.44], [x + k * 0.66, y + k * 0.44]], pal.basket2, w); for (const a of [-0.36, 0, 0.36]) line(ctx, [[x + a * k, y - k * 0.06], [x + a * k * 0.8, y + k * 0.68]], pal.basket2, w * 0.8); }
+function puddle(ctx, pal, x, y, k) { disc(ctx, x, y + k * 0.25, k * 0.95, pal.water, pal.water2, 1.2, k * 0.5); disc(ctx, x - k * 0.1, y + k * 0.22, k * 0.5, null, pal.water2, 1, k * 0.22); ctx.beginPath(); ctx.moveTo(x - k * 0.05, y - k * 0.95); ctx.quadraticCurveTo(x + k * 0.27, y - k * 0.45, x - k * 0.05, y - k * 0.38); ctx.quadraticCurveTo(x - k * 0.37, y - k * 0.45, x - k * 0.05, y - k * 0.95); ctx.fillStyle = pal.water; ctx.fill(); ctx.strokeStyle = pal.water2; ctx.lineWidth = 1.2; ctx.stroke(); }
+function cushion(ctx, pal, x, y, k) { ctx.beginPath(); ctx.moveTo(x - k, y - k * 0.4); ctx.quadraticCurveTo(x, y - k * 0.18, x + k, y - k * 0.4); ctx.quadraticCurveTo(x + k * 0.82, y + k * 0.1, x + k, y + k * 0.6); ctx.quadraticCurveTo(x, y + k * 0.4, x - k, y + k * 0.6); ctx.quadraticCurveTo(x - k * 0.82, y + k * 0.1, x - k, y - k * 0.4); ctx.fillStyle = pal.cushion; ctx.fill(); ctx.strokeStyle = pal.cushion2; ctx.lineWidth = 1.4; ctx.lineJoin = "round"; ctx.stroke(); for (const [a, b] of [[-1, -0.4], [1, -0.4], [1, 0.6], [-1, 0.6]]) disc(ctx, x + a * k, y + b * k, k * 0.13, pal.cushion2); disc(ctx, x, y + k * 0.1, k * 0.1, pal.cushion2); }
+function roomTile(ctx, pal, x, y, c, r, o = {}) {      // walls, floor and doors; a dark room is hatched
+  const t = Math.max(3, c * 0.085), g = c * 0.34, m = Math.max(0.8, c * 0.02), f = o.floor || (r.seen ? pal.floor : pal.shade); ctx.save(); if (o.alpha) ctx.globalAlpha = o.alpha; box(ctx, x + m, y + m, c - 2 * m, c - 2 * m, o.wall || pal.wall, null, 0, c * 0.09); box(ctx, x + m + t, y + m + t, c - 2 * (m + t), c - 2 * (m + t), f, null, 0, c * 0.04);
+  const q = [[x + (c - g) / 2, y, g, m + t + 1], [x + c - m - t - 1, y + (c - g) / 2, m + t + 1, g], [x + (c - g) / 2, y + c - m - t - 1, g, m + t + 1], [x, y + (c - g) / 2, m + t + 1, g]]; SIDE.forEach((s, i) => { if (r.d & s[2]) box(ctx, ...q[i], f); });
+  if (!r.seen && !o.floor) { ctx.beginPath(); ctx.rect(x + m + t, y + m + t, c - 2 * (m + t), c - 2 * (m + t)); ctx.clip(); ctx.beginPath(); for (let i = -c; i < c; i += Math.max(5, c * 0.12)) { ctx.moveTo(x + i, y + c); ctx.lineTo(x + i + c, y); } ctx.strokeStyle = pal.hatch; ctx.lineWidth = 1.6; ctx.stroke(); } ctx.restore();
+}
+function things(ctx, pal, x, y, c, r, o = {}) {      // what lies in a room, in its upper part so that the mark has room below
+  const k = c * 0.21, cx = x + c / 2, cy = y + c * (o.low ? 0.5 : 0.41), L = []; if (r.puddle) L.push(q => puddle(ctx, pal, q, cy + k * 0.1, k * (L.length > 1 ? 0.75 : 0.95))); if (r.b || r.boss) L.push(q => beetle(ctx, pal, q - k * 0.1, cy, k * (L.length > 1 ? 0.86 : 1.08), r.b, { boss: r.boss })); if (r.a) L.push(q => apples(ctx, pal, q, cy, k * (L.length > 1 ? 0.85 : 1), r.a)); if (r.basket) L.push(q => basket(ctx, pal, q, cy, k * 1.05));
+  L.forEach((f, i) => f(L.length === 1 ? cx : L.length === 2 ? cx + (i - 0.5) * c * 0.38 : cx + (i - 1) * c * 0.27));
+}
+function pill(ctx, pal, x, y, text, o = {}) { const w = Math.max(26, wide(ctx, text, 12.4, true) + 10); box(ctx, x - w / 2, y - 8, w, 16, o.fill || pal.halo, o.stroke || pal.muted, o.width || 1, 8); say(ctx, text, x, y + 0.5, { size: 12.4, bold: true, color: o.color || pal.ink, align: "center" }); return w; }
+const mid = (g, i) => [g.x + (i % GW - (g.x0 || 0) + 0.5) * g.c, g.y + (Math.floor(i / GW) - (g.y0 || 0) + 0.5) * g.c];
+function prints(ctx, pal, g, cells, o = {}) {      // footprints from room to room; outlined for a way that isn't sure yet
+  const p = cells.map(i => mid(g, i)), c = g.c; for (let n = 0; n + 1 < p.length; n++) { const [x0, y0] = p[n], [x1, y1] = p[n + 1], a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0); [0.32, 0.44, 0.56, 0.68].forEach((t, i) => { const s = i % 2 ? 1 : -1, off = c * 0.075 * s + (o.off || 0), x = x0 + Math.cos(a) * l * t - Math.sin(a) * off, y = y0 + Math.sin(a) * l * t + Math.cos(a) * off, r = Math.max(2.6, c * 0.052); disc(ctx, x, y, r * 1.25, o.ghost ? pal.halo : pal.accent, o.ghost ? pal.ours : pal.halo, o.ghost ? 1.5 : 0.8, r * 0.85, a); for (const b of [-0.6, 0, 0.6]) disc(ctx, x + Math.cos(a + b) * r * 2.05, y + Math.sin(a + b) * r * 2.05, Math.max(0.9, r * 0.33), o.ghost ? pal.ours : pal.accent); }); }
+}
+function plan(ctx, pal, g, C, o = {}) {      // the cellar from above. g: place and size; o.L: marks and way; o.places: where a card can go
+  const nx = g.nx || GW, ny = g.ny || GH, x0 = g.x0 || 0, y0 = g.y0 || 0, c = g.c, inIt = i => i % GW >= x0 && i % GW < x0 + nx && Math.floor(i / GW) >= y0 && Math.floor(i / GW) < y0 + ny, at = i => { const [a, b] = mid(g, i); return [a - c / 2, b - c / 2]; };
+  if (!o.bare) { for (let i = 0; i < nx; i++) small(ctx, pal, "ABCDEF"[i + x0], g.x + (i + 0.5) * c, g.y - 8, { align: "center" }); for (let i = 0; i < ny; i++) small(ctx, pal, String(i + 1 + y0), g.x - 8, g.y + (i + 0.5) * c, { align: "center" }); }
+  for (let i = 0; i < CELLS; i++) if (inIt(i) && !C.R[i] && !o.bare) { const [x, y] = mid(g, i); disc(ctx, x, y, 1.3, pal.line); }
+  const L = o.L; for (let i = 0; i < CELLS; i++) { const r = C.R[i]; if (!r || !inIt(i)) continue; const [x, y] = at(i); roomTile(ctx, pal, x, y, c, r); if (o.wish === i) cushion(ctx, pal, x + c / 2, y + c * (r.a || r.b ? 0.42 : 0.4), c * 0.24); things(ctx, pal, x, y, c, r, { low: !o.marks }); }
+  for (const i of o.places || []) { const [x, y] = at(i); if (!C.R[i]) { box(ctx, x + 4, y + 4, c - 8, c - 8, pal.accentP, pal.accent, 1.6, 6, [5, 4]); line(ctx, [[x + c / 2 - 7, y + c / 2], [x + c / 2 + 7, y + c / 2]], pal.accent, 2.4); line(ctx, [[x + c / 2, y + c / 2 - 7], [x + c / 2, y + c / 2 + 7]], pal.accent, 2.4); } else box(ctx, x + 3, y + 3, c - 6, c - 6, null, pal.accent, 1.6, 6, [5, 4]); }
+  if (L && L.goal >= 0 && !o.noway) { prints(ctx, pal, g, [C.at, ...L.way], { off: o.off }); }
+  if (o.G && o.G.way.join() !== (L ? L.way.join() : "")) prints(ctx, pal, g, [C.at, ...o.G.way], { ghost: true, off: c * 0.17 });
+  if (L && L.goal >= 0 && !o.noway && inIt(L.goal)) { const [x, y] = at(L.goal); box(ctx, x + 1.5, y + 1.5, c - 3, c - 3, null, pal.accent, 3.2, 6); }
+  if (o.hog !== false) { const [x, y] = o.hogAt || mid(g, C.at); hedgehog(ctx, pal, x, y + c * 0.02, c * 0.27, { level: C.level, back: o.back }); }
+  if (o.marks) for (let i = 0; i < CELLS; i++) { const m = o.marks.M[i]; if (!m || !inIt(i)) continue; const [x, y] = at(i), best = i === o.marks.goal, was = o.was && o.was.M[i], diff = was ? m.sum - was.sum : 0; const w = pill(ctx, pal, x + c / 2, y + c * 0.8, signed(m.sum), best ? { fill: pal.accent, stroke: pal.halo, color: themeName() === "dark" ? "#24102a" : "#fff" } : diff ? { stroke: pal.ink, width: 1.8 } : {}); if (diff) { const a = x + c / 2 + w / 2 + 7, b = y + c * 0.8, s = diff > 0 ? -1 : 1, col = diff > 0 ? pal.good : pal.bad; trace(ctx, [[a, b + s * 5.5], [a - 5, b - s * 4], [a + 5, b - s * 4]], true); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1; ctx.stroke(); } }
+  for (const i of o.stars || []) { const [x, y] = at(i); star(ctx, x + c - 11, y + 11, 6.4, i === o.marks.goal ? pal.accent : pal.halo, pal.accent); }
+  if (o.pick) for (let i = 0; i < CELLS; i++) if (inIt(i) && o.pick.includes(i)) { const [x, y] = at(i); tap(x, y, c, c, () => o.go(i), i); }
+}
+function card(ctx, pal, x, y, w, h, c, o = {}) {      // a card of the hand
+  ctx.save(); if (o.used || o.off) ctx.globalAlpha = 0.38; box(ctx, x, y, w, h, pal.halo, o.on ? pal.accent : pal.muted, o.on ? 3 : 1.1, 7); ctx.restore(); ctx.save(); if (o.used || o.off) ctx.globalAlpha = 0.45;
+  const name = c.kind === "room" ? "Room" : c.kind === "beetle" ? "Beetle" : "Apples", k = Math.min(w, h) * 0.24, cx = x + w / 2, cy = y + h * 0.53; say(ctx, name, cx, y + 12, { size: 12.4, bold: true, color: pal.ink, align: "center", max: w - 4 });
+  if (c.kind === "room") { const s = Math.min(w * 0.66, h * 0.52); roomTile(ctx, pal, cx - s / 2, y + h * 0.58 - s / 2, s, { d: c.d, seen: true }); if (c.puddle) puddle(ctx, pal, cx, y + h * 0.58, s * 0.19); } else { if (c.kind === "beetle") beetle(ctx, pal, cx - k * 0.15, cy, k * 1.05, c.n); else apples(ctx, pal, cx, cy, k * 1.05, c.n); say(ctx, "level " + c.n, cx, y + h - 11, { size: 12, color: pal.muted, align: "center", max: w - 4 }); }
+  ctx.restore(); if (o.used) { tick(ctx, cx, cy, 9, pal.good, 3); }
+}
+function button(ctx, pal, x, y, w, h, text, go, o = {}) { box(ctx, x, y, w, h, o.off ? pal.line : pal.accent, null, 0, 8); const c = o.off ? pal.muted : themeName() === "dark" ? "#24102a" : "#fff", L = text.split("|"), n = L.length; if (o.paw) { [[-6, 3], [6, -3]].forEach(([a, b]) => { const u = x + w / 2 + a, v = y + h * 0.27 + b; disc(ctx, u, v, 4, c, null, 1, 3.2); for (const q of [-0.7, 0, 0.7]) disc(ctx, u + Math.sin(q) * 6.2, v - Math.cos(q) * 6.2, 1.4, c); }); } L.forEach((l, i) => say(ctx, l, x + w / 2, y + h * (o.paw ? 0.66 : 0.5) + (i - (n - 1) / 2) * 15, { size: 12.6, bold: true, color: c, align: "center", max: w - 4 })); if (!o.off) tap(x, y, w, h, go); }
+function slots(ctx, pal, p, hand, o) {      // five cards and a button in the sixth place
+  const n = phone ? 6 : 3, gap = phone ? 3 : 9, w = (p.w - (n - 1) * gap) / n, h = phone ? 84 : 102; for (let k = 0; k < 6; k++) { const x = p.x + (k % n) * (w + gap), y = p.y + Math.floor(k / n) * (h + gap); if (k < 5) { const used = o.used.includes(k), can = !used && o.free; card(ctx, pal, x, y, w, h, hand[k], { on: can && o.k === k, used, off: o.over }); if (can) tap(x, y, w, h, () => o.pick(k)); } else button(ctx, pal, x, y, w, h, o.text, o.go, { paw: o.paw, off: o.off }); } return p.y + (phone ? h : 2 * h + gap);
+}
+// ---------------------------------------------------------------------------
+// The ten pictures
+// ---------------------------------------------------------------------------
+const mapAt = () => (phone ? { x: 16, y: 37, c: 57 } : { x: 21, y: 40, c: 63 }), side = () => (phone ? { x: 6, y: 334, w: 348 } : { x: 416, y: 24, w: 276 });
+const GLIDE = { on: false, xy: null, back: false, C: null };      // while the hedgehog walks: where it is just now
+function table_(ctx, pal, D) {      // steps 1 and 10
+  const { G, L, P } = D, g = mapAt(), p = side(), you = D.s === S_.YOU, C = GLIDE.on ? GLIDE.C : G.C, quiet = GLIDE.on || G.over;
+  plan(ctx, pal, g, C, { L: quiet ? null : L, off: !quiet && D.LE && D.LE.way.join() !== L.way.join() ? -g.c * 0.13 : 0, G: quiet || !D.LE ? null : D.LE, marks: P.inside && !quiet ? L : null, places: quiet ? [] : D.places, pick: quiet ? [] : D.places, go: i => put(i), hogAt: GLIDE.on ? GLIDE.xy : null, back: GLIDE.on ? GLIDE.back : false });
+  head(ctx, pal, you ? "Turn " + (G.over ? G.turn - 1 : G.turn) + " of " + LIMIT : "Turn " + G.turn, phone ? 16 : 21, 13); small(ctx, pal, "hedgehog: level " + C.level + (you ? "" : "  ·  apples: " + C.apples), phone ? 354 : 399, 13, { align: "right" });
+  if (!phone) head(ctx, pal, G.over ? "The night is over" : G.laid >= ALLOWED ? "Three cards laid" : "Your cards: " + word(ALLOWED - G.laid) + (G.laid ? " more" : "") + " to lay", p.x, 13);
+  const end = slots(ctx, pal, p, G.hand, { over: !!G.over, used: G.used, free: D.free && !GLIDE.on, k: D.k, pick: k => { state[you ? "c10" : "c1"] = k; held = -1; }, text: G.over ? "Start|again" : "Let it|walk", go: () => (G.over ? restart() : letWalk()), paw: !G.over, off: GLIDE.on });
+  let y = end + 17; const w = p.w; if (you && G.over) { y = flow(ctx, pal, G.over === "won" ? "The stag beetle is beaten, in turn " + (G.turn - 1) + "." : "The stag beetle is still in its den.", p.x, y, w, { bold: true, color: G.over === "won" ? pal.good : pal.bad }); return; }
+  if (D.LE) { y = flow(ctx, pal, "Held in " + nameOf(D.at) + ": it would go for " + aim(D.LE) + ".", p.x, y, w, { color: pal.ours, bold: true }); y += 2; } if (G.log.length) y = flow(ctx, pal, cap(logWord(G)) + ".", p.x, y, w); else if (L.goal >= 0) y = flow(ctx, pal, "It’s heading for " + nameOf(L.goal) + " now.", p.x, y, w, { color: pal.accent, bold: true });
+  if (!G.log.length && !D.LE && !phone) flow(ctx, pal, D.k !== undefined && D.free && !D.places.length ? "This card fits nowhere. Take another one." : !G.laid && G.turn === 1 ? "Tap a card, then a dashed place." : "", p.x, y + 4, w, { color: pal.muted }); else if (D.free && !D.places.length && !G.over) flow(ctx, pal, "This card fits nowhere.", p.x, y + 2, w, { color: pal.muted });
+}
+const PIC = [
+  table_,
+  function (ctx, pal, D) {      // a room must fit all its neighbours
+    const g = mapAt(), p = side(), { P, C } = D; plan(ctx, pal, g, C, { pick: GAPS, go: i => { state.gap = GAPS.indexOf(i); } }); head(ctx, pal, "Four gaps in the cellar", phone ? 16 : 21, 13);
+    GAPS.forEach((i, n) => { const [x, y] = mid(g, i), c = g.c, on = n === P.gap; if (!on) { box(ctx, x - c / 2 + 4, y - c / 2 + 4, c - 8, c - 8, pal.accentP, pal.accent, 1.5, 6, [5, 4]); say(ctx, String(n + 1), x, y, { size: 16, bold: true, color: pal.accent, align: "center" }); return; }
+      roomTile(ctx, pal, x - c / 2, y - c / 2, c, { d: P.shape, seen: true }, { alpha: 0.95, wall: D.fits ? pal.accent : pal.bad }); ORDER.forEach(s => { const q = D.sides[s]; if (q === "free") return; const a = x + SIDE[s][0] * c * 0.5, b = y + SIDE[s][1] * c * 0.5, ok = q !== "clash"; disc(ctx, a, b, 9, pal.halo, ok ? pal.good : pal.bad, 1.6); (ok ? tick : cross)(ctx, a, b, ok ? 4.4 : 3.6, ok ? pal.good : pal.bad, 2.2); }); });
+    head(ctx, pal, D.ok.length + " of 15 shapes fit in gap " + (P.gap + 1), p.x, phone ? 338 : 13); const cols = phone ? 8 : 5, s = phone ? 40 : 46, step = phone ? 43.6 : 56, rows = phone ? 54 : 66, y0 = phone ? 350 : 28;
+    SHAPES.forEach((d, n) => { const x = p.x + (n % cols) * step, y = y0 + Math.floor(n / cols) * rows, ok = D.ok.includes(d); if (d === P.shape) box(ctx, x - 3, y - 3, s + 6, s + 6, pal.accentP, pal.accent, 2.2, 6); roomTile(ctx, pal, x, y, s, { d, seen: true }, { alpha: ok ? 1 : 0.42 }); (ok ? tick : cross)(ctx, x + s / 2, y + s / 2, ok ? 6.5 : 4.6, ok ? pal.good : pal.bad, 2.4); tap(x - 3, y - 3, s + 6, s + 6, () => { state.shape = d; }); });
+    const y1 = y0 + rows * Math.ceil(15 / cols) + (phone ? 5 : 8); if (!phone) small(ctx, pal, "Neighbours of the gap, and shapes that fit:", p.x, y1); [1, 2, 3, 4].forEach((n, i) => { const w = (p.w - 18) / 4, x = p.x + i * (w + 6), y = y1 + (phone ? 0 : 14), on = i === P.gap; box(ctx, x, y, w, phone ? 40 : 44, on ? pal.accentP : pal.halo, on ? pal.accent : pal.line, on ? 2 : 1, 6); small(ctx, pal, n + (phone ? " nb." : " side" + (n > 1 ? "s" : "")), x + w / 2, y + 12, { align: "center", color: pal.ink }); head(ctx, pal, [8, 4, 2, 1][i] + " of 15", x + w / 2, y + (phone ? 28 : 31), { align: "center" }); tap(x, y, w, 44, () => { state.gap = i; }); });
+  },
+  function (ctx, pal, D) {      // every room gets a mark
+    const g = mapAt(), p = side(), { P, W, L, B } = D; plan(ctx, pal, g, B.C, { L, marks: L, stars: D.can }); head(ctx, pal, "The hedgehog is level 2", phone ? 16 : 21, 13); { const w = small(ctx, pal, "= can win", phone ? 354 : 399, 13, { align: "right" }); star(ctx, (phone ? 354 : 399) - w - 11, 12.5, 6.2, pal.halo, pal.accent); }
+    const rows = [["Each step away", "near is better", -1, -1, null], ["Beetle, own level", "best of the beetles", W.own, 0, c => beetle(...c, 2)], ["Beetle, stronger", "most avoid it", -W.above, 1, c => beetle(...c, 3)], ["Each apple", "more is better", W.apples, 2, c => apples(...c, 1)], ["Dark room", "unseen is liked", W.dark, 3, null], ["Puddle", "doesn’t count", 0, -1, c => puddle(...c)]];
+    const y0 = phone ? 343 : 13, h = phone ? 24.4 : 45, x2 = p.x + p.w; sign(ctx, pal, "told", "2015", p.x + (phone ? 146 : 34), y0, 76); sign(ctx, pal, "ours", "", x2 - 82, y0, 82);
+    rows.forEach(([a, b, v, k, f], n) => { const y = y0 + (phone ? 22 : 31) + n * h, on = k >= 0 && P.pick === k, m = y; box(ctx, p.x, y - h / 2 + 1.5, p.w, h - 3, on ? pal.accentP : pal.halo, on ? pal.accent : pal.line, on ? 2 : 1, 6); const q = [ctx, pal, p.x + 16, m, phone ? 8 : 12]; if (f) f(q); else if (n === 0) { for (const s of [-1, 1]) disc(ctx, q[2] + s * 4, m + s * 2, 3.4, pal.accent, null, 1, 2.5); } else roomTile(ctx, pal, q[2] - 9, m - 9, 18, { d: 10, seen: false });
+      if (phone) { say(ctx, a, p.x + 32, m, { size: 12.6, bold: true, color: pal.ink, max: 112 }); say(ctx, b, p.x + 148, m, { size: 12.6, color: pal.told }); } else { say(ctx, a, p.x + 34, m - 8, { size: 12.8, bold: true, color: pal.ink }); say(ctx, b, p.x + 34, m + 9, { size: 12.4, color: pal.told }); } say(ctx, v === 0 ? "0" : signed(v), x2 - 14, m, { size: 16, bold: true, color: n === 5 ? pal.told : pal.ours, align: "right" }); if (k >= 0) tap(p.x, y - h / 2, p.w, h, () => { state.pick = k; }); });
+    if (!phone) { const y = y0 + 31 + 6 * h - 8; flow(ctx, pal, "A weaker beetle counts half as much as one of its own level (our guess).", p.x, y, p.w, { size: 12.2, color: pal.muted, h: 15 }); }
+  },
+  function (ctx, pal, D) {      // one card, and all marks are new
+    const g = mapAt(), p = side(), { P, B } = D, laid = D.at >= 0, C = laid ? D.E : B.C, L = laid ? D.LE : D.L; plan(ctx, pal, g, C, { L, marks: L, was: laid ? D.L : null, places: laid ? [] : D.places, pick: D.places, go: i => { state.p4 = D.at === i ? -1 : i; } }); if (laid) { const [x, y] = mid(g, D.at), c = g.c; box(ctx, x - c / 2 + 2, y - c / 2 + 2, c - 4, c - 4, null, pal.ours, 2.4, 6, [6, 4]); } if (laid) D.places.forEach(i => { if (i !== D.at) { const [x, y] = mid(g, i); disc(ctx, x + g.c * 0.36, y - g.c * 0.36, 2.6, pal.accent); } });
+    head(ctx, pal, laid ? "After the card" : "Before the card", phone ? 16 : 21, 13); small(ctx, pal, laid ? "▲ better   ▼ worse" : "tap a dashed room", phone ? 354 : 399, 13, { align: "right" });
+    if (!phone) head(ctx, pal, "Lay one of these", p.x, 13); const w = (p.w - 18) / 3, h = phone ? 84 : 112; D.cards.forEach((c, k) => { const x = p.x + k * (w + 9); card(ctx, pal, x, p.y, w, h, c, { on: k === P.c4 }); tap(x, p.y, w, h, () => { if (state.c4 !== k) { state.c4 = k; state.p4 = k === 2 ? D.B.gap : -1; } }); });
+    let y = p.y + h + (phone ? 16 : 24); const row = (a, b, c) => { small(ctx, pal, a, p.x, y, { color: pal.ink }); head(ctx, pal, b, p.x + p.w, y, { align: "right", color: c || pal.ink }); y += phone ? 19 : 25; }; row("Best room before", nameOf(D.L.goal) + "  (" + signed(D.L.M[D.L.goal].sum) + ")"); row("Best room now", nameOf(L.goal) + "  (" + signed(L.M[L.goal].sum) + ")", pal.accent); row("Marks that changed", laid ? D.changed.length + " of " + (D.L.row.length - 1) : "–"); if (!phone) flow(ctx, pal, laid ? "The dashed frame is your card. Tap it to take it back, or tap another room." : "Only one card at a time here, so that you can compare.", p.x, y + 4, p.w, { color: pal.muted });
+  },
+  function (ctx, pal, D) {      // the second step
+    const { row, trips, t } = D, n = row.length, c = phone ? 43 : 84, x0 = phone ? 8 : 14, y0 = phone ? 66 : 38; head(ctx, pal, "A row of rooms with a basket at the end", x0, 14); small(ctx, pal, "Tap a room to change it", phone ? x0 : 690, phone ? 34 : 14, { align: phone ? "left" : "right" });
+    row.forEach((r, i) => { const x = x0 + i * c, been = D.t && trips.slice(0, D.t).some(q => q.includes(i)), q = { ...r, d: i === 0 ? 2 : i === n - 1 ? 8 : 10 }; if (been && i) Object.assign(q, { a: 0, b: 0, basket: false, seen: true }); roomTile(ctx, pal, x, y0, c, q); things(ctx, pal, x, y0, c, q, { low: true }); if (i > 0 && i < n - 1) { tap(x, y0, c, c, () => { const h = [...state.hall]; h[i - 1] = String((+h[i - 1] + 1) % 4); state.hall = h.join(""); state.t5 = 0; }); } });
+    const names = ["known", "dark", "apples", "beetle"]; row.forEach((r, i) => { if (phone && i % 1) return; small(ctx, pal, i === 0 ? "start" : i === n - 1 ? "basket" : names[+D.P.hall[i - 1]], x0 + (i + 0.5) * c, y0 + c + 11, { align: "center", max: c - 1 }); });
+    const [hx, hy] = GLIDE.on ? GLIDE.xy : [x0 + (D.pos + 0.5) * c, y0 + c * 0.52]; hedgehog(ctx, pal, hx, hy, c * 0.28, {});
+    const yT = y0 + c + (phone ? 42 : 42), dy = phone ? 20 : 20.5; head(ctx, pal, "With the rule for known rooms: " + word(trips.length) + " turns", x0, yT); trips.forEach((q, k) => { const y = yT + 19 + k * dy, done = k < D.t, a = x0 + (q[0] + 0.5) * c, b = x0 + (q[q.length - 1] + 0.5) * c, col = q.length > 2 ? pal.told : pal.muted; line(ctx, [[a, y], [b - 6, y]], col, done ? 5 : 3); trace(ctx, [[b, y], [b - 8, y - 5.5], [b - 8, y + 5.5]], true); ctx.fillStyle = col; ctx.fill(); if (q.length > 2) disc(ctx, x0 + (q[1] + 0.5) * c, y, 4, pal.halo, col, 2); const lab = "turn " + (k + 1) + (phone ? "" : q.length > 2 ? ": two rooms" : ": one room"); if (b + wide(ctx, lab, 12.2) + 12 < (phone ? 354 : 694)) small(ctx, pal, lab, b + 8, y, { bold: done, color: done ? pal.ink : pal.muted }); else small(ctx, pal, lab, a - 8, y, { align: "right", bold: done, color: done ? pal.ink : pal.muted }); });
+    const yB = yT + 19 + 7 * dy + (phone ? 8 : 0); head(ctx, pal, "Without it: seven turns", x0, yB); range(7).forEach(k => { const a = x0 + (k + 0.5) * c, b = a + c, y = yB + 17; line(ctx, [[a + 4, y], [b - 8, y]], pal.muted, 3); trace(ctx, [[b - 2, y], [b - 9, y - 5], [b - 9, y + 5]], true); ctx.fillStyle = pal.muted; ctx.fill(); });
+    if (phone) { const y = yB + 46, T = [["known, empty", "goes on one more"], ["dark", "stops"], ["apples or a beetle", "stops"]]; head(ctx, pal, "The room it comes into is …", x0, y); T.forEach(([a, b], i) => { small(ctx, pal, a, x0, y + 20 + i * 19, { color: pal.ink }); small(ctx, pal, b, 352, y + 20 + i * 19, { align: "right", bold: true, color: i ? pal.muted : pal.told }); }); }
+  },
+  function (ctx, pal, D) {      // the goal first, then the shortest way
+    const { P, C, L } = D, g = phone ? { x: 20, y: 40, c: 92, nx: 3, ny: 3 } : { x: 24, y: 42, c: 102, nx: 3, ny: 3 }, p = phone ? { x: 6, y: 334, w: 348 } : { x: 372, y: 24, w: 320 }; plan(ctx, pal, g, C, { L, marks: L, pick: RING.dry, go: i => { const b = [...state.bait], n = RING.dry.indexOf(i); b[n] = String((+b[n] + 1) % 4); state.bait = b.join(""); } }); head(ctx, pal, "Two ways to the basket, four rooms each", phone ? 6 : 24, 13);
+    const cx = g.x + 1.5 * g.c, cy = g.y + 1.5 * g.c; small(ctx, pal, "solid", cx, cy - 8, { align: "center" }); small(ctx, pal, "rock", cx, cy + 8, { align: "center" }); if (phone) { small(ctx, pal, "Tap these", 299, 180, {}); small(ctx, pal, "rooms for", 299, 196); small(ctx, pal, "apples", 299, 212); }
+    let y = p.y + (phone ? 0 : 6); if (phone) y += 4; const w = p.w, steps_ = [["1", "Which room has the best mark?", nameOf(L.goal) + " with " + signed(L.M[L.goal].sum) + (L.goal === RING.G ? ", the basket" : ", with apples")], ["2", "How long is the shortest way there?", plural(L.dist[L.goal], "room")], ["3", "Which way is that?", L.goal !== RING.G ? "there’s only one" : P.how === 2 ? "ranked: the one with more to like" : "both; it takes the one found first"]];
+    if (!phone) { steps_.forEach(([n, a, b]) => { box(ctx, p.x, y, w, 56, pal.halo, pal.line, 1, 7); disc(ctx, p.x + 20, y + 28, 12, pal.accent); say(ctx, n, p.x + 20, y + 28.5, { size: 13, bold: true, color: themeName() === "dark" ? "#24102a" : "#fff", align: "center" }); small(ctx, pal, a, p.x + 42, y + 19, { color: pal.muted }); head(ctx, pal, b, p.x + 42, y + 38); y += 68; }); } else steps_.forEach(([n, a, b]) => { say(ctx, n + ".", p.x, y, { size: 13, bold: true, color: pal.accent }); small(ctx, pal, a, p.x + 16, y); head(ctx, pal, b, p.x + 16, y + 16, { size: 12.8 }); y += 36; });
+    y += phone ? 0 : 12; head(ctx, pal, "What lies on the way (not looked at)", p.x, y); y += phone ? 17 : 23; const list = (cells, name, on) => { const a = cells.map(i => C.R[i]).reduce((q, r) => q + r.a, 0), pud = cells.some(i => C.R[i].puddle); if (on) { disc(ctx, p.x + 6, y, 4, pal.accent); } else disc(ctx, p.x + 6, y, 4, null, pal.muted, 1.4); small(ctx, pal, name, p.x + 18, y, { color: pal.ink, bold: on }); small(ctx, pal, pud ? "a cold puddle" : a ? (a === 1 ? "one apple" : word(a) + " apples") : "nothing", p.x + w, y, { align: "right", color: pal.ink, bold: on }); y += phone ? 17 : 23; };
+    if (!D.lured) { list(RING.wet, "the way up and right", D.wet); list(RING.dry, "the way right and up", !D.wet); } else { list([L.goal], "the way to " + nameOf(L.goal), true); small(ctx, pal, "The basket pulls too little now.", p.x + 18, y); }
+  },
+  function (ctx, pal, D) {      // the trap, the cure, and the cure taken out
+    const { P, runs, at } = D, c = phone ? 72 : 82, x0 = phone ? 74 : 16, hgt = phone ? 236 : 176; [0, 1].forEach(q => { const y0 = q * hgt, now = at[q], run = runs[q], C = now.C, L = now.L, y = y0 + 31, X = i => x0 + i * c; head(ctx, pal, q ? "Next door" : "The trap", phone ? 6 : x0, y0 + 14); small(ctx, pal, q ? ["apples in the room just left", "apples and a beetle in the room just left", "apples and a beetle in the room just left"][P.v7] : "a corridor, a dead end, and a beetle of level 3", phone ? 354 : x0 + (q ? 66 : 62), y0 + 14, { align: phone ? "right" : "left" });
+      const g = { x: x0, y, c, nx: 3, ny: 1 }; const faced = now.over && !q && C.level < 3; plan(ctx, pal, g, C, { bare: true, L: now.over ? null : L, marks: L, hogAt: faced ? [X(1) + c * 0.12, y + c * 0.52] : null, back: faced }); if (L) for (const i of [0, 1, 2]) { const m = L.M[i]; if (m && m.last) { const w = 74; box(ctx, X(i) + c / 2 - w / 2, y + c + 3, w, 17, pal.oursP, pal.ours, 1.2, 8, [3, 2.2]); say(ctx, "penalty −12", X(i) + c / 2, y + c + 12, { size: 12, bold: true, color: pal.ours, align: "center", max: w - 4 }); } }
+      if (now.over) { const met = faced; small(ctx, pal, met ? "It has met the big beetle." : q ? "It has the apples." : "It has beaten the big beetle.", phone ? 354 : x0, y + c + 12, { align: phone ? "right" : "left", color: met ? pal.bad : pal.good, bold: true }); } if (!q && !P.t7 && P.v7) { tap(X(2), y, c, c, () => { state.card7 = 1 - state.card7; state.t7 = 0; }); }
+      // where the hedgehog is, turn after turn
+      const r = phone ? { x: 84, y: y + c + 26, w: 260, h: 62 } : { x: 378, y: y0 + 32, w: 296, h: 92 }, Y = i => r.y + r.h * (i + 0.5) / 3, T = t => r.x + r.w * t / 8, NM = q ? ["dark room", "corridor", "apples"] : ["big beetle", "corridor", "dead end"]; [0, 1, 2].forEach(i => { line(ctx, [[r.x, Y(i)], [r.x + r.w, Y(i)]], pal.line, 1); small(ctx, pal, NM[i], r.x - 13, Y(i), { align: "right" }); });
+      const pts = [[T(0), Y(run[0].C.at)]], stops = [[0, run[0].C.at]]; let done = 0; run.forEach((s, t) => { if (!s.trip.length) return; s.trip.slice(1).forEach((i, n, l) => pts.push([T(t + (n + 1) / l.length), Y(i)])); stops.push([t + 1, s.trip[s.trip.length - 1]]); if (t < P.t7) done = pts.length - 1; }); line(ctx, pts, pal.accent, 2, [3, 5]); if (done) line(ctx, pts.slice(0, done + 1), pal.accent, 3.6); stops.forEach(([t, i]) => { const on = t === Math.min(P.t7, run.length - 1); disc(ctx, T(t), Y(i), on ? 7 : 4, on ? pal.accent : pal.halo, pal.accent, 1.8); }); range(9).forEach(t => small(ctx, pal, String(t), T(t), r.y + r.h + 9, { align: "center" }));
+      if (!phone) small(ctx, pal, "turn", r.x - 8, r.y + r.h + 9, { align: "right" }); else small(ctx, pal, "turn", 6, r.y + r.h + 9);
+      const txt = verdict(q, P, run); if (!phone) say(ctx, txt[0], r.x, r.y + r.h + 29, { size: 12.6, bold: true, color: txt[1] ? pal.good : pal.bad, max: 318 }); else say(ctx, txt[0], 354, r.y + r.h + 27, { size: 12.6, bold: true, color: txt[1] ? pal.good : pal.bad, align: "right" }); }); line(ctx, [[0, hgt + 1], [phone ? 360 : 700, hgt + 1]], pal.line, 1);
+  },
+  function (ctx, pal, D) {      // what the hand promises
+    const { P, hands, odds } = D; const wY = phone ? 86 : 171, yy = phone ? 24 : 24; head(ctx, pal, "The first turn: hedgehog at level 1, " + plural(P.doors8, "open door"), phone ? 6 : 8, 13); YEARS.forEach(([y, t], n) => { const w = (phone ? 348 : 684) / 4 - 4, x = (phone ? 6 : 8) + n * (w + 5.3), on = n === P.y8; box(ctx, x, yy, w, phone ? 66 : 40, on ? pal.accentP : pal.halo, on ? pal.accent : pal.line, on ? 2.4 : 1, 6); if (phone) { head(ctx, pal, n ? y.split(" ")[0].slice(0, 3) + " " + y.split(" ")[1] : "to 2021", x + w / 2, yy + 12, { align: "center", size: 12.6 }); wrap(ctx, ["no promise", "rooms fit", "level within one", "always a beetle"][n], w - 6, 12.6).forEach((l, i) => small(ctx, pal, l, x + w / 2, yy + 31 + i * 15, { align: "center", color: pal.ink })); } else { head(ctx, pal, y, x + w / 2, yy + 13, { align: "center" }); small(ctx, pal, t, x + w / 2, yy + 29, { align: "center", color: pal.ink, max: w - 6 }); } tap(x, yy, w, phone ? 66 : 40, () => { state.y8 = n; }); });
+    // 24 hands
+    const cols = phone ? 3 : 4, hx = phone ? 6 : 8, hy = phone ? 110 : 90, dx = phone ? 118 : 99, dy = phone ? 27 : 43, cw = phone ? 18 : 15.4, ch = phone ? 22 : 24; if (!phone) small(ctx, pal, "24 hands by lot, for one hero", hx, 76); else small(ctx, pal, "18 hands by lot", hx, 101); (phone ? hands.slice(0, 18) : hands).forEach((q, n) => { const x = hx + (n % cols) * dx, y = hy + Math.floor(n / cols) * dy, bad = q.bad.some(Boolean); q.H.forEach((c, i) => { const u = x + i * (cw + 1.6); box(ctx, u, y, cw, ch, pal.halo, bad ? pal.bad : pal.muted, 1, 2.5); if (c.kind === "room") { roomTile(ctx, pal, u + 1.6, y + (ch - cw) / 2 + 1.6, cw - 3.2, { d: c.d, seen: true }); if (!c.fits) line(ctx, [[u + 1, y + ch - 1], [u + cw - 1, y + 1]], pal.bad, 2); } else if (c.kind === "beetle") { disc(ctx, u + cw / 2, y + ch / 2, cw * 0.36, pal.bug, pal.bug2, 1, cw * 0.44); range(c.n).forEach(k => disc(ctx, u + cw / 2 + [[0], [-2.4, 2.4], [-2.6, 2.6, 0]][c.n - 1][k], y + ch / 2 + [[0], [0, 0], [-2.2, -2.2, 2.6]][c.n - 1][k], 1.5, pal.spot)); } else disc(ctx, u + cw / 2, y + ch / 2 + 1, cw * 0.3, pal.apple, pal.ink, 0.8); }); const why = ["no room fits", "dead ends", "level 3", "no beetle"].filter((_, i) => q.bad[i]); if (!phone) { if (bad) small(ctx, pal, why[0] + (why.length > 1 ? " +" + (why.length - 1) : ""), x, y + ch + 8.5, { color: pal.bad, size: 12, max: dx - 4 }); else tick(ctx, x + 5, y + ch + 8, 4, pal.good, 2); } else if (!bad) tick(ctx, x + 105, y + ch / 2, 4, pal.good, 2); });
+    // the table: hands of 100 with each trouble, year by year
+    const tx = phone ? 6 : 416, tw = phone ? 348 : 276, col = phone ? 46 : 38, ty = phone ? 290 : 76, x2 = i => tx + tw - (3 - i) * col - 6; small(ctx, pal, "Of 100 first hands", tx, ty, { bold: true, color: pal.ink }); ["before", "11/21", "12/21", "3/22"].forEach((t, i) => small(ctx, pal, t, x2(i), ty, { align: "right", size: 12, bold: i === P.y8, color: i === P.y8 ? pal.accent : pal.muted }));
+    const rh = phone ? 25 : 34; [...TROUBLES.map(t => t[0]), "None of these four"].forEach((t, n) => { const y = ty + (phone ? 23 : 30) + n * rh + (n === 4 ? 6 : 0); if (n === 4) line(ctx, [[tx, y - rh / 2 - 2], [tx + tw, y - rh / 2 - 2]], pal.muted, 1); box(ctx, x2(P.y8) - col + 7, y - rh / 2 + 2, col, rh - 4, pal.accentP, null, 0, 4); say(ctx, t, tx, y, { size: 12.4, color: n === 4 ? pal.good : pal.ink, bold: n === 4, max: tw - 4 * col - 2 }); odds.forEach((o, i) => { const v = o[n], gone = n < 4 && i && Math.round(odds[i - 1][n]) > Math.round(v) + 4; say(ctx, v > 0 && v < 0.5 ? "<1" : String(Math.round(v)), x2(i), y, { size: 13.4, bold: gone || n === 4 || i === P.y8, color: n === 4 ? pal.good : gone ? pal.told : pal.ink, align: "right" }); }); });
+    const yb = ty + (phone ? 23 : 30) + 5 * rh + (phone ? 8 : 12); if (!phone) flow(ctx, pal, "Green numbers: a promise has just taken this trouble away. We found no promise about dead ends.", tx, yb, tw, { color: pal.muted, h: 16 }); else flow(ctx, pal, "A struck card fits nowhere. Green numbers: a promise has just taken this trouble away.", tx, yb, tw, { color: pal.muted });
+  },
+  function (ctx, pal, D) {      // the preview
+    const g = mapAt(), p = side(), { P, C, L } = D; plan(ctx, pal, g, C, { L, off: P.v9 && D.LE && D.LE.way.join() !== L.way.join() ? -g.c * 0.13 : 0, G: P.v9 && D.LE ? D.LE : null, marks: P.inside ? L : null, wish: D.wish, places: [], pick: D.places, go: i => holdOrLay(i) }); D.places.forEach(i => { if (i === D.at) return; const [x, y] = mid(g, i); disc(ctx, x + g.c * 0.37, y - g.c * 0.37, 2.6, pal.accent); }); if (D.at >= 0) { const [x, y] = mid(g, D.at), c = g.c; box(ctx, x - c / 2 + 2, y - c / 2 + 2, c - 4, c - 4, null, pal.ours, 2.6, 6, [6, 4]); const q = HELD[D.k], k = c * 0.17; const v = P.inside ? -0.22 : 0.24; disc(ctx, x + c * 0.27, y + c * v, c * 0.24, pal.halo, pal.ours, 1.6); (q.kind === "beetle" ? beetle : apples)(ctx, pal, x + c * 0.26, y + c * v, k, q.n); }
+    head(ctx, pal, "Bring it to the cushion in " + nameOf(D.wish), phone ? 16 : 21, 13); small(ctx, pal, plural(D.used.length, "card") + " laid", phone ? 354 : 399, 13, { align: "right" }); if (!phone) head(ctx, pal, P.v9 ? "Since 2021: hold, look, lay" : "July 2015: lay, then look", p.x, 13);
+    const done = D.there || D.k < 0; const end = slots(ctx, pal, p, HELD, { used: D.used, free: !D.there, k: D.k, pick: k => { state.c9 = k; state.h9 = D.hold; }, text: done ? "Start|again" : P.v9 ? "Lay it|here" : "Start|again", go: () => { if (done || !P.v9) restart(); else if (D.hold >= 0) holdOrLay(D.hold); }, off: !!P.v9 && !done && D.hold < 0 }); let y = end + 18; const key = (gh, t, c) => { disc(ctx, p.x + 7, y, 5, gh ? pal.halo : pal.accent, gh ? pal.ours : null, 1.6, 3.6); disc(ctx, p.x + 19, y - 3, 5, gh ? pal.halo : pal.accent, gh ? pal.ours : null, 1.6, 3.6); y = flow(ctx, pal, t, p.x + 32, y, p.w - 32, { bold: true, color: c }) + 5; };
+    key(false, "now: to " + aim(L) + (D.there ? ", the cushion" : ""), D.there ? pal.good : pal.accent); if (D.there) return; if (P.v9) { if (D.LE) key(true, "with this card in " + nameOf(D.at) + ": " + (D.LE.goal === D.wish ? "to " + aim(D.LE) + ", the cushion" : D.LE.goal === L.goal ? "no change" : "to " + aim(D.LE)), pal.ours); else if (D.k >= 0) flow(ctx, pal, "Hold the card over a room.", p.x, y, p.w, { color: pal.muted }); } else flow(ctx, pal, D.k < 0 ? "No card is left." : "Where a card would lead, you see only when it lies. It can’t be taken back.", p.x, y, p.w, { color: pal.muted });
+  },
+  table_,
+];
+const verdict = (q, P, run) => (!q ? (P.v7 === 0 ? ["To and fro for ever.", false] : P.v7 === 1 ? (P.card7 ? ["Out, and past the big beetle.", true] : ["Out of the trap, to the big beetle.", true]) : P.card7 ? ["Out, and past the big beetle.", true] : ["To and fro again.", false]) : P.v7 === 1 ? ["Away from the apples, and back a turn later.", false] : ["Straight to the apples.", true]);
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.max(1, Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, view.parentElement.clientWidth / W))); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); PIC[P.step](ctx, pal, D); strip(ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, who says so, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep = [labels, phone, hits, sharp]; labels = null; phone = false; hits = []; paint(); [labels, phone, hits, sharp] = keep; }      // drawing outside the picture leaves no trace in it
+const LEGEND = {
+  hog: ["the hedgehog, with its level (in the game: the hero)", (c, p) => hedgehog(c, p, 19, 12, 10)], bug: ["a beetle (a monster); its spots are its level", (c, p) => beetle(c, p, 18, 11, 12, 2)], stag: ["the stag beetle, level 3 (a boss)", (c, p) => beetle(c, p, 15, 11, 11, 3, { boss: true })], apple: ["one to three apples (treasure)", (c, p) => apples(c, p, 19, 11, 10, 3)], basket: ["a basket (a treasure chest)", (c, p) => basket(c, p, 19, 11, 10)],
+  dark: ["a dark room: the hedgehog hasn’t been there (a room under clouds)", (c, p) => roomTile(c, p, 8, 0, 22, { d: 10, seen: false })], puddle: ["a puddle (a fountain)", (c, p) => puddle(c, p, 19, 11, 10)], paw: ["footprints: the way it wants to go (blue footsteps)", (c, p) => prints(c, p, { x: -21, y: -15.5, c: 52, nx: 6 }, [0, 1])], ghost: ["the way with the card that you hold", (c, p) => prints(c, p, { x: -21, y: -15.5, c: 52, nx: 6 }, [0, 1], { ghost: true })],
+  mark: ["the mark of a room; the best one is filled in", (c, p) => pill(c, p, 19, 11, "+5")], star: ["a room that wins with some numbers", (c, p) => star(c, 19, 11, 7, p.halo, p.accent)], dot: ["a dot in the corner: the card can be laid here", (c, p) => { roomTile(c, p, 8, 0, 22, { d: 10, seen: true }); disc(c, 26, 4, 2.6, p.accent); }], cushion: ["the cushion (a place that the quest wants the hero to reach)", (c, p) => cushion(c, p, 19, 10, 10)],
+};
+const SHOWS = [["hog", "bug", "apple", "basket", "dark", "puddle", "paw"], ["hog"], ["hog", "bug", "apple", "dark", "puddle", "mark", "star", "paw"], ["hog", "bug", "apple", "dark", "mark", "paw", "dot"], ["hog", "bug", "apple", "basket", "dark"], ["hog", "apple", "basket", "puddle", "mark", "paw"], ["hog", "bug", "apple", "dark", "mark", "paw"], ["bug", "apple"], ["hog", "cushion", "bug", "apple", "dark", "paw", "ghost", "dot"], ["hog", "bug", "stag", "apple", "dark", "puddle", "paw", "ghost"]];
+const SAYS = { told: "Told by the makers", seen: "Told by a player", ours: "Our guess" };
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), h3 = t => box_.append(el("h3", t)), p = t => box_.append(el("p", t)); box_.textContent = ""; h3("Who says so");
+  for (const [kind, year, text, src] of WHO[s](D)) { const e = el("p"), b = el("b", SAYS[kind] + (year ? ", " + year : "") + ": ", "w-" + kind); e.append(b, text); (src || []).forEach((k, i) => { const a = el("a", LINKS[k][0]); a.href = LINKS[k][1]; a.target = "_blank"; a.rel = "noopener"; e.append(i ? ", " : " (", a); }); if (src) e.append(")"); box_.append(e); }
+  h3("Legend"); aside(() => { const lg = el("ul", null, "legend"); for (const k of SHOWS[s]) { const li = el("li"), c = el("canvas"); c.width = 76; c.height = 44; c.style.width = "38px"; c.style.height = "22px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); LEGEND[k][1](ctx, pal); li.append(c, el("span", LEGEND[k][0])); lg.append(li); } box_.append(lg); });
+  if (!P.inside) { p("Tick “Show the inside” for the numbers behind this step."); return; } h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(r => r.map(String)), wd = hd.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => (i ? c.padStart(wd[i]) : c.padEnd(wd[i]))).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); box_.append(w); };
+  const marks = (L, more) => table(["room", "steps", "beetle", "apples", "dark", ...(P.step === S_.YOU && P.trait === 2 ? ["puddle"] : []), ...(P.step === S_.TRAP ? ["last"] : []), "mark", ...(more ? [more[0]] : [])], L.row.slice(1).map(i => { const m = L.M[i]; return [nameOf(i) + (i === L.goal ? "*" : ""), m.far, m.beetle, m.apples, m.dark, ...(P.step === S_.YOU && P.trait === 2 ? [m.puddle] : []), ...(P.step === S_.TRAP ? [m.last] : []), m.sum, ...(more ? [more[1](i)] : [])]; }));
+  if (s === S_.TURN || s === S_.YOU) { marks(D.L); if (D.LE) { p("With the card that you hold:"); marks(D.LE); } p("Kinds of card: half rooms, 30% beetles, 20% apples (our guess)."); }
+  if (s === S_.FIT) table(["side", "north", "east", "south", "west"], [["needs", ...ORDER.map(q => { const j = beside(D.i, q), r = D.C.R[j]; return r ? (r.d & SIDE[q][3] ? "door" : "wall") : "any"; })], ["shape", ...ORDER.map(q => (P.shape & SIDE[q][2] ? "door" : "wall"))]]);
+  if (s === S_.MARKS) { marks(D.L, ["wins in", i => D.B.n[i]]); p("“Wins in” counts all " + ALL.length + " settings of the four sliders."); } if (s === S_.ANEW) table(["room", "before", "after"], D.L.row.slice(1).map(i => [nameOf(i), D.L.M[i].sum, D.LE ? D.LE.M[i].sum : "–"]));
+  if (s === S_.TWO) table(["turn", "rooms", "ends in"], D.trips.map((q, i) => [i + 1, q.length - 1, "room " + (q[q.length - 1] + 1)])); if (s === S_.WAY) { marks(D.L); p("Found in this order: " + D.L.row.map(nameOf).join(", ") + "."); }
+  if (s === S_.TRAP) { p("Above, turn " + Math.min(P.t7, D.runs[0].length - 1) + ":"); if (D.at[0].L) marks(D.at[0].L); p("Below, turn " + Math.min(P.t7, D.runs[1].length - 1) + ":"); if (D.at[1].L) marks(D.at[1].L); } if (s === S_.HAND) table(["of 100 hands", "before", "11/21", "12/21", "3/22"], [...TROUBLES.map(t => t[0]), "none of these"].map((t, i) => [t, ...D.odds.map(o => f1(o[i]))]));
+  if (s === S_.HOLD) { marks(D.L); p("Single cards that would do it from the start:"); table(["card", "in room"], D.all.filter(a => a[2] === D.wish).map(([k, i]) => [HELD[k].kind + " " + HELD[k].n, nameOf(i)])); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a short caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: "" }, holder = id => $(id).closest("label, .ctl"), SIZES = ["own", "above", "apples", "dark"];
+const SHOWN = { walk: [0, 9], gap0: [1], shape: [1], pick0: [2], own: [2], above: [2], apples: [2], dark: [2], c40: [3], hall0: [4], next5: [4], how0: [5], pull: [5], v70: [6], next7: [6], y80: [7], doors81: [7], share8: [7], v90: [8], again9: [8], rules0: [9], trait0: [9] };
+const keysOf = () => [["walk"], ["gap0", "shape"], ["pick0", SIZES[state.pick]], ["c40"], ["next5", "hall0"], ["how0", "pull"], ["v70", "next7"], ["y80", "doors81"], ["v90", "again9"], ["walk", "trait0"]][state.step];
+function applyLayout() {
+  if (!state.embed) return; const mk = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk("div", "cnav"), key_ = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more_ = mk("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk("div"), right = mk("div"); left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  const ids = keysOf(), now = ids.join(); if (LAY.placed === now) return; LAY.placed = now; const keys = ids.map(holder); for (const node of keys) if (node.parentElement !== LAY.key || keys.length > 1) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when others are needed, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function clean() { hover = held = spot = -1; }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); clean(); state.step = to; update(); }
+const GROUPS = ["gap", "pick", "c4", "how", "v7", "y8", "doors8", "v9", "rules", "trait"];      // rows of buttons, one of which is pressed
+const SLIDERS = { shape: v => { const d = [["north", 1], ["east", 2], ["south", 4], ["west", 8]].filter(q => v & q[1]).map(q => q[0]); return "doors: " + d.map(q => q[0].toUpperCase()).join(" "); }, own: v => signed(OWNS[v]), above: v => signed(-ABOVES[v]), apples: v => signed(APPLES[v]), dark: v => signed(DARKS[v]), pull: v => signed(v), share8: v => v + "%" };
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); for (const k of GROUPS) for (const b of document.querySelectorAll("[data-" + k + "]")) b.id = k + b.getAttribute("data-" + k); document.querySelectorAll("[data-hall]").forEach((b, i) => { b.id = "hall" + i; }); }
+function set(k, v) {
+  halt(); if (state[k] === v && k !== "c4") return; state[k] = v; if (k === "seed") { Object.assign(state, { m1: "", m9: "", m10: "", p4: -2, h9: -2 }); clean(); } if (k === "rules" || k === "trait") { state.m10 = ""; clean(); } if (k === "v9") { state.m9 = ""; state.h9 = v ? -2 : -1; state.c9 = v ? 2 : 0; clean(); } if (k === "v7") { state.t7 = 0; if (!v) state.card7 = 0; } if (k === "card7") state.t7 = 0; if (k === "c4") state.p4 = v === 2 ? shown.B ? shown.B.gap : -2 : -1; update();
+}
+// ---------------------------------------------------------------------------
+// The game by hand. The hedgehog runs only after a click; if less motion is wished for, it jumps
+// ---------------------------------------------------------------------------
+let shown = null, frame_ = 0, pointer = "mouse", renderCount = 0, galleryTimer = 0, galleryFor = ""; const movesKey = () => (state.step === S_.YOU ? "m10" : "m1");
+function halt() { if (!GLIDE.on) return; cancelAnimationFrame(frame_); GLIDE.on = false; GLIDE.C = null; }
+function put(i) { const D = shown; if (!D.places.includes(i)) return; if (state.step === S_.YOU && state.rules && pointer !== "mouse" && held !== i) { held = i; return; } state[movesKey()] = D.G.good + D.k + i.toString(36); clean(); }
+function holdOrLay(i) { const D = shown; if (!D.places.includes(i)) return; if (state.v9 && D.hold !== i) { state.h9 = i; return; } state.m9 = D.good + D.k + i.toString(36); state.h9 = -1; clean(); }
+function restart() { halt(); clean(); if (state.step === S_.HOLD) Object.assign(state, { m9: "", h9: state.v9 ? -2 : -1, c9: state.v9 ? 2 : 0 }); else state[movesKey()] = ""; }
+function glide(points, legs) {      // runs along points in the picture; legs[n]: what happens when point n + 1 is reached
+  if (calm.matches || points.length < 2) return; GLIDE.on = true; GLIDE.xy = points[0]; let start = 0, done = 0; const LEG = 360, tick_ = now => { if (!GLIDE.on) return; if (!start) start = now; const t = (now - start) / LEG, n = Math.min(points.length - 2, Math.floor(t)); while (done < Math.min(Math.floor(t), points.length - 1)) legs(done++); if (t >= points.length - 1) { halt(); update(); return; } const q = t - n, e = q * q * (3 - 2 * q), [a, b] = points[n], [c, d] = points[n + 1]; GLIDE.xy = [a + (c - a) * e, b + (d - b) * e - Math.abs(Math.sin(q * TAU)) * 2.5]; GLIDE.back = c < a - 1; draw(view, state); frame_ = requestAnimationFrame(tick_); };
+  draw(view, state); frame_ = requestAnimationFrame(tick_);
+}
+function letWalk() {
+  halt(); clean(); const D = shown; if (D.G.over) return; state[movesKey()] = D.G.good + "."; update(); const G = shown.G, g = mapAt(); if (!G.trip || G.trip.length < 2) return; GLIDE.C = G.before; const end = G.C;
+  glide(G.trip.map(i => { const [x, y] = mid(g, i); return [x, y + g.c * 0.02]; }), n => { const i = G.trip[n + 1], r = GLIDE.C.R[i], q = end.R[i]; Object.assign(r, { seen: true, a: q.a, b: q.b, boss: q.boss, basket: q.basket }); GLIDE.C.at = i; });
+}
+function nextTurn() {
+  halt(); if (state.step === S_.TWO) { const D = shown; if (D.t >= D.trips.length) { state.t5 = 0; update(); return; } state.t5 = D.t + 1; update(); const c = phoneNow() ? 43 : 84, x0 = phoneNow() ? 8 : 14, y0 = phoneNow() ? 66 : 38; glide(shown.trips[shown.t - 1].map(i => [x0 + (i + 0.5) * c, y0 + c * 0.52]), () => {}); return; }
+  if (state.step === S_.TRAP) { const n = Math.max(...shown.runs.map(r => r.length - 1)); state.t7 = state.t7 >= n ? 0 : state.t7 + 1; update(); }
+}
+const phoneNow = () => state.narrow;
+const SOME_NAMES = ["Plum Cellar", "Low Arch", "Turnip Hall", "Old Barrel", "Candle End", "Moth Corner", "Cider Row", "Nine Hooks"];
+function drawGallery() {               // other names
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; box_.textContent = "";
+  SOME_NAMES.forEach((seed, i) => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 440; cv.height = 340; const t = el("span", seed); b.append(cv, t); box_.appendChild(b); b.addEventListener("click", () => { halt(); set("seed", seed); state.step = clamp(S_.MARKS, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; const B = bigCellar(seed), L = look(B.C), c = cv.getContext("2d"); aside(() => { c.setTransform(2, 0, 0, 2, 0, 0); box(c, 0, 0, 220, 170, palette().bg); plan(c, palette(), { x: 14, y: 5, c: 32 }, B.C, { L, bare: true, hog: true }); }); t.textContent = seed + ": " + B.can + " rooms can win"; }, 80 * i); });
+}
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A cellar from above with a hedgehog, five cards and marked places where a card can go", "A cellar with four gaps, and fifteen shapes of rooms with a tick or a cross", "A cellar of fifteen rooms, each with a mark, and a list of what counts", "The same cellar before and after one card, with all marks", "A row of eight rooms and the turns in which the hedgehog walks through them", "Two ways of equal length to a basket, one through a puddle, the other past apples", "Two small scenes of three rooms, each with a chart of where the hedgehog is turn after turn", "Twenty-four hands of five cards and a table of what goes wrong in how many of a hundred hands", "The cellar with a cushion, five cards, and the footprints with and without the card that is held", "A cellar with the den of a stag beetle, a hedgehog and five cards"];
+function update(quiet) {      // quiet: only the mouse has moved, so neither the address nor the legend changes
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step, { D, ms } = draw(view, state), title_ = titleOf(D); shown = D;
+  if (!quiet) { for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); $("inside").checked = state.inside; for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); document.querySelectorAll("[data-hall]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.hall === state.hall)));
+    [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+    for (const [k, say_] of Object.entries(SLIDERS)) { const e = $(k), [a, b, by] = NUMBERS[k], t = say_(state[k]); e.min = a; e.max = b; e.step = by; e.value = state[k]; $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); }
+    if (D.G) { $("walk").disabled = !!D.G.over; $("undo").disabled = $("again").disabled = !D.G.good; } if (s === S_.TWO) { $("next5").textContent = D.t >= D.trips.length ? "Back" : "Next turn"; } if (s === S_.TRAP) { $("next7").textContent = state.t7 >= Math.max(...D.runs.map(r => r.length - 1)) ? "Back" : "Next turn"; $("card7").disabled = !state.v7; $("card7").setAttribute("aria-pressed", String(!!state.card7)); } if (s === S_.ANEW) $("back4").disabled = D.at < 0; if (s === S_.HOLD) { $("lay9").disabled = D.hold < 0; $("lay9").hidden = !state.v9; $("again9").disabled = !D.used.length; }
+    syncLayout(); writeHash(); if (!state.embed || state.more) renderSide(D); $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("nameLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"; }
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; syncCaption(D); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; clearTimeout(galleryTimer); if (!state.embed) galleryTimer = setTimeout(drawGallery, 500);
+}
+// ---- By hand: tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+function byKey(e) {      // true if the key was for the picture. A and D: the place or the first thing of the step; W and S: the card or the second thing; Enter lays, Space lets it walk
+  const key = e.key.toLowerCase(), s = state.step, D = shown, dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "s" ? 1 : key === "w" ? -1 : 0, turn = (k, d) => { const [a, b, by] = NUMBERS[k]; set(k, clamp(state[k] + d * by, a, b)); return true; }, onButton = e.target.closest && e.target.closest("button, a"); if ((dx || dy) && onButton) view.focus({ preventScroll: true });      // so that Enter and Space go to the picture next
+  if (key === " " && !onButton) { if (e.repeat) return true; if (s === S_.TURN || s === S_.YOU) { letWalk(); return true; } if (s === S_.TWO || s === S_.TRAP) { nextTurn(); return true; } return false; }
+  if (D.places && [S_.TURN, S_.YOU, S_.HOLD, S_.ANEW].includes(s)) { if (key === "enter" && !onButton && spot >= 0) { const i = spot; pointer = "mouse"; halt(); if (s === S_.ANEW) state.p4 = D.at === i ? -1 : i; else if (s === S_.HOLD) holdOrLay(i); else put(i); update(); return true; }
+    if (dx && D.places.length) { const n = D.places.indexOf(spot); spot = D.places[(n + dx + D.places.length) % D.places.length]; if (n < 0) spot = D.places[dx > 0 ? 0 : D.places.length - 1]; if (s === S_.ANEW) state.p4 = spot; hover = held = -1; if (s === S_.HOLD && state.v9) state.h9 = spot; update(); return true; }
+    if (dy) { const k = { [S_.TURN]: "c1", [S_.YOU]: "c10", [S_.HOLD]: "c9", [S_.ANEW]: "c4" }[s], n = NUMBERS[k][1] + 1, used = D.G ? D.G.used : D.used || []; if (s === S_.ANEW) return turn("c4", dy); let q = D.k; for (let t = 0; t < n; t++) { q = (q + dy + n) % n; if (!used.includes(q)) break; } spot = -1; if (q !== undefined && q >= 0) state[k] = q; update(); return true; } return false; }
+  if (!dx && !dy) return false; if (s === S_.FIT) return dx ? turn("shape", dx) : turn("gap", dy); if (s === S_.MARKS) return dx ? turn(SIZES[state.pick], dx) : turn("pick", dy); if (s === S_.WAY) return dx ? turn("how", dx) : turn("pull", -dy); if (s === S_.TRAP) { if (dx) return turn("v7", dx); if (state.v7) set("card7", 1 - state.card7); return true; } if (s === S_.HAND) return dx ? turn("y8", dx) : turn("doors8", dy); return false;
+}
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("walk", letWalk); on("undo", () => { halt(); clean(); const m = shown.G.good; state[movesKey()] = m.slice(0, m.endsWith(".") ? -1 : -2); update(); }); on("again", () => { restart(); update(); }); on("again9", () => { restart(); update(); });
+  on("lay9", () => { if (shown.hold >= 0) { holdOrLay(shown.hold); update(); } }); on("back4", () => { state.p4 = -1; update(); }); on("next5", nextTurn); on("next7", nextTurn); on("card7", () => set("card7", 1 - state.card7)); document.querySelectorAll("[data-hall]").forEach(b => b.addEventListener("click", () => { halt(); state.hall = b.dataset.hall; state.t5 = 0; update(); }));
+  on("reroll", () => { const a = ["Damson", "Plum", "Turnip", "Candle", "Cider", "Barrel", "Onion", "Lantern", "Pickle", "Copper", "Cobweb", "Walnut", "Quince", "Medlar", "Mossy", "Low", "Old", "Cool", "Deep", "Long"], b = ["Lane", "Arch", "Hall", "Corner", "Row", "Steps", "Vault", "Nook", "End", "Landing"], r = crypto.getRandomValues(new Uint32Array(3)); set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => { if (SIZES.includes(k)) state.pick = SIZES.indexOf(k); set(k, parseInt(e.target.value, 10) || 0); });
+  $("inside").addEventListener("change", e => { halt(); state.inside = e.target.checked; update(); }); for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointerdown", e => { pointer = e.pointerType; }); view.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || GLIDE.on) return; const [x, y] = placeAt(e), h = under(x, y); view.style.cursor = h ? "pointer" : ""; const s = state.step, ahead = s === S_.HOLD || s === S_.YOU && state.rules, i = ahead && h && h.i >= 0 && shown.places.includes(h.i) ? h.i : -1; if (i !== hover) { hover = i; if (ahead) update("mouse"); } });
+  view.addEventListener("pointerleave", () => { if (hover >= 0) { hover = -1; if (!GLIDE.on) update("mouse"); } }); view.addEventListener("click", e => { const [x, y] = placeAt(e), h = under(x, y); if (!h) return; const was = GLIDE.on; halt(); const before = JSON.stringify([state.m1, state.m10]); h.go(x, y); if (!GLIDE.on) update(); else if (was && before === JSON.stringify([state.m1, state.m10])) update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); else if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); clean(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
