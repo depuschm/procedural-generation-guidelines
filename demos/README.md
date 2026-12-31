@@ -314,12 +314,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Planets grown by aggregation](planet-accretion.html) | How planets grow from dust: one after another sweeps its lane clean until nothing is left. | A known method |  |
 | 9 | [Precision at planet scale](planet-precision.html) | Why things shake far from a world's centre, and which remedies a planet or galaxy needs. | A known method | [Elite Dangerous](../examples/elite-dangerous/README.md), [SpaceEngine](../examples/spaceengine/README.md) |
 | 8 | [A galaxy from three numbers](galaxy-from-seed.html) | How Elite stored three numbers and made eight galaxies of 256 star systems from them. | How the game does it | [Elite](../examples/elite/README.md) |
+| 8 | [Planets cut from one disc](disc-slices.html) | How Pioneer gives each planet a mass in one pass, from its own slice of the star's disc. | How the game does it | [Pioneer](../examples/pioneer/README.md) |
 | 8 | [A grid for a planet](sphere-grids.html) | No grid covers a planet evenly; this compares four, and shows where to read the noise. | A known method | [No Man's Sky](../examples/no-mans-sky/README.md) |
 | 8 | [A warm stone on three balls](a-warm-stone-on-three-balls.html) | Heat spreads correctly over a globe only if the grid and the rule fit each other. | A known method | [Universe Sandbox](../examples/universe-sandbox/README.md) |
 | 7 | [A galaxy from its class](a-galaxy-from-its-class.html) | How a class and a seed become a galaxy: stars and gas follow the same curve. | How the game does it | [Gaia Sky](../examples/gaia-sky/README.md) |
 | 7 | [A planet's maps from its seed](oolite-planets.html) | How Oolite paints a planet from a seed: heights from noise, then colours, ice, shine and clouds. | How the game does it | [Oolite](../examples/oolite/README.md) |
 | 7 | [How a small galaxy is dealt](how-a-small-galaxy-is-dealt.html) | Fix how much of each kind a map holds, and let chance decide only which ones and where. | How the game does it | [Strange Adventures in Infinite Space](../examples/strange-adventures/README.md) |
-| 7 | [Planets cut from one disc](disc-slices.html) | How Pioneer gives each planet a mass in one pass, from its own slice of the star's disc. | How the game does it | [Pioneer](../examples/pioneer/README.md) |
 | 6 | [A planet from brushes](spore-planets.html) | How Spore paints a planet's mountains and seas with brushes that wander over a ball. | How the game does it, in outline | [Spore](../examples/spore/README.md) |
 | 6 | [Stars in a tree of nodes](star-octree.html) | How SpaceEngine sorts a galaxy's stars by brightness, so that faint ones are only made nearby. | How the game does it, in outline | [SpaceEngine](../examples/spaceengine/README.md) |
 | 6 | [The long ferry](the-long-ferry.html) | Faster time spares the wait across true distances, but beyond a certain speed it gains hardly anything. | Our own question | [Frontier](../examples/frontier-elite-2/README.md) |
@@ -360,7 +360,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
-| 9 | [A food web from two numbers](niche-food-web.html) | How two numbers are enough to make a believable web of who eats whom. | A known method |  |
+| 10 | [A food web from two numbers](niche-food-web.html) | How two numbers are enough to make a believable web of who eats whom. | A known method |  |
 | 8 | [A market of agents](economy-agents.html) | How prices arise when fifty agents only guess, trade and learn, and nobody sets a price. | A known method |  |
 | 7 | [A world made of resources](uo-resources.html) | Why Ultima Online's world ran out of animals: players hoarded what new animals are made of. | How the game does it, in outline | [Ultima Online](../examples/ultima-online/README.md) |
 | 7 | [Creatures that live on out of sight](rain-world-sim.html) | How Rain World keeps creatures alive off screen: a full simulation nearby, a simple board game elsewhere. | How the game does it, in outline | [Rain World](../examples/rain-world/README.md) |
@@ -375,7 +375,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
-| 9 | [Leaves learned from leaves](learned-from-leaves.html) | How a generator is computed from examples: take their average and the main ways in which they differ. | How the game does it | [FaceGen](../examples/facegen/README.md) |
+| 10 | [Leaves learned from leaves](learned-from-leaves.html) | How a generator is computed from examples: take their average and the main ways in which they differ. | How the game does it | [FaceGen](../examples/facegen/README.md) |
 | 8 | [Stories cast from the heroes](wildermyth-casting.html) | How a game picks a written story: it looks for one whose roles the player's heroes can fill. | How the game does it | [Wildermyth](../examples/wildermyth/README.md) |
 | 8 | [Long legs, short neck, no supper](long-legs-short-neck-no-supper.html) | Drawing related sizes from a shared parent value makes nearly all random animals work, without making them alike. | How the game does it, in outline | [The Big Forest](../examples/the-big-forest/README.md) |
 | 7 | [What does everyone want from each other?](weighted-wishes.html) | How characters decide what they want from each other: hundreds of small rules add up, past events included. | How the game does it | [Prom Week](../examples/prom-week/README.md) |
@@ -660,10 +660,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [The overworld from density functions](minecraft-overworld.html) | How Minecraft shapes its land since 1.18: one function decides for each block whether it is solid. | How the game does it | [Minecraft](../examples/minecraft/README.md) |
 | 9 | [A world from one function](terrain-pipeline.html) | How one function of position gives a whole block world: hills, overhangs and caves. | A known method | [Terraria](../examples/terraria/README.md) |
 | 8 | [A cellar in the sky](a-cellar-in-the-sky.html) | How floating islands come from one noise and two ramps, and how to find rock thick enough for a room. | How the game does it |  |
+| 8 | [A sculpture from a list of edits](dreams-edits.html) | How Dreams kept a sculpture as a list of shapes and skipped most of the work of evaluating it. | How the game does it | [Dreams](../examples/dreams/README.md), [Space Engineers](../examples/space-engineers/README.md) |
 | 8 | [Asteroids kept as a recipe](recipe-asteroids.html) | How Space Engineers keeps an asteroid as a short recipe and stores only what players changed. | How the game does it | [Space Engineers](../examples/space-engineers/README.md) |
 | 8 | [A land from a stack of rules](land-from-rules.html) | How a planet can be a short list of rules that is asked for the height of any point. | How the game does it, in outline | [Star Wars Galaxies](../examples/star-wars-galaxies/README.md) |
 | 8 | [A planet is a number for every point](a-planet-is-a-number-for-every-point.html) | How a whole planet that players can dig is only numbers: small functions added up for each point alone. | How the game does it, in outline | [Astroneer](../examples/astroneer/README.md) |
-| 7 | [A sculpture from a list of edits](dreams-edits.html) | How Dreams kept a sculpture as a list of shapes and skipped most of the work of evaluating it. | How the game does it | [Dreams](../examples/dreams/README.md), [Space Engineers](../examples/space-engineers/README.md) |
 
 ### Cellular automata
 
