@@ -61,6 +61,14 @@ One week of the league, called a season. The steps describe the first two eras (
 
 To judge the mix, Trinidad made ten names at a time, again and again, and read them aloud. Then came a target for every ten: one or two that are absurd, five to ten that sound clearly non-white, and nine or ten that are fun to say. If a batch was off, names were taken out or others added. The lists were never finished: when a real footballer whose surname was in the pool said things that upset fans in 2020, they asked for a change and got it ([Trinidad, 2023](https://www.youtube.com/watch?v=9yFferxbrBU)). An earlier essay on the studio's blog makes the same point from the fans' side: a name like Blood Hamburger is funniest beside teammates called Nagomi Nava or Arturo Huerta ([The Gods Play Dice](https://medium.com/the-game-bland/the-gods-play-dice-procedural-content-in-blaseball-a9487dec0310)). Plain names had a second use. A dull name leaves room for a career. Mike Townsend was first known as a terrible pitcher, then as the hero of a song about being terrible, and in the end as a folk hero ([Trinidad, 2023](https://www.youtube.com/watch?v=9yFferxbrBU)).
 
+The demo tunes two lists of its own, for the geese of a village race. With 3 loud words of 40 in each list, 62 of 100 batches of ten have one or two loud names. No other number of loud words does better, and the rest miss by luck alone. It leaves out the work with real names, because that can't be guessed.
+
+<div class="demo" data-demo="a-goose-called-stamp" data-step="3" data-steps="1-4" markdown>
+
+[Interactive demo: a goose called Stamp, steps 1 to 4](../../demos/a-goose-called-stamp.html#step=3&steps=1-4)
+
+</div>
+
 **Who wrote the story?** The dice, the fans, the writers and plain errors all did. One of the founders credits Clark with "the great idea to make the bugs the story", from the early days on ([MinnMax, 2020](https://www.youtube.com/watch?v=zY1QUv0nemo)). The table sorts some well-known events by where they began.
 
 | Event | How it began | What the makers did | Source |
@@ -74,6 +82,14 @@ To judge the mix, Trinidad made ten names at a time, again and again, and read t
 | A pitcher called Pitching Machine | **The fans.** They used the idol board to have all five pitchers of their own team locked away | They sent the team one new player with that name. The simulation happened to give it a taste for blood | [Shell Your Idols](https://medium.com/the-game-bland/shell-your-idols-blaseball-and-the-attention-economy-74037293776e) |
 | The fight against the peanut, end of Season 10 | **Planned**, as a battle in the manner of a Japanese role-playing game | They set the stage and a puzzle for the fans, who by Stephen Bell's account came very close to failing it. The authors of the essay insist that the fight itself could have been lost | [Inverse, 2021](https://www.inverse.com/input/gaming/drop-everything-youre-doing-play-some-blaseball), [The Gods Play Dice](https://medium.com/the-game-bland/the-gods-play-dice-procedural-content-in-blaseball-a9487dec0310) |
 | Beef Knight and Flan Prince, 2023 | **The dice, with a little help.** "Beef" was in the list in the hope of a player for the Dallas Steaks | They planted the word and watched. Beef Knight went to another team and soon died, and the random replacement was called Flan Prince | [Trinidad, 2023](https://www.youtube.com/watch?v=9yFferxbrBU) |
+
+How often does a planted word find its place? In the demo, a goose called Stamp rows for the post office in 22 of 100 races, and in 64 only for somebody else. Some happy accident, though, happens in nearly every race.
+
+<div class="demo" data-demo="a-goose-called-stamp" data-step="7" data-steps="5-10" markdown>
+
+[Interactive demo: a goose called Stamp, steps 5 to 10](../../demos/a-goose-called-stamp.html#step=7&steps=5-10)
+
+</div>
 
 **Chance without an author.** By the account of the two essayists, the makers made few direct choices about single players. They built a system with open places and let the simulation or the fans fill them. The essay sees a purpose in that. Audiences often blame an author for the death of a character, and suspect a motive. Here the dice chose, so "it's never The Game Band coming for your faves". It relies on results that stand: nobody can go back and play a match again until it suits ([The Gods Play Dice](https://medium.com/the-game-bland/the-gods-play-dice-procedural-content-in-blaseball-a9487dec0310)). The wiki records one exception: in Season 4 the studio had to go back to an earlier state of the simulation, and a player who had burned was written out of the league all the same ([Wiki, Necromancy](https://www.blaseball.wiki/w/Necromancy)). The makers describe themselves as spectators: "we're at the mercy of the sim just like everyone else" ([Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/finding-hope-in-the-maniacal-absurdity-of-the-game-band-s-i-blaseball-i-)).
 

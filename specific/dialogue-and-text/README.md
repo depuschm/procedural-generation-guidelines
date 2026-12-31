@@ -102,6 +102,14 @@ Referring to things is a stage that a game can borrow on its own. A character wh
 
 </div>
 
+The simplest names are two draws from two lists. In [Blaseball](../../examples/blaseball/README.md) the work went into the lists: a target for how many names of ten may be absurd, batches read aloud, and words planted in the hope of a happy accident ([Trinidad, 2023](https://www.youtube.com/watch?v=9yFferxbrBU)). The next demo does it with geese ([`DIAL-24`](#DIAL-24)).
+
+<div class="demo" data-demo="a-goose-called-stamp" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: a goose called Stamp, steps 1 to 10](../../demos/a-goose-called-stamp.html#step=3&steps=1-10)
+
+</div>
+
 A name can also be taken from the map. [Battle for Wesnoth](../../examples/battle-for-wesnoth/README.md) names its woods, rivers and roads first, and a village then takes its word from the first named neighbour ([default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp)):
 
 <div class="demo" data-demo="roads-villages-names" data-step="9" data-steps="9-10" markdown>
