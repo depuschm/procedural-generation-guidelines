@@ -232,6 +232,14 @@ A program can draw ten sets of places for the same land and keep the evenest. Al
 - **It's much the same at other sizes.** With two and with eight worms a side on islands, trial matches by Stubborn bring its own lead from 21 to 13, and Sharp's only from 19 to 19 and from 16 to 15. With holes of 10 cells they bring Stubborn from 20 to 13 and Sharp from 23 to 21. There height helps Sharp more, down to 18 ([our model](#how-our-numbers-were-made)).
 - **Two rounds with exchanged places** are fair by construction, if the same land is used twice and the sides take turns to begin. Each round alone is as uneven as before ([`DESIGN-27`](../../specific/game-design/README.md#DESIGN-27)).
 
+The demo asks the same with a smaller toy. Two fennecs throw figs into each other's basket, and a camel picks the fairest of ten lands. Its ten trial games take away two thirds of the luck if the real players throw like the pretend ones, and next to none for players who throw steeply. For those the plain height is the better hint. The fennecs, the rules and the counts are the demo's own.
+
+<div class="demo" data-demo="fair-for-whom" data-step="6" data-steps="1-10" markdown>
+
+[Interactive demo: fair for whom, steps 1 to 10](../../demos/fair-for-whom.html#step=6&steps=1-10)
+
+</div>
+
 ## What the sources don't say
 
 How the 2D games after the first draw their outline, and how kind and complexity change it. How Worms 3D and Worms 4 put a landscape together. How often W.M.D shows the same piece twice. Whether any of the games throws a landscape away because it's bad or uneven. Why the number for W.M.D has 14 digits. Two more podcasts with Davidson have no text that we could open.

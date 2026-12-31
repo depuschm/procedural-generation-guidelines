@@ -130,7 +130,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A nerve, read number by number: a wave with three inputs, one joint, one fin, and what a copied fin brings along (Ecosystem, `ANIM-42`)
 - The same sea twice: two runs from one save that differ by one tiny push, and how many runs tell a cure from luck (Ecosystem, `SBS-21`)
 - Two garden teams and one wet hill: snails with water pistols on land that washes away, and what a start by lot is worth on soft and on hard ground (Worms, `DESIGN-27`)
-- The referee who plays another game: ten draws, three referees and three kinds of player; the best referee changes with the player (Worms, `TERR-15`)
 - Four strips or a growing chain: a seaside panorama from four strips with variants, or from pieces that grow at nodes, and how soon somebody sees a piece again (Worms, `TAX-72`)
 - What the angle does: a map of two angles, and a click grows that pattern in small (Physarum)
 - Turn the map: the places turn by 45 degrees, and the net is turned back and laid over the first (Physarum, `SIM-28`)
