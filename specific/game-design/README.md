@@ -65,6 +65,14 @@ In the next demo, each candidate room, layout and rule set is checked on its own
 
 </div>
 
+**Guessing what a person likes.** In July 2026 programs forecast in which order Kenta Cho would rank ten new small games. On average the two orders agreed no better than chance, and the forecast was dropped ([notes on the selection](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md); [crisp-game-lib](../../examples/crisp-game-lib/README.md#can-a-program-tell-which-game-the-person-will-like)). The next demo tries it with toys and your own order ([`DESIGN-16`](#DESIGN-16)).
+
+<div class="demo" data-demo="guess-which-one-i-like" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: guess which one I like, steps 2 to 9](../../demos/guess-which-one-i-like.html#step=3&steps=2-9)
+
+</div>
+
 **Judging without play.** If a game's goals are written as statements that are true or false, some of its nature can be counted before anyone plays. [XLand](../../examples/xland/README.md) lists all combinations of the statements. The share in which nobody is rewarded says how hard the reward is to find, and the share in which only some are rewarded says how much the players compete ([Open Ended Learning Team, 2021](https://arxiv.org/abs/2107.12808)). The count knows nothing of the world, so it can't tell whether a goal can be reached at all.
 
 <div class="demo" data-demo="a-game-to-order" data-step="4" data-steps="1-5" markdown>

@@ -103,7 +103,7 @@ In July 2026 Cho's agents tried. For each batch, judges (language models) wrote 
 | 6 | Examples of what Cho had liked before | +0.15 | [history](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md) |
 | 10 | Examples again | −0.38 | [history](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md) |
 
-The average of these seven is 0.02 (our own sum, after the [history](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md)). For batches 7 to 9 we found no number, so the full average may differ. A single value says little anyway. With ten games, pure chance gives −0.38 or something further from zero in 26% of all cases, and only about ±0.65 is rare enough to be a sign (our own count of all possible orders). The notes see this too: "a single n≈10 Spearman value is weak evidence" ([history](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md)).
+The average of these seven is 0.02 (our own sum, after the [history](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md)). For batches 7 to 9 we found no number, so the full average may differ. A single value says little anyway. With ten games, pure chance gives −0.38 or something further from zero in 28% of all cases, and only about ±0.65 is rare enough to be a sign (our own count of all possible orders). The notes see this too: "a single n≈10 Spearman value is weak evidence" ([history](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md)).
 
 Two more details are worth knowing before you build such a judge:
 
@@ -111,6 +111,14 @@ Two more details are worth knowing before you build such a judge:
 - **A hit can be luck.** In batch 10 two new methods each found one of Cho's three favourites. One of them had watched the games run in a browser, and that added nothing. By chance you find 0.9 of three on average, and at least one in 71% of cases (hits: [history](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-batch-selection/game-selection-workflow-history.md); chances: our own count).
 
 After that the forecast was dropped. The workflow now makes ten games, checks that they run, and shows them "without ranking it" ([README of the batches](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/README.md)).
+
+Try it yourself: the demo makes ten wind-up toys, asks for your order, and lets a bird with a tape and a stopwatch guess it. It also hides Cho's seven numbers among five rows drawn blind. A rule that learns from ten toys fits them well even if the order was drawn by lot, and is worth nothing on the next ten.
+
+<div class="demo" data-demo="guess-which-one-i-like" data-step="5" data-steps="1-7" markdown>
+
+[Interactive demo: guess which one I like, steps 1 to 7](../../demos/guess-which-one-i-like.html#step=5&steps=1-7)
+
+</div>
 
 ### What do the other measures say?
 
@@ -137,6 +145,14 @@ AAAWorld measured something similar, on 15 tasks. When a loop got only the autom
 A filter has a price as well. In 2025 Cho let the model test its concepts by simulated play. Fewer games were broken, but "The games have become mediocre", because the filter also removed odd games with interesting movement ([March 2025](https://dev.to/abagames/getting-llms-to-create-play-evaluate-and-improve-games-4j81)).
 
 What a person says after playing is often short. In the first version of ROPE CORRAL, Cho took the yellow creatures for something to collect, though touching them was a mistake. The agents first changed the colour. Then, at Cho's word, they changed the rule, and noted that "the human's reading IS the better game" ([ROPE CORRAL](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/docs/rope-corral/README.md)). Players' mistakes are ideas too.
+
+In step 8 of the demo the bird improves the toys for its own marks. On average, over 1,000 boxes, the marks rise from 50 to 86 of 100, and two toys differ by 9 marks where they differed by 33.
+
+<div class="demo" data-demo="guess-which-one-i-like" data-step="8" data-steps="8-10" markdown>
+
+[Interactive demo: guess which one I like, steps 8 to 10](../../demos/guess-which-one-i-like.html#step=8&steps=8-10)
+
+</div>
 
 ## Where do the ideas come from?
 
