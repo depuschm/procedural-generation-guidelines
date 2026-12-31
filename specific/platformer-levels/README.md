@@ -95,6 +95,14 @@ Things that move and a pursuer that doesn't wait add time to the question. In th
 
 </div>
 
+A row of failed tries doesn't show that a level is impossible. In the next demo two places have been tried 2,599 times each, and only one of them can be done. A program that goes on from every spot until nothing new turns up can tell them apart. A hasty test is wrong now and then, for example if it stops at the edge of the picture ([Desert Golfing](../../examples/desert-golfing/README.md#the-holes-that-stopped-people) had such stories).
+
+<div class="demo" data-demo="the-pea-and-the-thimble" data-step="6" data-steps="3-9" markdown>
+
+[Interactive demo: the pea and the thimble, steps 3 to 9](../../demos/the-pea-and-the-thimble.html#step=6&steps=3-9)
+
+</div>
+
 Falling is easy and climbing isn't. So a level can let players in everywhere and still not let them out again. The next demo compares ten ways to help them, with what each costs ([`PLAT-29`](#PLAT-29)).
 
 <div class="demo" data-demo="nine-ledges-of-ten" data-step="10" data-steps="7-10" markdown>

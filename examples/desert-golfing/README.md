@@ -89,6 +89,14 @@ The first case is a warning, too. Hole 2866 also lies in the upper 2,000s. At le
 
 How many holes were bad? Smith gives no number. Nor does he say whether a new hole changed the ones after it. What can be said is that hole 2866 was described in the same way before and after the update. How long he played isn't told either. At 30 seconds for a hole, the pace that the text for Golf On Mars uses, 10,000 holes take about 83 hours (our sum).
 
+Very hard or impossible? The demo asks it of a toy of its own, a pea on a crumpled tea towel. Of its 10,000 places 746 can't be done, and a program can prove it, because the pea has few spots to stop. Step 6 has a place that only looks impossible, and step 8 sets four ways to mend a course side by side. Its counts say nothing about the game.
+
+<div class="demo" data-demo="the-pea-and-the-thimble" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: the pea and the thimble, steps 1 to 10](../../demos/the-pea-and-the-thimble.html#step=5&steps=1-10)
+
+</div>
+
 ### What Golf On Mars does differently
 
 | | Golf On Mars (2020) | Evidence | Source |
