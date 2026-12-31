@@ -54,11 +54,11 @@ The notes never list the generator's steps in order. The table puts what they sa
 
 The sources describe the chunks of 20XX in two ways. In March 2015, King called them "very loosely-defined" and said that the system chose where the enemies and platforms go ([Warp Zoned, 2015](https://www.warpzoned.com/2015/03/in-the-year-20xx-an-interview-with-chris-king-of-batterystaple-games/)). In June 2015, the notes called variable hazards the beginning of a rework that many chunks didn't have yet ([20XX notes for 0.72b](https://steamcommunity.com/games/322110/announcements/detail/166978691841169093)).
 
-The demo below tries out steps 3, 5, 6, 11 and 12 on a mail route over rope bridges, with pieces, birds and chances of its own. In step 6, out of 1,000 levels with number 6, 49 rise twice when each piece draws its rating alone, and all 1,000 do when the whole level is planned. The price is variety: only 2 orders of the ratings are left out of 64. The notes don't say how the planning works, so the method is the demo's own too. The rule about hard footing in step 8 comes from 20XX.
+The demo is about step 6: the same four pieces of a level, in another order ([notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)). A badger walks home over gentle and steep hills, with apples as its strength and a tree for the rest. Up to 0.42 a coin decided about each piece, as in step 2 of the demo, and step 7 has the makers' plan. Steps 3 to 6 ask why the order should matter at all. That reason is our own, and so are the apples and their prices. The makers write about the flow of difficulty, and don't tell how their planning works.
 
-<div class="demo" data-demo="level-difficulty-arc" data-step="6" data-steps="1-10" markdown>
+<div class="demo" data-demo="level-difficulty-arc" data-step="7" data-steps="1-8" markdown>
 
-[Interactive demo: a level that rises twice, steps 1 to 10](../../demos/level-difficulty-arc.html#step=6&steps=1-10)
+[Interactive demo: Where the hard parts of a level belong, steps 1 to 8](../../demos/level-difficulty-arc.html#step=7&steps=1-8)
 
 </div>
 

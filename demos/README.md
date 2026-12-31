@@ -159,6 +159,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | --- | --- | --- | --- | --- |
 | 10 | [Music that waits for the players](music-that-waits-for-the-players.html) | Written music follows a game nobody can plan: each change has its own rule, and a lead lifts notes. | How the game does it | [Plants vs. Zombies](../examples/plants-vs-zombies/README.md) |
 | 9 | [How a road is drawn from music](how-a-road-is-drawn-from-music.html) | How a program finds the beats in any music: it compares the sound just now with a moment ago. | How the game does it, in outline | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
+| 9 | [How endless music finds the way out](sample-layers.html) | Endless music from short pieces gets to the next place soon only if the game looks for the way. | How the game does it, in outline | [Anarchy Online](../examples/anarchy-online/README.md) |
 | 8 | [A dance from a table and two dice](a-dance-from-a-table.html) | How dice can write a dance: every bar that may land in a place fits the same chord. | How the game does it | [Musical dice games](../examples/musical-dice-games/README.md) |
 | 8 | [How a song becomes a fight while it plays](the-song-fills-the-tanks.html) | One live signal that fills tanks of different sizes gives small, middling and big events, without any plan. | How the game does it, in outline | [Beat Hazard](../examples/beat-hazard/README.md) |
 | 8 | [Loud, soft or silent?](loud-soft-or-silent.html) | A recorded tune follows you if it exists twice, is cut into short pieces, and may fall silent. | How the game does it, in outline | [Untitled Goose Game](../examples/untitled-goose-game/README.md) |
@@ -182,7 +183,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [The tap drips, the mice begin](the-tap-drips-the-mice-begin.html) | How chance can still sound like music: a common beat, written patterns, and notes that wait their turn. | How the game does it, in outline | [Rhythm Doggo](../examples/rhythm-doggo/README.md) |
 | 6 | [A melody chosen note by note, by rules and points](scored-melody.html) | How a program writes a tune: try every nearby note, strike out some, score the rest, keep one. | A known method | [Sid Meier's C.P.U. Bach](../examples/cpu-bach/README.md) |
 | 5 | [Drum patterns picked bar by bar](drum-patterns.html) | How Ape Out drums along with a fight: at each bar the next pattern is picked by intensity. | How the game does it, in outline | [Ape Out](../examples/ape-out/README.md) |
-| 5 | [Music strung from samples](sample-layers.html) | How Anarchy Online strings short recorded pieces into endless music, and how it moves to another mood. | How the game does it, in outline | [Anarchy Online](../examples/anarchy-online/README.md) |
 | 5 | [Any valve first](any-valve-first.html) | What musical parts need to fit in any order: each works alone, and each pair fits together. | Our own question | [Portal 2](../examples/portal-2/README.md) |
 
 ### Terrain
@@ -486,6 +486,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | --- | --- | --- | --- | --- |
 | 9 | [A tunnel that must not trap itself](tunnel-way-out.html) | How an endless tunnel avoids shutting itself in: each piece must leave a way to the grid's edge. | How the game does it | [Worm Run](../examples/worm-run/README.md) |
 | 9 | [How much of an arena can be left to chance?](one-shell-arenas.html) | Why arenas look more different if chance fills a few boxes in a drawing than if it decides every square. | How the game does it, in outline | [TowerFall](../examples/towerfall/README.md) |
+| 9 | [Where the hard parts of a level belong](level-difficulty-arc.html) | Hard parts belong on both sides of a rest, because it can't give back more than was used before. | How the game does it, in outline | [30XX](../examples/30xx/README.md) |
 | 8 | [An endless run sized from speed](rooftop-run.html) | How Canabalt sizes each roof and gap from the runner's speed, one building ahead. | How the game does it | [Canabalt](../examples/canabalt/README.md) |
 | 8 | [Every door turns a dial](every-door-turns-a-dial.html) | What happens when a player turns the dials of a level generator, and what the game keeps for itself. | How the game does it, in outline | [Endless Web](../examples/endless-web/README.md) |
 | 8 | [A level grown from where the player might stand](ore-levels.html) | How a level grows from hand-made pieces, joined at the places where the player might stand. | A known method |  |
@@ -505,7 +506,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [The hill did the climbing](the-hill-did-the-climbing.html) | If players may turn a generator's dial, where, how far and how often decides what stays difficult. | Our own question | [Endless Web](../examples/endless-web/README.md) |
 | 6 | [Which hits may stay?](which-hits-may-stay.html) | Keeping the stronger of two close events can drop far too many; a look four ahead fixes it. | Our own question | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
 | 5 | [One number or two](one-number-or-two.html) | Random hills play more evenly from day to day if a dip's depth grows with its width. | Our own question | [Tiny Wings](../examples/tiny-wings/README.md) |
-| 4 | [A level that rises twice](level-difficulty-arc.html) | Difficulties drawn piece by piece seldom give a good curve; planning the whole level at once always does. | How the game does it, in outline | [30XX](../examples/30xx/README.md) |
 
 ### Bullet patterns and attacks
 

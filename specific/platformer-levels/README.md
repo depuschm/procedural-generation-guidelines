@@ -33,13 +33,7 @@ Gaps and steps have to fit the way the player's character moves ([`PLAT-3`](#PLA
 
 The generator Launchpad starts with what the player does: a rhythm of moves and jumps, 5 to 20 seconds long. A grammar turns moving, jumping and waiting into geometry, and a model of the avatar's physics makes sure that every piece can be played. Small rest platforms join these rhythm groups ([`PLAT-4`](#PLAT-4)). Rest areas "are especially important in difficult levels" ([Smith, Cha and Whitehead](https://expressiveintelligence.github.io/papers/smith-sandbox-08.pdf)).
 
-A grammar captures local constraints but not global ones. So Launchpad builds 1000 candidate levels and keeps the one that two critics like best. One compares the level with a path that the designer draws, the other with the mix of components that the designer asked for ([Smith et al., 2009](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf); [Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)). Step 5 of the demo shows the grammar, step 7 the rests and step 11 the choice:
-
-<div class="demo" data-demo="rhythm-levels" data-step="5" data-steps="1-13" markdown>
-
-[Interactive demo: rhythm-based platformer levels, steps 1 to 13](../../demos/rhythm-levels.html#step=5&steps=1-13)
-
-</div>
+A grammar captures local constraints but not global ones. So Launchpad builds 1000 candidate levels and keeps the one that two critics like best. One compares the level with a path that the designer draws, the other with the mix of components that the designer asked for ([Smith et al., 2009](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf); [Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)). Step 5 of [the demo](../../demos/rhythm-levels.html#step=5) shows the grammar, [step 7](../../demos/rhythm-levels.html#step=7) the rests and [step 11](../../demos/rhythm-levels.html#step=11) the choice.
 
 [Sure Footing](../../examples/sure-footing/README.md) maps each action to a hand-made chunk instead ([Thompson](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing)), and gives each of the two steps its own budget ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf), [demo](../../demos/budget-sprints.html#step=6)). Sorenson and Pasquier evolve levels by a score. Fun as a match between challenge and a constant skill gives levels of nearly constant challenge. Fun that is gained while anxiety climbs, and then while it falls, gives clear rhythm groups ([Sorenson and Pasquier, The Evolution of Fun](https://computationalcreativity.net/iccc2010/papers/sorenson-pasquier.pdf), [demo](../../demos/challenge-rhythm.html#step=6)). Their entry to a contest scored each rhythm group against an ideal amount of challenge ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
 
@@ -97,7 +91,13 @@ If things move, or a pursuer doesn't wait, every row can have a hole and there m
 
 ### Difficulty
 
-When every piece is drawn alone, nothing watches over the level as a whole ([`PLAT-5`](#PLAT-5)). In [30XX](../../examples/30xx/README.md) a level could once come out all hard, or with its hard pieces at the start. Since version 0.43 the generator looks at the entire level first, as an experiment: the pieces get harder up to a small boss, start lower after a rest, and rise again ([Batterystaple, 30XX 0.43, 2022](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951), [`PLAT-19`](#PLAT-19), [demo](../../demos/level-difficulty-arc.html#step=5)).
+When every piece is drawn alone, nothing watches over the level as a whole ([`PLAT-5`](#PLAT-5)). In [30XX](../../examples/30xx/README.md) a level could once come out all hard, or with its hard pieces at the start. Since version 0.43 the generator looks at the entire level first, as an experiment: the pieces get harder up to a small boss, start lower after a rest, and rise again ([Batterystaple, 30XX 0.43, 2022](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951), [`PLAT-19`](#PLAT-19)). Why should the order of the same pieces matter? The demo has a reason of its own: a rest can't give back more than was used before, so an easy first half wastes it. In step 6 you try the orders:
+
+<div class="demo" data-demo="level-difficulty-arc" data-step="6" data-steps="2-8" markdown>
+
+[Interactive demo: where the hard parts of a level belong, steps 2 to 8](../../demos/level-difficulty-arc.html#step=6&steps=2-8)
+
+</div>
 
 It also matters what happens when the player fails. A new level after each slip rewards a lucky draw, and the same level rewards practice ([Super Meat Boy Forever](../../examples/super-meat-boy-forever/README.md)). Step 4 of the demo brings a new path after each slip, step 5 keeps the same one, and step 6 counts the tries:
 
