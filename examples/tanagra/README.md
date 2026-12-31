@@ -60,11 +60,11 @@ Related pages: [Ropossum](../ropossum/README.md) breeds the rest of a level arou
 
 In a usual demonstration the person drew only "a few sparse platforms", asked for the large gaps to be filled, and tidied up at the end. Nearly all sizes and places came from the machine ([Adam M. Smith and Mateas, 2011](https://adamsmith.as/papers/caricatures.pdf)). No source follows one request from start to end, so the order of steps 7 to 9 is ours.
 
-The demo has two such partners, with a wall, a cat and rules of its own. You hang a few shelves and screw them on, and a beaver hangs the rest so that the cat gets across. With three shelves fixed, 21 of 100 walls can be finished by moving alone, and 63 if the actions may change as well.
+In the demo you pull the platforms yourself, and a goat has to get home. In its first level 3 blocks are always missing at some jump, wherever the free platforms stand, and one spring in place of a jump closes the gap. With three pins drawn by lot, moving is enough for 19 of 100 such levels. If the actions may change as well, 76 can be finished. The demo has eight beats and simpler pins than [our model below](#how-our-numbers-were-made), so its numbers differ.
 
-<div class="demo" data-demo="shelves-for-an-old-cat" data-step="5" data-steps="1-6" markdown>
+<div class="demo" data-demo="a-level-built-round-your-platforms" data-step="1" data-steps="1-8" markdown>
 
-[Interactive demo: shelves for an old cat, steps 1 to 6](../../demos/shelves-for-an-old-cat.html#step=5&steps=1-6)
+[Interactive demo: A level built round your platforms, steps 1 to 8](../../demos/a-level-built-round-your-platforms.html#step=1&steps=1-8)
 
 </div>
 
@@ -123,13 +123,7 @@ In 63% of all cases the group is two pinned platforms, nearly always neighbours,
 
 This makes a good message possible. If the person only hears "no" and drops one of the six wishes at random, that helps in 34% of the cases. If the tool names a smallest group and the person drops one wish of it, it helps in 88% ([our model](#how-our-numbers-were-made)). The makers of Germinate found that hard to do for their games, because many conditions can fail at the same time ([Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf)). In a level that runs in one line it's easy, at least in our model.
 
-What a named reason is worth can be tried in step 7 of the demo. After a bare "no", taking out one of six wishes at random helps in 34 of 100 cases, and taking out one of those that clash in 88. Tanagra itself, as far as we found, gives no reason.
-
-<div class="demo" data-demo="shelves-for-an-old-cat" data-step="7" data-steps="7-10" markdown>
-
-[Interactive demo: shelves for an old cat, steps 7 to 10](../../demos/shelves-for-an-old-cat.html#step=7&steps=7-10)
-
-</div>
+Tanagra itself, as far as we found, gives no reason. The [last step of the demo](../../demos/a-level-built-round-your-platforms.html#step=8) names the two pins that are too far apart. With pins alone it's always two neighbours, however many there are.
 
 A second demo leaves Tanagra behind and follows only the question. A goose seats seven animals at a picnic, and six of them have a wish. It shows how a program can find the smallest group that clashes, by taking one wish away at a time and asking again. The picnic and its numbers are the demo's own. There three wishes clash more often than two, because a guest has two sides and the pond two cushions.
 

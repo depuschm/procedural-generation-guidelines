@@ -7,9 +7,9 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (170 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (166 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (169 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **Our own question** (151 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -323,11 +323,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Space: galaxies, stars and planets
 
-15 demos. The guidelines: [Space: galaxies, stars and planets](../specific/space/README.md).
+16 demos. The guidelines: [Space: galaxies, stars and planets](../specific/space/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A planet's maps from its seed](oolite-planets.html) | How Oolite paints a planet from a seed: heights from noise, then colours, ice, shine and clouds. | How the game does it | [Oolite](../examples/oolite/README.md) |
+| 9 | [Thousands of planets from two pictures](thousands-of-planets-from-two-pictures.html) | Pushing one picture round a ball only turns the planet, but pushing one of two makes a new planet. | How the game does it, in outline | [EVE Online](../examples/eve-online/README.md) |
 | 9 | [Planets grown by aggregation](planet-accretion.html) | How planets grow from dust: one after another sweeps its lane clean until nothing is left. | A known method |  |
 | 9 | [Precision at planet scale](planet-precision.html) | Why things shake far from a world's centre, and which remedies a planet or galaxy needs. | A known method | [Elite Dangerous](../examples/elite-dangerous/README.md), [SpaceEngine](../examples/spaceengine/README.md) |
 | 8 | [A galaxy from three numbers](galaxy-from-seed.html) | How Elite stored three numbers and made eight galaxies of 256 star systems from them. | How the game does it | [Elite](../examples/elite/README.md) |
@@ -733,6 +734,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [A level built round your platforms](a-level-built-round-your-platforms.html) | Between two fixed platforms moving the others may never help, while one changed action, such as a spring, does. | How the game does it, in outline | [Tanagra](../examples/tanagra/README.md) |
 | 9 | [A dungeon from an answer set program](asp-dungeon.html) | How to describe a dungeon by rules alone and let a solver find maps that obey them all. | A known method |  |
 | 9 | [A seamless world from hand-made tiles](herringbone-wang-tiles.html) | How hand-made map pieces with matching edges fill a world without any search and hide their seams. | A known method | [Noita](../examples/noita/README.md) |
 | 9 | [Wave Function Collapse](wave-function-collapse.html) | How a computer fills a grid with tiles so that every pair of neighbours fits. | A known method | [Townscaper](../examples/townscaper/README.md) |
@@ -742,7 +744,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [Model synthesis and Wave Function Collapse](model-synthesis.html) | Why filling a large map in rows or small blocks can fail less often than Wave Function Collapse. | A known method |  |
 | 8 | [Nobody ordered that word](nobody-ordered-that-word.html) | Why a program that picks words at random still uses the same few again and again. | Our own question | [Crosswords by computer](../examples/crosswords/README.md) |
 | 8 | [Which two of the six?](which-two-of-the-six.html) | When wishes can't all be met, a program should name the few that clash, not just say no. | Our own question | [Tanagra](../examples/tanagra/README.md) |
-| 7 | [Shelves for an old cat](shelves-for-an-old-cat.html) | How a program can finish a level with a person: respect fixed parts, repair nearby, explain a no. | Our own question | [Tanagra](../examples/tanagra/README.md) |
 | 7 | [Who sits down first?](who-sits-down-first.html) | The order in which a story event fills its roles can decide whether it ever happens. | Our own question | [Old World](../examples/old-world/README.md) |
 | 6 | [Islands you can walk across](walkable-islands.html) | How Bad North fits tiles into an island while checking that soldiers can walk and ships can land. | How the game does it, in outline | [Bad North](../examples/bad-north/README.md) |
 | 6 | [How many trellises can the gardener weave?](how-many-trellises.html) | A short sum estimates how many solutions a matching puzzle has, but one case can still have none. | Our own question | [Crosswords by computer](../examples/crosswords/README.md) |
@@ -778,11 +779,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Search-based and evolutionary generation
 
-21 demos. The guidelines: [Search-based and evolutionary generation](../general/search-based.md).
+22 demos. The guidelines: [Search-based and evolutionary generation](../general/search-based.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A house that follows your fear](a-house-that-follows-your-fear.html) | How a program finds a house for a feeling: change by chance, count points, and let the better ones multiply. | How the game does it | [Sonancia](../examples/sonancia/README.md) |
+| 9 | [A program that reads the dungeon room you drew](a-program-that-reads-your-room.html) | How a program names the parts of a dungeon room, and why its favourite may look nothing like yours. | How the game does it, in outline | [Evolutionary Dungeon Designer](../examples/evolutionary-dungeon-designer/README.md) |
 | 9 | [Genes that can only grow](genes-that-only-grow.html) | If changes can only make a gene longer, everything drifts to extremes, even when nobody chooses. | How the game does it, in outline | [Wobbledogs](../examples/wobbledogs/README.md) |
 | 9 | [Levels by search: one winner, or the best of every kind](map-elites.html) | How a search improves levels bit by bit, and how a map keeps the best of every kind. | A known method |  |
 | 9 | [Sixteen dice full of words](sixteen-dice-full-of-words.html) | How a program finds all words at once, and why accepting a poorer board can lead to a better one. | A known method | [Boggle](../examples/boggle/README.md) |
@@ -847,6 +849,7 @@ Demos that no page shows any more. They still work, and each says why it is here
 
 | Score | Demo | Game page | Since | Why it is here | See instead |
 | --- | --- | --- | --- | --- | --- |
+| 7 | [Shelves for an old cat](shelves-for-an-old-cat.html) | [Tanagra](../examples/tanagra/README.md) | 31 December 2026 | The new demo shows the same method where it belongs, in a jumping level. Step 7, on what a named reason is worth after a bare no, is still worth a look. | [A level built round your platforms](a-level-built-round-your-platforms.html) (9) |
 | 5 | [Room for one more tent](room-for-one-more-tent.html) | [Populous](../examples/populous/README.md) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) (9) |
 | 5 | [Which market shall we open?](which-market-shall-we-open.html) | [Populous](../examples/populous/README.md), [Anno](../examples/anno/README.md) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [The luckiest of a thousand](the-luckiest-of-a-thousand.html) (7), [A place for the tea house](a-place-for-the-tea-house.html) (5) |
 | 4 | [A tree from sixty bits](a-tree-from-sixty-bits.html) | [The Powder Toy](../examples/the-powder-toy/README.md) | 31 December 2026 | It puts growth rules of its own in place of the game's public ones, so its counts differ from the game's. Its second half, on crossing two seeds and breeding towards a goal, is still worth a look. | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) (10) |

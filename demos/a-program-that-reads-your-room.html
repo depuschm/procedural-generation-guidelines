@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A program that reads the dungeon room you drew</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 480px; } .ckey .ctl output, .controls .ctl output { min-width: 3.2em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; } .ckey .ctl:has(input[type="range"]) .line { flex-wrap: nowrap; } .ckey input[type="range"] { min-height: 34px; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons. A tap goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 8px; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 5.8em; }
+  /* ---- This demo: a room to paint on, four brushes, a list of ready rooms ---- */
+  .legend { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } .side p { max-width: 60ch; }
+  #pad { position: absolute; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; border-radius: 3px; }
+  #pad:focus { outline: none; } #pad.keyed { outline: 3px solid var(--accent); outline-offset: 5px; }
+  #cursor { position: absolute; display: none; border-radius: 4px; box-shadow: 0 0 0 3px #fff inset, 0 0 0 3px #8a3a22; pointer-events: none; } #pad.keyed #cursor { display: block; }
+  .out { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ctl .cap { white-space: nowrap; } .ckey .ctl .cap { font-size: .84rem; } .tog .line { gap: 5px; } .controls .ctl .cap { display: block; }
+  .ckey .ctl.sel { flex: 0 1 auto; } .ckey .ctl.sel select { min-height: 38px; } .ckey .ctl.sel .cap { display: none; }
+  .ckey { gap: 6px 14px; }
+  .embed.narrow .ccap { min-height: 5.8em; } .embed.narrow .ckey { min-height: 48px; }
+  @media (max-width: 560px) { .ckey .ctl .btn { padding: 3px 11px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A program that reads the dungeon room you drew</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In the Evolutionary Dungeon Designer, a research tool from Malmö University, a person draws a dungeon room, and beside it a program suggests others that suit it. How can it tell what kind of room that is? Try it in the cellar of a small dragon, where geese guard the treasure. <a href="../examples/evolutionary-dungeon-designer/">Our page on the tool</a> tells more, and the guideline behind it is <a href="../general/search-based/#SBS-1">SBS-1</a>: decide first what a score measures.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> the papers on the Evolutionary Dungeon Designer: the names and what each asks for, goals taken from the drawing, the weights, breeding with two groups. <b>Our own:</b> the cellars, how ground is cut into parts, how doors, geese and treasures are scored, which three rooms are shown.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="420" role="img" aria-label="A dungeon room from above, and three others beside it"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+        <div id="pad" role="application" tabindex="0" aria-label="The room, 13 by 7 squares. The arrow keys move, Space paints or clears a square, 1 to 4 choose wall, treasure, goose or floor" hidden><div id="cursor"></div></div>
+        <div id="said" class="out" aria-live="polite"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few tog"><span class="cap">My guess</span><div class="line"><button class="btn" id="guess1" data-guess="1" type="button" aria-label="Room A">A</button><button class="btn" data-guess="2" type="button" aria-label="Room B">B</button><button class="btn" data-guess="3" type="button" aria-label="Room C">C</button></div></div>
+    <div class="ctl few tog"><span class="cap">Paint</span><div class="line"><button class="btn" id="brush1" data-brush="1" type="button">Wall</button><button class="btn" data-brush="2" type="button">Treasure</button><button class="btn" data-brush="3" type="button">Goose</button><button class="btn" data-brush="0" type="button">Floor</button></div></div>
+    <div class="ctl sel"><span class="cap">Choose a room</span><div class="line"><select id="ready" aria-label="Choose a room"><option value="">My own drawing</option><option value="0">The dragon’s cellar</option></select></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="mirror" type="button">Mirror again</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="again" type="button">Breed three others</button></div></div>
+    <label><span class="lx">Name of the dragon. It decides the first cellar and everything that chance does</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the dragon, which decides the first cellar and everything that chance does"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what the program works with)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the makers say.</strong> Alexander Baldwin, Steve Dahlskog, Jose Font and Johan Holmberg explained the names in 2017: treasure chamber, guard chamber, ambush, dead end, and the guarded treasure, which is their own idea. The two halves of the points are theirs, too. So are the shares in them: the doors get 1 part, enemies and treasures 2 each, and chambers get 3 parts to 7 for narrow ways. Since 2019 the goals follow the person’s room after every change. Rooms and doors that can’t be reached are shown in red. Here that goes for single squares.</p>
+    <p><strong>What is ours.</strong> The dragon, the geese and all rooms. The makers do say that a chamber has at least three by three squares. How they tell a corridor from a joint is in a paper that we couldn’t open, and so is how enemies, treasures and doors are rated in detail. Our rules for that are simple ones. We also chose which three rooms you see: the one with the most points, the best one with a goose or a treasure more or fewer, and, of 200 copies of your drawing, the one with the fewest points.</p>
+    <p><strong>In more detail.</strong> The tool turns a room into a graph: a dot for each part, a line wherever two parts touch. A dead end is what comes off when one line is cut. The rooms are bred by a genetic algorithm with two groups of 75, one for rooms in which every square can be reached and one for the others. That size and the 150 rounds are from the tests of 2017. A child takes a stretch of squares from a second parent, and with a chance of 30% one square is changed, as in the tool of 2020. More rounds bring rooms closer to the goal. They don’t bring better rooms, because no part of the score asks for that.</p>
+    <p><strong>What a name is worth.</strong> In the formula of 2017 a chamber without a name can reach nine tenths of its value, and one with a name all of it. That is little. Here we made a guarded treasure in 300 cellars, and bred for each. None of the 300 winners had one. In the makers’ own tests, with settings for many chambers, one room in ten did.</p>
+    <p><strong>What came of it.</strong> Two of the five testers of 2017 found the suggestions unrelated to their room. Later versions sort them into a grid by qualities that the person picks, and one of these is likeness, square by square. The points still don’t ask for it.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf" target="_blank" rel="noopener">Baldwin et al., 2017</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-program-that-reads-your-room.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The names, the graph, the formula and the test with five people are in <a href="https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf">Towards Pattern-Based Mixed-Initiative Dungeon Generation</a>, 2017. That the goals follow the drawing, how rooms are bred, and the grid are in <a href="https://arxiv.org/abs/2003.03377">Interactive Constrained MAP-Elites</a>, 2020, by Alberto Alvarez, Steve Dahlskog, Jose Font and Julian Togelius, and in <a href="https://aeau.github.io/assets/papers/2021/alvarez2021-aiide01.pdf">Assessing the Effects of Interacting with MAP-Elites</a>, 2021. The red marks are from <a href="https://arxiv.org/abs/1906.05175">their paper of 2019</a>. No room, picture or code of the tool is used here, and the demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in Python, read 4,000 rooms by other means and found the same parts, names, dead ends and points in each. It also bred rooms for 40 of the 300 cellars with its own chances, and none of its winners had a guarded treasure either.</p>
+    <p>
+      The name of the dragon and every square you paint are in the page’s address, so a copied link brings back the same picture. See also <a href="the-hedge-that-nobody-copied.html">The hedge that nobody copied</a>, on what happens in the tool’s grid when somebody goes on drawing, and <a href="map-elites.html">Levels by search</a>, on the grid itself.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a text, so the same address gives the same rooms ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function dice(text) {      // a row of numbers from 0 up to 1 that belongs to this text
+  let n = hash(text); return () => { n = n + 0x9e3779b9 >>> 0; let h = n; h = Math.imul(h ^ h >>> 16, 0x21f0aaad); h = Math.imul(h ^ h >>> 15, 0x735a2d97); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
+}
+
+// ---------------------------------------------------------------------------
+// A room: 13 by 7 squares, row after row. The two doors stay where they are
+// ---------------------------------------------------------------------------
+const COLS = 13, ROWS = 7, AREA = COLS * ROWS, FLOOR = 0, WALL = 1, TREASURE = 2, GOOSE = 3;
+const at = (x, y) => y * COLS + x, MAIN = at(6, 6), BACK = at(6, 0), DOORS = [MAIN, BACK];
+const NEAR = range(AREA).map(i => { const x = i % COLS, y = (i - x) / COLS, out = []; if (y > 0) out.push(i - COLS); if (x < COLS - 1) out.push(i + 1); if (y < ROWS - 1) out.push(i + COLS); if (x > 0) out.push(i - 1); return out; });
+const mirrored = room => Uint8Array.from(room, (_, i) => room[at(COLS - 1 - i % COLS, Math.floor(i / COLS))]);
+const alike = (a, b) => a.reduce((n, k, i) => n + (k === b[i] ? 1 : 0), 0);
+
+// ---- Steps from a square to every other. -1: there is no way ----
+function walk(room, from) {
+  const far = new Int8Array(AREA).fill(-1), queue = [from]; far[from] = 0;
+  for (let q = 0; q < queue.length; q++) for (const j of NEAR[queue[q]]) if (room[j] !== WALL && far[j] < 0) { far[j] = far[queue[q]] + 1; queue.push(j); }
+  return far;
+}
+
+// ---- The parts. A chamber is ground on which three by three free squares fit. What is left is narrow:
+// a corridor if it goes straight on or ends, else a joint. Squares that nobody can reach belong to no part ----
+const NOWHERE = -1;
+function partsOf(room) {
+  const far = walk(room, MAIN), wide = new Uint8Array(AREA), of = new Int8Array(AREA).fill(NOWHERE), parts = [];
+  for (let y = 0; y < ROWS - 2; y++) for (let x = 0; x < COLS - 2; x++) {
+    let free = far[at(x, y)] >= 0; for (let k = 0; free && k < 9; k++) free = room[at(x + k % 3, y + Math.floor(k / 3))] !== WALL;
+    if (free) for (let k = 0; k < 9; k++) wide[at(x + k % 3, y + Math.floor(k / 3))] = 1;
+  }
+  const kindOf = i => {
+    if (far[i] < 0) return ""; if (wide[i]) return "chamber";
+    const open = NEAR[i].filter(j => room[j] !== WALL); return open.length < 2 || open.length === 2 && Math.abs(open[0] - open[1]) !== COLS - 1 && Math.abs(open[0] - open[1]) !== COLS + 1 ? "corridor" : "joint";
+  }, kinds = range(AREA).map(kindOf);
+  for (let i = 0; i < AREA; i++) if (kinds[i] && of[i] === NOWHERE) {
+    const part = { n: parts.length, kind: kinds[i], tiles: [i], geese: 0, treasures: 0, names: [] }; of[i] = part.n;
+    if (part.kind !== "joint") for (let q = 0; q < part.tiles.length; q++) for (const j of NEAR[part.tiles[q]]) if (kinds[j] === part.kind && of[j] === NOWHERE) { of[j] = part.n; part.tiles.push(j); }
+    for (const j of part.tiles) { if (room[j] === GOOSE) part.geese++; if (room[j] === TREASURE) part.treasures++; } parts.push(part);
+  }
+  return { room, far, of, parts };
+}
+
+// ---- The names. Each asks only for numbers and for ways ----
+const isTreasury = p => p.kind === "chamber" && p.treasures >= 2 && !p.geese, isGuard = p => p.kind === "chamber" && p.geese >= 2 && !p.treasures, isAmbush = (p, of) => p.kind === "chamber" && p.geese >= 1 && of[MAIN] === p.n;
+function read(room) {
+  const R = partsOf(room), { of, parts } = R;
+  // Which part touches which, and in how many places. Two places next to each other are one way
+  const ways = [], seen = new Set();
+  for (let i = 0; i < AREA; i++) for (const j of NEAR[i]) if (of[i] >= 0 && of[j] > of[i]) {
+    const step = Math.abs(i - j) === 1 ? COLS : 1, id = (a, b) => a * AREA + b; if (seen.has(id(i, j))) continue; const pairs = [[i, j]]; seen.add(id(i, j));
+    for (const s of [step, -step]) for (let a = i + s, b = j + s; NEAR[a - s].includes(a) && NEAR[b - s].includes(b) && of[a] === of[i] && of[b] === of[j]; a += s, b += s) { pairs.push([a, b]); seen.add(id(a, b)); }
+    ways.push({ a: of[i], b: of[j], pairs });
+  }
+  // The main path: the shortest way from door to door
+  R.path = []; if (R.far[BACK] >= 0) for (let i = BACK; ; ) { R.path.push(i); if (i === MAIN) break; const n = R.path.length, back = R.path[n - 2], next = NEAR[i].filter(j => R.far[j] === R.far[i] - 1); i = next.find(j => back !== undefined && j - i === i - back) ?? next[0]; } R.path.reverse();
+  const main = new Set(R.path.map(i => of[i])); parts.forEach(p => { p.main = main.has(p.n); });
+  // A dead end: whatever loses touch with the main path as soon as one single way is shut
+  const reach = (shut, wall = () => false) => { const got = new Set(main), list = [...main]; for (let q = 0; q < list.length; q++) for (const w of ways) if (w !== shut && (w.a === list[q] || w.b === list[q])) { const n = w.a === list[q] ? w.b : w.a; if (!got.has(n) && !wall(parts[n])) { got.add(n); list.push(n); } } return got; };
+  parts.forEach(p => { p.dead = false; }); if (main.size) for (const w of ways) { const got = reach(w); for (const p of parts) if (!got.has(p.n)) p.dead = true; }
+  R.ends = ways.filter(w => parts[w.a].dead !== parts[w.b].dead).map(gate => { const first = parts[gate.a].dead ? gate.a : gate.b, got = new Set([first]), list = [first]; for (let q = 0; q < list.length; q++) for (const w of ways) if (w.a === list[q] || w.b === list[q]) { const n = w.a === list[q] ? w.b : w.a; if (parts[n].dead && !got.has(n)) { got.add(n); list.push(n); } } return { gate, first, tiles: list.flatMap(n => parts[n].tiles) }; });
+  // The names of the chambers
+  for (const p of parts) { p.treasury = isTreasury(p); p.guard = isGuard(p); p.ambush = isAmbush(p, of); p.guarded = false; }
+  for (const p of parts) if (p.treasury && p.dead) {      // guarded: every way out of the dead end leads through a guard chamber
+    const got = new Set([p.n]), list = [p.n]; let out = false; for (let q = 0; q < list.length; q++) for (const w of ways) if (w.a === list[q] || w.b === list[q]) { const n = w.a === list[q] ? w.b : w.a; if (got.has(n) || parts[n].guard) continue; got.add(n); list.push(n); if (!parts[n].dead) out = true; } p.guarded = !out;
+  }
+  for (const p of parts) p.names = [p.guarded ? "Guarded treasure" : p.treasury ? "Treasure chamber" : "", p.guard ? "Guard chamber" : "", p.ambush ? "Ambush" : ""].filter(Boolean);
+  R.ways = ways; R.count = kind => parts.filter(p => p.kind === kind).length; return R;
+}
+
+// ---------------------------------------------------------------------------
+// The points: 100 for a room that has as much of everything as the drawing.
+// A quick reading for the breeding, on a field with a border: only numbers, no names
+// ---------------------------------------------------------------------------
+const WEIGHT = [["Geese", 20], ["Treasures", 20], ["Doors", 10], ["Chambers", 15], ["Narrow ways", 35]], FARTHEST = 10, PLAIN = 0.9;
+const WIDE = COLS + 2, FIELD = WIDE * (ROWS + 2), INNER = Uint8Array.from({ length: AREA }, (_, i) => WIDE + 1 + i % COLS + WIDE * Math.floor(i / COLS)), TURN = [-WIDE, 1, WIDE, -1];
+const field = new Uint8Array(FIELD), label = new Uint8Array(FIELD), queue = new Uint8Array(FIELD), steps_ = new Uint8Array(FIELD);
+function amounts(room) {
+  field.fill(WALL); let geese = 0, treasures = 0, open = 0; for (let i = 0; i < AREA; i++) { const k = room[i]; field[INNER[i]] = k; if (k !== WALL) open++; if (k === GOOSE) geese++; else if (k === TREASURE) treasures++; }
+  // how much can be reached from the main door
+  label.fill(0); let end = 1; queue[0] = INNER[MAIN]; label[queue[0]] = 1; for (let q = 0; q < end; q++) for (let t = 0; t < 4; t++) { const j = queue[q] + TURN[t]; if (field[j] !== WALL && !label[j]) { label[j] = 1; queue[end++] = j; } } const reached = end;
+  // ground with three by three free squares gets the mark 2
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) { const c = INNER[at(x, y)]; let free = label[c] > 0; for (let d = -1; free && d < 2; d++) free = field[c + d - WIDE] !== WALL && field[c + d] !== WALL && field[c + d + WIDE] !== WALL; if (free) for (let d = -1; d < 2; d++) label[c + d - WIDE] = label[c + d] = label[c + d + WIDE] = 2; }
+  let wide = 0, named = 0; for (let i = 0; i < AREA; i++) if (label[INNER[i]] === 2) {      // chamber by chamber
+    let g = 0, t = 0, door = false; end = 1; queue[0] = INNER[i]; label[queue[0]] = 3; for (let q = 0; q < end; q++) { const c = queue[q], k = field[c]; if (k === GOOSE) g++; else if (k === TREASURE) t++; if (c === INNER[MAIN]) door = true; for (let s = 0; s < 4; s++) if (label[c + TURN[s]] === 2) { label[c + TURN[s]] = 3; queue[end++] = c + TURN[s]; } }
+    wide += end; if (t > 1 && !g || g > 1 && !t || door && g) named += end;
+  }
+  const doors = DOORS.map(d => {      // steps to the nearest goose, ten at most
+    if (!geese) return FARTHEST; steps_.fill(255); end = 1; queue[0] = INNER[d]; steps_[queue[0]] = 0; for (let q = 0; q < end; q++) { const c = queue[q]; if (field[c] === GOOSE) return steps_[c]; if (steps_[c] >= FARTHEST) return FARTHEST; for (let s = 0; s < 4; s++) { const j = c + TURN[s]; if (field[j] !== WALL && steps_[j] === 255) { steps_[j] = steps_[c] + 1; queue[end++] = j; } } } return FARTHEST;
+  });
+  return { geese, treasures, doors, open, reached, works: reached === open, wide, named, narrow: reached - wide, chambers: (PLAIN * wide + (1 - PLAIN) * named) / open, ways: (reached - wide) / open };
+}
+const meets = (n, goal) => Math.max(0, 1 - Math.abs(n - goal) / Math.max(1, goal)), share = (w, goal) => 1 - Math.abs(w - goal) / Math.max(goal, 1 - goal);
+function pointsOf(A, G) {      // A: what the room has. G: what the drawing has
+  const five = [meets(A.geese, G.geese), meets(A.treasures, G.treasures), 1 - (Math.abs(A.doors[0] - G.doors[0]) + Math.abs(A.doors[1] - G.doors[1])) / 2 / FARTHEST, share(A.chambers, G.chambers), share(A.ways, G.ways)].map((v, i) => v * WEIGHT[i][1]);
+  return { five, sum: five.reduce((a, b) => a + b, 0) };
+}
+const whole = v => Math.floor(v + 1e-9);      // 100 only if nothing is missing
+
+// ---------------------------------------------------------------------------
+// The breeding: rooms that work and rooms that don't, side by side
+// ---------------------------------------------------------------------------
+const CROWD = 75, GENERATIONS = 150, KEPT = 25;
+function fromNothing(rnd) {      // some straight walls, some geese, some treasures
+  const room = new Uint8Array(AREA), pick = n => Math.floor(rnd() * n);
+  for (let w = 3 + pick(5); w > 0; w--) { const flat = rnd() < 0.5, long = 2 + pick(flat ? 5 : 4); let x = pick(COLS), y = pick(ROWS); for (let k = 0; k < long && x < COLS && y < ROWS; k++) { room[at(x, y)] = WALL; if (flat) x++; else y++; } }
+  for (const kind of [TREASURE, GOOSE]) for (let n = pick(7); n > 0; n--) { const i = pick(AREA); if (room[i] === FLOOR) room[i] = kind; }
+  for (const d of DOORS) room[d] = FLOOR; return room;
+}
+function changed(room, rnd) {      // one square becomes something else, but never a door
+  let i; do i = Math.floor(rnd() * AREA); while (DOORS.includes(i)); room[i] = (room[i] + 1 + Math.floor(3 * rnd())) % 4; return room;
+}
+function breed(goalRoom, seed, note) {
+  const rnd = dice("breed|" + seed), G = amounts(goalRoom), groups = [[], []], known = new Set(), all = [];      // groups: rooms that work, rooms that don't
+  const judge = room => { const key = String.fromCharCode(...room); if (known.has(key)) return; known.add(key); const A = amounts(room), it = { room, A, points: A.works ? pointsOf(A, G).sum : 100 * A.reached / A.open }; groups[A.works ? 0 : 1].push(it); if (A.works) all.push(it); };
+  const thin = () => { for (const g of groups) { g.sort((a, b) => b.points - a.points); g.length = Math.min(g.length, CROWD); } }, parent = g => { const a = g[Math.floor(rnd() * g.length)], b = g[Math.floor(rnd() * g.length)]; return a.points >= b.points ? a : b; };
+  for (let n = 0; n < 2 * CROWD; n++) judge(fromNothing(rnd)); thin(); if (note) note(0, groups);
+  for (let gen = 1; gen <= GENERATIONS; gen++) {
+    for (const g of groups.map(g => [...g])) if (g.length) for (let n = 0; n < KEPT; n++) {
+      const child = parent(g).room.slice(), other = parent(g).room; let a = Math.floor(rnd() * (AREA + 1)), b = Math.floor(rnd() * (AREA + 1)); if (a > b) [a, b] = [b, a]; for (let i = a; i < b; i++) child[i] = other[i]; if (rnd() < 0.3) changed(child, rnd); judge(child);
+    }
+    thin(); if (note) note(gen, groups);
+  }
+  return { G, all, groups };
+}
+// The three rooms to choose from. Which three are shown is this page's choice: the best one, the best one that
+// has a goose or a treasure more or fewer, and the drawing itself with four squares changed
+function threeFor(goalRoom, seed, luck) {
+  const { G, all } = breed(goalRoom, seed + "|" + luck), rnd = dice("three|" + seed + "|" + luck), like = b => alike(b.room, goalRoom), sorted = all.filter(b => like(b) < AREA).sort((a, b) => b.points - a.points), far = sorted.filter(b => like(b) < 76), best = far.length && far[0].points > sorted[0].points - 4 ? far : sorted;
+  const first = best.filter(b => whole(b.points) === whole(best[0].points)).sort((a, b) => like(a) - like(b) || b.points - a.points)[0], off = b => Math.abs(b.A.geese - G.geese) + Math.abs(b.A.treasures - G.treasures);
+  const rival = best.find(b => off(b) === 1 && alike(b.room, first.room) < 76) || best.find(b => off(b) === 1) || best.find(b => b !== first);
+  let copy = null; for (let n = 0; n < 200; n++) {      // of 200 copies the one with the fewest points
+    const room = goalRoom.slice(); while (alike(room, goalRoom) > AREA - 4) changed(room, rnd); const A = amounts(room), it = { room, A, points: pointsOf(A, G).sum }; if (!copy || A.works > copy.A.works || A.works === copy.A.works && it.points < copy.points) copy = it;
+  }
+  const three = [{ ...first, from: "bred" }, { ...rival, from: "bred" }, { ...copy, from: "copy" }]; for (let i = 2; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [three[i], three[j]] = [three[j], three[i]]; }
+  return three;
+}
+
+// ---- The square that a step points at: the one change that shows what the step is about ----
+const free = (room, i) => room[i] === FLOOR && !DOORS.includes(i), withKind = (room, i, kind) => { const r = room.slice(); r[i] = kind; return r; }, openIn = R => R.far.reduce((n, d) => n + (d >= 0), 0);
+const mid = (tiles, i) => tiles.reduce((s, j) => s + Math.abs(j % COLS - i % COLS) + Math.abs(Math.floor(j / COLS) - Math.floor(i / COLS)), 0);      // small in the middle of these squares
+const central = (R, p) => p.tiles.filter(i => free(R.room, i)).sort((a, b) => mid(p.tiles, a) - mid(p.tiles, b) || a - b)[0];
+const ringAt = (R, i) => { const x = i % COLS, y = Math.floor(i / COLS); return R.room[i] === WALL && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && range(9).every(k => { const j = at(x - 1 + k % 3, y - 1 + Math.floor(k / 3)); return j === i || R.of[j] >= 0 && R.parts[R.of[j]].kind !== "chamber"; }); };
+function hintFor(step, R) {
+  const { room, parts } = R, chambers = parts.filter(p => p.kind === "chamber"), wide = Q => Q.parts.reduce((n, p) => n + (p.kind === "chamber" ? p.tiles.length : 0), 0), dead = Q => Q.parts.reduce((n, p) => n + (p.dead ? p.tiles.length : 0), 0);
+  let best = null; const offer = (i, kind, worth) => { if (worth > 0 && (!best || worth > best.worth)) best = { i, kind, worth }; };
+  if (step === 1 && !range(AREA).some(i => ringAt(R, i))) for (const p of chambers) for (const i of p.tiles) if (free(room, i) && R.of[MAIN] !== p.n) { const Q = partsOf(withKind(room, i, WALL)); if (openIn(Q) === openIn(R) - 1 && ringAt(Q, i)) offer(i, WALL, 200 - 10 * p.treasures - 6 * p.geese - (p.names.length ? 40 : 0) + (wide(R) - wide(Q)) / 100); }
+  if (step === 2) { const one = chambers.find(p => p.treasures === 1 && !p.geese), two = chambers.filter(p => p.treasury).sort((a, b) => b.dead - a.dead)[0], mixed = chambers.some(p => p.treasures > 1 && p.geese); if (one) offer(central(R, one), TREASURE, 1); else if (two && !mixed) offer(central(R, two), GOOSE, 1); }
+  if (step === 3) { const hall = chambers.find(p => R.of[MAIN] === p.n); if (hall && !hall.geese) offer(central(R, hall), GOOSE, 1); }
+  if (step === 4) for (let i = 0; i < AREA; i++) if (room[i] === WALL) offer(i, FLOOR, dead(R) - dead(read(withKind(room, i, FLOOR))));
+  if (step === 5 && !chambers.some(p => p.guarded) && chambers.some(p => p.treasury) && chambers.some(p => p.guard)) for (let i = 0; i < AREA; i++) if (free(room, i)) { const Q = read(withKind(room, i, WALL)); if (openIn(Q) === openIn(R) - 1 && Q.parts.some(p => p.guarded)) offer(i, WALL, NEAR[i].filter(j => room[j] === WALL).length + (R.parts[R.of[i]].kind === "corridor" ? 4 : 1)); }
+  return best && { i: best.i, kind: best.kind };
+}
+function tipping(room, three) {      // the one change to the drawing that puts another of the three in front
+  const sums = r => { const G = amounts(r); return three.map(t => pointsOf(t.A, G).sum); }, first = s => s.indexOf(Math.max(...s)), lead = first(sums(room)); let best = null;
+  for (let i = 0; i < AREA; i++) if (!DOORS.includes(i)) for (const kind of [FLOOR, WALL, TREASURE, GOOSE]) if (kind !== room[i]) { const s = sums(withKind(room, i, kind)), to = first(s), worth = s[to] - s[lead]; if (to !== lead && worth >= 1 && (!best || worth > best.worth + 1e-9)) best = { i, kind, worth }; }
+  return best && { i: best.i, kind: best.kind };
+}
+
+// ---- A room as 31 letters for the address, three squares in each ----
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const codeOf = room => range(31).map(k => LETTERS[(room[3 * k] || 0) * 16 + (room[3 * k + 1] || 0) * 4 + (room[3 * k + 2] || 0)]).join("");
+function roomOf(code) {
+  if (!/^[A-Za-z0-9_-]{31}$/.test(code || "")) return null; const room = new Uint8Array(AREA); for (let i = 0; i < AREA; i++) room[i] = LETTERS.indexOf(code[Math.floor(i / 3)]) >> 4 - 2 * (i % 3) & 3; for (const d of DOORS) room[d] = FLOOR; return room;
+}
+const drawnRoom = lines => Uint8Array.from(lines.join(""), c => ".#$g".indexOf(c));
+const READY = [
+  ["Winding ways", ["..#....#.....", ".g#.##.#.###.", ".##.#..#.#g#.", "....#.##.#.#.", ".####.#..#$#.", ".#$...#.##.#.", "...##...#...."]],
+  ["Two halls", [".......#...$.", "...$...#.....", ".......#...$.", "##.######.###", ".............", "...g.........", "..........g.."]],
+  ["Four pillars", ["......#......", ".............", "..#.g...g.#..", "$...........$", "..#.......#..", ".............", "............."]],
+  ["An empty room", [".............", ".............", ".............", ".............", ".............", ".............", "............."]],
+].map(([name, lines]) => [name, drawnRoom(lines)]);
+
+// ---- The cellar of the first picture: a hall with two chambers on each side. The name decides which is which ----
+function cellar(seed) {
+  const rnd = dice("cellar|" + seed), pick = n => Math.floor(rnd() * n), room = new Uint8Array(AREA), a = [4, 4, 3, 3][pick(4)], b = a === 4 ? 8 + pick(2) : 8 + pick(2); 
+  const flip = rnd() < 0.5, quietUp = rnd() < 0.5, geeseUp = rnd() < 0.5;
+  for (let y = 0; y < ROWS; y++) room[at(a, y)] = room[at(b, y)] = WALL; for (let x = 0; x < COLS; x++) if (x < a || x > b) room[at(x, 3)] = WALL;
+  const side = s => (s === 0 ? [0, a - 1, a] : [b + 1, COLS - 1, b]), quiet = side(flip ? 1 : 0), rich = side(flip ? 0 : 1), hole = (wall, up) => at(wall, (up ? 0 : 4) + pick(3));
+  for (const s of [quiet, rich]) for (const up of [true, false]) room[hole(s[2], up)] = FLOOR;
+  room[at(rich[0] + pick(rich[1] - rich[0] + 1), 3)] = FLOOR;
+  const put = (s, up, kind, n) => { while (n > 0) { const i = at(s[0] + pick(s[1] - s[0] + 1), (up ? 0 : 4) + pick(3)); if (room[i] === FLOOR && !(s === quiet && kind === GOOSE && Math.floor(i / COLS) === (up ? 1 : 5) && i % COLS > s[0] && i % COLS < s[1])) { room[i] = kind; n--; } } };
+  put(quiet, quietUp, TREASURE, 1); put(quiet, !quietUp, GOOSE, 1); put(rich, geeseUp, GOOSE, 2); put(rich, !geeseUp, TREASURE, 2);
+  return room;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: colours, words, and the small things of the cellar
+// ---------------------------------------------------------------------------
+const PALETTES = {
+  light: { night: false, bg: "#f6f1e4", panel: "#fffdf7", ink: "#25282e", muted: "#5a5f69", line: "#d3cab6", floor: "#efe2c8", floor2: "#e8d8ba", seam: "#dccaa7", wall: "#8b7664", wall2: "#7e6a59", front: "#5c4a3d", frame: "#6b5849", chamber: "#a9d9c0", corridor: "#f4c65f", joint: "#c6a9ea", gold: "#f7dc83", blue: "#abcdf2", red: "#f3a896", grey: "#c9c3d6", accent: "#2b6cb0", bad: "#b3261e", good: "#2f7048", step: "#8a5a34", bar: "#e2d8c4", cut: "#e0483c" },
+  dark: { night: true, bg: "#1a1c22", panel: "#23262e", ink: "#e9e9ea", muted: "#b0b5bf", line: "#424753", floor: "#4b4238", floor2: "#443b32", seam: "#3a322a", wall: "#6d6a80", wall2: "#646177", front: "#2c2a36", frame: "#565368", chamber: "#3d7a62", corridor: "#a37a26", joint: "#7a5fa6", gold: "#92771f", blue: "#3f648f", red: "#94503f", grey: "#5f5a70", accent: "#7fb2f2", bad: "#f0705f", good: "#7fcf95", step: "#e0b98c", bar: "#363a44", cut: "#d9493d" },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', DARK = "#2b2622", RED = "#b3261e", GREEN = "#2f7048";
+const NAMED = { "Treasure chamber": ["#f3cf5a", "gold"], "Guarded treasure": ["#8fd3a0", "gold"], "Guard chamber": ["#9cc3ef", "blue"], "Ambush": ["#f2a08c", "red"], "Dead end": ["#d3cce2", "grey"] };      // the sign and the floor of each name
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, hits = [], labels = null;      // shape: the layout in use, hits: what can be tapped, labels: for the check that no two texts overlap
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+const wideOf = (ctx, text, size, bold) => { setFont(ctx, size, bold); return ctx.measureText(text).width; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "" } = {}) {      // one line of text, y is its middle
+  const w = wideOf(ctx, text, size, bold); ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5);
+  if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+function wrap(ctx, text, max, size, bold) { const out = [""]; for (const word of text.split(" ")) { const t = out[out.length - 1] + (out[out.length - 1] ? " " : "") + word; if (wideOf(ctx, t, size, bold) > max && out[out.length - 1]) out.push(word); else out[out.length - 1] = t; } return out; }
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function oval(ctx, x, y, a, b, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function poly(ctx, p, fill, stroke, w = 1) { trace(ctx, p, true); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); } }
+function line(ctx, p, c, w = 1) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt"; }
+function path(ctx, d, fill, stroke, w) { const q = new Path2D(d); if (fill) { ctx.fillStyle = fill; ctx.fill(q); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(q); ctx.lineCap = "butt"; } }
+const inside_ = (ctx, x, y, s, what, turned) => { ctx.save(); ctx.translate(x, y); ctx.scale(turned ? -s : s, s); what(ctx); ctx.restore(); };
+
+// Each thing is drawn around (0, 0) in a square from -1 to 1
+function chest(c) {
+  oval(c, 0, 0.72, 0.78, 0.14, "rgba(40,25,10,0.22)"); path(c, "M-.7-.05h1.4v.68q0 .08-.08 .08h-1.24q-.08 0-.08-.08z", "#a8683a", DARK, 0.09); path(c, "M-.7-.1q0-.52.52-.52h.36q.52 0 .52.52z", "#c07f49", DARK, 0.09);
+  for (const [x, y, r] of [[-0.36, -0.12, 0.17], [0.02, -0.2, 0.2], [0.38, -0.11, 0.16]]) disc(c, x, y, r, "#ffd84d", "#a97a10", 0.05); box(c, -0.7, -0.05, 1.4, 0.13, "#7d4a26", DARK, 0.07); box(c, -0.13, 0.05, 0.26, 0.28, "#ffd84d", DARK, 0.07, 0.05);
+}
+function goose(c) {      // a goose on guard, with a small blue cap
+  oval(c, 0.02, 0.76, 0.62, 0.13, "rgba(40,25,10,0.22)"); line(c, [[-0.12, 0.5], [-0.12, 0.74]], "#d97a1e", 0.12); line(c, [[0.2, 0.5], [0.2, 0.74]], "#d97a1e", 0.12);
+  path(c, "M.86-.02Q.72.62.05.62Q-.6.6-.6.12Q-.6-.1-.42-.34L-.4-.52A.26.26 0 1 1 .02-.4Q-.08-.2.1-.08Q.44.02.86-.02z", "#fffdf6", DARK, 0.09); path(c, "M.62.14Q.42.42.02.34", null, "#b9b2a4", 0.08);
+  poly(c, [[-0.44, -0.62], [-0.86, -0.48], [-0.42, -0.4]], "#f08c28", DARK, 0.07); disc(c, -0.24, -0.6, 0.06, DARK); path(c, "M-.44-.74Q-.36-1-.14-.98Q.1-.94.06-.7z", "#3e6fae", DARK, 0.08);
+}
+function brick(c, p) { box(c, -0.92, -0.92, 1.84, 1.84, p.wall, null, 0, 0.12); box(c, -0.92, 0.5, 1.84, 0.42, p.front, null, 0, 0.12); }
+const THING = { [TREASURE]: chest, [GOOSE]: goose };
+function dragon(c, k) {      // k: 0 it wonders, 1 it’s pleased
+  const g = "#7fb069", d = "#4f7d46", w = 0.045;
+  path(c, "M.5.55Q1.05.75 1.08.3Q1.09.05.92.12Q.98.42.55.3z", g, DARK, w); poly(c, [[0.8, 0.1], [0.94, -0.12], [1.03, 0.16]], "#e58b4a", DARK, w);
+  path(c, "M.2-.1Q.6-.66.98-.5Q.84-.4.86-.22Q.7-.26.66-.06Q.5-.12.4.12z", "#f0c36b", DARK, w);
+  path(c, "M-.42.86Q-.62.3-.3-.02Q0-.22.34.02Q.72.36.58.86z", g, DARK, w); path(c, "M-.36.84Q-.46.4-.2.14Q.04.04.14.3Q.24.6.16.84z", "#f4e3b0", DARK, w * 0.7); for (const y of [0.34, 0.52, 0.7]) line(c, [[-0.32, y], [0.12, y]], "#d8bf82", 0.035);
+  path(c, "M-.16.02Q-.92.02-.88-.34Q-.86-.5-.56-.52Q-.5-.98-.06-.96Q.4-.92.38-.44Q.36-.02-.16.02z", g, DARK, w); path(c, "M.02-.94Q.12-1.2.3-1.22Q.3-1 .24-.86z", "#f4e3b0", DARK, w); path(c, "M-.3-.94Q-.24-1.16-.1-1.18Q-.06-1.02-.1-.94z", "#f4e3b0", DARK, w);
+  disc(c, -0.76, -0.36, 0.035, DARK); if (k) { c.beginPath(); c.arc(-0.24, -0.56, 0.12, Math.PI, 0); c.strokeStyle = DARK; c.lineWidth = 0.06; c.stroke(); path(c, "M-.72-.16Q-.5-.02-.24-.14", null, DARK, 0.05); } else { disc(c, -0.24, -0.58, 0.15, "#fffdf6", DARK, w); disc(c, -0.29, -0.56, 0.07, DARK); line(c, [[-0.7, -0.15], [-0.4, -0.13]], DARK, 0.05); }
+  path(c, "M-.2.2Q-.6.2-.66.42", null, DARK, 0.2); path(c, "M-.2.2Q-.6.2-.66.42", null, g, 0.12); line(c, [[-0.8, 0.64], [-0.56, 0.18]], "#e9b13c", 0.09); poly(c, [[-0.85, 0.62], [-0.76, 0.67], [-0.86, 0.77]], DARK); oval(c, -0.28, 0.88, 0.2, 0.09, d, DARK, w); oval(c, 0.36, 0.88, 0.22, 0.09, d, DARK, w);
+}
+
+// ---------------------------------------------------------------------------
+// A room from above. t: how wide a square is. o.tint: a colour for a square, o.over: what lies on the floor
+// ---------------------------------------------------------------------------
+function drawRoom(ctx, room, x0, y0, t, o = {}) {
+  const p = palette(), f = Math.max(5, t * 0.27), W = COLS * t, H = ROWS * t, x = i => x0 + i % COLS * t, y = i => y0 + Math.floor(i / COLS) * t, far = o.far || walk(room, MAIN); ctx.save();
+  box(ctx, x0 - f, y0 - f, W + 2 * f, H + 2 * f, p.frame, null, 0, Math.min(8, f)); ctx.fillStyle = p.floor; ctx.fillRect(x0, y0, W, H);
+  for (let i = 0; i < AREA; i++) if (room[i] !== WALL) { const c = o.tint && o.tint(i); ctx.fillStyle = c || ((i % COLS + Math.floor(i / COLS)) % 2 ? p.floor2 : p.floor); ctx.fillRect(x(i), y(i), t + 0.4, t + 0.4); }
+  ctx.strokeStyle = p.night ? "rgba(0,0,0,0.22)" : "rgba(90,60,20,0.16)"; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 1; k < COLS; k++) { ctx.moveTo(Math.round(x0 + k * t) + 0.5, y0); ctx.lineTo(Math.round(x0 + k * t) + 0.5, y0 + H); } for (let k = 1; k < ROWS; k++) { ctx.moveTo(x0, Math.round(y0 + k * t) + 0.5); ctx.lineTo(x0 + W, Math.round(y0 + k * t) + 0.5); } ctx.stroke();
+  for (let i = 0; i < AREA; i++) if (room[i] !== WALL && far[i] < 0) {      // nobody can get here
+    ctx.save(); ctx.beginPath(); ctx.rect(x(i), y(i), t, t); ctx.clip(); ctx.globalAlpha = 0.3; ctx.fillStyle = p.cut; ctx.fillRect(x(i), y(i), t, t); ctx.globalAlpha = 0.85; for (let k = -1; k < 2; k++) line(ctx, [[x(i) + k * t / 2, y(i) + t], [x(i) + (k + 2) * t / 2, y(i)]], p.cut, Math.max(1, t * 0.06)); ctx.restore();
+  }
+  for (const [d, up] of [[BACK, true], [MAIN, false]]) {      // the two doors, as gaps in the outer wall
+    const X = x(d), Y = up ? y0 - f : y0 + H; ctx.fillStyle = p.floor2; ctx.fillRect(X + t * 0.1, Y - 0.5, t * 0.8, f + 1); for (const s of [0, 1]) box(ctx, X + (s ? t * 0.9 : -t * 0.02), Y - 1, t * 0.12, f + 2, up ? "#b98a50" : "#e2a33c");
+    const c = X + t / 2, m = Y + f / 2, a = Math.min(t * 0.2, f * 0.55); poly(ctx, [[c - a, m + a * 0.7], [c + a, m + a * 0.7], [c, m - a * 0.8]], up ? p.muted : p.night ? "#ffb950" : "#b4530f");
+  }
+  if (o.over) o.over(ctx, x, y);
+  for (let i = 0; i < AREA; i++) if (room[i] === WALL) { ctx.fillStyle = (i % COLS + Math.floor(i / COLS)) % 2 ? p.wall2 : p.wall; ctx.fillRect(x(i) - 0.2, y(i) - 0.2, t + 0.4, t + 0.4); if (i + COLS < AREA && room[i + COLS] !== WALL) { ctx.fillStyle = p.front; ctx.fillRect(x(i) - 0.2, y(i) + t * 0.74, t + 0.4, t * 0.26 + 0.2); } }
+  for (let i = 0; i < AREA; i++) if (THING[room[i]]) inside_(ctx, x(i) + t / 2, y(i) + t / 2, t * 0.46, THING[room[i]], room[i] === GOOSE && i % COLS < 6);
+  if (o.hint) ghost(ctx, o.hint, x(o.hint.i), y(o.hint.i), t, !!THING[room[o.hint.i]]); if (o.after) o.after(ctx, x, y); ctx.restore();
+}
+function ghost(ctx, hint, x, y, t, bare) {      // the marked square, with a pale picture of what to paint there
+  const p = palette(); if (!bare) { box(ctx, x + 1, y + 1, t - 2, t - 2, p.night ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.72)"); ctx.globalAlpha = 0.6; inside_(ctx, x + t / 2, y + t / 2, t * 0.36, c => { if (hint.kind === WALL) brick(c, p); else if (hint.kind === FLOOR) box(c, -0.92, -0.92, 1.84, 1.84, p.floor, p.seam, 0.12); else THING[hint.kind](c); }); ctx.globalAlpha = 1; }
+  ctx.setLineDash([t * 0.16, t * 0.1]); box(ctx, x + 1.5, y + 1.5, t - 3, t - 3, null, p.night ? "#ffffff" : p.accent, Math.max(2.2, t * 0.075), 4); ctx.setLineDash([]);
+}
+function prints(ctx, tiles, x, y, t, colour) {      // footprints along a way, two for each square
+  const at_ = tiles.map(i => [x(i) + t / 2, y(i) + t / 2]); let n = 0; ctx.fillStyle = colour;
+  for (let k = 0; k + 1 < at_.length; k++) { const [ax, ay] = at_[k], [bx, by] = at_[k + 1], u = [(bx - ax) / t, (by - ay) / t]; for (const m of [0.25, 0.75]) { const s = n++ % 2 ? 1 : -1, X = ax + (bx - ax) * m - u[1] * s * t * 0.13, Y = ay + (by - ay) * m + u[0] * s * t * 0.13, turn = Math.atan2(u[1], u[0]); oval(ctx, X, Y, t * 0.145, t * 0.09, colour, null, 0, turn); for (const q of [-1, 0, 1]) disc(ctx, X + u[0] * t * 0.19 - u[1] * q * t * 0.085, Y + u[1] * t * 0.19 + u[0] * q * t * 0.085, t * 0.036, colour); } }
+}
+function net(ctx, R, x, y, t) {      // the inside: the parts as dots, and a line for every way between two of them
+  const p = palette(), ink = p.night ? "#ffffff" : "#1d1a17", spot = part => { const i = part.tiles.slice().sort((a, b) => mid(part.tiles, a) - mid(part.tiles, b) || a - b)[0]; return [x(i) + t / 2, y(i) + t / 2]; };
+  for (const w of R.ways) { const m = w.pairs.reduce((s, [a, b]) => [s[0] + (x(a) + x(b) + t) / 2 / w.pairs.length, s[1] + (y(a) + y(b) + t) / 2 / w.pairs.length], [0, 0]); line(ctx, [spot(R.parts[w.a]), m, spot(R.parts[w.b])], ink, Math.max(1.4, t * 0.05)); }
+  for (const part of R.parts) disc(ctx, ...spot(part), t * (part.kind === "chamber" ? 0.2 : 0.13), p[part.kind], ink, Math.max(1.3, t * 0.05));
+}
+// ---- Signs above and below the room, each with a line to the chamber that it names ----
+function signs(ctx, F, list, extra) {      // list: { part, text: [lines], colour or none }
+  const p = palette(), { x0, y0, t } = F, size = F.phone ? 12.7 : 13.5, pad = F.phone ? 6 : 10, f = Math.max(5, t * 0.27);
+  for (const up of [true, false]) {
+    const row = list.filter(s => (s.y < 3 || s.tall) === up).map(s => ({ ...s, w: Math.max(...s.text.map(v => wideOf(ctx, v, size, !!s.colour))) + 2 * pad, cx: x0 + (s.x + 0.5) * t })); if (extra && !up) row.push({ door: true, text: ["main door"], w: wideOf(ctx, "main door", 12.7) + 6, cx: x0 + 6.5 * t });
+    const gap = 5; if (row.reduce((s, q) => s + q.w + gap, 0) > F.W - 4) row.splice(row.findIndex(q => q.door), row.some(q => q.door) ? 1 : 0); row.sort((a, b) => a.cx - b.cx); row.forEach((q, i) => { q.l = Math.max(q.cx - q.w / 2, i ? row[i - 1].l + row[i - 1].w + gap : 4); }); for (let i = row.length - 1, end = F.W - 4; i >= 0; i--) { row[i].l = Math.min(row[i].l, end - row[i].w); end = row[i].l - gap; }
+    for (const q of row) {
+      const h = q.text.length > 1 ? 34 : 24, y = up ? y0 - f - 8 - h : y0 + ROWS * t + f + 8, m = q.l + q.w / 2; if (q.door) { say(ctx, "main door", m, y + 9, { size: 12.7, align: "center", color: p.muted }); continue; }
+      const c = clamp(q.cx, q.l + 8, q.l + q.w - 8), end = [q.cx, y0 + (q.y + 0.5) * t]; line(ctx, [[c, up ? y + h - 2 : y + 2], end], p.night ? "#0f1014" : "#fffdf6", 4.5); line(ctx, [[c, up ? y + h - 2 : y + 2], end], q.colour ? (p.night ? q.colour : DARK) : p.muted, 1.8); disc(ctx, ...end, F.phone ? 3 : 4, q.colour || p.panel, q.colour ? DARK : p.muted, 1.6);
+      box(ctx, q.l, y, q.w, h, q.colour || p.panel, q.colour ? DARK : p.muted, 1.3, 8); q.text.forEach((v, i) => say(ctx, v, m, y + h / 2 + (i - (q.text.length - 1) / 2) * 14.5, { size, bold: !!q.colour, align: "center", color: q.colour ? DARK : p.muted }));
+    }
+  }
+}
+function pill(ctx, items, x, y, max, size = 14, warn = false) {      // one line in the middle, with small colour fields between the words: [colour or null, words]
+  const p = palette(), sw = size, w0 = items.reduce((s, [c, v]) => s + (c ? sw + 5 : 0) + wideOf(ctx, v, size, true) + 14, -14), w = Math.min(max, w0 + 24); box(ctx, x - w / 2, y - size * 0.95, w, size * 1.9, p.panel, warn ? p.bad : p.line, warn ? 1.6 : 1.2, size * 0.95); let X = x - w0 / 2;
+  for (const [c, v] of items) { if (c) { box(ctx, X, y - sw / 2, sw, sw, c, p.night ? "#d8d8dc" : DARK, 1, 3); X += sw + 5; } X += say(ctx, v, X, y, { size, bold: true, color: warn ? p.bad : p.ink }) + 14; }
+}
+function bubble(ctx, text, x, y, w, size, from) {      // what the dragon says. x, y: the upper left corner
+  const lines = wrap(ctx, text, w - 28, size, false), h = lines.length * size * 1.35 + 20; box(ctx, x, y, w, h, "#fffefa", DARK, 1.4, 12); poly(ctx, [[x + 1.5, y + h * 0.42], [from[0], from[1]], [x + 1.5, y + h * 0.42 + 14]], "#fffefa"); line(ctx, [[x + 0.5, y + h * 0.42], from], DARK, 1.4); line(ctx, [from, [x + 0.5, y + h * 0.42 + 14]], DARK, 1.4);
+  lines.forEach((v, i) => say(ctx, v, x + 14, y + 10 + size * 1.35 * (i + 0.5), { size, color: DARK })); return h;
+}
+
+// ---------------------------------------------------------------------------
+// The state, and what the program works out for it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Little Cinder", DEFAULTS = { seed: HOME, guess: 0, luck: 1, brush: -1, inside: false };
+// room: the reader’s drawing as 31 letters, empty as long as it’s the dragon’s. goal: the drawing for which the three rooms of step 8 were bred, if it has changed since. other: the second room of step 7. guess: 1 to 3. luck: how often step 8 has bred. brush: -1 is the one that belongs to the step
+const NUMBERS = { guess: [0, 3], luck: [1, 999], brush: [-1, 3] }, TICKBOX = ["inside"], ROOMS = ["room", "goal", "other"], BRUSH = [WALL, WALL, TREASURE, GOOSE, FLOOR, WALL, FLOOR, GOOSE], KINDS = ["floor", "wall", "treasure", "goose"];
+const state = { ...DEFAULTS, room: "", goal: "", other: "", step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };
+const store = new Map(), once = (key, make) => { if (!store.has(key)) { if (store.size > 60) store.clear(); store.set(key, make()); } return store.get(key); };
+const readOnce = room => once("read " + codeOf(room), () => read(room)), threeOnce = (room, seed, luck) => once(["three", codeOf(room), seed, luck].join(), () => threeFor(room, seed, luck)), firstRoom = seed => once("cellar " + seed, () => cellar(seed));
+const wallsKept = (room, other) => room.reduce((n, k, i) => n + (k === WALL && other[i] === WALL ? 1 : 0), 0), LETTER = ["A", "B", "C"];
+function measure(P) {
+  const s = P.step, room = roomOf(P.room) || firstRoom(P.seed), D = { P, s, room, R: readOnce(room), G: amounts(room) }; D.cut = D.G.open - D.G.reached; D.brush = P.brush < 0 ? BRUSH[s] : P.brush; D.walls = room.filter(k => k === WALL).length;
+  D.names = D.R.parts.flatMap(p => p.names); D.has = n => D.names.filter(v => v === n).length; D.chambers = D.R.parts.filter(p => p.kind === "chamber");
+  if (s > 0 && s < 6) D.hint = once(["hint", s, codeOf(room)].join(), () => hintFor(s, D.R));
+  if (s === 0 || s === 7) {
+    const goal = s === 7 && roomOf(P.goal) || room; D.moved = codeOf(goal) !== codeOf(room); D.three = threeOnce(goal, P.seed, s ? P.luck : 0).map(t => ({ ...t, ...pointsOf(t.A, D.G) })); const sums = D.three.map(t => t.sum); D.first = sums.indexOf(Math.max(...sums)); D.copy = D.three.findIndex(t => t.from === "copy");
+    D.was = D.moved ? D.three.map(t => pointsOf(t.A, amounts(goal)).sum) : sums; D.led = D.was.indexOf(Math.max(...D.was)); D.known = P.guess > 0; if (s === 7 && D.known && !D.moved) D.hint = once(["tip", codeOf(room), P.seed, P.luck].join(), () => tipping(room, D.three));
+  }
+  if (s === 6) { D.mirror = mirrored(room); D.other = roomOf(P.other) || D.mirror; D.turned = codeOf(D.other) === codeOf(D.mirror); D.A = amounts(D.other); D.points = pointsOf(D.A, D.G); D.worth = 100 - pointsOf({ ...D.G, chambers: PLAIN * D.G.wide / D.G.open }, D.G).sum; if (D.turned) { const without = i => pointsOf(amounts(withKind(D.other, i, FLOOR)), D.G).sum, g = range(AREA).filter(i => D.other[i] === GOOSE).sort((a, b) => without(b) - without(a) || a - b)[0]; if (g !== undefined) D.hint = { i: g, kind: FLOOR }; } }
+  D.pad = s === 0 ? null : s === 6 ? "other" : "room"; return D;
+}
+
+// ---------------------------------------------------------------------------
+// The pictures. Steps 2 to 6: one room, large, with a line about it below
+// ---------------------------------------------------------------------------
+const SIZE = { wide: [[700, 420], [700, 442], [700, 442], [700, 442], [700, 442], [700, 442], [700, 450], [700, 420]], phone: [[360, 654], [360, 314], [360, 314], [360, 314], [360, 314], [360, 314], [360, 574], [360, 654]] };
+const count = (n, one, many) => (n || "no") + " " + (n === 1 ? one : many);
+const tintBy = (R, colourOf) => i => (R.of[i] < 0 ? null : colourOf(R.parts[R.of[i]], i));
+const kindTint = (R, p) => tintBy(R, q => p[q.kind]), nameTint = (p, names) => q => { const n = q.names.filter(v => names.includes(v)).pop(); return n ? p[NAMED[n][1]] : null; };
+function placeOf(p) { const xs = p.tiles.map(i => i % COLS), ys = p.tiles.map(i => Math.floor(i / COLS)), up = Math.min(...ys), low = Math.max(...ys), tall = up < 3 && low > 3, x = (Math.min(...xs) + Math.max(...xs)) / 2, free_ = p.tiles.filter(i => (tall || up < 3 ? Math.floor(i / COLS) === up : Math.floor(i / COLS) === low)).sort((a, b) => Math.abs(a % COLS - x) - Math.abs(b % COLS - x))[0]; return { x: free_ % COLS, y: Math.floor(free_ / COLS), tall }; }
+const sign_ = (part, name, more) => ({ part, ...placeOf(part), text: more ? [name, more] : [name], colour: NAMED[name] ? NAMED[name][0] : "" });
+function wayRound(R, hint) {      // the shortest way from the main door to a treasure chamber that meets no guard chamber
+  if (R.parts.some(p => p.guarded)) return null; const later = hint && readOnce(withKind(R.room, hint.i, hint.kind)).parts.find(p => p.guarded), goal = R.parts.filter(p => p.treasury && (!later || later.tiles.includes(p.tiles[0]))); let best = null; for (const p of goal) {
+    const shut = R.room.map((k, i) => (R.of[i] >= 0 && R.parts[R.of[i]].guard ? WALL : k)); if (shut[MAIN] === WALL) return null; const far = walk(shut, MAIN), end = p.tiles.filter(i => far[i] >= 0).sort((a, b) => far[a] - far[b] || a - b)[0]; if (end === undefined) continue; const way = [end]; while (way[0] !== MAIN) way.unshift(NEAR[way[0]].find(j => far[j] === far[way[0]] - 1)); if (!best || way.length < best.length) best = way;
+  } return best;
+}
+function sceneRoom(D, F, ctx) {
+  const { R, s, P } = D, p = palette(), wide = D.chambers; Object.assign(F, F.phone ? { x0: 11, y0: 50, t: 26 } : { x0: 77, y0: 58, t: 42 }); const { x0, y0, t } = F; F.pad = { x: x0, y: y0, w: COLS * t, h: ROWS * t };
+  let tint = null, list = [], line_ = [], over = null, after = null;
+  if (s === 1) {
+    tint = kindTint(R, p); line_ = [[p.chamber, count(R.count("chamber"), "chamber", "chambers")], [p.corridor, count(R.count("corridor"), "corridor", "corridors")], [p.joint, count(R.count("joint"), "joint", "joints")]];
+    if (D.hint) after = (c, x, y) => { const i = D.hint.i, m = t * 0.08; box(c, x(i) - t + m, y(i) - t + m, 3 * t - 2 * m, 3 * t - 2 * m, null, p.night ? "#0f1014" : "#fffdf6", 5, 5); box(c, x(i) - t + m, y(i) - t + m, 3 * t - 2 * m, 3 * t - 2 * m, null, p.night ? "#c8f0dc" : "#1d6b4c", 2.4, 5); };
+    if (D.hint) { const q = R.parts[R.of[D.hint.i]]; list = [{ x: D.hint.i % COLS, y: Math.floor(D.hint.i / COLS) + (D.hint.i < 3 * COLS ? -1 : 1), text: ["3 × 3 free squares"], colour: q ? "#a9d9c0" : "" }]; }
+  }
+  if (s === 2) { tint = tintBy(R, nameTint(p, ["Treasure chamber", "Guarded treasure"])); list = wide.filter(q => q.treasures).map(q => (q.treasury ? sign_(q, "Treasure chamber") : sign_(q, q.treasures === 1 ? (q.geese ? "1 treasure, goose" : "only 1 treasure") : "a goose is in it"))); line_ = [[p.gold, count(wide.filter(q => q.treasury).length, "treasure chamber", "treasure chambers")]]; }
+  if (s === 3) { tint = tintBy(R, nameTint(p, ["Guard chamber", "Ambush"])); list = wide.filter(q => q.geese).map(q => (q.ambush && q.guard ? sign_(q, "Ambush", "+ Guard chamber") : q.ambush ? sign_(q, "Ambush") : q.guard ? sign_(q, "Guard chamber") : sign_(q, q.geese === 1 ? "only 1 goose" : "treasure is in it"))); line_ = [[p.blue, count(D.has("Guard chamber"), "guard chamber", "guard chambers")], [p.red, count(D.has("Ambush"), "ambush", "ambushes")]]; }
+  if (s === 4) {
+    tint = tintBy(R, q => (q.dead ? p.grey : null)); const ends = R.ends.filter(q => q.tiles.length > 1); list = ends.map(q => sign_(q, "Dead end")); if (list.length > 4) list = []; line_ = [[p.grey, count(R.ends.length, "dead end", "dead ends")]];
+    over = (c, x, y) => { prints(c, R.path, x, y, t, p.step); for (const { gate, first } of R.ends) for (const [a, b] of gate.pairs) { const i = first === gate.a ? a : b; box(c, x(i) + 2, y(i) + 2, t - 4, t - 4, null, p.night ? "#ffd27a" : "#8a3a22", 2.4, 5); } };
+  }
+  if (s === 5) {
+    tint = tintBy(R, nameTint(p, ["Treasure chamber", "Guarded treasure", "Guard chamber"])); D.round = wide.some(q => q.guard) ? wayRound(R, D.hint) : null; list = wide.filter(q => q.treasury || q.guard).map(q => (q.guarded ? sign_(q, "Guarded treasure") : q.treasury ? sign_(q, "Treasure chamber") : q.ambush && q.y ? sign_(q, "Guard chamber") : sign_(q, "Guard chamber")));
+    const g = D.has("Guarded treasure"); line_ = D.round ? [[null, "A way round the geese"], [p.gold, count(g, "guarded treasure", "guarded treasures")]] : [[p.gold, count(g, "guarded treasure", "guarded treasures")]]; if (D.round) over = (c, x, y) => prints(c, D.round, x, y, t, p.night ? "#ff8a73" : "#c02a1d");
+  }
+  drawRoom(ctx, D.room, x0, y0, t, { tint, over, after: (c, x, y) => { if (P.inside) net(c, R, x, y, t); if (after) after(c, x, y); }, hint: D.hint, far: R.far }); signs(ctx, F, list, true);
+  if (D.cut) pill(ctx, [[null, F.phone ? "Red: nobody can get there" : "Red squares: nobody can get there from the main door"]], F.W / 2, F.H - (F.phone ? 18 : 22), F.W - 12, F.phone ? 12.7 : 14, true); else pill(ctx, line_, F.W / 2, F.H - (F.phone ? 18 : 22), F.W - 12, F.phone ? 12.7 : 14);
+}
+
+// ---- Steps 1 and 8: the drawing, and three rooms that were made for it ----
+function sceneThree(D, F, ctx) {
+  const { P } = D, p = palette(), phone = F.phone, last = D.s === 7, t = phone ? 26 : 27, x0 = phone ? 11 : 22, y0 = phone ? 38 : 48, u = phone ? 15 : 15, X = phone ? 48 : 440, gap = phone ? 124 : 133, Y = phone ? 288 : 28; if (last) F.pad = { x: x0, y: y0, w: COLS * t, h: ROWS * t }; F.t = t;
+  say(ctx, last ? "Your room" + (phone ? "" : ": paint on it") : "The dragon’s drawing", x0 - 4, phone ? 14 : 20, { size: phone ? 14 : 16, bold: true }); drawRoom(ctx, D.room, x0, y0, t, { tint: P.inside ? kindTint(D.R, p) : null, hint: last ? D.hint : null, far: D.R.far });
+  const best = LETTER[D.first], words = !D.known ? (last ? "Which one has the most points now?" : "Which of the three suits my cellar best?") : D.moved ? (D.first === D.led ? best + " is still in front." : "Now " + best + " is in front!") : last ? (P.guess - 1 === D.first ? "Yes, it’s " + best + "!" : "It’s " + best + ", not " + LETTER[P.guess - 1] + ".") : P.guess - 1 === D.first ? "The program says " + best + ", too!" : "The program says " + best + ". Really?";
+  if (phone) { inside_(ctx, 30, 254, 22, c => dragon(c, D.known ? 1 : 0), true); bubble(ctx, words, 66, 238, 284, 13.5, [56, 252]); } else { inside_(ctx, 76, 340, 56, c => dragon(c, D.known ? 1 : 0), true); bubble(ctx, words, 158, 300, 214, 16, [136, 322]); }
+  D.three.forEach((q, i) => {
+    const y = Y + i * gap, on = P.guess === i + 1, win = D.known && i === D.first, h = ROWS * u; if (win) box(ctx, X - (phone ? 42 : 48), y - (phone ? 9 : 11), phone ? 348 : 300, h + (phone ? 18 : 22), p.night ? "#23392a" : "#dff0dc", p.good, 2, 10); else if (on) box(ctx, X - (phone ? 42 : 48), y - (phone ? 9 : 11), phone ? 348 : 300, h + (phone ? 18 : 22), null, p.muted, 1.6, 10);
+    disc(ctx, X - (phone ? 24 : 27), y + h / 2, phone ? 13 : 15, on ? p.accent : p.panel, on ? p.accent : p.muted, 1.6); say(ctx, LETTER[i], X - (phone ? 24 : 27), y + h / 2, { size: phone ? 15 : 17, bold: true, align: "center", color: on ? (p.night ? "#0d1117" : "#fff") : p.ink });
+    drawRoom(ctx, q.room, X, y, u, { tint: P.inside ? kindTint(readOnce(q.room), p) : null }); const x = X + COLS * u + (phone ? 52 : 31);
+    if (D.known) { say(ctx, String(whole(q.sum)), x, y + h / 2 - 12, { size: whole(q.sum) > 99 && !phone ? 22 : 25, bold: true, align: "center", color: win ? p.good : p.ink }); say(ctx, "points", x, y + h / 2 + 9, { size: phone ? 12.7 : 12, align: "center", color: p.muted }); const more = whole(q.sum) - whole(D.was[i]); if (D.moved && more) say(ctx, "was " + whole(D.was[i]), x, y + h / 2 + 26, { size: phone ? 12.7 : 12, align: "center", color: p.muted }); } else say(ctx, "?", x, y + h / 2, { size: 26, bold: true, align: "center", color: p.muted });
+    hits.push({ id: "guess" + i, x: X - (phone ? 42 : 48), y: y - 11, w: phone ? 348 : 300, h: h + 22, label: "Room " + LETTER[i] + (D.known ? ", " + whole(q.sum) + " points" : ""), on, go: () => guessed(i + 1) });
+  });
+}
+
+// ---- Step 7: another room beside the drawing, and its points ----
+const ICON = [c => goose(c), c => chest(c), (c, p) => { box(c, -0.85, -0.6, 1.7, 1.3, p.frame, null, 0, 0.1); box(c, -0.4, -0.62, 0.8, 1.34, p.floor2); box(c, -0.55, -0.7, 0.17, 1.5, "#e2a33c"); box(c, 0.38, -0.7, 0.17, 1.5, "#e2a33c"); poly(c, [[-0.24, 0.3], [0.24, 0.3], [0, -0.25]], p.night ? "#ffb950" : "#b4530f"); }, (c, p) => { box(c, -0.8, -0.8, 1.6, 1.6, p.chamber, DARK, 0.09, 0.1); line(c, [[-0.27, -0.8], [-0.27, 0.8]], DARK, 0.05); line(c, [[0.27, -0.8], [0.27, 0.8]], DARK, 0.05); line(c, [[-0.8, -0.27], [0.8, -0.27]], DARK, 0.05); line(c, [[-0.8, 0.27], [0.8, 0.27]], DARK, 0.05); }, (c, p) => { box(c, -0.8, -0.8, 1.6, 1.6, p.wall, DARK, 0.09, 0.1); box(c, -0.76, -0.28, 1.52, 0.56, p.corridor); }];
+const percent = v => Math.round(100 * v) + "%", hasOf = (A, i) => [A.geese, A.treasures, A.doors.join(" and ") + " steps", percent(A.wide / A.open), percent(A.narrow / A.open)][i];
+const namesOff = D => { const d = D.A.named / D.A.open - D.G.named / D.G.open; return Math.abs(d) < 0.02 ? "" : d < 0 ? ", fewer names" : ", more names"; };
+function sceneGoal(D, F, ctx) {
+  const { P, points } = D, p = palette(), phone = F.phone, t = phone ? 26 : 30, x0 = phone ? 11 : 20, y0 = phone ? 166 : 46, u = phone ? 13 : 17, X = phone ? 11 : 456, Y = phone ? 34 : 46; F.pad = { x: x0, y: y0, w: COLS * t, h: ROWS * t }; F.t = t; const O = readOnce(D.other), full = whole(points.sum);
+  say(ctx, "Your room: the goal", X - 4, phone ? 14 : 20, { size: phone ? 14 : 16, bold: true }); drawRoom(ctx, D.room, X, Y, u, { tint: P.inside ? kindTint(D.R, p) : null, far: D.R.far });
+  say(ctx, D.turned ? "The same room in a mirror" : "Another room" + (phone ? "" : ": paint on it"), x0 - 4, phone ? 146 : 20, { size: phone ? 14 : 16, bold: true }); drawRoom(ctx, D.other, x0, y0, t, { tint: P.inside ? kindTint(O, p) : null, hint: D.hint, far: O.far });
+  const px = phone ? 272 : 566, py = phone ? 72 : 216; say(ctx, String(full), px, py, { size: phone ? 42 : 46, bold: true, align: "center", color: full === 100 ? p.good : p.ink }); say(ctx, "of 100 points", px, py + (phone ? 32 : 34), { size: 14, align: "center", color: p.muted }); if (D.A.open > D.A.reached) say(ctx, "but red can’t be reached", px, py + (phone ? 50 : 52), { size: phone ? 12.7 : 12, align: "center", color: p.bad });
+  const half = [["Things: 50", 0, 3], ["Space: 50", 3, 5]];
+  if (!phone) {
+    const w = 134, left = 15, y = 288; for (const [name, a, b] of half) { say(ctx, name, left + a * w + 4, y, { size: 14, bold: true }); const from = left + a * w + 10 + wideOf(ctx, name, 14, true); line(ctx, [[from, y], [left + b * w - 12, y]], p.line, 1.5); }
+    WEIGHT.forEach(([name, max], i) => { const x = left + i * w + 4, v = points.five[i], less = v < max - 0.05; inside_(ctx, x + 14, y + 32, 14, c => ICON[i](c, p)); say(ctx, name, x + 34, y + 32, { size: 14, bold: true }); box(ctx, x, y + 54, w - 18, 14, p.bar, null, 0, 7); if (v > 0) box(ctx, x, y + 54, Math.max(14, (w - 18) * v / max), 14, less ? (p.night ? "#d9a441" : "#d08a1c") : p.good, null, 0, 7); say(ctx, (less ? v.toFixed(1) : max) + " of " + max, x, y + 86, { size: 14 }); say(ctx, "here " + hasOf(D.A, i) + (i === 3 ? namesOff(D) : ""), x, y + 110, { size: 12.5, color: less ? p.ink : p.muted, bold: less }); say(ctx, "goal " + hasOf(D.G, i), x, y + 128, { size: 12.5, color: p.muted }); });
+  } else {
+    let y = 376; for (const [name, a, b] of half) { say(ctx, name, 11, y, { size: 13, bold: true }); say(ctx, "here", 178, y, { size: 12.7, align: "center", color: p.muted }); say(ctx, "goal", 238, y, { size: 12.7, align: "center", color: p.muted }); y += 24; for (let i = a; i < b; i++) { const [label_, max] = WEIGHT[i], v = points.five[i], less = v < max - 0.05; inside_(ctx, 22, y, 11, c => ICON[i](c, p)); say(ctx, label_, 40, y, { size: 13 }); say(ctx, String(i === 2 ? D.A.doors.join(", ") : hasOf(D.A, i)), 178, y, { size: 13, align: "center", bold: less }); say(ctx, String(i === 2 ? D.G.doors.join(", ") : hasOf(D.G, i)), 238, y, { size: 13, align: "center", color: p.muted }); say(ctx, (less ? v.toFixed(1) : max) + " of " + max, 350, y, { size: 13, align: "right", bold: true, color: less ? (p.night ? "#e8b75c" : "#8f5a08") : p.good }); y += 27; } y += 8; }
+  }
+}
+const SCENES = [sceneThree, sceneRoom, sceneRoom, sceneRoom, sceneRoom, sceneRoom, sceneGoal, sceneThree];
+function draw(canvas, P) {
+  const t0 = performance.now(), D = measure(P), phone = P.form === "phone", [W, H] = SIZE[phone ? "phone" : "wide"][D.s], F = { phone, W, H }; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(W * sharp) || canvas.height !== Math.round(H * sharp)) { canvas.width = Math.round(W * sharp); canvas.height = Math.round(H * sharp); }
+  const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, palette().bg); hits = []; shape = F; ctx.save(); SCENES[D.s](D, F, ctx); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences or so), caption
+// ---------------------------------------------------------------------------
+const stop_ = t => (/[.?!”]$/.test(t) ? "" : "."), pointsIn = q => whole(q.sum), some = (n, one, many) => n + " " + (n === 1 ? one : many);
+const phase = D => {      // what the drawing shows at the moment, for the words of steps 2 to 6
+  const { s, R } = D; if (s === 1) return D.hint ? "before" : range(AREA).some(i => ringAt(R, i)) ? "ring" : "free"; const c = D.chambers;
+  if (s === 2) return D.hint ? (D.hint.kind === TREASURE ? "one" : "two") : c.some(q => q.treasures > 1 && q.geese) ? "mixed" : "free";
+  if (s === 3) { const hall = c.find(q => R.of[MAIN] === q.n); return !hall ? "narrow" : !hall.geese ? "before" : hall.guard ? "both" : "ambush"; }
+  if (s === 4) return D.hint ? "before" : R.ends.length ? "free" : "none"; return D.has("Guarded treasure") ? "guarded" : D.round && D.hint ? "before" : !D.has("Treasure chamber") ? "empty" : !c.some(q => q.guard) ? "nobody" : "free";
+};
+const by = table => D => { const v = table[phase(D)]; return typeof v === "function" ? v(D) : v; };
+const freed = D => D.R.ends.length - readOnce(withKind(D.room, D.hint.i, FLOOR)).ends.length;
+const lost = D => D.has("Guarded treasure") > 0 && !readOnce(D.three[D.first].room).parts.some(q => q.guarded), won = D => LETTER[D.first], copy_ = D => LETTER[D.copy], changes = D => AREA - alike(D.room, roomOf(D.P.goal) || D.room);
+const kept = (D, whose) => { const n = wallsKept(D.room, D.three[D.first].room); return !D.walls ? "" : ", though " + (n ? "only " + n : "none") + " of " + whose + " " + D.walls + " pieces of wall " + (n > 1 ? "are" : "is") + " still in place"; };
+const STEPS = [
+  ["Guess", () => "Which of these rooms is most like the drawing?",
+    D => (!D.known ? "A small dragon has drawn its cellar, with some treasures and with geese to guard them. A program has made three rooms to go with it, and gives each up to 100 points for being like the drawing. Which one has the most? Take a guess."
+      : copy_(D) + " is the drawing itself with four squares changed, and it gets only " + pointsIn(D.three[D.copy]) + " points. " + won(D) + " gets " + pointsIn(D.three[D.first]) + kept(D, "the drawing’s") + ". So the program doesn’t go by looks. The next steps show what it goes by instead."),
+    D => (!D.known ? "A program has made three rooms to go with a drawing. Which one gets the most points for being like it? Take a guess." : copy_(D) + " is the drawing with four squares changed: " + pointsIn(D.three[D.copy]) + " points. " + won(D) + " looks quite different: " + pointsIn(D.three[D.first]) + ". So what does the program go by?")],
+  ["Open ground", by({ before: "First it looks for open ground", ring: "One piece of wall, and the chamber is gone", free: "First it looks for open ground" }),
+    by({ before: "The program cuts the floor into parts. Where three by three free squares fit, it sees a chamber (green). What is narrower is a corridor (yellow), or a joint (purple) where narrow ways bend or meet: that border is a rule of our own. Now put a wall into the marked square.", ring: "Three by three free squares fit nowhere around that wall. So the program sees no chamber there any more, only a ring of corridors and joints. That’s how strictly it reads: one square decides. Take the wall away again, or paint others.", free: "The program cuts the floor into parts. Where three by three free squares fit, it sees a chamber (green). What is narrower is a corridor (yellow), or a joint (purple) where narrow ways bend or meet: that border is a rule of our own. Paint walls, and watch the colours." }),
+    by({ before: "Three by three free squares make a chamber. All that is narrower is a corridor or a joint. Put a wall into the marked square.", ring: "Three by three free squares fit nowhere around that wall, so there’s only a ring of narrow ways.", free: "Three by three free squares make a chamber. All that is narrower is a corridor or a joint. Paint walls." })],
+  ["Treasure", by({ one: "Two treasures make a treasure chamber", two: "Two treasures make a treasure chamber", mixed: "One goose, and it’s no treasure chamber any more", free: "Two treasures make a treasure chamber" }),
+    by({ one: "Next the program counts what lies in each chamber. Two treasures or more, and no enemy: that is a treasure chamber (gold). One treasure alone makes nothing. Put a second one beside it, in the marked square.", two: "Two treasures or more, and no enemy: that is a treasure chamber (gold). The enemies here are the geese. Let one into the chamber, in the marked square, and see what the program says then.", mixed: "There is as much treasure as before, but a treasure chamber must have no enemy in it. With a goose among the treasures the program has no name for it. It doesn’t ask what a chamber looks like. It only counts.", free: "Next the program counts what lies in each chamber. Two treasures or more, and no enemy: that is a treasure chamber (gold). The enemies here are the geese. Paint treasures and geese, and watch the names." }),
+    by({ one: "Two treasures or more and no enemy: a treasure chamber. One alone makes nothing, so add a second.", two: "Two treasures or more, and no enemy. Now let a goose in, for geese are the enemies here.", mixed: "The treasure is still there, but a treasure chamber must have no enemy in it. The program only counts.", free: "Two treasures or more and no enemy make a treasure chamber. Paint, and watch the names." })],
+  ["Geese", by({ before: "One goose makes nothing, except at the main door", ambush: "At the main door, one goose makes an ambush", both: "Two geese at the main door: one chamber, two names", narrow: "Two geese make a guard chamber" }),
+    by({ before: "Two geese or more, and no treasure, make a guard chamber (blue). A single goose makes nothing. But the chamber with the main door is a special case. Put one goose there.", ambush: D => "One goose is enough here, because whoever comes in must fight or flee at once. The program calls that an ambush (red). So the same goose means something else in another place: the door decides." + (D.chambers.some(q => q.ambush && !q.treasures) ? " Add a second goose, and the chamber gets a second name." : ""), both: "With two geese and no treasure it’s a guard chamber, and with the main door it’s an ambush as well. Nothing in the rules says that a chamber can have only one name.", narrow: "Two geese or more, and no treasure, make a guard chamber (blue). A chamber with the main door and a goose would be an ambush. But here the main door leads into a narrow way, so there’s none." }),
+    by({ before: "Two geese and no treasure make a guard chamber, a single goose makes nothing. Now put one behind the main door.", ambush: "Whoever comes in must fight or flee at once. The same goose in another chamber would make nothing.", both: "Two geese and no treasure: a guard chamber. A goose and the main door: an ambush. It’s both.", narrow: "Here the main door leads into a narrow way, so there can’t be an ambush." })],
+  ["Dead ends", by({ before: "One single way in makes a dead end", none: "With a way round, nothing is a dead end", free: "One single way in makes a dead end" }),
+    by({ before: D => "The footprints show the main path, the shortest way from door to door. Whatever hangs on it by one single way is a dead end (grey): whoever goes in must come back the same way. " + (freed(D) > 1 ? "Open the wall at the marked square, and see what happens to " + (freed(D) === 2 ? "both" : "all " + freed(D)) + " of them." : "Open the wall at the marked square."), none: "There’s no part left that hangs on the main path by one single way. Whoever goes in can come out somewhere else. A dead end isn’t a matter of shape, then, but of the ways round it.", free: "The footprints show the main path, the shortest way from door to door. Whatever hangs on it by one single way is a dead end (grey): whoever goes in must come back the same way. The brown frames show these single ways." }),
+    by({ before: "Footprints: the shortest way from door to door. What hangs on it by one single way is a dead end. Open the marked wall.", none: "No part hangs on the main path by one single way. Whoever goes in can come out somewhere else.", free: "Footprints: the shortest way from door to door. What hangs on it by one single way is a dead end." })],
+  ["A way round", by({ before: "Is this treasure guarded?", guarded: "Now the treasure is guarded, because there’s no way round", empty: "No treasure chamber, so nothing to guard", nobody: "Nobody guards this treasure", free: "This treasure isn’t guarded yet" }),
+    by({ before: "Most of the five people who tested the tool in 2017 thought that a treasure is guarded if an enemy is next to it. But the program doesn’t look at neighbours, it looks for ways. As long as somebody can walk round the guard chamber (red footprints), the treasure isn’t guarded. Shut that way.", guarded: "The treasure chamber lies in a dead end, and every way out of it leads through a guard chamber. Only then does the program speak of a guarded treasure. Put a goose right beside the treasure, and it isn’t even a treasure chamber any more.", empty: "A guarded treasure begins with a treasure chamber: two treasures or more, and no goose. Paint one, and a guard chamber on its only way out. Or choose a ready room.", nobody: "A guarded treasure needs a treasure chamber in a dead end, and a guard chamber on every way out. There’s no guard chamber in this room yet: two geese or more, and no treasure.", free: "A guarded treasure needs a treasure chamber in a dead end, and a guard chamber on every way out. Shut the ways that lead round the geese, until only the one through the guard chamber is left." }),
+    by({ before: "Most testers thought: yes, if an enemy is next to it. The program asks for ways: shut the red one, which leads round the geese.", guarded: "It lies in a dead end, and every way out leads through a guard chamber.", empty: "A guarded treasure begins with a treasure chamber. Paint one, or choose a ready room.", nobody: "There’s no guard chamber in this room yet: two geese or more, and no treasure.", free: "Shut every way that leads round the geese." })],
+  ["The goal", D => (D.turned ? "Now your room becomes the goal, and amounts are all that counts" : whole(D.points.sum) === 100 ? "Another room, and still 100 points" : "Something is missing: " + whole(D.points.sum) + " points"),
+    D => (D.turned ? "The program now breeds rooms that should have as much of everything as yours. Half of its 100 points are for things, half for space. The large room is yours in a mirror: left and right have changed places, and not one point is lost. " + (D.hint ? "Now take a goose away." : "Now paint something on it.")
+      : whole(D.points.sum) === 100 ? "Every amount is the same as in your room, so there’s nothing to take points off for. Whether it looks like yours, or whether it’s any good, isn’t asked." : "Points go wherever an amount differs from your room, whether there’s too little or too much. How finely the tool rates things isn’t told where we could look, so here it’s plain counting. At the doors, the steps to the nearest goose are compared.") + (!D.turned && D.worth >= 0.05 ? " And all the names from the last steps together add only " + D.worth.toFixed(1) + " of the 100 points." : ""),
+    D => (D.turned ? "Half of the points are for things, half for space. Your room in a mirror has them all. " + (D.hint ? "Now take a goose away." : "Now paint on it.") : whole(D.points.sum) === 100 ? "Every amount is the same as in your room. Whether it looks like yours isn’t asked." : "Points go wherever an amount differs from your room." + (D.worth >= 0.05 ? " The names add only " + D.worth.toFixed(1) + " of the 100." : ""))],
+  ["Guess again", D => (!D.known ? "Guess again: which of these suits your room best?" : !D.moved ? "The program knows your room as a list, not as a picture" : D.first !== D.led ? "Your room has changed a little, and now another one suits it best" : "Your room has changed, and " + won(D) + " is still in front"),
+    D => (!D.known ? "Two of these are bred by a genetic algorithm: it mixes pairs of rooms, changes single squares, and keeps those with the most points for your room, 150 times over. The third one is yours again, with four squares changed. Which has the most points? By now you know what the program counts."
+      : !D.moved ? won(D) + " has " + pointsIn(D.three[D.first]) + " points" + (lost(D) ? ", and yet your guarded treasure isn’t in it" : kept(D, "your")) + ". So that’s how it tells what kind of room you drew: it counts geese and treasures, and measures open ground and narrow ways." + (D.hint ? " Now change one square of yours, the marked one." : " Now change your room.")
+        : D.first !== D.led ? "You have changed " + some(changes(D), "square", "squares") + ", and " + won(D) + " has overtaken " + LETTER[D.led] + ". The three rooms are the same as before, only your list is another one. The program can’t say which room is good, or which looks like yours. It can say which has as much of everything." : "You have changed " + some(changes(D), "square", "squares") + ". The three rooms are the same as before, but the program compares them with your new list. Go on until another one is in front, or let it breed three others."),
+    D => (!D.known ? "The program has bred rooms for your drawing. You know now what it counts: which has the most points?" : !D.moved ? won(D) + (lost(D) ? " has the most points, but not your guarded treasure." : " has the most points.") + " The program only counts." + (D.hint ? " Now change the marked square of yours." : " Now change your room.") : D.first !== D.led ? "The three rooms are the same as before. Only your list has changed, and " + won(D) + " fits it better." : "The three rooms are the same as before. Go on until another one is in front.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "The dragon’s drawing will be with you to the last step. You can paint on it from step 2 on.", () => "A tap paints a square, and a second tap clears it. You can also drag.", () => "The doors always stay where they are, as in the tool.", () => "A flock of ten at the main door would still be one ambush.",
+  () => "In a map the shortest way is counted in steps from square to square.", () => "In the tool a guarded treasure gets a sign of its own.", () => "Paint on the large room. Your own drawing stays as it is.", () => "“Breed three others” starts again, with your room as it is now.",
+];
+const LEGEND = [["T", "G", "W", "M"], ["chamber", "corridor", "joint", "W", "M"], ["gold", "T", "G", "W"], ["blue", "red", "G", "T", "M"], ["grey", "prints", "gate", "M"], ["gold", "blue", "round", "T", "G"], ["G", "T", "W", "M"], ["G", "T", "W", "M"]];
+const MARKS = {
+  T: ["treasure", (c, p) => { box(c, 0, 0, 28, 28, p.floor); inside_(c, 14, 14, 12, chest); }], G: ["goose, the enemy here", (c, p) => { box(c, 0, 0, 28, 28, p.floor); inside_(c, 14, 14, 12, goose); }], W: ["wall", (c, p) => { box(c, 0, 0, 28, 28, p.wall); box(c, 0, 20, 28, 8, p.front); }], M: ["main door", (c, p) => { box(c, 0, 0, 28, 28, p.frame); inside_(c, 14, 14, 13, q => ICON[2](q, p)); }],
+  chamber: ["chamber", (c, p) => box(c, 0, 0, 28, 28, p.chamber)], corridor: ["corridor", (c, p) => box(c, 0, 0, 28, 28, p.corridor)], joint: ["joint", (c, p) => box(c, 0, 0, 28, 28, p.joint)], gold: ["treasure chamber", (c, p) => box(c, 0, 0, 28, 28, p.gold)], blue: ["guard chamber", (c, p) => box(c, 0, 0, 28, 28, p.blue)], red: ["ambush", (c, p) => box(c, 0, 0, 28, 28, p.red)], grey: ["dead end", (c, p) => box(c, 0, 0, 28, 28, p.grey)],
+  prints: ["main path", (c, p) => { box(c, 0, 0, 28, 28, p.floor); disc(c, 9, 10, 4, p.step); disc(c, 19, 19, 4, p.step); }], gate: ["the single way", (c, p) => { box(c, 0, 0, 28, 28, p.grey); box(c, 4, 4, 20, 20, null, p.night ? "#ffd27a" : "#8a3a22", 3, 4); }], round: ["a way round the geese", (c, p) => { box(c, 0, 0, 28, 28, p.floor); const r = p.night ? "#ff8a73" : "#c02a1d"; disc(c, 9, 10, 4, r); disc(c, 19, 19, 4, r); }],
+};
+function renderSide(D) {
+  const box_ = $("side"), { s, P, R } = D, c = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend"); const lg = el("ul", null, "legend"), keep = labels; labels = null;
+  const row = ([t, draw_]) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); draw_(ctx, c); li.append(q, el("span", t)); lg.append(li); }; LEGEND[s].forEach(k => row(MARKS[k])); if (D.cut) row(["nobody can get there", ctx => { box(ctx, 0, 0, 28, 28, c.floor); ctx.globalAlpha = 0.35; box(ctx, 0, 0, 28, 28, c.cut); ctx.globalAlpha = 1; for (const k of [0, 14]) line(ctx, [[k, 28], [k + 14, 0]], c.cut, 2); }]); box_.append(lg); labels = keep;
+  h3("Good to know"); p(GOOD[s](D)); if (!P.inside) return; h3("The inside"); const three = s === 0 || s === 7, list = A => [["Geese", 0], ["Treasures", 1], ["Doors, steps to a goose", 2], ["Open ground", 3], ["Narrow ways", 4]].map(([n, i]) => n + ": " + hasOf(A, i)).join(". ") + ".";
+  if (s > 0 && s < 6) {
+    p("The program doesn’t work on the picture. It works on this net: a dot for each part, and a line wherever two parts touch. Here it has " + some(R.parts.length, "dot", "dots") + " and " + some(R.ways.length, "line", "lines") + ".");
+    if (s === 4) p("A dead end is whatever comes off when one single line is cut."); if (s === 5) p("From the treasure chamber the program follows the lines, but never through a guard chamber. If it still gets out of the dead end, the treasure isn’t guarded.");
+    const ul = el("ul", null, "long"); ul.tabIndex = 0; ul.setAttribute("aria-label", "The parts"); R.parts.filter(q => q.kind === "chamber" || s === 1).slice(0, 40).forEach(q => ul.append(el("li", q.kind + " with " + some(q.tiles.length, "square", "squares") + (q.treasures || q.geese ? ", " + some(q.treasures, "treasure", "treasures") + ", " + some(q.geese, "goose", "geese") : "") + (q.names.length ? ": " + q.names.join(", ").toLowerCase() : "")))); if (ul.children.length) box_.append(ul);
+  } else { p("The colours show open ground (green) and narrow ways (yellow, purple)."); p("Your room. " + list(D.G)); if (three && D.known) D.three.forEach((q, i) => p(LETTER[i] + ". " + list(q.A) + " Points: " + q.five.map(v => v.toFixed(1)).join(" + ") + ".")); if (three && !D.known) p("The lists of A, B and C come after your guess."); if (s === 6) p("The other room. " + list(D.A) + " Points: " + points5(D) + "."); }
+}
+const points5 = D => D.points.five.map(v => v.toFixed(1)).join(" + ");
+
+// ---------------------------------------------------------------------------
+// The state in the address
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), int = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((int(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = int(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1"; for (const k of ROOMS) state[k] = roomOf(q.get(k)) ? codeOf(roomOf(q.get(k))) : "";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of ROOMS) if (state[k]) q.set(k, state[k]); for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+const SHOWN = { guess1: [0, 7], brush1: [1, 2, 3, 4, 5, 6, 7], ready: [1, 2, 3, 4, 5, 7], mirror: [6], again: [7], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["guess1"], ["brush1", "ready"], ["brush1", "ready"], ["brush1", "ready"], ["brush1", "ready"], ["brush1", "ready"], ["brush1", "mirror"], ["guess1", "brush1", "again"]];      // those that stay in sight. The compact layout keeps the first two
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].slice(0, state.embed ? 2 : 9).map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+const afresh = () => { for (const k of ["guess", "luck", "brush"]) state[k] = DEFAULTS[k]; state.goal = state.other = ""; };
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; afresh(); state.step = to; update(); }      // the drawing goes along from step to step, everything else begins anew
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); READY.forEach(([name], i) => $("ready").append(new Option(name, String(i + 1)))); }
+function set(k, v) { state[k] = v; update(); }
+
+// ---------------------------------------------------------------------------
+// Painting, with a finger, a mouse or the keyboard
+// ---------------------------------------------------------------------------
+let renderCount = 0, shown = null, stroke = null, cursor = at(6, 3);
+const pad = $("pad"), ORDER = [WALL, TREASURE, GOOSE, FLOOR], canvasRoom = D => (D.pad === "other" ? D.other : D.room);
+function setRoom(room) { const code = codeOf(room); state.room = code === codeOf(firstRoom(state.seed)) ? "" : code; }
+function put(i, kind) {      // one square of the room that can be painted on
+  const D = shown.D, room = canvasRoom(D); if (DOORS.includes(i) || room[i] === kind) return false; const next = withKind(room, i, kind);
+  if (D.pad === "other") state.other = codeOf(next) === codeOf(D.mirror) ? "" : codeOf(next); else { const goal = D.s === 7 ? state.goal || codeOf(room) : ""; setRoom(next); state.goal = goal === codeOf(next) ? "" : goal; } return true;
+}
+function kindFor(i) {      // what a tap paints: the pale picture in the marked square, or what the brush has. The same thing twice clears the square
+  const D = shown.D; if (D.hint && D.hint.i === i) { state.brush = D.hint.kind === BRUSH[D.s] ? -1 : D.hint.kind; return D.hint.kind; } return canvasRoom(D)[i] === D.brush ? FLOOR : D.brush;
+}
+function squareAt(e) { const r = pad.getBoundingClientRect(); return at(clamp(Math.floor((e.clientX - r.left) / r.width * COLS), 0, COLS - 1), clamp(Math.floor((e.clientY - r.top) / r.height * ROWS), 0, ROWS - 1)); }
+function strokeTo(i) {      // a fast finger leaves no gaps
+  const x0 = stroke.last % COLS, y0 = Math.floor(stroke.last / COLS), x1 = i % COLS, y1 = Math.floor(i / COLS), n = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0)); let any = false;
+  for (let k = 0; k <= n; k++) { if (put(at(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n)), stroke.kind)) { any = true; update({ quiet: true }); } } stroke.last = i; return any;
+}
+const nameAt = i => { const D = shown.D, room = canvasRoom(D), R = D.pad === "other" ? readOnce(room) : D.R, part = R.of[i] < 0 ? null : R.parts[R.of[i]]; return "Column " + (i % COLS + 1) + ", row " + (Math.floor(i / COLS) + 1) + ": " + (i === MAIN ? "the main door" : i === BACK ? "the back door" : KINDS[room[i]]) + (part ? ", in a " + part.kind + (part.names.length ? ", " + part.names.join(" and ").toLowerCase() : "") : "") + (D.hint && D.hint.i === i ? ", marked for " + KINDS[D.hint.kind] : ""); };
+const announce = t => { if ($("said").textContent !== t) $("said").textContent = t; };
+function showCursor() { const c = $("cursor"); c.style.cssText = "left:" + cursor % COLS / COLS * 100 + "%;top:" + Math.floor(cursor / COLS) / ROWS * 100 + "%;width:" + 100 / COLS + "%;height:" + 100 / ROWS + "%"; }
+function guessed(v) { set("guess", v); }
+
+const NAME_A = ["Little", "Sleepy", "Brave", "Round", "Lucky", "Shy", "Grumpy", "Merry", "Tiny", "Proud", "Dizzy", "Gentle"], NAME_B = ["Cinder", "Ember", "Smoulder", "Toast", "Kettle", "Pepper", "Ash", "Marmalade", "Spark", "Chimney", "Ginger", "Lantern"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const listOf = names => (names.length ? names.join(", ").toLowerCase() : "no chamber with a name");
+const seenAs = D => (D.s === 0 || D.s === 7 ? "A dungeon room seen from above with " + D.G.geese + " geese and " + D.G.treasures + " treasures, and three others beside it, A, B and C." + (D.known ? " " + D.three.map((q, i) => LETTER[i] + " has " + pointsIn(q) + " points").join(", ") + "." : "") : D.s === 6 ? "Two dungeon rooms from above. The larger one has " + whole(D.points.sum) + " of 100 points." : "A dungeon room of 13 by 7 squares from above, with " + D.chambers.length + " chambers: " + listOf(D.names) + "." + (D.s === 4 ? " Dead ends: " + D.R.ends.length + "." : ""));
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const holder_ = $("hots"), W = [shape.W, shape.H], old = new Map([...holder_.children].map(b => [b.dataset.id, b])); for (const [id, b] of old) if (!hits.some(h => h.id === id)) b.remove();
+  hits.forEach((h, i) => {
+    let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => { const q = hits.find(k => k.id === h.id); if (q) q.go(); }); }
+    if (b.textContent !== h.label) { b.textContent = h.label; b.setAttribute("aria-label", h.label); } b.setAttribute("aria-pressed", String(h.on)); b.style.cssText = "left:" + h.x / W[0] * 100 + "%;top:" + h.y / W[1] * 100 + "%;width:" + h.w / W[0] * 100 + "%;height:" + h.h / W[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null);
+  });
+  const q = shape.pad; pad.hidden = !q; if (q) { pad.style.cssText = "left:" + q.x / W[0] * 100 + "%;top:" + q.y / W[1] * 100 + "%;width:" + q.w / W[0] * 100 + "%;height:" + q.h / W[1] * 100 + "%"; showCursor(); }
+}
+function update(o = {}) {      // quiet: a stroke is being painted, so the address waits until it’s done
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; if (!o.quiet) { syncLayout(); writeHash(); }
+  const { D, ms } = draw(view, state), title_ = titleOf(D); shown = { D }; const now = codeOf(D.room), k = READY.findIndex(([, r]) => codeOf(r) === now); $("ready").value = !state.room ? "0" : k < 0 ? "" : String(k + 1); $("ready").options[0].hidden = !state.room || k >= 0; $("mirror").disabled = !!D.turned;
+  document.querySelectorAll("[data-guess]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.guess === state.guess))); document.querySelectorAll("[data-brush]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.brush === D.brush)));
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!o.quiet && (!state.embed || state.more)) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = state.room ? "Your room, begun in the cellar of " + state.seed : "The cellar of " + state.seed; view.setAttribute("aria-label", seenAs(D) + " Step " + (s + 1) + ": " + title_ + stop_(title_));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.H / r.height]; }, under_ = (x, y) => hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("mirror", () => set("other", "")); on("again", () => { state.goal = ""; state.guess = 0; state.luck = state.luck % 999 + 1; update(); });
+  document.querySelectorAll("[data-guess]").forEach(b => b.addEventListener("click", () => guessed(+b.dataset.guess))); document.querySelectorAll("[data-brush]").forEach(b => b.addEventListener("click", () => set("brush", +b.dataset.brush === BRUSH[state.step] ? -1 : +b.dataset.brush))); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  $("ready").addEventListener("change", e => { const v = +e.target.value; afresh(); if (v) setRoom(READY[v - 1][1]); else state.room = ""; update(); });
+  const fresh = seed => { afresh(); state.room = ""; set("seed", seed); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(2)); fresh(NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under_(...placeAt(e)) ? "pointer" : ""; }); view.addEventListener("click", e => { const h = under_(...placeAt(e)); if (h) h.go(); });
+  pad.addEventListener("pointerdown", e => { if (e.button || stroke) return; e.preventDefault(); const i = squareAt(e); pad.classList.remove("keyed"); pad.focus({ preventScroll: true }); try { pad.setPointerCapture(e.pointerId); } catch { /* a pointer that is gone already */ } cursor = i; stroke = { kind: kindFor(i), last: i, id: e.pointerId }; if (!strokeTo(i)) update({ quiet: true }); });
+  pad.addEventListener("pointermove", e => { if (stroke && e.pointerId === stroke.id) { const i = squareAt(e); if (i !== stroke.last) strokeTo(i); } }); for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(n, () => { if (stroke) { cursor = stroke.last; stroke = null; update(); } });
+  pad.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return; const x = cursor % COLS, y = Math.floor(cursor / COLS), go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; pad.classList.add("keyed");
+    if (go) { cursor = at(clamp(x + go[0], 0, COLS - 1), clamp(y + go[1], 0, ROWS - 1)); showCursor(); announce(nameAt(cursor)); } else if (e.key === " " || e.key === "Enter") { put(cursor, kindFor(cursor)); update(); announce(nameAt(cursor)); } else if (/^[1-4]$/.test(e.key)) { const k = ORDER[+e.key - 1]; set("brush", k === BRUSH[state.step] ? -1 : k); announce("The brush paints " + KINDS[k]); } else return; e.preventDefault(); e.stopPropagation();
+  });
+  pad.addEventListener("focus", () => { if (pad.matches(":focus-visible") && !stroke) { pad.classList.add("keyed"); if (shown.D.hint) cursor = shown.D.hint.i; showCursor(); announce(nameAt(cursor)); } }); pad.addEventListener("blur", () => pad.classList.remove("keyed"));
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select, #pad") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); else if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { stroke = null; const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) update(); }); darkQuery.addEventListener("change", () => update());
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

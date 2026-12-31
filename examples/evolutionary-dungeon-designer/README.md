@@ -45,7 +45,7 @@ Related pages: [Sentient Sketchbook](../sentient-sketchbook/README.md) does the 
 
 A dungeon is a net of rooms. A room has between 3 × 3 and 20 × 20 tiles. A tile is floor, wall, treasure or enemy, and later also a boss. Doors stand on the border, and each joins one room to one other ([Alvarez et al., 2019](https://arxiv.org/abs/1906.05175), [Alvarez, Font and Togelius, 2022](https://arxiv.org/abs/2004.01697)). In 2018 the dungeon was still a square grid of 2 × 2 to 7 × 7 rooms, some of which could be switched off ([Alvarez et al., FDG 2018](https://aeau.github.io/assets/papers/2018/alvarez2018-fdg02.pdf)). Most tests use rooms of 13 × 7 tiles, the size of a room in The Binding of Isaac ([Alvarez et al., 2019](https://arxiv.org/abs/1906.05175)).
 
-**What is guaranteed.** The person marks one room as the start. The dungeon counts as working if every tile that one can stand on can be reached from there. What can't be reached is shown in red ([Alvarez et al., 2019](https://arxiv.org/abs/1906.05175)). The person may leave it so: some rooms from a later study have such places ([Larsson et al., 2022](https://aeau.github.io/assets/papers/2022/larsson2022-aiide02.pdf), figure 3). For its own rooms the program takes care of this. A room in which some place can't be reached from the doors goes into a second population. There it scores by how little is cut off, so that its children may mend it ([Alvarez et al., 2021](https://aeau.github.io/assets/papers/2021/alvarez2021-aiide01.pdf)). It isn't shown ([Alvarez et al., 2020](https://arxiv.org/abs/2003.03377)).
+**What is guaranteed.** The person marks one room as the start. The dungeon counts as working if every tile that one can stand on can be reached from there. Rooms and doors that can't be reached are shown in red ([Alvarez et al., 2019](https://arxiv.org/abs/1906.05175)). The person may leave it so: some rooms from a later study have such places ([Larsson et al., 2022](https://aeau.github.io/assets/papers/2022/larsson2022-aiide02.pdf), figure 3). For its own rooms the program takes care of this. A room in which some place can't be reached from the doors goes into a second population. There it scores by how little is cut off, so that its children may mend it ([Alvarez et al., 2021](https://aeau.github.io/assets/papers/2021/alvarez2021-aiide01.pdf)). It isn't shown ([Alvarez et al., 2020](https://arxiv.org/abs/2003.03377)).
 
 The first version asked for more: at least one treasure and one enemy, and a way from the entrance to every door, treasure and enemy ([Baldwin et al., 2017](https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf)). We found no check of whether a room can be won. Enemies and treasures were "generic place holders" in the first test, without strength or value. The level designers in it missed that: they "lacked information regarding the game type and game mechanics" ([Baldwin et al., 2017](https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf)).
 
@@ -67,6 +67,16 @@ The joint is called *connector* in the papers. The first four larger patterns co
 **The score.** Half of it is for things, and half for space. Of the half for things, one fifth goes to the doors, two fifths to the enemies and two fifths to the treasures. Of the half for space, 3 parts in 10 go to the chambers and 7 to corridors and joints. These last weights were "determined through a process of experimentation" ([Baldwin et al., 2017](https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf)). Each part is best if a number meets its goal, such as two guards in a chamber or half of the floor in chambers. In 2017 the goals came from a file or from the share of patterns in the room ([Baldwin et al., 2017](https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf)). From 2019 on they always follow the person's room, and are taken anew after every change ([Alvarez et al., 2021](https://aeau.github.io/assets/papers/2021/alvarez2021-aiide01.pdf)).
 
 So the score doesn't say that a room is good. It says that the room has about as many corridors, guards and treasures as the one on the drawing board (our reading of [Alvarez et al., 2020](https://arxiv.org/abs/2003.03377)).
+
+A name helps only a little. By the formula of 2017, a chamber without one can reach nine tenths of its value, and one with a name all of it ([Baldwin et al., 2017](https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf)).
+
+In the demo a small dragon draws its cellar, and the program names the parts by the rules of the table. At the end it breeds rooms for the drawing. The one with the most points often looks nothing like it, and a mirror image keeps all 100. How doors, geese and treasures are scored in detail is ours.
+
+<div class="demo" data-demo="a-program-that-reads-your-room" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: A program that reads the dungeon room you drew, steps 1 to 8](../../demos/a-program-that-reads-your-room.html#step=1&steps=1-8)
+
+</div>
 
 ## How it works
 

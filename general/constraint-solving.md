@@ -117,7 +117,7 @@ A solver doesn't make every result equally common. A trait that fits into few of
 
 ### When the wishes clash
 
-In [Tanagra](../examples/tanagra/README.md) a person fixes some platforms and a program fills in the rest ([Smith, Whitehead and Mateas, 2010](https://cdn.aaai.org/ojs/12379/12379-52-15907-1-2-20201228.pdf), [demo](../demos/shelves-for-an-old-cat.html#step=2)). And if nothing fits? A bare "no" was the most common complaint of the four people who tried Germinate ([Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf)). The goose in the demo names the smallest group of wishes that can't be met together ([`CONS-14`](#CONS-14)), and keeps "there is none" apart from "I found none" ([`CONS-21`](#CONS-21)):
+In [Tanagra](../examples/tanagra/README.md) a person fixes some platforms and a program fills in the rest ([Smith, Whitehead and Mateas, 2010](https://cdn.aaai.org/ojs/12379/12379-52-15907-1-2-20201228.pdf), [demo](../demos/a-level-built-round-your-platforms.html#step=4)). And if nothing fits? A bare "no" was the most common complaint of the four people who tried Germinate ([Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf)). The goose in the demo names the smallest group of wishes that can't be met together ([`CONS-14`](#CONS-14)), and keeps "there is none" apart from "I found none" ([`CONS-21`](#CONS-21)):
 
 <div class="demo" data-demo="which-two-of-the-six" data-step="4" data-steps="3-8" markdown>
 
