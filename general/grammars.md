@@ -21,49 +21,33 @@ Scope: generators that build content by rewriting symbols with rules: L-systems 
 
 ## How it works
 
-A grammar has an axiom, the symbol it starts from, and production rules, each replacing a symbol (or a pattern) with others. Applying the rules again and again is a derivation. Chomsky grammars apply one rule at a time, in sequence. L-systems replace every symbol of the string at once, in parallel, because they model cells that divide at the same time ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)).
+### A rule replaces a symbol
 
-<div class="demo" data-demo="l-systems" data-step="1" data-steps="1-3" markdown>
+A grammar has an axiom, the symbol it starts from, and production rules, each replacing a symbol (or a pattern) with others. Applying the rules again and again is a derivation. Chomsky grammars apply one rule at a time. L-systems replace every symbol of the string at once, because they model cells that divide at the same time ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)).
 
-[Interactive demo: rewriting and the turtle, steps 1 to 3](../demos/l-systems.html#step=1&steps=1-3)
+The output of an L-system is only a string. A turtle then reads it as drawing commands: `F` moves forward and draws a line, `+` and `−` turn by a fixed angle, and the brackets `[` and `]` save and restore the turtle's position and heading, which draws a branch ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf)). Step 1 of the demo rewrites letters, step 2 brings in the turtle, and step 5 grows whole plants:
 
-</div>
+<div class="demo" data-demo="l-systems" data-step="1" data-steps="1-8" markdown>
 
-The output of an L-system is only a string. A turtle then reads it as drawing commands: `F` moves forward and draws a line, `+` and `−` turn by a fixed angle, and the brackets `[` and `]` save and restore the turtle's position and heading, which draws a branch. Stochastic L-systems give each rule for a symbol a probability, context-sensitive ones look at the neighbouring symbols, and parametric ones attach numbers to symbols, so that lengths and angles needn't be whole multiples of one step ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf)).
-
-<div class="demo" data-demo="l-systems" data-step="6" data-steps="4-8" markdown>
-
-[Interactive demo: brackets, plants, chance, a forest and context, steps 4 to 8](../demos/l-systems.html#step=6&steps=4-8)
+[Interactive demo: plants from rewriting rules, steps 1 to 8](../demos/l-systems.html#step=1&steps=1-8)
 
 </div>
 
-Parish and Müller grow road networks with an extended L-system. Its productions only propose a generic road segment; a function called globalGoals sets the segment's direction from maps such as population density, and a function called localConstraints adjusts or rejects it to fit the land and the roads already there. The productions stay simple, and new patterns and constraints need no change to them ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [`GRAM-4`](#GRAM-4)).
+### Chance and limits
 
-<div class="demo" data-demo="city-roads" data-step="2" data-steps="2-5" markdown>
+If a symbol has several rules, each can have a probability. In a stochastic L-system this changes how a plant branches ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [`GRAM-8`](#GRAM-8)). [METAGAME](../examples/metagame/README.md) draws the rules of chess-like games from such a grammar, and checks each constraint as early as it can be checked. Pell found that much faster than checking only the finished game ([Pell, TR-277](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf), [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz), [demo](../demos/chess-like-games.html#step=8)).
 
-[Interactive demo: an L-system that only proposes, and the two functions outside it, steps 2 to 5](../demos/city-roads.html#step=2&steps=2-5)
+Rules can also place shapes. In [Structure Synth](../examples/structure-synth/README.md) a rule places boxes, spheres and other rules, each moved, turned and scaled. It may call itself, and it may have several definitions, of which one is drawn by lot ([Structure Synth, home page](https://structuresynth.sourceforge.net/index.php)). Such a rule needs an end ([`GRAM-1`](#GRAM-1)). Step 5 of the demo adds chance, and steps 7 and 8 add limits:
 
-</div>
+<div class="demo" data-demo="three-lines-become-a-sculpture" data-step="5" data-steps="1-9" markdown>
 
-Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a scope, a box in space, and rules apply one at a time: a split divides a façade into floors and each floor into tiles, a repeat split fits as many tiles as there is room for, and a component split turns a volume into its faces ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf)). Graph grammars match a small pattern of nodes and edges and replace it, keeping the edges to the rest of the graph. They express missions with locks, keys and several paths more easily than strings can ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)).
-
-A shape grammar can also grow whole levels. Obsidian grows the rooms of a Doom level on a grid: each rule is a small before-and-after picture, tried in eight orientations, in passes that start rooms, grow them, sprout new ones and decorate them ([Obsidian v21, grower.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/grower.lua)):
-
-<div class="demo" data-demo="obsidian-grammar" data-step="5" data-steps="1-8" markdown>
-
-[Interactive demo: rooms grown by a shape grammar, as in Obsidian, steps 1 to 8](../demos/obsidian-grammar.html#step=5&steps=1-8)
+[Interactive demo: Three lines become a sculpture, steps 1 to 9](../demos/three-lines-become-a-sculpture.html#step=5&steps=1-9)
 
 </div>
 
-Graph grammars rewrite graphs: a rule finds a subgraph that matches its left side and replaces it with its right side, keeping the edges to the rest of the graph. Unexplored grows each floor of its dungeons this way, from one large loop into cycles of locks, keys and shortcuts, and Dormans' rules work on a fixed grid of nodes that they mark but never move ([Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/), [PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/)).
+### Texts and names
 
-<div class="demo" data-demo="unexplored-cycles" data-step="5" data-steps="3-8" markdown>
-
-[Interactive demo: dungeons grown from cycles, steps 3 to 8](../demos/unexplored-cycles.html#step=5&steps=3-8)
-
-</div>
-
-Text grammars expand symbols into words. In Tracery, a grammar maps each symbol to a list of rules, a rule can refer to other symbols as `#symbol#`, modifiers such as `.capitalize` change the expanded text, and a rule can save a choice, such as the hero's name, for the rest of the story ([Tracery](https://github.com/galaxykate/tracery)). A Markov chain has no authored rules: it learns from a list of names how likely each letter is after the previous few, and generates names letter by letter ([RogueBasin, Names from a high order Markov Process](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme)).
+Text grammars expand symbols into words. In Tracery, a grammar maps each symbol to a list of rules, and a rule can refer to other symbols as `#symbol#`. Modifiers such as `.capitalize` change the expanded text, and a rule can save a choice, such as the hero's name, for the rest of the story ([Tracery](https://github.com/galaxykate/tracery)):
 
 <div class="demo" data-demo="text-grammars" data-step="2" data-steps="1-5" markdown>
 
@@ -71,29 +55,49 @@ Text grammars expand symbols into words. In Tracery, a grammar maps each symbol 
 
 </div>
 
-A grammar can also leave parts of a design open while other rules complete it. Game-O-Matic's micro-rhetorics leave details as non-terminals, names that start with an underscore, and every engine component carries tags for what it can stand for; the non-terminals are resolved to components with a matching tag only when the game is nearly complete, and the game is written in the engine's format at the very end, to keep the generator apart from the engine ([Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf)).
+A Markov chain has no authored rules. It learns from a list of names how likely each letter is after the previous few ([RogueBasin, Names from a high order Markov Process](https://www.roguebasin.com/index.php/Names_from_a_high_order_Markov_Process_and_a_simplified_Katz_back-off_scheme), [demo](../demos/markov-names.html#step=5)).
 
-<div class="demo" data-demo="concept-map-games" data-step="10" data-steps="4-10" markdown>
+### Buildings and roads
 
-[Interactive demo: non-terminals that stay open until the game is complete, steps 4 to 10](../demos/concept-map-games.html#step=10&steps=4-10)
+Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a scope, a box in space, and rules apply one at a time. A split divides a façade into floors and each floor into tiles, a repeat split fits as many tiles as there is room for, and a component split turns a volume into its faces ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [demo](../demos/town-from-photo.html#step=6)). Ready-made pieces also have to come out even with the wall ([`GRAM-19`](#GRAM-19)). Step 3 of the demo shows which walls one width can fill, and step 5 adds a second one:
 
-</div>
+<div class="demo" data-demo="a-bookshelf-that-comes-out-even" data-step="5" data-steps="1-9" markdown>
 
-A grammar can also carry a probability at every choice. METAGAME samples chess-like games from a grammar in which each nondeterministic choice point has its own probability distribution, and checks each constraint at the point in the grammar where it can first be checked, which Pell found much faster than checking only the finished game ([Pell, TR-277](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf), [Pell, thesis](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.ps.gz)).
-
-<div class="demo" data-demo="chess-like-games" data-step="8" data-steps="6-8" markdown>
-
-[Interactive demo: chess-like games sampled from a grammar, steps 6 to 8](../demos/chess-like-games.html#step=8&steps=6-8)
+[Interactive demo: A bookshelf that comes out even, steps 1 to 9](../demos/a-bookshelf-that-comes-out-even.html#step=5&steps=1-9)
 
 </div>
 
-**When does it stop?** A rule that forks grows shapes of very different size, and every limit evens out something else. In the next demo ten ways to stop a coral are measured by four viewers: who counts pieces, who sees the outline, who looks at the ends, and who compares twins. Count the forks on each path and draw their distances from a range if every branch grows by itself. If something can count all ends, limit the length and let the chance to fork follow a plan.
+Rules needn't decide everything. Parish and Müller's road rules only propose a segment, and functions outside them set its direction and fit it to the land and the roads already there ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [`GRAM-4`](#GRAM-4), [demo](../demos/city-roads.html#step=2)). [Game-O-Matic](../examples/game-o-matic/README.md) leaves details of a game open until the rest is nearly complete, and writes the format of the game engine last, which keeps the two apart ([Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf), [demo](../demos/concept-map-games.html#step=10)).
 
-<div class="demo" data-demo="a-hundred-corals-of-one-age" data-step="10" data-steps="5-10" markdown>
+### Levels from small pictures
 
-[Interactive demo: A hundred corals of one age, steps 5 to 10](../demos/a-hundred-corals-of-one-age.html#step=10&steps=5-10)
+On a grid, a rule can be a pair of small pictures, before and after. [Obsidian](../examples/obsidian/README.md) grows the rooms of a Doom level this way ([Obsidian v21, grower.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/grower.lua), [demo](../demos/obsidian-grammar.html#step=5)). If several rules fit, their order matters ([`GRAM-15`](#GRAM-15)). The mole in the demo gets stuck with one rule, finds its way back with a second one, and digs four different gardens with the same two rules in four orders:
+
+<div class="demo" data-demo="a-mole-with-a-list-of-wishes" data-step="5" data-steps="1-5" markdown>
+
+[Interactive demo: a mole with a list of wishes, steps 1 to 5](../demos/a-mole-with-a-list-of-wishes.html#step=5&steps=1-5)
 
 </div>
+
+The mole's program, as in [MarkovJunior](../examples/markovjunior/README.md), goes back to the top of its list after every rule. [PuzzleScript](../examples/puzzlescript/README.md) uses each rule until it finds nothing new, and only then takes the next one. Step 4 shows one rule doing that in a row of pots:
+
+<div class="demo" data-demo="a-turn-in-slow-motion" data-step="4" data-steps="1-5" markdown>
+
+[Interactive demo: a turn in slow motion, steps 1 to 5](../demos/a-turn-in-slow-motion.html#step=4&steps=1-5)
+
+</div>
+
+### Rules for graphs
+
+Graph grammars find a small pattern of nodes and edges and replace it, keeping the edges to the rest of the graph. They express missions with locks, keys and several paths more easily than strings can ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)). [Unexplored](../examples/unexplored/README.md) grows each floor of its dungeons this way, from one large loop into cycles of locks, keys and shortcuts. Its rules mark a fixed grid of nodes and never move them ([Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/), [PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/)):
+
+<div class="demo" data-demo="unexplored-cycles" data-step="5" data-steps="3-8" markdown>
+
+[Interactive demo: dungeons grown from cycles, steps 3 to 8](../demos/unexplored-cycles.html#step=5&steps=3-8)
+
+</div>
+
+More demos on this topic, best first: [all demos on grammars](../demos/README.md#grammars).
 
 ## Techniques
 
@@ -116,52 +120,12 @@ A grammar can also carry a probability at every choice. METAGAME samples chess-l
 - `8` `GRAM-1` **Bound every derivation.** Fix the number of rewriting steps of an L-system, whose string can double with every step, and apply graph rules in a set sequence with a count for each, because a rule that can always match again has no upper limit; see [`TAX-4`](taxonomy.md#TAX-4). The same goes for game pieces that place other pieces. While Loop Hero was being made, a labyrinth placed 15 more, each of those placed its own, and they filled the whole map. A limit on depth keeps the work finite, but not the size even. In [our model](../examples/structure-synth/README.md#which-ending-gives-an-even-size) of a rule that forks with a chance of 1 in 20 at each step, the largest tenth of the seeds had over twelve times as many parts as the smallest. A limit of five forks on each path brought that down to 1.4 times in number. For even heights, draw the distances between the forks from a range, too ([demo](../demos/a-hundred-corals-of-one-age.html#step=7)). Structure Synth can set such a limit for one definition of a rule, with another rule that steps in at the end. ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf), [Boris the Brave, PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/), [Loop Hero, GDC talk, 2021](https://www.youtube.com/watch?v=3hoFV6wueQ8), [Structure Synth, CustomRule.cpp](https://github.com/alemuntoni/StructureSynth/blob/ba8bc542984694166bed40b248b0dce64cd5da91/StructureSynth/Model/CustomRule.cpp))
 - `7` `GRAM-2` **Generate in stages, from coarse to fine, each with a small rule set of its own.** One grammar that generates everything at once is next to impossible to debug and maintain, so run separate steps, such as the mission before the space ([`DUNG-6`](../specific/dungeons/README.md#DUNG-6)) or the mass model before the façades. ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf), [Boris the Brave, PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/), [Boris the Brave, Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/), [Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [Dormans, missions and spaces](https://dl.acm.org/doi/10.1145/1814256.1814257))
 - `7` `GRAM-3` **Keep rewriting separate from interpretation.** Let the grammar produce symbols and a separate step turn them into geometry or text, as a turtle reads an L-system's string, so that you can change, test and reuse each on its own. ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf), [Parish and Müller, 2001](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf))
-- `6` `GRAM-16` **Let a saved choice or a changed state end by itself with the part it belongs to, and keep it on a stack.** A part inside another part can then have its own hero, position or colour, and the outer one is back afterwards. The brackets of an L-system save the turtle's state and restore it after a branch. Tracery saves words on a stack for each symbol and takes them off at the end of the tag; it got this because its testers asked for names that stay the same through a story. ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [Tracery, tracery.js](https://github.com/galaxykate/tracery/blob/70f69ed5386371fdb9108cfbd21c0df5afc23b42/js/tracery/tracery.js), [Compton, Filstrup and Mateas, 2014](https://www.galaxykate.com/pdfs/ComptonFilstrupMateas14-Tracery%20Approachable%20Story%20Grammar%20Authoring%20for%20Casual%20Users.pdf))
+- `6` `GRAM-16` **Let a saved choice or a changed state end by itself with the part it belongs to, and keep it on a stack.** A part inside another part can then have its own hero, position or colour, and the outer one is back afterwards. The brackets of an L-system save the turtle's state and restore it after a branch. Tracery saves words on a stack for each symbol and takes them off at the end of the tag; it got this because its testers asked for names that stay the same through a story. In [the demo](../demos/a-story-inside-a-story.html#step=5), a story inside the story puts a name of its own on top, and when it ends, the first hero is back. ([Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [Tracery, tracery.js](https://github.com/galaxykate/tracery/blob/70f69ed5386371fdb9108cfbd21c0df5afc23b42/js/tracery/tracery.js), [Compton, Filstrup and Mateas, 2014](https://www.galaxykate.com/pdfs/ComptonFilstrupMateas14-Tracery%20Approachable%20Story%20Grammar%20Authoring%20for%20Casual%20Users.pdf))
 - `6` `GRAM-15` **Decide which rule gets the next turn, because the same rules in another order make another result.** Three common ways: go back to the top of the list after every success, use each rule as often as it fits and then move on, or draw from all rules that fit. A list that goes back to the top can put a step back below a step forward, and so gets out of dead ends without a memory of the way. MarkovJunior offers all three, and its maze digger works like this. Markov's algorithms always start at the top, and PuzzleScript moves on. ([MarkovJunior, README](https://github.com/mxgmn/MarkovJunior/blob/42aaf24bcf54ae164fba49c0a59348297904a676/README.md), [Encyclopedia of Mathematics, Normal algorithm](https://encyclopediaofmath.org/wiki/Normal_algorithm), [PuzzleScript documentation, Execution order](https://www.puzzlescript.net/Documentation/executionorder.html))
 - `6` `GRAM-4` **Let functions outside the rules set parameters and check them against the surroundings.** Writing every goal and every case into the productions makes them multiply, so let the rules propose generic results and let separate functions, or occlusion queries, adjust or reject them. In Planter, the plant simulation from Cloud Gardens, two tests against the scene are enough: a proposed branch needs room, and if it's a climber also a surface. Otherwise it is dropped, not bent. ([Parish and Müller, 2001](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [CityEngine, CGA Shape Grammar Reference](https://doc.arcgis.com/en/cityengine/latest/cga/cityengine-cga-introduction.htm), [Planter, Plant.cs](https://github.com/noio/games.noio.planter/blob/7de8ed4227a7189c10056971f86b9caacdcb7056/Runtime/Plant.cs))
 - `6` `GRAM-19` **Work out the shortest wall that your pieces can always fill, and don't ask the grammar for a shorter one.** It follows from the widths of the pieces and from how far they may be stretched. With a single width of 4 m and stretching by up to 10% it's 40 m, and a second piece of 5 m brings it down to 12 ([our calculation](../examples/city-sample/README.md#why-a-wall-must-not-be-too-short)). What helps is that the possible rows follow one another evenly. So a second width about a quarter larger than the first helps most, and one of twice the first does nothing. If a fixed pattern makes the two take turns, the gain is lost again. Stiff corners and doors add to the length. In Epic's City Sample each style of house has such a limit, and a lot gets only an outline that the style can fill. CityEngine picks the number of repeats with the least stretching, so its pieces may shrink as well, which lowers the limit again. If you also choose how long the walls are, make them multiples of one measure, see [`DUNG-42`](../specific/dungeons/README.md#DUNG-42). ([City Sample, Marmier and Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I), [CityEngine, split](https://doc.arcgis.com/en/cityengine/latest/cga/cga-split.htm))
 - `5` `GRAM-18` **If your rules see only the grid, write what they must remember onto the grid as marks, and hide those marks from players.** Such rules have no other memory, and one tile looks to them like any other of its kind. In Cooper's test game Trogue, hidden arrows under the snakes hold the direction in which they crawl, and a layer of its own notes who has moved in this turn. MarkovJunior's maze program digs in one colour, and when it is stuck, it goes back along that colour. The price is that counting is clumsy: in the language behind Trogue each step from 1 to 8 needs a rule of its own. The idea also takes getting used to. In a small test of that language, four of seven people, all of whom had made games before, gave up on the task that needed such a mark. ([Cooper, 2025](https://www.youtube.com/watch?v=K5FXzxDIQdQ), [Facey et al., 2025](https://ojs.aaai.org/index.php/AIIDE/article/view/36825), [MarkovJunior, README](https://github.com/mxgmn/MarkovJunior/blob/42aaf24bcf54ae164fba49c0a59348297904a676/README.md))
-- `5` `GRAM-14` **Order a grammar's steps so that the result is whole after each of them, and let one number say how far to go.** Stopping early then gives a smaller or plainer result, not a broken one. Obstacle Tower has one list of 17 steps for all its floors, and a floor uses only the first ones. After the first step there is a start and an exit, and keys, puzzles and forks come in further down, so higher floors are larger and bring new mechanics. In CGA shape, the rules for coarse shapes run before those for details, and Esri's tutorial uses that for a second level of detail: the same building without its deeper steps has 816 polygons instead of 2,347. If a limit may strike at any moment, take the largest open part first. In [our model](../examples/structure-synth/README.md#what-does-a-cut-leave) a quarter of the parts taken round by round, as in Structure Synth, showed no more of a shape than a quarter taken by lot. That holds only if a part's size tells how much is still to come. If parts are drawn only at the last level, draw a stand-in for each one that waits. ([graphRecipe.txt](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/Assets/ObstacleTower/Resources/FloorGeneration/graphRecipe.txt), [FloorGenerator.cs](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/Assets/ObstacleTower/Scripts/FloorLogic/FloorGenerator.cs), [Müller et al.](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [Esri](https://doc.arcgis.com/en/cityengine/latest/tutorials/tutorial-6-basic-shape-grammar.htm), [Structure Synth, Builder.cpp](https://github.com/alemuntoni/StructureSynth/blob/ba8bc542984694166bed40b248b0dce64cd5da91/StructureSynth/Model/Builder.cpp))
-
-The demo shows [`GRAM-15`](#GRAM-15) with a mole that digs a garden: it gets stuck with one rule, finds its way back with a second one, and digs four different gardens with the same two rules in four orders.
-
-<div class="demo" data-demo="a-mole-with-a-list-of-wishes" data-step="5" data-steps="3-5" markdown>
-
-[Interactive demo: a mole with a list of wishes, steps 3 to 5](../demos/a-mole-with-a-list-of-wishes.html#step=5&steps=3-5)
-
-</div>
-
-The mole's program goes back to the top of its list after every rule. PuzzleScript does it differently: it uses each rule until it finds nothing new, and only then takes the next one. The order matters there too, as the same two rules show in two gardens.
-
-<div class="demo" data-demo="a-turn-in-slow-motion" data-step="5" data-steps="4-5" markdown>
-
-[Interactive demo: a turn in slow motion, steps 4 to 5](../demos/a-turn-in-slow-motion.html#step=5&steps=4-5)
-
-</div>
-
-The demo shows [`GRAM-16`](#GRAM-16) with a hero's name that is saved on a pile. A story inside the story puts its own name on top, and when it ends, the first one is back.
-
-<div class="demo" data-demo="a-story-inside-a-story" data-step="5" data-steps="3-6" markdown>
-
-[Interactive demo: a story inside a story, steps 3 to 6](../demos/a-story-inside-a-story.html#step=5&steps=3-6)
-
-</div>
-
-If work may be cut off at any moment, the order decides what is left of it ([`GRAM-14`](#GRAM-14)). [Structure Synth](../examples/structure-synth/README.md#what-does-a-cut-leave) goes round by round and [Context Free](../examples/context-free/README.md) takes the largest shape first ([ChangeLog](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/ChangeLog)). In the next demo a gecko paints a tree in four orders, and the bell may ring at any moment.
-
-<div class="demo" data-demo="the-curtain-is-going-up" data-step="3" data-steps="2-9" markdown>
-
-[Interactive demo: the curtain is going up, steps 2 to 9](../demos/the-curtain-is-going-up.html#step=3&steps=2-9)
-
-</div>
-
-A shape grammar that covers a wall with ready-made pieces has to come out even. The next demo shows which walls a kit can fill, and what decides it ([`GRAM-19`](#GRAM-19)).
-
-<div class="demo" data-demo="a-bookshelf-that-comes-out-even" data-step="5" data-steps="3-9" markdown>
-
-[Interactive demo: A bookshelf that comes out even, steps 3 to 9](../demos/a-bookshelf-that-comes-out-even.html#step=5&steps=3-9)
-
-</div>
+- `5` `GRAM-14` **Order a grammar's steps so that the result is whole after each of them, and let one number say how far to go.** Stopping early then gives a smaller or plainer result, not a broken one. Obstacle Tower has one list of 17 steps for all its floors, and a floor uses only the first ones. After the first step there is a start and an exit, and keys, puzzles and forks come in further down, so higher floors are larger and bring new mechanics. In CGA shape, the rules for coarse shapes run before those for details, and Esri's tutorial uses that for a second level of detail: the same building without its deeper steps has 816 polygons instead of 2,347. If a limit may strike at any moment, take the largest open part first. In [our model](../examples/structure-synth/README.md#what-does-a-cut-leave) a quarter of the parts taken round by round, as in Structure Synth, showed no more of a shape than a quarter taken by lot. That holds only if a part's size tells how much is still to come. If parts are drawn only at the last level, draw a stand-in for each one that waits. In [the demo](../demos/the-curtain-is-going-up.html#step=3), a gecko paints one tree in four orders, and a bell stops all four at the same moment. ([graphRecipe.txt](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/Assets/ObstacleTower/Resources/FloorGeneration/graphRecipe.txt), [FloorGenerator.cs](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/Assets/ObstacleTower/Scripts/FloorLogic/FloorGenerator.cs), [Müller et al.](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [Esri](https://doc.arcgis.com/en/cityengine/latest/tutorials/tutorial-6-basic-shape-grammar.htm), [Structure Synth, Builder.cpp](https://github.com/alemuntoni/StructureSynth/blob/ba8bc542984694166bed40b248b0dce64cd5da91/StructureSynth/Model/Builder.cpp))
 
 ### Choosing a grammar
 

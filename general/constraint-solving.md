@@ -21,49 +21,37 @@ Scope: generators that describe what valid output looks like and let a solver fi
 
 ## How it works
 
-A constraint-based generator states what valid output looks like instead of how to build it. Each cell of a grid is a variable, the tiles it may still hold are its domain, and rules about which tiles may sit next to each other are the constraints. The solver repeats three steps: it picks an undecided cell, chooses one of the tiles still possible there, and propagates the choice by removing tiles from other cells that no longer fit, a step called arc consistency. Making the choices at random is what turns a solver into a generator ([Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
+### Places with choices, rules between neighbours
 
-<div class="demo" data-demo="wave-function-collapse" data-step="5" data-steps="1-6" markdown>
+A constraint-based generator states what valid output looks like instead of how to build it. In a grid of tiles, each cell is a place with choices: the tiles that it may still hold. The rules, called constraints, say which tiles may sit next to each other.
 
-[Interactive demo: Wave Function Collapse, steps 1 to 6](../demos/wave-function-collapse.html#step=5&steps=1-6)
+The solver, the program that fills the grid, repeats three steps. It picks an undecided cell, chooses one of the tiles still possible there, and removes from other cells the tiles that no longer fit. This last step is called propagation, or arc consistency. Choosing at random is what turns a solver into a generator ([Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
 
-</div>
+Wave Function Collapse (WFC) works like this. Its simple tiled model knows only a list of tiles and the pairs that may touch, and it picks next the cell with the fewest likely options, the lowest entropy ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)). Step 4 of the demo makes a choice, and step 5 passes on what follows from it:
 
-Paul Merrell's model synthesis (2007) did this mainly for 3D models, with adjacencies learned from an example model and cells filled in scan order ([Merrell, Model Synthesis](https://paulmerrell.org/model-synthesis/), [Merrell, Comparing Model Synthesis and WFC](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). Maxim Gumin's WFC (2016) focused on 2D images and pixel art, and added two ideas. The overlapping model requires every N×N window of the output to appear somewhere in a sample image. The lowest-entropy heuristic picks next the cell with the fewest likely options. WFC's simple tiled model keeps only the adjacency rules, given as a list of tiles and the pairs of tiles that may touch ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)).
+<div class="demo" data-demo="wave-function-collapse" data-step="5" data-steps="1-8" markdown>
 
-The demo shows what the overlapping model reads out of one small mosaic: the squares, how often each occurs, and which of them fit side by side.
-
-<div class="demo" data-demo="what-the-little-mosaic-taught" data-step="4" data-steps="1-4" markdown>
-
-[Interactive demo: what the little mosaic taught, steps 1 to 4](../demos/what-the-little-mosaic-taught.html#step=4&steps=1-4)
+[Interactive demo: Wave Function Collapse, steps 1 to 8](../demos/wave-function-collapse.html#step=5&steps=1-8)
 
 </div>
 
-The order matters most on large outputs. For small ones it has little effect, but for some large textures picking the lowest-entropy cell greatly increases the failure rate, which Merrell gives as the main reason WFC failed far more often than model synthesis in his tests ([Merrell, Comparing Model Synthesis and WFC](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). The demo runs both orders on one tile set with the same seed.
+### Dead ends, and three ways out
 
-<div class="demo" data-demo="model-synthesis" data-step="5" data-steps="2-5" markdown>
+When a cell is left with no possible tile, as in step 7, the solver has reached a contradiction. With a reasonable tileset that is rare, but no fast method avoids it in every case, because deciding whether a sample allows any output at all is NP-hard. The reference WFC gives up and starts again. General constraint solvers go back to an earlier choice, which is called backtracking. Model synthesis starts from an output known to be valid, such as grass everywhere, and refills one small, overlapping block at a time, so a contradiction costs only that block ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse), [Program.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Program.cs), [Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/), [`CONS-6`](#CONS-6)).
 
-[Interactive demo: model synthesis and Wave Function Collapse, steps 2 to 5](../demos/model-synthesis.html#step=5&steps=2-5)
+The order of the cells matters, too. Model synthesis goes through them in scan order, row by row. On small outputs that makes little difference, but for some large textures picking the lowest-entropy cell greatly increases the failure rate. Merrell gives this as the main reason why WFC failed far more often than model synthesis in these tests ([Merrell, Comparing Model Synthesis and WFC](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). Step 5 runs both orders on a large map, and step 6 works in blocks:
 
-</div>
+<div class="demo" data-demo="model-synthesis" data-step="5" data-steps="2-7" markdown>
 
-When propagation leaves a cell with no possible tile, the solver has reached a contradiction. Deciding whether a sample allows any output at all is NP-hard, so no fast method avoids contradictions in every case, although with a reasonable tileset they are rare. The reference WFC gives up and starts again, general constraint solvers backtrack to an earlier choice, and model synthesis solves a large area as many small, overlapping blocks ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse), [Program.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Program.cs), [Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
-
-<div class="demo" data-demo="wave-function-collapse" data-step="7" data-steps="7-8" markdown>
-
-[Interactive demo: contradictions and weights, steps 7 and 8](../demos/wave-function-collapse.html#step=7&steps=7-8)
+[Interactive demo: model synthesis and Wave Function Collapse, steps 2 to 7](../demos/model-synthesis.html#step=5&steps=2-7)
 
 </div>
 
-Modifying in blocks starts from an output known to be valid, such as grass everywhere, and refills one overlapping block at a time, so a contradiction costs only that block, and a block that keeps failing can fall back to what was there ([Boris the Brave, Model Synthesis and Modifying in Blocks](https://www.boristhebrave.com/2021/10/26/model-synthesis-and-modifying-in-blocks/)).
+If a generator never undoes a choice, the order decides how often a result comes at all ([`CONS-13`](#CONS-13), [demo](../demos/who-sits-down-first.html#step=5)).
 
-<div class="demo" data-demo="model-synthesis" data-step="6" data-steps="6-7" markdown>
+### Tiles that never get stuck
 
-[Interactive demo: modifying in blocks, steps 6 and 7](../demos/model-synthesis.html#step=6&steps=6-7)
-
-</div>
-
-Wang tiles are the simplest case: square tiles with labelled edges, placed left to right and top to bottom, so that each new tile has to match only the two tiles already beside it. With at least one tile for every combination of labels on those two edges, this never gets stuck. Sean Barrett's herringbone Wang tiles use 2:1 rectangles laid in a herringbone pattern instead, which hides the grid ([Barrett, Herringbone Tiles](https://nothings.org/gamedev/herringbone/herringbone_tiles.html)). Answer set programming is the most general case: the whole generator is a logic program, and a general solver such as clingo finds outputs that satisfy it ([Smith and Mateas, 2011](https://adamsmith.as/papers/tciaig-asp4pcg.pdf)).
+Wang tiles are the simplest case: square tiles with labelled edges, placed row by row, so that each new tile has to match only the two tiles already beside it. With at least one tile for every combination of labels on those two edges, this never gets stuck. Herringbone Wang tiles use 2:1 rectangles instead, laid in a herringbone pattern that hides the grid ([Barrett, Herringbone Tiles](https://nothings.org/gamedev/herringbone/herringbone_tiles.html)):
 
 <div class="demo" data-demo="herringbone-wang-tiles" data-step="3" data-steps="1-5" markdown>
 
@@ -71,39 +59,33 @@ Wang tiles are the simplest case: square tiles with labelled edges, placed left 
 
 </div>
 
-**What the rule for edges does to the whole.** Tiles that carry heights show it best. In the next demo pieces of turf must have the same height where they meet. With one height for all edges the land is lively from near and flat from afar, however it's laid. With more heights it gets hills, and needs more kinds of pieces. A coarse shape under all of them puts the hills where one wants them ([`CONS-2`](#CONS-2)).
+### Learning the rules from an example
 
-<div class="demo" data-demo="flat-says-the-heron" data-step="5" data-steps="4-8" markdown>
+Paul Merrell's model synthesis (2007) learned from an example model which parts may touch, mainly in 3D ([Merrell, Model Synthesis](https://paulmerrell.org/model-synthesis/)). Maxim Gumin's WFC (2016) focused on 2D images and pixel art. Its overlapping model requires every N×N window of the output to appear somewhere in a sample image ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)). The demo shows what it reads out of one small mosaic: the squares, how often each occurs, and which of them fit side by side.
 
-[Interactive demo: Flat, says the heron, steps 4 to 8](../demos/flat-says-the-heron.html#step=5&steps=4-8)
+<div class="demo" data-demo="what-the-little-mosaic-taught" data-step="4" data-steps="1-4" markdown>
 
-</div>
-
-The PCG book's chapter on answer set programming builds a small dungeon this way, one rule at a time: a choice rule opens the design space, integrity constraints cut it down, and style constraints shape what is left ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf)).
-
-<div class="demo" data-demo="asp-dungeon" data-step="2" data-steps="1-7" markdown>
-
-[Interactive demo: a dungeon from an answer set program, steps 1 to 7](../demos/asp-dungeon.html#step=2&steps=1-7)
+[Interactive demo: what the little mosaic taught, steps 1 to 4](../demos/what-the-little-mosaic-taught.html#step=4&steps=1-4)
 
 </div>
 
-The same program can also generate a way to play the level together with the level, and then require something of every way to play it, such as a minimum of walking in each phase of play, so that no way through is a straight run from start to finish ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf)).
+### Describing the wish instead of the steps
 
-<div class="demo" data-demo="asp-dungeon" data-step="9" data-steps="8-10" markdown>
+Answer set programming is the most general case: the whole generator is a logic program, and a general solver such as clingo finds outputs that satisfy it ([Smith and Mateas, 2011](https://adamsmith.as/papers/tciaig-asp4pcg.pdf)). The PCG book builds a small dungeon this way, one rule at a time. A choice rule opens the design space, integrity constraints cut it down, and style constraints shape what is left. The program can also require something of every way to play the level, such as a minimum of walking, so that no way through is a straight run ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf)). Step 2 of the demo cuts the space down, and step 9 asks for the walk:
 
-[Interactive demo: a dungeon from an answer set program, steps 8 to 10](../demos/asp-dungeon.html#step=9&steps=8-10)
+<div class="demo" data-demo="asp-dungeon" data-step="2" data-steps="1-10" markdown>
 
-</div>
-
-The variables need not be cells of a grid. Watch Dogs: Legion fills in a person's profile as fields that limit each other, such as job, income, age and clothes: it fixes first the field that matters most at that moment, then spreads the choice to the other fields with a flood fill over sets of allowed values ([4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/)). The demo shows the idea with six fields of its own.
-
-<div class="demo" data-demo="legion-census" data-step="3" data-steps="2-5" markdown>
-
-[Interactive demo: a person filled in on demand, steps 2 to 5](../demos/legion-census.html#step=3&steps=2-5)
+[Interactive demo: a dungeon from an answer set program, steps 1 to 10](../demos/asp-dungeon.html#step=2&steps=1-10)
 
 </div>
 
-A solver can also begin with a wrong answer and mend it. CatSAT gives everything a random value, picks one of the broken rules at random and changes one thing in it, mostly the change that leaves the fewest rules broken, until every rule holds or the time runs out ([Horswill, 2018](https://cdn.aaai.org/ojs/13026/13026-52-16543-1-2-20201228.pdf)). [City of Gangsters](../examples/city-of-gangsters/README.md) uses it to give each person about three traits, some of them from the parents ([Zubek et al., 2021](https://ojs.aaai.org/index.php/AIIDE/article/download/18912/18677/22678)). The demo below does this for a village of its own. It also counts 1,000 people, because a solver doesn't make every trait equally common: one that fits into few of the allowed sets stays rare, and one more rule can make it rarer still ([`TAX-7`](taxonomy.md#TAX-7)).
+Constraints can also say only where things may go. The map scripts of [0 A.D.](../examples/0-ad/README.md) keep an area only where it is allowed, such as 20 tiles from every base ([library.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/library.js), [demo](../demos/0ad-maps.html#step=7)).
+
+### People instead of tiles
+
+The places need not be cells of a grid. In [Watch Dogs: Legion](../examples/watch-dogs-legion/README.md) they are the fields of a person's profile, such as job, income, age and clothes ([4Gamer, Census talk, 2021](https://www.4gamer.net/games/464/G046433/20210726074/), [demo](../demos/legion-census.html#step=3)).
+
+A solver can also begin with a wrong answer and mend it. CatSAT gives everything a random value and then changes one thing in a broken rule at a time, mostly the change that leaves the fewest rules broken, until every rule holds or the time runs out ([Horswill, 2018](https://cdn.aaai.org/ojs/13026/13026-52-16543-1-2-20201228.pdf)). [City of Gangsters](../examples/city-of-gangsters/README.md) uses it to give each person about three traits, some of them from the parents ([Zubek et al., 2021](https://ojs.aaai.org/index.php/AIIDE/article/download/18912/18677/22678)). Step 5 mends a set of traits, and step 7 counts them in 1,000 people:
 
 <div class="demo" data-demo="inherit-then-solve" data-step="5" data-steps="4-9" markdown>
 
@@ -111,53 +93,19 @@ A solver can also begin with a wrong answer and mend it. CatSAT gives everything
 
 </div>
 
-Constraints can also say only where things may go. A 0 A.D. map script makes each area with a placer, fills it with a painter, and keeps it only where its constraints allow, such as 20 tiles from every base, trying again a set number of times ([0 A.D. Release 28, library.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/library.js)):
+A solver doesn't make every result equally common. A trait that fits into few of the allowed sets stays rare ([`TAX-7`](taxonomy.md#TAX-7)), and pieces that fit nearly everywhere come again and again ([`CONS-23`](#CONS-23)). In [crosswords](../examples/crosswords/README.md#where-the-tired-words-come-from) they are the tired words that crossings bring up, as [MacKay, 2003](https://www.inference.org.uk/itprnn/book.pdf) remarked ([demo](../demos/nobody-ordered-that-word.html#step=7)).
 
-<div class="demo" data-demo="0ad-maps" data-step="7" data-steps="5-8" markdown>
+### When the wishes clash
 
-[Interactive demo: a map from placers, painters and constraints, as in 0 A.D., steps 5 to 8](../demos/0ad-maps.html#step=7&steps=5-8)
-
-</div>
-
-**The order when nothing goes back.** Some generators never undo a choice. Old World fills the roles of a story event from top to bottom, and drops the event if one stays empty ([Mohawk Games, Event Style Guide](https://docs.google.com/document/d/1Id2RskytCz3pjwY-yeUIPYsU7qRI-AbV-PcprmxQhaA/edit)). Then the order decides how often a result comes at all. The demo compares all 24 orders of four roles with the rule to fill the one with the fewest candidates first ([`CONS-13`](#CONS-13)). For most of its scenes the rule comes close to the best order. It helps less where every role starts with the same number of candidates, because the first choice is then a guess. There it pays to try all orders over some hundred worlds. All numbers are the demo's own.
-
-<div class="demo" data-demo="who-sits-down-first" data-step="5" data-steps="4-6" markdown>
-
-[Interactive demo: Who sits down first?, steps 4 to 6](../demos/who-sits-down-first.html#step=5&steps=4-6)
-
-</div>
-
-Before a long search one can estimate whether there is anything to find. The next demo compares such a sum with a complete count, and then ten ways out when nothing fits ([`CONS-24`](#CONS-24)).
-
-<div class="demo" data-demo="how-many-trellises" data-step="10" data-steps="4-10" markdown>
-
-[Interactive demo: How many trellises can the gardener weave?, steps 4 to 10](../demos/how-many-trellises.html#step=10&steps=4-10)
-
-</div>
-
-A solver without favourites has favourites all the same: the pieces that fit nearly everywhere ([`CONS-23`](#CONS-23)). In [crosswords](../examples/crosswords/README.md#where-the-tired-words-come-from) they are the tired words that crossings bring up, as [MacKay, 2003](https://www.inference.org.uk/itprnn/book.pdf) remarked. The next demo shows it with invented languages, and what taking the easiest word first, a limit, a longer list and fewer crossings change.
-
-<div class="demo" data-demo="nobody-ordered-that-word" data-step="7" data-steps="4-9" markdown>
-
-[Interactive demo: nobody ordered that word, steps 4 to 9](../demos/nobody-ordered-that-word.html#step=7&steps=4-9)
-
-</div>
-
-**With a person at the same table.** In [Tanagra](../examples/tanagra/README.md) a person fixes some platforms and a program fills in the rest ([Smith, Whitehead and Mateas, 2010](https://cdn.aaai.org/ojs/12379/12379-52-15907-1-2-20201228.pdf)). The next demo does it with shelves for a cat: what's screwed on stays, a repair looks nearby first, and a "no" names the wishes that clash ([`CONS-14`](#CONS-14)).
-
-<div class="demo" data-demo="shelves-for-an-old-cat" data-step="7" data-steps="2-9" markdown>
-
-[Interactive demo: shelves for an old cat, steps 2 to 9](../demos/shelves-for-an-old-cat.html#step=7&steps=2-9)
-
-</div>
-
-**Which wishes clash?** A bare "no" was the most common complaint of the four people who tried Germinate ([Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf)). The next demo, with a goose and a picnic of its own, finds the smallest group of wishes that can't be met together ([`CONS-14`](#CONS-14)) and keeps "there is none" apart from "I found none" ([`CONS-21`](#CONS-21)).
+In [Tanagra](../examples/tanagra/README.md) a person fixes some platforms and a program fills in the rest ([Smith, Whitehead and Mateas, 2010](https://cdn.aaai.org/ojs/12379/12379-52-15907-1-2-20201228.pdf), [demo](../demos/shelves-for-an-old-cat.html#step=2)). And if nothing fits? A bare "no" was the most common complaint of the four people who tried Germinate ([Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf)). The goose in the demo names the smallest group of wishes that can't be met together ([`CONS-14`](#CONS-14)), and keeps "there is none" apart from "I found none" ([`CONS-21`](#CONS-21)):
 
 <div class="demo" data-demo="which-two-of-the-six" data-step="4" data-steps="3-8" markdown>
 
 [Interactive demo: which two of the six, steps 3 to 8](../demos/which-two-of-the-six.html#step=4&steps=3-8)
 
 </div>
+
+More demos on this topic, best first: [all demos on constraint solving](../demos/README.md#constraint-solving).
 
 ## Techniques
 
