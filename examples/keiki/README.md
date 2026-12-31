@@ -230,6 +230,14 @@ So we asked the question for the examples and for fakes. 16 of the 34 examples h
 
 **Settings.** The player starts at the place given above when the first shot goes off, and may move in any direction, up to 180 pixels to each side, 208 down and 192 up from the middle. The player's own radius is 2 pixels, and the bullets have those of the game, from 2.4 to 15 ([bullet_creation.py](https://github.com/PneuC/Keiki/blob/9774c801e3d928d928cff40bbf197a8a421e939a/logic/runtime/bullet_creation.py)). Within 30 pixels of the boss the player is hit, too. In each frame the player moves, then the hits are checked, then the bullets move. We keep a grid of places half a pixel apart, and a step reaches every point of it within the player's speed. The end is 180 frames after the last shot. Each kind of fake has 200 tables. A second program, written in another language, gave the same answer, to the frame, in all 144 cases that we compared. A third, written for a last check, finds the same shares for the 18 examples. For 72 new tables each of three kinds of fakes its shares differ from the table by 8 points at most, which is chance.
 
+The demo asks both questions of a brook full of pumpkins. All of its 9,000 brooks with 30 pumpkins have a way, but the room goes from under 1 cm to 50. Then the duckling swims in mist. If it sees one second ahead, a brook must leave about 17 cm for nine of ten to get through. The brook and its rules are the demo's own.
+
+<div class="demo" data-demo="how-much-room-for-the-duckling" data-step="7" data-steps="1-10" markdown>
+
+[Interactive demo: how much room for the duckling, steps 1 to 10](../../demos/how-much-room-for-the-duckling.html#step=7&steps=1-10)
+
+</div>
+
 ## Where the paper and the code differ
 
 | Point | In the paper | In the code | Source |

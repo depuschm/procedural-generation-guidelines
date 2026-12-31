@@ -106,6 +106,14 @@ To grow more slowly only puts the trouble off if the difficulty never stops risi
 
 </div>
 
+**A way through, and room on it.** Whether a pattern can be survived at all is a weak question. On our page about [Keiki](../../examples/keiki/README.md#can-a-player-survive-it) a search found a way nearly everywhere, for a player who knows everything ([after Wang et al., 2021](https://arxiv.org/abs/2107.02991)). The next demo measures how much room the way leaves, and what changes for a duckling that sees only a second ahead ([`BUL-3`](#BUL-3), [`BUL-6`](#BUL-6)).
+
+<div class="demo" data-demo="how-much-room-for-the-duckling" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: how much room for the duckling, steps 2 to 9](../../demos/how-much-room-for-the-duckling.html#step=3&steps=2-9)
+
+</div>
+
 **The same pattern through the player's eyes.** From above every bullet is in the picture. In first person most of them may come from outside it. The demo shows both views of one snowball fight and tests [`BUL-17`](#BUL-17) with a small program that walks out of the way. With a view of 90 degrees, 72 of 100 balls that hit are never seen. If everything comes from the front, hardly any wave hits, as long as the walker looks there. For somebody who looks away, slower balls help only after a look round, while a call reaches them at once. All numbers are the demo's own.
 
 <div class="demo" data-demo="snow-from-above-snow-in-the-face" data-step="4" data-steps="3-5" markdown>
