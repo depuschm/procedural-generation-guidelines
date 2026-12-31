@@ -51,7 +51,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4122 sources.
+4123 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2309,6 +2309,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Finn Brice, Final Approach to 1.0 (Starbound dev blog, 2016)](https://playstarbound.com/final-approach-to-1-0/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Firaxis, Civilization VII guide: Map Types](https://2k.com/games/civilization/civ-vii/game-guide/gameplay/map-types/) | [examples/civilization](examples/civilization/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 6 | [Firaxis, Civilization VII Update 1.2.5 notes (2025)](https://2k.com/games/civilization/civ-vii/game-update-notes/2025-sep-30-patch-1-2-5/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 6 | [Fire Effect (Lode's Computer Graphics Tutorial, 2004)](https://lodev.org/cgtutor/fire.html) | [examples/unreal](examples/unreal/README.md), [specific/textures](specific/textures/README.md) | 2026-12-31 |
 | 6 | [Fisher, Dicey Dungeons: Terry Cavanagh interview (Wireframe, on Film Stories, 2018)](https://filmstories.co.uk/gaming/dicey-dungeons-terry-cavanagh-interview/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 6 | [Fitzgerald, Ingrid Core: backtracking_search.rs](https://github.com/rf-/ingrid_core/blob/a2a84025fa5abd298ad82a922b89690a986f3c14/src/backtracking_search.rs) | [examples/crosswords](examples/crosswords/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 6 | [Fitzgerald, Ingrid Core: README (version 2.0.0)](https://github.com/rf-/ingrid_core/blob/a2a84025fa5abd298ad82a922b89690a986f3c14/README.md) | [examples/crosswords](examples/crosswords/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-27 |

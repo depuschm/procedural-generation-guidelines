@@ -48,11 +48,11 @@ These steps describe the game on PC after the Radiant update of February 2017, a
 
 So, in Darkest Dungeon, the regions, their art, the monsters and their encounter line-ups, the curios and their outcomes, the bosses and the story maps are hand-made, and so are the tables and settings. Which quests are offered, the layout of each map, how many of each kind of content it holds and where, which curios and encounters fill it, and the loot change with every expedition. The [Rooms on a grid demo](../../demos/room-floors.html) shows a related way of growing a floor from rooms on a grid, and the [loot demo](../../demos/loot-tables.html) the idea of weighted and nested tables.
 
-The demo below follows steps 1 to 8 and 11: a week's quests, the settings for one combination, rooms and corridors, the farthest room, the counts and where they go, the curios, and the map revealed as a party moves. Only the guide's example block, a medium Explore quest in the Ruins, has Red Hook's numbers; the other quests' settings, the layout method and the party are the demo's own, since Red Hook never published its generator.
+The demo takes one number of the settings, the count of corridors, and asks what it does to a map. It starts from the guide's own example: 14 rooms, 15 corridors, a grid of 5 by 4 and a goal at least 7 rooms away ([Red Hook's modding guide](https://steamcommunity.com/sharedfiles/filedetails/?id=819597757)). In step 5 you can guess first: does a house with more corridors take longer to walk through? How the program chooses rooms and corridors isn't told, so that part is ours, and so are the glasshouse and all counts.
 
-<div class="demo" data-demo="darkest-expedition" data-step="7" data-steps="1-10" markdown>
+<div class="demo" data-demo="darkest-expedition" data-step="5" data-steps="1-8" markdown>
 
-[Interactive demo: an expedition map from a few settings, steps 1 to 10](../../demos/darkest-expedition.html#step=7&steps=1-10)
+[Interactive demo: Fewer corridors, longer walk, steps 1 to 8](../../demos/darkest-expedition.html#step=5&steps=1-8)
 
 </div>
 

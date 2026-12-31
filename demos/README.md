@@ -88,6 +88,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [How a few dots become a fire that never repeats](spark-textures.html) | Why a few dots make a fire that never repeats: a rule makes flames, chance keeps them alive. | How the game does it, in outline | [Unreal](../examples/unreal/README.md) |
 | 9 | [Swirls from curl noise on a sphere](curl-noise.html) | How noise makes swirls like a gas giant's: turn its slope arrows sideways and let coloured dots drift. | A known method | [Space Nerds In Space](../examples/space-nerds-in-space/README.md) |
 | 8 | [A crowd from one grey picture](crowd-from-one-picture.html) | How Left 4 Dead 2 gives a horde many looks: one grey picture, colour tables and random stains. | How the game does it | [Left 4 Dead 2](../examples/left-4-dead-2/README.md) |
 | 8 | [Content from a recipe of operators](kkrieger-operators.html) | How .kkrieger fits in 96 KB: it stores the steps that make each texture and model, not results. | How the game does it | [.kkrieger](../examples/kkrieger/README.md) |
@@ -106,7 +107,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [That's my deckchair!](thats-my-deckchair.html) | How nine pictures can dress a hundred things without twins: plan the cuts by a list. | Our own question | [Pixel City](../examples/pixel-city/README.md) |
 | 6 | [The grey wall that breaks up into patches](the-wall-that-breaks-up.html) | Why an even grey made of two colours breaks into patches at some distances, and what avoids it. | Our own question | [Return of the Obra Dinn](../examples/return-of-the-obra-dinn/README.md) |
 | 6 | [The harbour melts behind the ferry](the-harbour-melts-behind-the-ferry.html) | Why windows lit in stretches stay visible from farther away than windows lit one by one. | Our own question | [Pixel City](../examples/pixel-city/README.md) |
-| 5 | [Fire and water textures from sparks and drops](spark-textures.html) | How Unreal's moving textures are set up: designers place sparks and drops, each frame grows from the last. | How the game does it, in outline | [Unreal](../examples/unreal/README.md) |
 | 5 | [Must the sloth pull them all down?](must-the-sloth-pull-them-all-down.html) | Many random formulas draw a blank picture; three simple rules find most of them without drawing anything. | Our own question | [Genetic Images](../examples/genetic-images/README.md) |
 
 ### Meshes and models
@@ -269,6 +269,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Brogue's rooms, loops and lakes](brogue-levels.html) | How Brogue builds a level: rooms join door to wall, then extra doorways shorten the long walks. | How the game does it | [Brogue](../examples/brogue/README.md) |
 | 9 | [Rooms on a grid](room-floors.html) | How a Binding of Isaac floor grows from its start room, with the boss in a dead end. | How the game does it | [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) |
 | 9 | [When is a hill full of rooms?](nethack-rooms.html) | How a list of free rectangles places rooms that never touch, and why it runs out so early. | How the game does it | [NetHack](../examples/nethack/README.md) |
+| 9 | [Fewer corridors, longer walk](darkest-expedition.html) | With fewer corridors a map takes longer to explore, not shorter: dead ends send you back the same way. | How the game does it, in outline | [Darkest Dungeon](../examples/darkest-dungeon/README.md) |
 | 9 | [How a house is filled with rooms, and nobody is locked in](a-house-from-letter-patterns.html) | How blocks of letters fill a house of any shape, and why only a search gets everybody out. | How the game does it, in outline | [A Valley Without Wind](../examples/a-valley-without-wind/README.md) |
 | 9 | [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
 | 9 | [Rooms and mazes](rooms-and-mazes.html) | How a dungeon is made from scattered rooms, mazes between them, a few doors and filled-in dead ends. | A known method |  |
@@ -315,7 +316,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [A house the cat can go round](a-house-the-cat-can-go-round.html) | Rooms joined door to door rarely form loops; more door places and a well-chosen spot change that. | Our own question | [Monaco 2](../examples/monaco-2/README.md) |
 | 6 | [How many cabins must the carpenter build?](how-many-cabins.html) | How many hand-made rooms of each shape a generator needs, and how many a player still sees twice. | Our own question | [Eldritch](../examples/eldritch/README.md) |
 | 6 | [The museum night with a wrong turn](the-museum-night-with-a-wrong-turn.html) | A house tuned to a curve of tension works on the shortest way, but not for somebody lost. | Our own question | [Sonancia](../examples/sonancia/README.md) |
-| 5 | [An expedition map from a few settings](darkest-expedition.html) | How a designer's list of smallest and largest counts decides what each Darkest Dungeon map holds. | How the game does it, in outline | [Darkest Dungeon](../examples/darkest-dungeon/README.md) |
 | 5 | [Two paths mown last](two-paths-mown-last.html) | Two crooked paths drawn last over random obstacles always join all corners; drawn first they do nothing. | Our own question | [MiniHack](../examples/minihack/README.md) |
 | 4 | [A house you needn't empty](a-house-you-neednt-empty.html) | With a guaranteed way out nobody gets stuck, but going on is always right unless a clock runs. | Our own question | [The Swindle](../examples/the-swindle/README.md) |
 
@@ -485,6 +485,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A tunnel that must not trap itself](tunnel-way-out.html) | How an endless tunnel avoids shutting itself in: each piece must leave a way to the grid's edge. | How the game does it | [Worm Run](../examples/worm-run/README.md) |
+| 9 | [How much of an arena can be left to chance?](one-shell-arenas.html) | Why arenas look more different if chance fills a few boxes in a drawing than if it decides every square. | How the game does it, in outline | [TowerFall](../examples/towerfall/README.md) |
 | 8 | [An endless run sized from speed](rooftop-run.html) | How Canabalt sizes each roof and gap from the runner's speed, one building ahead. | How the game does it | [Canabalt](../examples/canabalt/README.md) |
 | 8 | [Every door turns a dial](every-door-turns-a-dial.html) | What happens when a player turns the dials of a level generator, and what the game keeps for itself. | How the game does it, in outline | [Endless Web](../examples/endless-web/README.md) |
 | 8 | [A level grown from where the player might stand](ore-levels.html) | How a level grows from hand-made pieces, joined at the places where the player might stand. | A known method |  |
@@ -503,7 +504,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [Nine ledges of ten](nine-ledges-of-ten.html) | Ledges that each appear nine times in ten still trap players; a search that adds a few doesn't. | Our own question | [A Valley Without Wind](../examples/a-valley-without-wind/README.md) |
 | 6 | [The hill did the climbing](the-hill-did-the-climbing.html) | If players may turn a generator's dial, where, how far and how often decides what stays difficult. | Our own question | [Endless Web](../examples/endless-web/README.md) |
 | 6 | [Which hits may stay?](which-hits-may-stay.html) | Keeping the stronger of two close events can drop far too many; a look four ahead fixes it. | Our own question | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
-| 5 | [One hand-made shell, many arenas](one-shell-arenas.html) | How a one-screen arena changes every round: a hand-drawn layout, parts filled by chance, then a mirror image. | How the game does it, in outline | [TowerFall](../examples/towerfall/README.md) |
 | 5 | [One number or two](one-number-or-two.html) | Random hills play more evenly from day to day if a dip's depth grows with its width. | Our own question | [Tiny Wings](../examples/tiny-wings/README.md) |
 | 4 | [A level that rises twice](level-difficulty-arc.html) | Difficulties drawn piece by piece seldom give a good curve; planning the whole level at once always does. | How the game does it, in outline | [30XX](../examples/30xx/README.md) |
 
@@ -766,11 +766,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [How a rough sketch steers diggers that have never seen it](cogmind-tunnelers.html) | With a few strokes, a person can plan what all maps have in common, though chance digs each of them. | How the game does it, in outline | [Cogmind](../examples/cogmind/README.md) |
+| 9 | [How diggers that see nothing hide a treasure well](floor-by-diggers.html) | How diggers that see nothing still hide a treasure in the farthest corner: they mark every end of their way. | How the game does it, in outline | [Nuclear Throne](../examples/nuclear-throne/README.md) |
 | 9 | [Mazes from random walks](mazes.html) | Different ways to carve a maze without loops, and the texture that each one leaves behind. | A known method |  |
 | 9 | [When do you stop the slime?](when-do-you-stop-the-slime.html) | How simple walkers that follow each other's trail draw a network, and why it never stays the same. | A known method | [Physarum](../examples/physarum/README.md) |
 | 8 | [A river from a brush](river-from-a-brush.html) | How SimCity draws a river: a brush on a random walk that sometimes returns to its course. | How the game does it | [SimCity](../examples/simcity/README.md) |
 | 8 | [An island raised by agents](agent-island.html) | How simple walking agents raise an island: some make coast, some mountains, some beaches, some rivers. | A known method |  |
-| 5 | [A floor dug by diggers](floor-by-diggers.html) | How a few random diggers that split and stop dig a small level and mark places for chests. | How the game does it, in outline | [Nuclear Throne](../examples/nuclear-throne/README.md) |
 
 ### Search-based and evolutionary generation
 

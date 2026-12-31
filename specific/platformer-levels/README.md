@@ -45,13 +45,7 @@ A grammar captures local constraints but not global ones. So Launchpad builds 10
 
 ### Pieces in a row
 
-A simpler generator puts one piece after another. [Infinite Mario Bros](../../examples/infinite-mario-bros/README.md) builds a level in one pass from left to right out of five kinds of segment ([Togelius et al., 2010](https://julian.togelius.com/Togelius2010The.pdf)). Each segment's kind is drawn by weights that follow one number, the difficulty, and its sizes come from fixed ranges. Nothing tests the finished level ([LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java)). Step 1 of the demo shows the weights, and step 2 the pass:
-
-<div class="demo" data-demo="segment-weights" data-step="2" data-steps="1-3" markdown>
-
-[Interactive demo: levels from weighted segments, steps 1 to 3](../../demos/segment-weights.html#step=2&steps=1-3)
-
-</div>
+A simpler generator puts one piece after another. [Infinite Mario Bros](../../examples/infinite-mario-bros/README.md) builds a level in one pass from left to right out of five kinds of segment ([Togelius et al., 2010](https://julian.togelius.com/Togelius2010The.pdf)). Each segment's kind is drawn by weights that follow one number, the difficulty, and its sizes come from fixed ranges. Nothing tests the finished level ([LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java)). Step 1 of [the demo](../../demos/segment-weights.html#step=1) shows the weights, and [step 2](../../demos/segment-weights.html#step=2) the pass.
 
 In the 2010 Mario AI Championship players compared six generators. The winner, by one vote, walks the level once for each kind of component, and the organisers noted that "the simplest solution won" ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
 
@@ -71,7 +65,13 @@ Pieces that people have drawn and tested can still block each other when they st
 
 </div>
 
-A piece can also fit and still leave no room for what the player does best ([`PLAT-27`](#PLAT-27), [demo](../../demos/room-to-fall.html#step=6)). And a level of one screen, as in [TowerFall](../../examples/towerfall/README.md)'s last tower, may be too small for pieces. There the game varies a whole layout drawn by hand ([`PLAT-23`](#PLAT-23), [demo](../../demos/one-shell-arenas.html#step=10)).
+A piece can also fit and still leave no room for what the player does best ([`PLAT-27`](#PLAT-27), [demo](../../demos/room-to-fall.html#step=6)). And a level of one screen, as in [TowerFall](../../examples/towerfall/README.md)'s last tower, may be too small for pieces. There the game varies a whole layout drawn by hand: chance only fills a few boxes in it, and a mirror makes the other half ([Thorson, November 2014](https://towerfall.tumblr.com/post/102467865299/procedural-level-mutation), [`PLAT-23`](#PLAT-23)). Why not leave every square to chance? Steps 5 to 8 of the demo try it:
+
+<div class="demo" data-demo="one-shell-arenas" data-step="4" data-steps="2-8" markdown>
+
+[Interactive demo: how much of an arena can be left to chance?, steps 2 to 8](../../demos/one-shell-arenas.html#step=4&steps=2-8)
+
+</div>
 
 ### A way to the end
 

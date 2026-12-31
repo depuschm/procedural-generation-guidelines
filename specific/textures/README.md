@@ -44,7 +44,13 @@ A texture can also come from a process. For the gas giants of [Space Nerds In Sp
 
 </div>
 
-That is done before the game ships. [Unreal](../../examples/unreal/README.md) (1998) does it during play, and computes each new frame of its fire and water from the last one. Their look depends almost entirely on the palette ([de Neve, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Fire/AnimatingTextures.htm), [demo](../../demos/spark-textures.html#step=9)).
+That is done before the game ships. [Unreal](../../examples/unreal/README.md) (1998) does it during play, and computes each new frame of its fire and water from the last one. Their look depends almost entirely on the palette ([de Neve, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Fire/AnimatingTextures.htm)). The classic fire effect shows how little it takes: each point becomes the mean of four points below it, minus a little ([Vandevenne, 2004](https://lodev.org/cgtutor/fire.html)). The rule alone doesn't keep a fire alive, though. In step 5 of the demo the sparks shine steadily:
+
+<div class="demo" data-demo="spark-textures" data-step="5" data-steps="2-8" markdown>
+
+[Interactive demo: how a few dots become a fire that never repeats, steps 2 to 8](../../demos/spark-textures.html#step=5&steps=2-8)
+
+</div>
 
 [Remember Me](../../examples/remember-me/README.md) (2013) takes a way between a simulated surface and a ready-made animation. A texture that tiles holds circles, each with a random start time. From that and a clock the game works out a ring in every circle. It reads the texture four times at slightly different speeds, so that the picture takes longer to repeat ([Lagarde, 2013](https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/), [`TEX-34`](#TEX-34)). Step 4 shows what the start times change, and step 5 the four copies:
 

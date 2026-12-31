@@ -52,9 +52,11 @@ The steps of the jam prototype, Wasteland Kings, in the order in which Vlambeer'
 | 11 | Every wall side, wall top and floor tile gets one of four pictures for its area. The first is very common, and the second or third is shown 22% of the time. The fourth was meant for less than 1% of the time, but its code was broken and nobody ever saw it | [Randomness](../../general/randomness.md) | Developer (prototype) | [Vlambeer, repost](https://root.indienova.com/blogread/1766) |
 | 12 | The exit isn't part of the layout. It appears when the last enemy dies, so the generator hardly has to care where start and exit lie. What enemies drop disappears after a while, which draws players to places they wouldn't visit otherwise | [Dungeons and levels](../../specific/dungeons/README.md) | Developer (prototype) | [Vlambeer, repost](https://root.indienova.com/blogread/1766), [Nijman, 2026](https://gameno.es/transcripcion-de-la-entrevista-a-jan-willem-nijman/) |
 
-<div class="demo" data-demo="floor-by-diggers" data-step="4" data-steps="1-10" markdown>
+The demo asks how a digger that sees nothing can hide a treasure well, which is steps 1 to 7 of the table. Machines dig in it, and a chest lies where one has turned right round. Step 6 shows that about half of all treasures lie badly, and step 7 that this doesn't matter, because only the farthest of each kind stays ([Vlambeer, repost](https://root.indienova.com/blogread/1766)). The post gives few numbers, so most chances are ours, and so is the distance from the door.
 
-[Interactive demo: a floor dug by diggers, steps 1 to 10](../../demos/floor-by-diggers.html#step=4&steps=1-10)
+<div class="demo" data-demo="floor-by-diggers" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: How diggers that see nothing hide a treasure well, steps 1 to 8](../../demos/floor-by-diggers.html#step=7&steps=1-8)
 
 </div>
 

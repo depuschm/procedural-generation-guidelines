@@ -32,11 +32,11 @@ The diggers themselves know nothing of the plan. Still, two arrows and a line ar
 
 </div>
 
-The number of diggers can also steer itself. In the prototype of Nuclear Throne, a digger's chance to start another digger depends on how many are at work, and as long as there is more than one, each has a growing chance to destroy itself ([Vlambeer, Random level generation in Nuclear Throne](https://root.indienova.com/blogread/1766)). The demo compares this with fixed chances. Its numbers are its own, because the post gives none for these two chances:
+The number of diggers can also steer itself. In the prototype of Nuclear Throne, a digger's chance to start another digger depends on how many are at work, and as long as there is more than one, each has a growing chance to destroy itself ([Vlambeer, Random level generation in Nuclear Throne](https://root.indienova.com/blogread/1766)). Where a digger stops or turns right round, it has often made a dead end, so it drops a chest there, and in the end only the farthest chest of each kind stays. So diggers that see nothing still find a good hiding place. Most chances in the demo are its own, because the post gives few:
 
-<div class="demo" data-demo="floor-by-diggers" data-step="5" data-steps="4-6" markdown>
+<div class="demo" data-demo="floor-by-diggers" data-step="7" data-steps="2-7" markdown>
 
-[Interactive demo: a floor dug by diggers, steps 4 to 6](../demos/floor-by-diggers.html#step=5&steps=4-6)
+[Interactive demo: how diggers that see nothing hide a treasure well, steps 2 to 7](../demos/floor-by-diggers.html#step=7&steps=2-7)
 
 </div>
 
