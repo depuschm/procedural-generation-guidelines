@@ -20,14 +20,3 @@ On 31 December 2026 all 543 demos were read again, step by step, and got their l
 | [A cellar in the sky](../demos/a-cellar-in-the-sky.html) | Two subjects: islands in the air (steps 1 to 4) and a place for a cellar. The start should name both. |
 | [Too many cousins](../demos/too-many-cousins.html) | The title of step 10 speaks of testers, but they are the same program as the players. Say "simulated". |
 | [Everybody keeps their garden plot](../demos/everybody-keeps-their-garden-plot.html) | Steps 1 to 3 don't say that this cause is our guess. Only the introduction and the footer do. |
-| [The puddles that seem to shrink](../demos/the-puddles-that-seem-to-shrink.html) | No step says what a maker of levels should do with it. |
-| [The museum night with a wrong turn](../demos/the-museum-night-with-a-wrong-turn.html) | Only the notes say how weakly the rule agreed with real players. Say it in step 1. |
-| [Shine through, or change](../demos/shine-through-or-change.html) | The first example gains far more than the average. Say so in step 4. |
-| [Who closes the lips?](../demos/who-closes-the-lips.html) | The titles name a "Way 5" that only a table explains. |
-| [One number or two](../demos/one-number-or-two.html) | The title of step 10, "Way 1", says nothing alone. |
-| [The path that grew over](../demos/the-path-that-grew-over.html) | The question starts only in step 6, and titles such as "Way 10" can't be understood alone. |
-| [I turned the knob. Did anything happen?](../demos/i-turned-the-knob.html) | The title of step 10, "Way 6", says nothing alone. |
-| [Who pitches first?](../demos/who-pitches-first.html) | The title of step 10, "Way 4", says nothing alone. |
-| [Everybody bakes pretzels](../demos/everybody-bakes-pretzels.html) | The rule that a maker could use stands only in the notes. |
-| [When do you stop the slime?](../demos/when-do-you-stop-the-slime.html) | The introduction should say that steps 1 to 4 follow the paper and the rest are our questions. |
-| [The one behind reads the bends](../demos/the-one-behind-reads-the-bends.html) | The main result, how many of 10,000 roads arrive in each of the four ways, isn't in any step. |

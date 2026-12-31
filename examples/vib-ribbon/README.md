@@ -43,6 +43,14 @@ Vib-Ribbon is a music game for the first PlayStation. Vibri, a rabbit made of a 
 
 The steps follow the American patent, which holds the text of 2000 and an addition of 2001. Steps 4 to 6 come from the addition.
 
+The demo goes through the way of the patent of 2001 with a ladybird on the line. In step 7 the volume sinks to a quarter: a fixed limit misses every drum, and the comparison with a moment ago finds them all.
+
+<div class="demo" data-demo="how-a-road-is-drawn-from-music" data-step="7" data-steps="1-9" markdown>
+
+[Interactive demo: How a road is drawn from music, steps 1 to 9](../../demos/how-a-road-is-drawn-from-music.html#step=7&steps=1-9)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | **Load the whole game.** Program and data go from the disc into the main memory. Then the drive is free for another disc | [Generation during play](../../general/taxonomy.md#TAX-3) without the game's own disc | Developer (patent), Observed | [Patent application, 2000](https://data.epo.org/publication-server/rest/v1.2/patents/EP1095681NWA2/document.pdf), [Main, The Escapist, 2010](https://www.escapistmagazine.com/the-thin-white-line/) |

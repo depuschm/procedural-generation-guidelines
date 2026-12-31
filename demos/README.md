@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (159 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (129 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (130 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -146,10 +146,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Sound and music
 
-23 demos. The guidelines: [Sound and music](../specific/sound-and-music/README.md).
+24 demos. The guidelines: [Sound and music](../specific/sound-and-music/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [How a road is drawn from music](how-a-road-is-drawn-from-music.html) | How a program finds the beats in any music: it compares the sound just now with a moment ago. | How the game does it, in outline | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
 | 8 | [A dance from a table and two dice](a-dance-from-a-table.html) | How dice can write a dance: every bar that may land in a place fits the same chord. | How the game does it | [Musical dice games](../examples/musical-dice-games/README.md) |
 | 8 | [Rhythms spread as evenly as possible](euclidean-rhythms.html) | How spreading strokes as evenly as possible over a cycle gives rhythms that people play worldwide. | A known method |  |
 | 8 | [Sound from a few numbers](sound-effects.html) | How a waveform and eight numbers, drawn from ranges, make a new laser, coin or explosion each time. | A known method |  |
