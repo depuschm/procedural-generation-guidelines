@@ -59,6 +59,16 @@ In [F.E.A.R.](../../examples/fear/README.md), designers gave every type of chara
 
 A character can also play its options through. The enemies of [Dicey Dungeons](../../examples/dicey-dungeons/README.md#what-a-turn-is-worth) act out every order of their dice and cards on a copy of the fight, score each end and take the best way. If there are too many, they play a few hundred random turns instead ([Cavanagh, 2018](https://www.gamedeveloper.com/design/how-enemy-ai-works-in-dicey-dungeons), [`BHV-47`](#BHV-47), [demo](../../demos/the-cook-who-thinks-ahead.html#step=4)).
 
+### A way that the body can follow
+
+Deciding where to go isn't enough if the body can't get there on any line. The sharks in [Sea of Thieves](../../examples/sea-of-thieves/README.md) never stop and can only turn so fast. So each move is a piece of a circle that begins the way the animal is looking and ends at the goal. A few rough points around something are enough to make it circle, and a goal that is too close is simply missed and tried again, which looks natural ([Bastable, 2018](https://www.youtube.com/watch?v=3DCTqz6lTmI)). The demo shows it with a whale:
+
+<div class="demo" data-demo="a-whale-that-cannot-stop" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: How a whale that can't stop finds its way, steps 1 to 8](../../demos/a-whale-that-cannot-stop.html#step=5&steps=1-8)
+
+</div>
+
 ### Groups and crowds
 
 A crowd can be lively without any plan, goal or learning. In the demo a table says which hat likes which at a garden party ([Particle Life](../../examples/particle-life/README.md)). One guest who follows and another who flees make a chase, and likes that are all returned bring the whole lawn to rest:

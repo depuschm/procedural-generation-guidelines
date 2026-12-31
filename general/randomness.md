@@ -31,6 +31,14 @@ A seed can also hide behind a word. [Populous](../examples/populous/README.md#wh
 
 </div>
 
+Any word will do if the program first turns it into a number. In the first Worms a sum over the letters did that, so players could type their own name and got a land of their own ([Davidson, February 2025, video](https://www.youtube.com/watch?v=0abz1YdxCJQ)). In the demo, change one letter in step 1. In step 5 a second number changes the things on the land, and the land itself stays:
+
+<div class="demo" data-demo="a-name-becomes-an-island" data-step="1" data-steps="1-7" markdown>
+
+[Interactive demo: A name becomes an island, steps 1 to 7](../demos/a-name-becomes-an-island.html#step=1&steps=1-7)
+
+</div>
+
 ### One stream for everything, or one for each thing
 
 A PRNG steps from number to number, so each value depends on how many were drawn before it. That is fine inside one closed unit of work, such as one dungeon floor. But if a whole world shares one row of numbers, called a stream, one more draw shifts everything after it.

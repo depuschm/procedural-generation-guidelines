@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (167 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (146 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (149 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -185,7 +185,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-47 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+48 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -201,6 +201,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [Regions of equal fertility](unciv-regions.html) | How Unciv gives every player a fair start: regions worth the same, then the best place in each. | How the game does it | [Unciv](../examples/unciv/README.md) |
 | 8 | [Richer where two sides meet](richer-between.html) | How a map gets better things where two players are equally near, and why that alone isn't fair. | How the game does it | [Star Ruler 2](../examples/star-ruler-2/README.md) |
 | 8 | [Ten thousand meadows, and nobody looked](ten-thousand-meadows.html) | How The Sentinel makes 10,000 lands from numbers, and what can go wrong if nobody tests them. | How the game does it | [The Sentinel](../examples/the-sentinel/README.md) |
+| 8 | [A name becomes an island](a-name-becomes-an-island.html) | How a typed name grows into an island, and why a piece that a hole cuts off stays hanging. | How the game does it, in outline | [Worms](../examples/worms/README.md) |
 | 8 | [How a small map turns into thousands of landscapes](a-view-from-every-square.html) | How a program makes thousands of views from one small map and a few drawings, by painting far things first. | How the game does it, in outline | [The Lords of Midnight and Midwinter](../examples/lords-of-midnight/README.md) |
 | 8 | [Mountains where plates meet](mountains-where-plates-meet.html) | How to fake moving plates so that mountains stand in ranges along borders and not just anywhere. | How the game does it, in outline | [Around The World](../examples/around-the-world/README.md) |
 | 8 | [A globe from one tetrahedron](globe-from-a-tetrahedron.html) | How the height of any single point on a planet is found by itself, without making the rest. | A known method | [Remnants of the Precursors](../examples/remnants-of-the-precursors/README.md) |
@@ -252,7 +253,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-55 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+56 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -279,6 +280,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [A map with holes in it](a-fair-with-holes-in-it.html) | How chance fills the holes of a hand-drawn map, and how each condition leaves fewer fitting pieces. | How the game does it, in outline | [XCOM 2](../examples/xcom-2/README.md) |
 | 8 | [A mission from rooms in order](a-mission-from-rooms-in-order.html) | A mission follows an order that people wrote; chance only picks rooms inside it, most freely on side paths. | How the game does it, in outline | [Minecraft Dungeons](../examples/minecraft-dungeons/README.md) |
 | 8 | [How a house is carved out of a block](a-house-carved-from-a-block.html) | How a program carves an explorable house from a block, pass by pass, and why it closes rooms on purpose. | How the game does it, in outline | [The Swindle](../examples/the-swindle/README.md) |
+| 8 | [Islands that crumble at the edge](islands-that-crumble-at-the-edge.html) | How a floating level grows in eight steps, and why a maze that suits whole rooms fails on crumbled ones. | How the game does it, in outline | [Moon Hunters and Shattered Planet](../examples/moon-hunters/README.md) |
 | 8 | [Every fix but the test](every-fix-but-the-test.html) | Repairing causes of blocked ways one by one leaves some behind; testing the finished map finds all. | Our own question | [Songs of Conquest](../examples/songs-of-conquest/README.md) |
 | 7 | [A level from a profile](angband-profiles.html) | How Angband picks one of several recipes for a level, builds it and rates how dangerous it is. | How the game does it | [Angband](../examples/angband/README.md) |
 | 7 | [Chambers with rewards on the doors](hades-chambers.html) | How Hades lines up hand-made rooms, shows rewards on the doors and steers their mix towards a target. | How the game does it | [Hades](../examples/hades/README.md) |
@@ -399,7 +401,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Generated behaviour
 
-22 demos. The guidelines: [Generated behaviour](../specific/behaviour/README.md).
+23 demos. The guidelines: [Generated behaviour](../specific/behaviour/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -408,6 +410,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [A network that learns when to fight](fight-or-flee.html) | How a small network learns from thousands of practice fights when a squad should attack and when run. | How the game does it | [Supreme Commander 2](../examples/supreme-commander-2/README.md) |
 | 8 | [The bowler would rather not](the-bowler-would-rather-not.html) | How a small table of who likes whom makes groups and chases, and when all comes to rest. | How the game does it | [Particle Life](../examples/particle-life/README.md) |
 | 8 | [The first yes wins](first-yes-wins.html) | How a character picks its next job: it asks an ordered list, and the first yes wins. | How the game does it | [Halo](../examples/halo/README.md) |
+| 8 | [How a whale that can't stop finds its way](a-whale-that-cannot-stop.html) | How an animal that can't stop or turn on the spot reaches any goal along pieces of circles. | How the game does it, in outline | [Sea of Thieves](../examples/sea-of-thieves/README.md) |
 | 7 | [A plan from goals and actions](goal-planner.html) | How a character finds its own plan: searching backwards from the goal through actions with needs and costs. | How the game does it | [F.E.A.R.](../examples/fear/README.md) |
 | 7 | [A copy that looks things up](a-copy-that-looks-things-up.html) | How a program copies a player without training: find the most similar recorded moment and do the same. | How the game does it, in outline | [Killer Instinct](../examples/killer-instinct/README.md) |
 | 7 | [A creature from a genome](creatures-genome.html) | How genes can build a small brain and body chemistry, so that creatures learn, grow, breed and differ. | How the game does it, in outline | [Creatures](../examples/creatures/README.md) |

@@ -70,6 +70,14 @@ The steps are for Worms Armageddon with its updates up to version 3.8.1. No sour
 | 8. A place for everybody | Worms, mines and barrels go to free squares, drawn by lot. If there are too few, the game makes some ([below](#a-place-for-every-worm)) | Developer | [Update notes 3.6.25.1a](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.25.1a_Beta_Update) |
 | 9. The same on every computer | The host sends the map to the others. During play the computers compare check values | Developer | [Update notes 3.6.19.7](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.19.7_Beta_Update), [3.6.26.4](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.26.4_Beta_Update) |
 
+The demo goes the whole way with one island: from a name that you type to a number, a wave that turns, dots, a texture with a fringe, objects from a second number, places found by blind tries, and a round hole wherever you tap. How exactly the letters are mixed and the wave is bent isn't told by any source we found, so both are the demo's own, like all sizes. Crabs live on it, and a spoon does the digging:
+
+<div class="demo" data-demo="a-name-becomes-an-island" data-step="2" data-steps="1-7" markdown>
+
+[Interactive demo: A name becomes an island, steps 1 to 7](../../demos/a-name-becomes-an-island.html#step=2&steps=1-7)
+
+</div>
+
 **How small a landscape is.** A saved one takes 40 bytes: the two numbers, the kind, the theme, water, borders, and how many objects and bridges. A landscape that somebody has painted over needs the whole picture as well, from less than 100 bytes to over 100 KB ([knowledge base, map files](https://worms2d.info/Monochrome_map_%28.bit%29)). The editor offers 2,147,483,648 landscapes of each of the eight kinds, 17,179,869,184 in all ([update notes 3.6.30.0](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.30.0_Beta_Update)).
 
 ## Four ways to make the land

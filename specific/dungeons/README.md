@@ -96,7 +96,7 @@ Some generators keep the level in one piece at every step, so it's connected by 
 
 A sure way through can also be drawn last ([`DUNG-1`](#DUNG-1)), or a solver can generate the level and a way to play it at once, so no level comes out without a solution ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf), [demo](../../demos/asp-dungeon.html#step=8)).
 
-Where the steps can't promise that every place can be reached, a test of the finished map finds the places that are cut off ([`DUNG-3`](#DUNG-3)). The program can then make the map again, or take away what stands in the way. [A demo](../../demos/every-fix-but-the-test.html#step=8) tries both on towns with blocked ways.
+Where the steps can't promise that every place can be reached, a test of the finished map finds the places that are cut off ([`DUNG-3`](#DUNG-3)). The program can then make the map again, or take away what stands in the way. [A demo](../../demos/every-fix-but-the-test.html#step=8) tries both on towns with blocked ways. [Another](../../demos/islands-that-crumble-at-the-edge.html#step=6) shows why the test has to come last: a maze that keeps whole rooms connected cuts ways off as soon as their edges have crumbled.
 
 Whether every place also needs a way out depends on the game ([`DUNG-27`](#DUNG-27), [demo](../../demos/a-house-you-neednt-empty.html#step=5)).
 

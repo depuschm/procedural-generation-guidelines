@@ -122,6 +122,14 @@ The order is that of the talk of 2015, about the released game. All rows are Dev
 | 10 | **Cover it with darkness.** The player uncovers the level while walking. That shows where they have been, and lets them wonder what is behind the next corner | Fog of war | [Short, GDC 2015](https://www.youtube.com/watch?v=PzOKIbHbxn0) |
 | 11 | **Protect the way out during play.** Players wanted to blow up the ground, and then stood cut off from the exit. Now the game looks for a path to the exit, and the tiles on it survive every explosion | [A guarantee kept in play](../../specific/dungeons/README.md#DUNG-37) | [Short, GDC 2015](https://www.youtube.com/watch?v=PzOKIbHbxn0) |
 
+The demo follows steps 1 to 8 with a garden of floating islands. In step 6 the maze cuts ways off on crumbled islands, until a second program mends it. In step 7 the key can lie beside its own gate, because nothing noted which island is locked. The garden and all counts are the demo's own:
+
+<div class="demo" data-demo="islands-that-crumble-at-the-edge" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: Islands that crumble at the edge, steps 1 to 8](../../demos/islands-that-crumble-at-the-edge.html#step=3&steps=1-8)
+
+</div>
+
 The numbers in step 1 also set a mood. Small rooms feel close, and make it easy to defend oneself with one's back to a wall. A land called The Wasteland has large open rooms in which enemies can come from all sides. And what players liked to do changed the lists. Everybody loved to set things on fire, but there was not enough grass to burn, so the makers went through the lands and checked whether each supported the ways of playing that they wanted ([Short, GDC 2015](https://www.youtube.com/watch?v=PzOKIbHbxn0)).
 
 ### What was missing
