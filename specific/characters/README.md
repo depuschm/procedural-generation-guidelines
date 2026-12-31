@@ -42,6 +42,14 @@ A generated character is a bundle of parts that the game makes at different time
 
 </div>
 
+**Bodies that hold together.** If every size of a body is drawn for itself, long legs meet a short neck. Rune Skovbo Johansen gives values that go together a common parent, such as "tallness", for the animals of [The Big Forest](../../examples/the-big-forest/README.md) ([post of 25 March 2025](https://bsky.app/profile/runevision.bsky.social/post/3ll7rowefks2e)). The next demo does it with wooden toys, and tests a thousand of them with and without parents ([`CHAR-32`](#CHAR-32), [`CHAR-30`](#CHAR-30)).
+
+<div class="demo" data-demo="long-legs-short-neck-no-supper" data-step="7" data-steps="2-8" markdown>
+
+[Interactive demo: long legs, short neck, no supper, steps 2 to 8](../../demos/long-legs-short-neck-no-supper.html#step=7&steps=2-8)
+
+</div>
+
 **Histories.** A backstory can be assembled from written pieces. RimWorld began with libraries of childhoods and adolescences, each with a piece of story and some skills, as in some pen-and-paper role-playing games ([Ludeon, He's Got a History](https://ludeon.com/blog/2013/06/hes-got-a-history/)), and Wildermyth's origin, anecdote and motivation give over a million combinations ([Upbringing](https://wildermyth.com/wiki/Upbringing)). A history can also be simulated, as in Dwarf Fortress and in Ryan's towns, where characters are born, marry, work and die, or its events can be chosen first and their causes invented afterwards, as Caves of Qud does for its sultans; both are covered in [quests, stories and histories](../quests/README.md#how-it-works) and in the [Dwarf Fortress](../../examples/dwarf-fortress/README.md) and [Caves of Qud](../../examples/caves-of-qud/README.md) examples ([Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf), [Grinblat and Bucklew](https://pcgworkshop.com/archive/grinblat2017subverting.pdf)). The demos [Lives first, reasons after](../../demos/qud-sultans.html) and [Centuries of history in a few seconds](../../demos/df-history.html) show both.
 
 <div class="demo" data-demo="wildermyth-casting" data-step="2" data-steps="1-3" markdown>

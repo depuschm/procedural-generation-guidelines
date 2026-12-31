@@ -48,6 +48,14 @@ The sources describe experiments, not one finished program. The table puts them 
 | 12 | **Let the foot roll.** Many animals curl a foot, or the whole lower front leg, when they lift it. In the old method the angle of the foot was given and corrected once. In the new one the leg solver chooses it, and it behaves differently for a foot that carries weight and one that doesn't. It works out one answer that reaches with the heel and one that reaches with the toe, and more or less takes the closer one. In some places the two are nearly equal. Then a tiny change makes the leg jump from one pose to the other. That fault was open at the end of 2024 | [Inverse kinematics](../../specific/animation/README.md#techniques) | Developer (December 2024) | [Johansen, January 2025](https://blog.runevision.com/2025/01/procedural-creature-progress-2021-2024.html), [Johansen, post of 13 December 2024](https://bsky.app/profile/runevision.bsky.social/post/3ld7x3geswk25) |
 | 13 | **Compare with a hand-made walk.** The same bought model walks twice, once by its clip and once by the code. The last film, of December 2024, shows a wolf, a bear, a tiger, a rabbit and a human (Analysis: seen in the film by this page). It was "still pretty rough", and the footsteps in it were copied from the clip, because the work was on the legs at that time. So it doesn't show a walk made by code alone | [How to check](../../specific/animation/README.md#how-to-check) | Developer (November and December 2024) | [Johansen, January 2025](https://blog.runevision.com/2025/01/procedural-creature-progress-2021-2024.html), [Johansen, post of 19 December 2024](https://bsky.app/profile/runevision.bsky.social/post/3ldnzrbfvoc2g) |
 
+The demo tries steps 3 and 6 to 8 with wooden toys of twelve numbers. If each number is drawn for itself, 218 of 1,000 toys can eat, stand and hold together. With two parents it's 866, and the toys differ just as much. The toys, the four tests and all counts are the demo's own. In the project the author judges by eye.
+
+<div class="demo" data-demo="long-legs-short-neck-no-supper" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: long legs, short neck, no supper, steps 1 to 8](../../demos/long-legs-short-neck-no-supper.html#step=5&steps=1-8)
+
+</div>
+
 **The hierarchy in numbers.** Johansen's document takes four thicknesses: 6 and 2 for the top and bottom of the hind leg, 4 and 1 for the front leg. Their average is 3.25. The hind legs have 1.231 times that and the front legs 0.769 times, the tops 1.538 times and the bottoms 0.462 times. If you multiply only these parents, the four values come back as about 6.2, 1.8, 3.8 and 1.2. The small rest goes into a correction for each value. That makes nine numbers for four. The gain is elsewhere: the large differences now sit in a few numbers with a meaning, and the rest is fine-tuning ([Johansen, working document, 2025](https://docs.google.com/document/d/1rHYf1wPzj5-fvcGvRwSpNB0JinX-j387WPyRPkzgR34/edit)). With this, Johansen turned round the first plan: "reducing the number of parameters may not actually be what's important". All parameters should be understandable, and random values should give valid results ([Johansen, working document, 2025](https://docs.google.com/document/d/1rHYf1wPzj5-fvcGvRwSpNB0JinX-j387WPyRPkzgR34/edit)). More parents also made random animals better ([Johansen, second post of 25 March 2025](https://bsky.app/profile/runevision.bsky.social/post/3ll7tfbyhik2e)).
 
 **What was given up.**
@@ -64,6 +72,14 @@ The sources describe experiments, not one finished program. The table puts them 
 **How a result is judged.** By the author's eye, with four aids: a reference model beside the generated body, a batch of random animals, a hand-made clip beside the generated walk, and plots. Johansen writes that a computer can't know which links between values make sense to a person, and names that person: "specifically, me" ([Johansen, January 2025](https://blog.runevision.com/2025/01/procedural-creature-progress-2021-2024.html)).
 
 **What the sources don't say.** The article's goal is that every random animal comes out well, and in no source has it been reached. No source says how the program would choose a gait and the order of the legs for a body that it has just made up; the order was typed in. None says what the spine, the neck and the tail do in a walk, although the article names them as part of the task. Colours, sounds and behaviour aren't described, and neither is the time that one animal costs. Names such as "furAmountHead" can be read in the film of step 7, but no text explains them. How the button in step 7 finds its weights is told in a comment on Reddit, which this page hasn't read. Johansen thought about ways to keep legs from passing through each other, "but didn't get around to implementing anything" ([Johansen, post of 31 July 2026](https://bsky.app/profile/runevision.bsky.social/post/3mrx7ke35bs2h)).
+
+The last steps of the demo copy a drawing by its outline, as in step 5 of the table, and show where such a search gets stuck. A hat on the drawing plays the part of the giraffe's horns.
+
+<div class="demo" data-demo="long-legs-short-neck-no-supper" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: long legs, short neck, no supper, steps 9 to 10](../../demos/long-legs-short-neck-no-supper.html#step=9&steps=9-10)
+
+</div>
 
 ### Beside other games
 
