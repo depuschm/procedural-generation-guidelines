@@ -229,7 +229,7 @@
     <label id="runsLabel"><span class="lx">How many runs the averages are made of (steps 3, 5 and 6; the paper: 30)</span><span class="ls">Runs</span> <output id="runsOut"></output>
       <input type="range" id="runs" min="5" max="60" step="5">
     </label>
-    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers that still fit in each cell, the curve of every run, and one “what if” step by step)</span><span class="ls">Show the inside</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers that still fit in each cell, the curve of every run, and the “what if” steps of every cell)</span><span class="ls">Show the inside</span></label>
   </div>
 
   <div class="note" data-full-only>
@@ -242,6 +242,7 @@
     <strong>For those who want the exact words.</strong> Computer player: the paper's model. Circle: naked single; square: hidden single.
     Choice: the dependency metric, the mean number of open cells over the first <em>k</em> steps.
     “What if” steps of a cell: its refutation score; effort: the refutation sum. Putting the wrong number in counts as the first step.
+    The model knows the solution and tries only the wrong numbers.
   </div>
 
   <h2 data-full-only>Same settings, eight seeds</h2>
@@ -548,7 +549,7 @@ const STEPS = [
   ["Open cells", "How much choice is there at each move?",
     "The curves count the open cells, those that the computer player could fill right away. Where a curve dips low, a player has to find the one place where it goes on. The thin line is one run through the puzzle, the thick one the average of many. In the second half there's usually more choice."],
   ["Stuck", "Stuck? Then ask “what if”",
-    "When no cell is open, the computer player puts a wrong number into a cell and plays on until something breaks a rule. That rules the number out. Each empty cell shows how many steps this takes for all its wrong numbers; ∞ means it doesn't work. The green cell takes the least effort, so it's filled next."],
+    "Sometimes neither trick works. Then the computer player asks “what if”: it tries a number, the red one, and plays on in the order of the small numbers until something can't be filled any more: the red frame. So the red number was wrong. Each number it writes is a step. The more steps this takes, the harder the puzzle."],
   ["Two numbers", "Two numbers for how hard the puzzle is",
     "The computer player solves the puzzle many times. Choice says how many cells are open on average in the first moves: less choice is harder. Effort says how many “what if” steps the stuck places take: more is harder. In Pelánek's paper, each of the two fits the times of real people much better than the number of clues."],
   ["Same clue count", "As many clues, but not as much choice",
@@ -618,6 +619,9 @@ function derive(P) {
     D.parts = parts; D.shown = parts.length ? parts.reduce((a, b) => (b.steps > a.steps ? b : a)) : null;   // the longest refutation of the chosen cell
     let finite = 0, inf = 0, hi = 0; for (let c = 0; c < 81; c++) { const v = D.stuckStep.scores[c]; if (v < 0) continue; if (v === Infinity) inf++; else { finite++; hi = Math.max(hi, v); } }
     D.finite = finite; D.inf = inf; D.hiScore = hi;
+    // the "what if" to draw: of all those tried here, one that ends in a cell without a number, after about four steps
+    let best = Infinity;
+    D.stuckStep.parts.forEach((list, cell) => { for (const part of list || []) if (part.steps < Infinity) { const far = Math.abs(part.steps - 4) + (part.trace.badCell >= 0 ? 0 : 10); if (far < best) { best = far; D.tale = { cell, ...part }; } } });
   }
   if (P.step === S.COMPARE) {
     const C = D.pool = poolOf(p, P.level, P.runs);
@@ -806,14 +810,14 @@ function mStuck(ctx, pal, D, P, x, y, w, narrow) {
     para(ctx, "The computer player never gets stuck on this puzzle: the two tricks are enough. Choose a puzzle that needs “what if” to see the numbers.", gx + cs * 0.85, y + cs * 3.5, cs * 7.3, { size: 12.5, color: pal.ink });
     return y + 9 * cs + 8;
   }
-  const st = D.stuckSt, step = D.stuckStep, tr = P.inside && D.shown ? D.shown.trace : null, order = new Map();
+  const st = D.stuckSt, step = D.stuckStep, tale = !P.inside && D.tale, tr = tale ? tale.trace : null, order = new Map();
   if (tr) tr.steps.forEach((s, i) => order.set(s.cell, { i: i + 2, d: s.digit }));
   drawGrid(ctx, pal, gx, y, cs, (c, cx, cy) => {
-    if (st.val[c]) { plainCell(ctx, pal, D, st, c, cx, cy, cs); return; }
+    if (st.val[c]) { if (tr) digit(ctx, st.val[c], cx, cy, cs, pal.muted, false); else plainCell(ctx, pal, D, st, c, cx, cy, cs); return; }
     const v = step.scores[c], isPick = c === step.cell;
-    if (tr && isPick) { box(ctx, cx, cy, cs, cs, pal.warnBg); digit(ctx, D.shown.digit, cx, cy, cs, pal.warn, true, 0.46); T(ctx, "1", cx + 3, cy + 8, { size: 9.5, color: pal.warn, bold: true }); return; }
-    if (tr && order.has(c)) { const o = order.get(c); box(ctx, cx, cy, cs, cs, pal.hotBg); digit(ctx, o.d, cx, cy, cs, pal.hot, false, 0.46); T(ctx, String(o.i), cx + 3, cy + 8, { size: 9.5, color: pal.hot, bold: true }); return; }
-    if (tr) { pencil(ctx, pal, st.cand[c], cx, cy, cs, pal.line); return; }
+    if (tr && c === tale.cell) { box(ctx, cx, cy, cs, cs, pal.warnBg); digit(ctx, tale.digit, cx, cy, cs, pal.warn, true, 0.5); T(ctx, "1", cx + 3, cy + 8, { size: 10.5, color: pal.warn, bold: true }); return; }
+    if (tr && order.has(c)) { const o = order.get(c); box(ctx, cx, cy, cs, cs, pal.hotBg); digit(ctx, o.d, cx, cy, cs, pal.hot, true, 0.5); T(ctx, String(o.i), cx + 3, cy + 8, { size: 10.5, color: pal.hot, bold: true }); return; }
+    if (tr) { if (c === tr.badCell) digit(ctx, "?", cx, cy, cs, pal.warn, true, 0.5); return; }
     if (isPick) box(ctx, cx, cy, cs, cs, pal.pickBg);
     else if (v !== Infinity) { ctx.save(); ctx.globalAlpha = 0.2 + 0.8 * (D.hiScore > step.score ? (v - step.score) / (D.hiScore - step.score) : 0); box(ctx, cx, cy, cs, cs, pal.hotBg); ctx.restore(); }
     else box(ctx, cx, cy, cs, cs, pal.gone);
@@ -932,6 +936,16 @@ function drawPanel(ctx, pal, D, P, x, y, w) {
   if (s === S.STUCK) {
     if (!D.stuckNo) { y = big(ctx, pal, 0, "stuck places in run " + D.runNo + " of this puzzle", x, y, w) + 6; return note(ctx, pal, "“What if” is only needed when neither trick works anywhere.", x, y, w); }
     const st = D.stuckStep;
+    if (!P.inside && D.tale) {
+      const w0 = D.tale, tr = w0.trace, last = tr.steps.length + 1, big_ = { color: pal.ink, size: 14 };
+      y = head(ctx, pal, "One “what if”", x, y) + 2;
+      const line = (mark, colour, text) => { T(ctx, mark, x, y + 9, { size: 14, bold: true, color: colour }); y = note(ctx, pal, text, x + 44, y, w - 44, big_) + 9; };
+      line("1", pal.warn, "Suppose there's a " + w0.digit + " here.");
+      if (last > 1) line(last > 2 ? "2 to " + last : "2", pal.hot, last > 2 ? "Then these numbers must follow." : "Then this number must follow.");
+      line("?", pal.warn, tr.badCell >= 0 ? "Now no number fits here." : "Now there's no place left for " + tr.badDigit + " in this " + UNIT_NAMES[tr.badUnit].split(" ")[0] + ".");
+      y = note(ctx, pal, "So the " + w0.digit + " was wrong. Finding that out took " + plural(last, "step") + ".", x, y + 2, w, { color: pal.ink, size: 14, bold: true }) + 10;
+      return note(ctx, pal, "The computer player does this for every empty cell. It fills the one where it takes the fewest steps to rule out all wrong numbers.", x, y, w, { size: 12 });
+    }
     y = big(ctx, pal, fx(st.score, 0), "steps, the least effort: " + rcLong(st.cell), x, y, w, pal.pick) + 8;
     y = row(ctx, pal, "Move of run " + D.runNo, (D.at + 1) + " of " + D.n, x, y, w);
     y = row(ctx, pal, "Cells with a number of steps", D.finite, x, y, w);
@@ -1022,8 +1036,8 @@ function renderSide(D) {
       [sw(pal.open, null, ctx => { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(9, 9, 6, 0, Math.PI * 2); ctx.stroke(); }), "open: only one number fits"],
       [sw(pal.open, null, ctx => { ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.strokeRect(3.5, 3.5, 11, 11); }), "open: only one place left"], [sw(pal.pickBg, pal.pick), "the cell it picks"]],
     [S.CURVE]: [[lineSw(pal.accent, 1.5), "open cells, run " + D.runNo], [lineSw(pal.hot, 3), "average of " + P.runs + " runs"], [dotSw(pal.warn), "stuck: no open cell"], [dotSw(pal.pick), "the move of the slider"]],
-    [S.STUCK]: [[sw(pal.pickBg, pal.pick, txt("3", pal.pick, true)), "least effort: filled next"], [sw(pal.hotBg, pal.grid, txt("9", pal.ink)), "steps to rule out its wrong numbers"], [sw(pal.gone, pal.grid, txt("∞", pal.muted)), "can't be ruled out this way"],
-      ...(P.inside ? [[sw(pal.warnBg, null, txt("4", pal.warn, true)), "the wrong number tried"], [sw(pal.hotBg, null, txt("7", pal.hot)), "what follows, in order"], [sw(null, pal.warn), "where a rule breaks"]] : [])],
+    [S.STUCK]: !P.inside && D.tale ? [[sw(pal.warnBg, null, txt("4", pal.warn, true)), "the number tried"], [sw(pal.hotBg, null, txt("7", pal.hot)), "what follows, in the order of the small numbers"], [sw(null, pal.warn), "can't be filled any more"]]
+      : [[sw(pal.pickBg, pal.pick, txt("3", pal.pick, true)), "least effort: filled next"], [sw(pal.hotBg, pal.grid, txt("9", pal.ink)), "steps to rule out its wrong numbers"], [sw(pal.gone, pal.grid, txt("∞", pal.muted)), "can't be ruled out this way"]],
     [S.RATING]: [[lineSw(pal.hot, 3), "average open cells"], [sw(pal.soft, null), "the first moves"], [lineSw(pal.accent, 2), "their average: choice"], [sw(pal.hot, null), "effort of one run"], [sw(pal.accent, null), "the run of the slider"]],
     [S.COMPARE]: [[dotSw(pal.accent), "this puzzle"], [dotSw(pal.hot), "the other grid shown"], [dotSw(pal.muted), "other grids, same clues"], [sw(pal.soft, null), "the first moves"]],
   }[s];
@@ -1043,7 +1057,7 @@ function renderSide(D) {
   } else if (s === S.STUCK) {
     side.append(el("h3", "Run " + D.runNo + " of " + P.runs));
     side.append(el("p", D.stuckNo ? "Stuck " + plural(D.stucks.length, "time") + ", at move" + (D.stucks.length > 1 ? "s " : " ") + D.stucks.map(i => i + 1).join(", ") + ". Effort of this run: " + fx(D.run.refSum, 0) + "." : "Never stuck."));
-    if (D.stuckNo && P.inside && D.shown) side.append(el("h3", "The “what if” shown"), el("p", ["1: " + rc(D.stuckStep.cell) + "=" + D.shown.digit + " (wrong)", ...D.shown.trace.steps.map((t, i) => (i + 2) + ": " + rc(t.cell) + "=" + t.digit)].join(" · ")));
+    if (D.stuckNo && P.inside && D.shown) side.append(el("h3", "One “what if” in the green cell"), el("p", ["1: " + rc(D.stuckStep.cell) + "=" + D.shown.digit + " (wrong)", ...D.shown.trace.steps.map((t, i) => (i + 2) + ": " + rc(t.cell) + "=" + t.digit)].join(" · ")));
   } else if (s === S.RATING) {
     side.append(el("h3", "Each run"));
     side.append(el("p", "Effort: " + D.R.all.map(r => fx(r.refSum, 0)).join(" ")));
@@ -1125,10 +1139,13 @@ const SHORT = [
   "Each number is taken out once, and goes back if the program then can't solve it.",
   "Circle: only one number fits. Square: only one place left. One such cell is filled at random.",
   "The curves count the cells that could be filled right away.",
-  "Put a wrong number in and play on until a rule breaks: how many steps?",
+  "It tries the red number and plays on. The red frame can't be filled any more, so the red number was wrong.",
   "Choice: open cells in the first moves. Effort: “what if” steps when stuck.",
   "The number of clues is equal, the choice isn't.",
 ];
+// With the inside shown, step 4 shows the steps of every cell, so it has its own words: long and short.
+const INSIDE_WORDS = { [S.STUCK]: ["When no cell is open, the computer player puts a wrong number into a cell and plays on until something breaks a rule. That rules the number out. Each empty cell shows how many steps this takes for all its wrong numbers; ∞ means it doesn't work. The green cell takes the least effort, so it's filled next.",
+  "Put a wrong number in and play on until a rule breaks: how many steps?"] };
 // The controls that matter most at each step, most important first (at most two).
 const KEYS = [["removed", "level"], ["move", "run"], ["run", "inside"], ["stuck", "inside"], ["k", "runs"], ["seed", "level"]];
 const CREDIT = ["Pelánek, Difficulty Rating of Sudoku Puzzles", "(FLAIRS 2011)"];
@@ -1184,7 +1201,7 @@ function syncLayout() {
   if (!state.embed) return;
   const cap_ = $("ccap");
   cap_.textContent = "";
-  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + (STEPS[state.step][1].endsWith("?") ? "" : ".")), " " + SHORT[state.step]);
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + (STEPS[state.step][1].endsWith("?") ? "" : ".")), " " + (state.inside && INSIDE_WORDS[state.step] ? INSIDE_WORDS[state.step][1] : SHORT[state.step]));
   view.parentElement.style.background = palette().bg;
   $("more").hidden = !state.more;
   const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
@@ -1230,13 +1247,14 @@ function update() {
   renderSide(D);
   const s = state.step, [, title_, text_] = STEPS[s], p = D.p, R = D.R;
   $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
-  $("stepText").textContent = text_;
+  $("stepText").textContent = state.inside && INSIDE_WORDS[s] ? INSIDE_WORDS[s][0] : text_;
   const rowsOf = values => Array.from({ length: 9 }, (_, r) => Array.from(values.slice(r * 9, r * 9 + 9), v => v || ".").join("")).join(" ");
   const what = [
     "A Sudoku grid after " + D.tried + " of 81 tries to take a clue out: " + plural(D.cluesNow, "clue") + " left. The finished puzzle has " + plural(p.clues, "clue") + " and one solution; row by row, with a dot for an empty cell: " + rowsOf(p.values),
     "The puzzle before move " + Math.min(D.move + 1, D.n) + " of " + D.n + " of run " + D.runNo + ": " + plural(D.sc.count, "cell") + " can be filled by one of the two tricks" + (D.next ? (D.next.stuck ? "; the computer player is stuck" : "; the computer player picks " + rcLong(D.next.cell) + " and writes " + D.next.digit) : "; the puzzle is solved"),
     "A chart of the number of open cells at each of the " + D.n + " moves of run " + D.runNo + " and the average of " + state.runs + " runs: the average starts at " + fx(R.mean[0]) + ", averages " + fx(D.half1) + " over the first half and " + fx(D.half2) + " over the second",
-    D.stuckNo ? "The puzzle at move " + (D.at + 1) + " of run " + D.runNo + ", where neither trick works, with the number of “what if” steps in every empty cell: the lowest is " + fx(D.stuckStep.score, 0) + " in " + rcLong(D.stuckStep.cell) + ", " + plural(D.inf, "cell") + " can't be settled this way" : "The puzzle, which the two tricks solve without getting stuck, so no “what if” is needed",
+    D.stuckNo && !state.inside && D.tale ? "The puzzle at move " + (D.at + 1) + " of run " + D.runNo + ", where neither trick works. A “what if”: with " + D.tale.digit + " in " + rcLong(D.tale.cell) + ", " + (D.tale.trace.steps.length ? plural(D.tale.trace.steps.length, "number") + (D.tale.trace.steps.length === 1 ? " follows" : " follow") + ", and then " : "") + (D.tale.trace.badCell >= 0 ? "no number fits in " + rcLong(D.tale.trace.badCell) : "there is no place left for " + D.tale.trace.badDigit + " in " + UNIT_NAMES[D.tale.trace.badUnit]) + ", so that number was wrong"
+      : D.stuckNo ? "The puzzle at move " + (D.at + 1) + " of run " + D.runNo + ", where neither trick works, with the number of “what if” steps in every empty cell: the lowest is " + fx(D.stuckStep.score, 0) + " in " + rcLong(D.stuckStep.cell) + ", " + plural(D.inf, "cell") + " can't be settled this way" : "The puzzle, which the two tricks solve without getting stuck, so no “what if” is needed",
     "Two charts: the average number of open cells at each move with the first " + D.k + " moves marked, whose average, the choice, is " + fx(D.dep, 2) + "; and the effort of each of " + state.runs + " runs, whose average is " + fx(R.refSum),
     s === S.COMPARE ? "Two puzzles with " + D.pool.clues + " clues each and their curves of open cells: this puzzle has a choice of " + fx(D.pool.me.dep, 2) + " and an effort of " + fx(D.pool.me.rating.refSum) + ", the other grid " + fx(D.other.dep, 2) + " and " + fx(D.other.rating.refSum) : "",
   ][s];

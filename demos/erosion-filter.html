@@ -439,7 +439,7 @@ function evenOut(share) {
 // The filter at one point. Nothing here reads a neighbouring point.
 // R is filled with the result and with the fields along the way (see the names in F).
 // ---------------------------------------------------------------------------
-const F = { H: 0, BASE: 1, STEEP: 2, RAW1: 3, LEN1: 4, MASK0: 5, TARGET0: 6, MASK: 7, TARGET: 8, RIDGE: 9, OFFSET: 10, RAWN: 11, TARGET2: 12, GX: 13, GY: 14, COUNT: 15 };
+const F = { H: 0, BASE: 1, STEEP: 2, RAW1: 3, LEN1: 4, MASK0: 5, TARGET0: 6, MASK: 7, TARGET: 8, RIDGE: 9, OFFSET: 10, RAWN: 11, TARGET2: 12, GX: 13, GY: 14, FOLLOWX: 15, FOLLOWY: 16, COUNT: 17 };
 const FULL_STEEP = 0.6;                // base terrain this steep, or steeper, gets its gullies at full strength
 const ASSUMED_STEEP = 0.45;            // with straight gullies, the steepness the base terrain is taken to have
 const OCTAVE_GAIN = 0.55;              // each octave is half as wide, and this much as strong
@@ -471,7 +471,7 @@ function erodeAt(C, x, y) {
     const along = Math.hypot(followX, followY), dirX = along > 1e-12 ? followX / along : 1, dirY = along > 1e-12 ? followY / along : 0;
     // every octave's grid of cells is turned by its own angle, so that the grids do not line up
     const cellSize = width * C.cell, gc = GRID_COS[octave], gs = GRID_SIN[octave];
-    stripesAt(C.seedN + 7919 * octave, (x * gc - y * gs) / cellSize, (x * gs + y * gc) / cellSize, -dirY * gc - dirX * gs, dirX * gc - dirY * gs, TAU * C.cell, C.how);
+    stripesAt(C.seedN + 7919 * octave, (x * gc - y * gs) / cellSize, (x * gs + y * gc) / cellSize, -dirY * gc - dirX * gs, dirX * gc - dirY * gs, TAU * C.cell, C.single && octave === 1 ? "one" : C.how);
     if (octave === 1) R[F.LEN1] = wave.agree;
     evenOut(C.norm);
     const crest = wave.height, side = wave.slope, flat = easeOut(Math.abs(side));   // flat: 0 on a crest or in a crease
@@ -493,6 +493,7 @@ function erodeAt(C, x, y) {
       const lean = -side * TAU * depth * share / width * keep;
       followX += lean * -dirY; followY += lean * dirX;
     }
+    if (octave === 1) { R[F.FOLLOWX] = followX; R[F.FOLLOWY] = followY; }
     if (C.fade && C.stack) { fadeTo = gully; keep = powInv(keep, C.detail) * flat; }
     if (octave === Math.min(2, C.oct)) R[F.TARGET2] = C.fade && C.stack ? fadeTo : ridgeTo;
   }
@@ -577,8 +578,8 @@ const STEPS = [
    "Small gullies shouldn't run over a larger ridge or along the bottom of a larger gully. So each size of gully marks its own ridges and creases, and there all smaller gullies fade away. That keeps the ridges clean. “Detail” sets how much room the small gullies get on the sides in between."],
   ["Even depth", "Weak gullies get their depth back",
    "Mixing patches has a flaw. Where one says ridge and the next says gully, the mixture is neither, as black and white mix to grey. So some gullies grow faint in the middle of a slope. Now the program makes them deep again. Push “Even depth” to its right end, and even the faintest are deepened: loops and spikes appear."],
-  ["Straight gullies", "Small gullies branch off without curling",
-   "A plain slope, drawn as a pattern: ridges white, gullies black. Before, small gullies run along the large one and curl away late, because a large gully is round at its top and bottom, where nothing points clearly down its side. Now the program pretends its sides are straight, like a roof, and the small ones branch off at once."],
+  ["Straight gullies", "Small gullies run straight into the large one",
+   "One large gully from above: black, with a white ridge on each side. The orange arrows show which way small gullies run down its sides. Before, the sides were round, so the arrows bend: along the ridge, across, along the gully. Now the program treats the sides as straight, like a roof, and the arrows run straight into the gully."],
   ["Pointy peaks", "Sharper peaks, deeper valleys",
    "The last steps have left the mountains rounder. So the program now raises peaks and lowers valleys twice as much as before, while the gullies stay as deep as they were. Orange shows where the land has risen, blue where it has sunk, on the map and in the side view. At “Gully weight” 0, no gullies are left."],
   ["Streams", "The creases look like streams, but some stop halfway",
@@ -850,7 +851,7 @@ function compareWords(P) {
   if (s === ST.PIVOT) return { tags: ["One slope", "Real hills"], notes: ["One sheet of stripes fits everywhere.", "Far from the pin, in the ring, the same sheet tangles."] };
   if (s === ST.CELLS) return { tags: ["One pin", "Many pins"], notes: ["Far from the pin, in the ring, the stripes tangle.", !P.blend ? "Not mixed: hard borders between the patches." : P.cell > 1.4 ? "Large patches: many spots are far from their pin again." : P.cell < 0.5 ? "Tiny patches: of the stripes only grain is left." : "No spot is far from a pin, a dot: the stripes hold together."] };
   if (s === ST.NORM) return { tags: ["Before", "Now"], notes: ["Some gullies grow faint in the middle of a slope.", P.norm <= 0 ? same("Even depth") : P.norm >= 1 ? "Even the faintest are deep now, with loops and spikes." : "The faint gullies are deep again."], small: "The same part of the map twice, enlarged." };
-  if (s === ST.STRAIGHT) return { tags: ["Before", "Now"], notes: ["Small gullies run along the large one and curl away late.", P.straight ? "The small gullies branch off at once." : same("Straight gullies")], small: "A plain slope from above: ridges white, gullies black." };
+  if (s === ST.STRAIGHT) return { tags: ["Before", "Now"], notes: ["Round sides: the way of a small gully bends.", P.straight ? "Straight sides, like a roof: it runs straight into the large gully." : same("Straight gullies")], small: "One large gully, enlarged. Downhill is down the picture." };
   return { tags: ["Before", "Now"], notes: ["", ""] };
 }
 // Step 12: orange where the land has risen since the step before, blue where it has sunk.
@@ -863,12 +864,33 @@ function paintChange(T, old, pal) {
   o.ctx.putImageData(o.img, 0, 0);
   return o.cv;
 }
+// Step 11: the way a small gully takes from the ridge to the large gully, on both sides: always down the slope it follows.
+function drawWays(ctx, T, pal) {
+  const cs = MAP / N, half = T.C.scale / 2 / T.step, mid = N / 2;
+  for (const side of [-1, 1]) for (const top of [0.11, 0.55]) {
+    const way = [[mid + side * half * 0.93, top * N]];
+    for (let k = 0; k < 2 * N; k++) {
+      const [x, y] = way[k], p = (Math.round(y) + 1) * T.m + Math.round(x) + 1, dx = T.f[F.FOLLOWX][p], dy = T.f[F.FOLLOWY][p], len = Math.hypot(dx, dy) || 1;
+      const x1 = x - dx / len, y1 = y - dy / len;
+      if (Math.abs(x1 - mid) < half * 0.07 || (x1 - mid) * side < 0 || y1 > N * 0.98) break;
+      way.push([x1, y1]);
+    }
+    const [ex, ey] = way[way.length - 1], [bx, by] = way[Math.max(0, way.length - 12)];
+    for (const [colour, width] of [[pal.halo, 8], [pal.b, 3.5]]) {
+      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = ctx.lineCap = "round"; ctx.beginPath();
+      way.forEach(([x, y], i) => i ? ctx.lineTo(x * cs, y * cs) : ctx.moveTo(x * cs, y * cs)); ctx.stroke();
+    }
+    const a = Math.atan2(ey - by, ex - bx);
+    ctx.fillStyle = pal.b; ctx.beginPath(); ctx.moveTo((ex + 3 * Math.cos(a)) * cs, (ey + 3 * Math.sin(a)) * cs);
+    for (const t of [2.6, -2.6]) ctx.lineTo((ex + 10 * Math.cos(a + t)) * cs, (ey + 10 * Math.sin(a + t)) * cs); ctx.fill();
+  }
+}
 const hexOf = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16));
 function drawCompare(canvas, ctx, P, C, pal, narrow) {
-  const s = P.step, pattern = s === ST.STRAIGHT, side = s === ST.POINTY, W = compareWords(P), plainSlope = pattern ? { slant: true, oct: 2 } : {};
+  const s = P.step, pattern = s === ST.STRAIGHT, side = s === ST.POINTY, W = compareWords(P), plainSlope = pattern ? { slant: true, oct: 2, single: true, dir: -Math.PI / 2 } : {};   // step 11: one straight large gully on a slope that falls down the picture
   const before = s === ST.PIVOT ? { ...C, slant: true } : { ...configOf({ ...P, step: s - 1 }), ...plainSlope };
-  const part = s === ST.NORM ? 0.45 : pattern ? 0.5 : VIEW, step = part / N, from = part === VIEW ? 0 : Math.round(0.28 / step);
-  const tiles = [before, { ...C, ...plainSlope }].map(c => tileOf(c, from, from, N, step));
+  const part = s === ST.NORM ? 0.45 : pattern ? 1.3 * C.scale : VIEW, step = part / N, from = part === VIEW ? 0 : pattern ? Math.round((VIEW - part) / 2 / step) : Math.round(0.28 / step), fromX = pattern ? from + Math.round(C.scale / 2 / step) : from;
+  const tiles = [before, { ...C, ...plainSlope }].map(c => tileOf(c, fromX, from, N, step));
   const stacked = narrow && !side, size = !narrow ? 350 : side ? MAP / 2 : (MAP + UNDER) / 2;
   if (narrow && side) { canvas.height = size + 210; ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; }
   const write = (text, x, y, w, px, bold, colour) => {        // a text, wrapped to a width; returns the y under it
@@ -884,6 +906,7 @@ function drawCompare(canvas, ctx, P, C, pal, narrow) {
     if (side && k) ctx.drawImage(paintChange(T, tiles[0], pal), x, y, size, size);
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip(); ctx.translate(x, y); ctx.scale(size / MAP, size / MAP);
     drawPins(ctx, T.C, pal, s === ST.PIVOT || s === ST.CELLS && k === 0, s === ST.CELLS && k === 1, false);
+    if (pattern) drawWays(ctx, T, pal);
     ctx.restore();
     if (k) { ctx.fillStyle = pal.bg; if (stacked) ctx.fillRect(0, y - 2, size, 4); else ctx.fillRect(x - 2, 0, 4, size); }
     tag(ctx, pal, W.tags[k], x + 6, y + 7);
@@ -965,7 +988,7 @@ function renderSide(D) {
   box.append(el("h3", "Legend"));
   const lg = el("ul", null, "legend");
   const grey = "linear-gradient(90deg, rgb(18,18,18), rgb(246,246,246))";
-  if (s === ST.STRAIGHT && comparing(state)) lg.append(chip("rgb(240,240,240)", "Ridge"), chip("rgb(20,20,20)", "Gully"));
+  if (s === ST.STRAIGHT && comparing(state)) lg.append(chip("rgb(240,240,240)", "Ridge"), chip("rgb(20,20,20)", "Gully"), chip(pal.b, "Way of a small gully"));
   else lg.append(chip("linear-gradient(135deg, " + rgb(pal.high, pal.amb + pal.dif) + ", " + rgb(pal.high, pal.amb) + ")", "High ground, lit and shaded"),
             chip("linear-gradient(135deg, " + rgb(pal.low, pal.amb + pal.dif) + ", " + rgb(pal.low, pal.amb) + ")", "Low ground, lit and shaded"));
   if (!isPair(s) && !comparing(state)) lg.append(chip(grey, "Small pictures: low to high"));
@@ -1081,12 +1104,15 @@ const SHORT = [
   "There, peaks are raised to a point and valleys lowered to a crease instead.",
   "On each ridge and in each crease, all smaller gullies fade away.",
   "Where patches disagree, mixing them leaves faint gullies. This step makes them deep again.",
-  "Ridges are white, gullies black. The small gullies now leave the large one at once.",
+  "The arrows show the way of small gullies: bent before, straight now.",
   "Orange has risen, blue has sunk: peaks and valleys change twice as much, the gullies stay as they were.",
   "Nobody followed any water here, so a stream can end in the middle of a slope.",
   "Every point is worked out from its own place alone, so both get the same heights where they meet.",
   "Droplets run over what earlier ones left; the filter works out each point alone.",
 ];
+// With the inside shown, step 11 shows the whole land without arrows, so it has its own words: long and short.
+const INSIDE_WORDS = { [ST.STRAIGHT]: ["A plain slope, drawn as a pattern: ridges white, gullies black. Before, small gullies run along the large one and curl away late, because a large gully is round at its top and bottom, where nothing points clearly down its side. Now the program pretends its sides are straight, like a roof, and the small ones branch off at once.",
+  "Ridges are white, gullies black. The small gullies now leave the large one at once."] };
 // The controls that matter most at each step, most important first (at most two).
 const KEYS = [["base", "seed"], ["base", "inside"], ["dir", "scale"], ["oct", "dir"], ["scale", "inside"], ["blend", "cell"], ["oct", "strength"], ["fade", "inside"],
               ["stack", "detail"], ["norm", "inside"], ["straight", "inside"], ["gw", "strength"], ["oct", "inside"], ["sim", "seed"], ["drops", "oct"]];
@@ -1096,7 +1122,7 @@ const USED = { base: [0, 14], dir: [2, 3], scale: [2, 14], oct: [3, 14], cell: [
 function usedAt(id, s) {
   const [a, b] = USED[id];
   if (s < a || s > b) return false;
-  if (comparing(state) && s === state.step && (s === ST.STRAIGHT && ["oct", "base", "fade", "stack", "detail", "row"].includes(id) || s === ST.PIVOT && id === "row")) return false;   // not in the compared pictures
+  if (comparing(state) && s === state.step && (s === ST.STRAIGHT && ["scale", "oct", "base", "fade", "stack", "detail", "row"].includes(id) || s === ST.PIVOT && id === "row")) return false;   // not in the compared pictures
   if (id === "oct") return s !== ST.PIVOT && s !== ST.CELLS;
   if (id === "base") return s !== ST.STRIPES && s !== ST.OCTAVES;
   if (id === "row") return PANEL[s] ? PANEL[s].includes("profile") : s === ST.DROPS;
@@ -1157,7 +1183,7 @@ function syncLayout() {
   if (!state.embed) return;
   const cap = $("ccap");
   cap.textContent = "";
-  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + (state.inside && INSIDE_WORDS[state.step] ? INSIDE_WORDS[state.step][1] : SHORT[state.step]));
   view.parentElement.style.background = palette().bg;
   $("more").hidden = !state.more;
   const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
@@ -1208,7 +1234,7 @@ function update() {
   renderSide(D);
   const [, title, text] = STEPS[s];
   $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
-  $("stepText").textContent = text;
+  $("stepText").textContent = state.inside && INSIDE_WORDS[s] ? INSIDE_WORDS[s][0] : text;
   view.setAttribute("aria-label",
     (s === ST.CHUNKS ? "Two neighbouring tiles of shaded terrain, computed separately " + (D.bySim ? "by droplets" : "by the filter") + " and drawn side by side, with charts of the heights along the join"
      : s === ST.DROPS ? "The same terrain twice as shaded relief: eroded by the filter, and by " + commas(state.drops) + " droplets"

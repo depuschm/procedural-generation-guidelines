@@ -622,6 +622,20 @@ function makeCandidate(h, o) {
   }
   return fallback;
 }
+// A board with exactly two answers that differ in one plank: a puzzle with one answer, less the pads that settle this plank.
+function twoAnswers(z, turned) {                            // turned: only a plank that lies across in one answer and along in the other
+  const laid = layerOf(z, KINDS).laid;
+  for (let p = NP - 1; p >= 0; p--) if (z.posts[p].len > 2) for (const w of waysOf(z.posts, p)) {
+    if (w.cells.some(c => laid[c] >= 0 && laid[c] !== p) || turned && w.cells.some(c => laid[c] === p && c !== z.posts[p].at)) continue;
+    const pads = Uint8Array.from(z.pads), gone = [];
+    for (let c = 0; c < NC; c++) if (laid[c] === p && pads[c] && !w.cells.includes(c)) { pads[c] = 0; gone.push(c); }
+    if (!gone.length || countSolutions({ posts: z.posts, pads }, 3) !== 2) continue;
+    const other = laid.map(q => (q === p ? -1 : q));
+    for (const c of w.cells) other[c] = p;
+    return { z: { posts: z.posts, pads }, p, laid: [laid, other], pad: gone[0] };
+  }
+  return null;
+}
 // The solver's state after n layers, for drawing.
 function replay(z, kinds, n) {
   const st = newState(z), layers = [];
@@ -946,7 +960,7 @@ const STEPS = [
   ["Best ten", "Keep the ten best and change them again",
     "In each try the program changes one of its puzzles as in step 6, and it keeps the ten with the most points. The blue line is its best score, the grey one the best of equally many random boards. With many tries, small changes to good puzzles usually win. Programmers call this hill climbing."],
   ["Shortcut", "“There is only one answer” gives something away",
-    "Every finished puzzle has one answer, and a player who knows that gets a shortcut. Suppose the ringed plank on the left lay on a dashed place. It could also lie on the grey one: two answers. So the grey place must be right, though no pad says so. On the right, an extra pad takes the shortcut away."],
+    "The same board twice. The ringed plank fits in two places, and both times every pad is covered. Nobody could know which answer is meant, so such a puzzle never reaches a player. Players who know that have a shortcut: where a plank could be swapped like this, both places must be wrong. So the program adds a deciding pad."],
   ["A level", "From 300 puzzles to one level",
     "Each bar is one puzzle, as high as its score. Out of 300, the program takes those that fit the level, and of these the best twenty at most. Then comes the order: sorted, the level gets harder bit by bit; shuffled, it jumps. Players of the game Linjat complained most that the difficulty didn't climb enough."],
 ];
@@ -958,9 +972,12 @@ const SHORT = [
   "Left, pads that give little away. Right, pads that help at once.",
   "One post changes, all pads are put down anew, and the program solves it again.",
   "Blue: small changes to the ten best puzzles. Grey: as many random boards.",
-  "On a dashed place, the plank could move to the grey one: two answers. So it must be the grey one.",
+  "The ringed plank fits in two places. Such a puzzle never reaches a player, and players know that.",
   "Take what fits the level, keep the best, then choose the order.",
 ];
+// With the inside shown, step 8 shows the shortcut at work in a real puzzle, so it has its own words: long and short.
+const INSIDE_WORDS = { 7: ["Every finished puzzle has one answer, and a player who knows that gets a shortcut. Suppose the ringed plank on the left lay on a dashed place. It could also lie on the grey one: two answers. So the grey place must be right, though no pad says so. On the right, an extra pad takes the shortcut away.",
+  "On a dashed place, the plank could move to the grey one: two answers. So it must be the grey one."] };
 const KEYS = [["scatter", "seed"], ["layer", "inside"], ["wpair", "wwide"], ["moment", "inside"], ["seed", "inside"], ["mut", "seed"], ["rounds", "seed"], ["inside", "seed"], ["level", "order"]];
 const CREDIT = ["Snellman,", "Writing a procedural puzzle generator (2019)"];
 const INSIDE_NOTES = [
@@ -1339,7 +1356,9 @@ function stepUnique(S, pal, seedH) {
     }
     const before = [], after = [];
     for (let i = 0; i < 200; i++) { before.push(makeCandidate(H(seedH, 81, i), { fix: false, gradeAll: true })); after.push(makeCandidate(H(seedH, 81, i), { fix: true })); }
-    return { ex: ex || loose, before, after };
+    let two = null;
+    for (const turned of [true, false]) for (let i = 0; i < 100 && !two; i++) two = twoAnswers(after[i].z, turned);
+    return { ex: ex || loose, before, after, two };
   });
   const cnt = list => ({ any: list.filter(c => hit(c.grade)).length, berth: list.filter(c => c.grade.count.berth).length, twin: list.filter(c => c.grade.count.twin).length, n: list.length });
   const kept = [...D.after].sort((a, b) => scoreOf(b.grade, W) - scoreOf(a.grade, W)).slice(0, 40);
@@ -1355,15 +1374,21 @@ function stepUnique(S, pal, seedH) {
     if (ex.fixed) { MB = solvedModel(pal, ex.fixed.z, KINDS, {}); MB.rings = ex.fixed.repairs.filter(e => e.p === p).map(e => ({ c: e.at, color: pal.ink })); MB.changed = [p]; }
   }
   const split = c => (S.inside ? " (free place " + pct(c.berth, c.n) + ", twin ways " + pct(c.twin, c.n) + ")" : "");
-  const show = S.fix ? "closed" : "left open";
+  const show = S.fix ? "closed" : "left open", Q = D.two;
+  // one of the two answers: the plank that fits in two places in colour, all others in wood
+  const answer = (i, it) => {
+    if (!Q) return { title: it.title, none: "This seed gave no board with two answers. Try another seed." };
+    const hot = new Map(); for (let c = 0; c < NC; c++) if (Q.laid[i][c] === Q.p) hot.set(c, pal.hot);
+    return { ...it, M: { z: Q.z, laid: Q.laid[i], hot, changed: [Q.p], rings: i ? [] : [{ c: Q.pad, color: pal.ink, dash: [5, 4] }] } };
+  };
   return {
     paint(ctx, R) {
       const L = lay(R);
-      const z = L.narrow ? 13.5 : 11.5, extra = MB ? MB.rings.length : 0;
-      if (!S.inside) {                 // the two boards and the argument in words; how common shortcuts are waits behind the inside
+      const z = L.narrow ? 13.5 : 11.5;
+      if (!S.inside) {                 // two complete answers to one board; how common shortcuts are waits behind the inside
         drawTwo(ctx, pal, R, [
-          MA ? { title: "The shortcut: where does the ringed plank lie?", M: MA, lines: [["Suppose it lay on a dashed place. No other plank can reach the grey one, so it could lie there as well: two answers.", pal.ink, z], ["There's only one. So it lies on the grey place.", pal.ink, z, true]] } : { title: "The shortcut", none: "No puzzle of this seed has such a place. Try another seed." },
-          MB ? { title: "An extra pad takes the shortcut away", M: MB, lines: [["The same posts with new pads, " + (extra > 1 ? extra + " of them extra" : "one of them extra") + " (ringed in " + (themeName() === "dark" ? "white" : "black") + ").", pal.ink, z], ["Now every plank can be worked out from the pads.", pal.ink, z, true]] } : { title: "With an extra pad", none: "With these posts, extra pads gave no puzzle that the program could finish." },
+          answer(0, { title: "One answer", lines: [["Every pad is covered.", pal.ink, z], ["An extra pad on the dashed ring would decide: only this answer covers it.", pal.ink, z]] }),
+          answer(1, { title: "Another answer to the same board", lines: [["Only the ringed plank lies elsewhere, and every pad is covered again.", pal.ink, z], ["Two answers: which one is meant?", pal.ink, z, true]] }),
         ]);
         return;
       }
@@ -1389,8 +1414,8 @@ function stepUnique(S, pal, seedH) {
     },
     rows: [["Shortcut left open", pct(c0.any, c0.n) + " have one", pal.hot], ["With extra pads", pct(c1.any, c1.n) + " have one"], ["Best 40 by score", pct(c2.any, c2.n) + " have one", pal.k.pad], ["Points for a shortcut", signed(S.wuniq)],
       ["Free place: open, closed", pct(c0.berth, c0.n) + ", " + pct(c1.berth, c1.n)], ["Twin ways: open, closed", pct(c0.twin, c0.n) + ", " + pct(c1.twin, c1.n)], ["The plank on the left", ex ? who : "none"], ["In steps 2 to 7 and 9", "shortcut " + show]],
-    legend: [{ kind: "post" }, { kind: "lily" }, { kind: "k", k: "berth", s: "Its only possible place, though no pad says so" }, { kind: "dashbox", s: "The plank's other ways" }, { kind: "ring", s: "The pad that was added" }, ...PLAIN.map(k => ({ kind: "k", k }))],
-    label: (ex ? "Left, a puzzle in which " + who + " can be placed only by knowing that there is one answer. Right, the same posts with an extra pad which that plank can reach. " : "") + "There is a shortcut in " + pct(c0.any, c0.n) + " of 200 puzzles without extra pads, " + pct(c1.any, c1.n) + " with them, and " + pct(c2.any, c2.n) + " of the best 40 by score, with " + signed(S.wuniq) + " points for a shortcut",
+    legend: !S.inside ? [{ kind: "post" }, { kind: "lily" }, { kind: "ring", c: "hot", s: "The plank that fits in two places" }, { kind: "dashring", s: "Here an extra pad would decide" }] : [{ kind: "post" }, { kind: "lily" }, { kind: "k", k: "berth", s: "Its only possible place, though no pad says so" }, { kind: "dashbox", s: "The plank's other ways" }, { kind: "ring", s: "The pad that was added" }, ...PLAIN.map(k => ({ kind: "k", k }))],
+    label: !S.inside ? (Q ? "Two complete answers to the same board. Every pad is covered both times; only the " + Q.z.posts[Q.p].len + "-plank at " + cellName(Q.z.posts[Q.p].at) + " lies elsewhere" : "No board with two answers for this seed") : (ex ? "Left, a puzzle in which " + who + " can be placed only by knowing that there is one answer. Right, the same posts with an extra pad which that plank can reach. " : "") + "There is a shortcut in " + pct(c0.any, c0.n) + " of 200 puzzles without extra pads, " + pct(c1.any, c1.n) + " with them, and " + pct(c2.any, c2.n) + " of the best 40 by score, with " + signed(S.wuniq) + " points for a shortcut",
   };
 }
 
@@ -1493,6 +1518,7 @@ function chip(it, pal) {
   else if (it.kind === "scale") { st.background = "linear-gradient(90deg, " + PLAIN.map((k, i) => pal.k[k] + " " + i * 25 + "% " + (i + 1) * 25 + "%").join(", ") + ")"; st.border = "0"; st.width = "40px"; st.height = "12px"; }
   else if (it.kind === "heat") st.background = "linear-gradient(90deg, " + mixRgb(pal.tile, pal.heat, 0.12) + ", " + mixRgb(pal.tile, pal.heat, 0.92) + ")";
   else if (it.kind === "ring") { st.background = "none"; st.border = "3px solid " + (it.c ? pal[it.c] : pal.ink); st.borderRadius = "50%"; }
+  else if (it.kind === "dashring") { st.background = "none"; st.border = "2px dashed " + pal.ink; st.borderRadius = "50%"; }
   else if (it.kind === "dashbox") { st.background = "none"; st.border = "2px dashed " + pal.ghost; st.height = "10px"; }
   else if (it.kind === "stripe") { st.background = "repeating-linear-gradient(180deg, " + pal.k.pad + " 0 3px, transparent 3px 5px)"; st.border = "0"; }
   else if (it.kind === "line" || it.kind === "dash") { st.height = "0"; st.border = "0"; st.borderTop = (it.kind === "dash" ? "2px dashed " : "3px solid ") + pal[it.c]; st.background = "none"; st.borderRadius = "0"; }
@@ -1637,7 +1663,7 @@ function syncLayout() {
   if (!state.embed) return;
   const cap_ = $("ccap");
   cap_.textContent = "";
-  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + (STEPS[state.step][1].endsWith("?") ? "" : ".")), " " + SHORT[state.step]);
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + (STEPS[state.step][1].endsWith("?") ? "" : ".")), " " + (state.inside && INSIDE_WORDS[state.step] ? INSIDE_WORDS[state.step][1] : SHORT[state.step]));
   view.parentElement.style.background = palette().bg;
   $("more").hidden = !state.more;
   const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
@@ -1673,7 +1699,7 @@ function update() {
   renderSide(V);
   const s = state.step, [, title, text] = STEPS[s];
   $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
-  $("stepText").textContent = text;
+  $("stepText").textContent = state.inside && INSIDE_WORDS[s] ? INSIDE_WORDS[s][0] : text;
   view.setAttribute("aria-label", "Planks over a pond, puzzles made and graded by the method of Snellman's program for Linjat. Step " + (s + 1) + ": " + title + ". " + V.label + ". Seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
   [...$("steps").children].forEach((b, i) => {
     b.setAttribute("aria-pressed", String(i === s));

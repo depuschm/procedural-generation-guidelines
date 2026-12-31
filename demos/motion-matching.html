@@ -830,7 +830,7 @@ const STEPS = [
   ["Numbers", "Each frame gets a short description",
     "The computer doesn't compare pictures. For every frame it writes down where the feet are, how they move and where the body will be a moment later (blue dots). That makes 24 numbers. If two frames have nearly the same numbers, they look alike, and the creature can go from one to the other. Choose another clip and compare."],
   ["One scale", "No number may drown the others",
-    "The dashed outline is the frame from another clip that fits best. Feet stand centimetres apart but move metres in a second, so their speeds are big numbers and would drown the rest. That's why all numbers are first put on the same scale. Switch it off: on the right, the feet of matching frames are usually further apart."],
+    "How unlike are two frames? The program adds up how far their 24 numbers differ. But that's like adding a height in metres to a weight in kilograms: the bigger numbers decide. Here that's how fast the feet move, while where they are hardly counts. So all numbers are first put on the same scale. Switch it off and compare."],
   ["Plan", "First the plan: where to go",
     "The stick says where to go. The blue line is the plan: it follows the stick, but gently, as if a spring pulled it, because nobody changes speed at once. The slider sets how long that takes. No clip is playing yet, so the creature glides along like a chess piece, and its feet slide."],
   ["Search", "The frame that fits best is played",
@@ -858,6 +858,8 @@ const SHORT = [
   "On the red stretches it slows down, so as not to swing wide.",
   "Each one also takes memory, and time to search.",
 ];
+// With the numbers shown, step 3 keeps the view from above, so it has its own words.
+const NUMBER_WORDS = { 2: "The dashed outline is the frame from another clip that fits best. Feet stand centimetres apart but move metres in a second, so their speeds are big numbers and would drown the rest. That's why all numbers are first put on the same scale. Switch it off: on the right, the feet of matching frames are usually further apart." };
 const DEF_FRAME = [40, 24, 24, 300, 300, 420, 0, 420, 0, 0];
 const DEFAULTS = { seed: "lantern", step: 5, frame: 0, clip: 16, norm: true, hl: 0.2, wp: 1, wt: 1, every: 1, nat: 0.2, loops: true, layer: true, steer: true, scale: true, clamp: 0.4, pin: true, slow: true, clips: 27, inside: true, numbers: false };
 const state = Object.assign({ lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", playing: false }, DEFAULTS, { step: DEFAULTS.step - 1 });   // state.step counts from 0, the address from 1
@@ -1255,6 +1257,31 @@ function drawFrameView(ctx, L, st, pal) {
   for (const [name, d, on] of [["same scale", all.norm, st.norm], ["as they are", all.raw, !st.norm]]) { y += 15; label(ctx, (on ? "▸ " : "   ") + name + ": " + cm(d.feet) + " apart (path " + cm(d.path) + ")", PX, y, on ? pal.text : pal.muted, on, "left", 10.5); }
 }
 
+// Step 3 without the numbers: two frames from the side, and what their difference is made of, as the numbers are and on the same scale.
+const PART_NAMES = ["where the feet are", "how fast the feet move", "where the body goes", "which way it faces"];
+function drawSum(ctx, L, st, pal) {
+  const db = L.db, c = L.clips[st.clip - 1], f = clipFrame(c, st.frame), row = db.base[st.clip - 1] + f, match = matchIn(L, st.norm ? db.Zn : db.Zr, row, st.wp, st.wt), mc = L.clips[db.clipOf[match]];
+  const all = libraryGaps(L, st.wp, st.wt), colours = [pal.anim, pal.right, pal.model, pal.bar], x0 = 30, bw = VW - 60;
+  ctx.fillStyle = pal.panel; ctx.fillRect(0, 0, VW, VH);
+  [[c, f, "This frame: " + c.name], [mc, db.frameOf[match], "Its best match: " + mc.name]].forEach(([clip, at, name], k) => {
+    const p = clipPose(clip, at), x = x0 + k * (bw / 2 + 8), w = bw / 2 - 8;
+    ctx.save(); ctx.translate(x, 34); ctx.scale(1.12, 1.12); drawSide(ctx, 0, 0, w / 1.12, SIDE_H, L.B, pal, sideOf(p, p.feet), ""); ctx.restore();
+    label(ctx, name, x, 24, k ? pal.anim : pal.text, true, "left", 15);
+  });
+  label(ctx, "How unlike two frames are: all differences added up", x0, 205, pal.text, true, "left", 16);
+  label(ctx, "average over all clips", x0 + bw, 205, pal.muted, false, "right", 14);
+  [["The numbers as they are", false, all.raw], ["All on the same scale", true, all.norm]].forEach(([name, norm, gap], k) => {
+    const y = 222 + k * 76, on = st.norm === norm, sh = shares(L, norm, st.wp, st.wt);
+    label(ctx, (on ? "▸ " : "") + name, x0, y + 14, on ? pal.text : pal.muted, on, "left", 15);
+    label(ctx, "feet of matching frames: " + cm(gap.feet) + " apart", x0 + bw, y + 14, on ? pal.text : pal.muted, on, "right", 15);
+    let x = x0;
+    ctx.globalAlpha = on ? 1 : 0.5;
+    sh.forEach((v, i) => { ctx.fillStyle = colours[i]; ctx.fillRect(x, y + 22, Math.max(0, v * bw - 1.5), 30); x += v * bw; });
+    ctx.globalAlpha = 1;
+    if (on) { ctx.strokeStyle = pal.text; ctx.lineWidth = 1.5; ctx.strokeRect(x0 - 2.5, y + 19.5, bw + 3.5, 35); }
+  });
+  PART_NAMES.forEach((name, i) => { const x = x0 + (i % 2) * (bw / 2), y = 390 + (i >> 1) * 26; ctx.fillStyle = colours[i]; ctx.fillRect(x, y, 16, 16); label(ctx, name, x + 24, y + 13, pal.text, i === 0, "left", 15); });
+}
 // Step 10: the size of the table, and how well it answers, as clips are added.
 function drawCost(ctx, L, st, pal) {
   const cd = costData(L), N = cd.all.length, n = clamp(st.clips, 4, N), x0 = 62, x1 = VW - 64, y0 = 62, y1 = VH - 54, bw = (x1 - x0) / (N - 3);
@@ -1280,6 +1307,7 @@ function draw(canvas, st, mini) {
   if (mini) ctx.scale(0.5, 0.5);
   ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, VW, VH);
   if (s === S.LIB) { drawLibrary(ctx, L, pal, st.frame, st.numbers); return null; }
+  if (s === S.NORM && !st.numbers) { drawSum(ctx, L, st, pal); return null; }
   if (s === S.FEAT || s === S.NORM) { drawFrameView(ctx, L, st, pal); return null; }
   if (s === S.COST) { drawCost(ctx, L, st, pal); return null; }
   const P = eff(st), A = altOf(P, s);
@@ -1299,6 +1327,7 @@ function legendFor(s) {
   const pal = palette(), kinds = [0, 1, 2, 3, 4, 5, 6].map(k => [pal.kind[k], KIND_NAMES[k]]);
   const items = [[pal.left, "Left foot"], [pal.right, "Right foot"]];
   if (s === S.LIB) return items.concat(kinds, [[pal.muted, "The body's path"]]);
+  if (s === S.NORM && !state.numbers) return items.concat([[pal.anim, "Where the feet are"], [pal.right, "How fast the feet move"], [pal.model, "Where the body goes"], [pal.bar, "Which way it faces"]]);
   if (s === S.FEAT || s === S.NORM) { items.push([pal.muted, "The body's path"], [pal.model, "Body soon (dots), before (square)"], [pal.text, "How a foot moves"]); if (s === S.NORM) items.push([pal.anim, "Best frame of another clip (dashed)"]); return items; }
   if (s === S.COST) return [[pal.bar, "This demo's clips"], [pal.grid, "More takes"], [pal.model, "Your choice"], [pal.anim, "How badly the best frame fits"]];
   items.push([pal.model, "The plan: where it should go"]);
@@ -1519,7 +1548,7 @@ function describe(res) {                                 // one sentence about t
     const c = L.clips[state.clip - 1], t = "frame " + clipFrame(c, state.frame) + " of the clip “" + c.name + "” from above, with dots where the body will be";
     if (s === S.FEAT) return t + " and the list of its 24 numbers";
     const g = libraryGaps(L, state.wp, state.wt);
-    return t + " and its best match in another clip; over all clips matching feet are " + cm(g.norm.feet) + " apart on the same scale and " + cm(g.raw.feet) + " without";
+    return (state.numbers ? t : "frame " + clipFrame(c, state.frame) + " of the clip “" + c.name + "” from the side,") + " and its best match in another clip" + (state.numbers ? "" : ", and two bars that show how much each kind of number counts: as they are, how fast the feet move counts most and where they are hardly at all") + "; over all clips matching feet are " + cm(g.norm.feet) + " apart on the same scale and " + cm(g.raw.feet) + " without";
   }
   if (s === S.COST) { const cd = costData(L), n = clamp(state.clips, 4, cd.all.length); return "a chart of the memory needed by the number of clips; with " + n + " clips it's " + cd.rowsAt[n] + " frames in " + (cd.rowsAt[n] * D * 4).toLocaleString("en-GB") + " bytes"; }
   const sc = res.sc, alt = res.alt, c = L.clips[sc.clip];
@@ -1541,7 +1570,7 @@ function update() {
   const [, title, text] = STEPS[s], playing = state.playing, timed = s !== S.COST;
   if (!playing || renderCount === 0) {
     $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
-    $("stepText").textContent = text;
+    $("stepText").textContent = state.numbers && NUMBER_WORDS[s] ? NUMBER_WORDS[s] : text;
     [...$("steps").children].forEach((b, i) => {
       b.setAttribute("aria-pressed", String(i === s));
       b.hidden = i < state.lo || i > state.hi;
@@ -1554,7 +1583,7 @@ function update() {
     for (const id in RANGES) $(id).value = state[id];
     const runs = s >= S.SEARCH && s !== S.COST, show = { frameLabel: timed, play: timed, clipLabel: s === S.FEAT || s === S.NORM, normLabel: s === S.NORM || runs, hlLabel: s >= S.MODEL && timed,
       wpLabel: s === S.NORM || runs, wtLabel: s === S.NORM || runs, everyLabel: runs, natLabel: runs && s >= S.BIAS, loopsLabel: runs && s >= S.BIAS, layerLabel: s === S.LAYER || s === S.PROC,
-      pinLabel: s === S.PROC || s === S.NPC, steerLabel: s === S.PROC || s === S.NPC, scaleLabel: s === S.PROC || s === S.NPC, clampLabel: s === S.PROC || s === S.NPC, slowLabel: s === S.NPC, clipsLabel: s === S.COST, insideLabel: s !== S.LIB && s !== S.COST };
+      pinLabel: s === S.PROC || s === S.NPC, steerLabel: s === S.PROC || s === S.NPC, scaleLabel: s === S.PROC || s === S.NPC, clampLabel: s === S.PROC || s === S.NPC, slowLabel: s === S.NPC, clipsLabel: s === S.COST, insideLabel: s !== S.LIB && s !== S.COST && (s !== S.NORM || state.numbers) };
     for (const id in show) $(id).hidden = !show[id];
   }
   $("hlOut").textContent = state.hl.toFixed(2) + " s"; $("wpOut").textContent = state.wp.toFixed(1); $("wtOut").textContent = state.wt.toFixed(1);

@@ -541,7 +541,7 @@ const STEPS = [
   ["Contrast back", "The contrast can be brought back",
     "The three shares tell the program how pale each spot has become. So it makes the dark greys darker and the light ones lighter again, by exactly that much. The contrast is back. But in the two-tone picture there are still many in-between greys that the example hardly has: the bars don't follow the line."],
   ["Greys kept", "A detour keeps the example's greys",
-    "The program takes a detour. A table swaps every grey for a number, the numbers are mixed and repaired, and the table swaps the result back. The numbers are chosen so that this does them no harm. Now nearly every grey occurs as often as in the example: the bars follow the line. Programmers call this histogram-preserving blending."],
+    "Mixing bends the chart out of shape: two humps run together. But a bell stays a bell: many in the middle, few at the ends. So a table first swaps every grey for a number, spread like a bell. The numbers are mixed, repaired and swapped back, and now the bars nearly follow the line. Programmers call this histogram-preserving blending."],
   ["Fewer ghosts", "Sharper shares, fewer ghosts",
     "Where copies mix, their shapes still show through each other like ghosts. “Sharpness” gives the closest corner's copy even more weight, so the strips where copies mix (orange) get narrower. But the narrower they are, the more they look like the seams of step 3: move the slider. Brent Burley reports that 4 suits most textures."],
   ["Compare", "Four ways to mix, side by side",
@@ -881,20 +881,40 @@ function pVariance(ctx, pal, D, P, x, y, w, F, shown, pr) {
   y = outputHist(ctx, pal, D, F, x, y, w, 84);
   return row(ctx, pal, "Cut off at black or white", f1(F.clipped * 100) + " % of the pixels", x, y, w);
 }
+// How often each number occurs, before and after mixing and repairing, in 32 bars from -3.2 to 3.2.
+const BELL_BARS = 32, bellBar = z => clamp(Math.floor((z + 3.2) / 6.4 * BELL_BARS), 0, BELL_BARS - 1);
+function bellsOf(D) {
+  return cached("bells|" + D.seedH + "|" + D.kind + "|" + D.g, () => {
+    const before = new Float64Array(BELL_BARS), after = new Float64Array(BELL_BARS), T_ = D.tab.T, { idx, w } = D.geo, n = FIELD * FIELD;
+    for (let i = 0; i < 256; i++) before[bellBar(T_[i])] += D.exStats.hist[i] / D.exStats.n;
+    for (let p = 0, q = 0; p < n; p++, q += 3) {
+      const a = w[q], b = w[q + 1], c = w[q + 2];
+      after[bellBar((a * T_[D.ex[idx[q]]] + b * T_[D.ex[idx[q + 1]]] + c * T_[D.ex[idx[q + 2]]]) / Math.sqrt(a * a + b * b + c * c))] += 1 / n;
+    }
+    return [before, after];
+  });
+}
+// Two small charts, before and after mixing, each with its name underneath.
+function beforeAfter(ctx, pal, x, y, w, charts, names) {
+  const cw = (w - 34) / 2, h = 58;
+  charts.forEach((bars, k) => {
+    const px = x + k * (cw + 34), peak = Math.max(...bars), bw = (cw - 2) / bars.length;
+    frame(ctx, pal, px, y, cw, h);
+    ctx.fillStyle = pal.bar; bars.forEach((v, i) => ctx.fillRect(px + 1 + i * bw, y + h - 1 - v / peak * (h - 6), bw, v / peak * (h - 6)));
+    T(ctx, names[k], px, y + h + 11, { size: 11.5, color: pal.ink, max: cw + 24 });
+  });
+  T(ctx, "→", x + cw + 17, y + h / 2, { size: 17, bold: true, color: pal.ink, align: "center" });
+  return y + h + 27;
+}
 function pHistogram(ctx, pal, D, P, x, y, w, F, shown, pr) {
-  if (!P.numbers) {                    // five greys of the example with their numbers, before and after, and the greys
-    y = head(ctx, pal, "From the table: a number for each grey", x, y, w);
-    const cw5 = w / 5;
-    [0.05, 0.28, 0.5, 0.72, 0.95].forEach((t, k) => {
-      let v = 0, c = 0;
-      for (; v < 255; v++) { c += D.exStats.hist[v]; if (c >= t * D.exStats.n) break; }
-      const cx = Math.round(x + cw5 * (k + 0.5)), z = D.tab.T[v];
-      swatch(ctx, pal, v, cx - 11, y, 22);
-      T(ctx, (z < -0.05 ? "−" : "") + Math.abs(z).toFixed(1), cx, y + 34, { size: 12, bold: true, color: pal.ink, align: "center" });
-    });
-    y = head(ctx, pal, "Before and after", x, y + 50, w);
-    y = twoPictures(ctx, pal, x, y, w, [[D.field("var", 1).bytes, "Step 6"], [F.bytes, "Now, by the detour"]]) + 4;
-    return outputHist(ctx, pal, D, F, x, y, w, w > 300 ? 74 : 84, true);
+  if (!P.numbers) {                    // what mixing does to the chart of the greys, and to a bell
+    const V6 = D.field("var", 1), bent = V6.dist > 5;
+    y = head(ctx, pal, "The greys, mixed (step 6)", x, y, w);
+    y = beforeAfter(ctx, pal, x, y, w, [binsOf(D.exStats), binsOf(V6.st)], ["the example", D.kind === "tone" ? "humps run together" : bent ? "another shape" : "nearly the same"]) + 4;
+    y = head(ctx, pal, "The numbers, mixed", x, y, w);
+    y = beforeAfter(ctx, pal, x, y, w, bellsOf(D), ["a bell", "still a bell"]) + 4;
+    y = head(ctx, pal, "Swapped back (line: the example)", x, y, w);
+    return histo(ctx, pal, x, y, w, w > 300 ? 74 : 110, F.st, D.exStats);
   }
   y = head(ctx, pal, "The exchange table, and its result", x, y, w);
   const cw = Math.floor((w - 8) / 2), ch = 92;
@@ -1133,7 +1153,7 @@ const SHORT = [
   "Dark mixed with light gives grey, and shapes show through like ghosts.",
   "Close to a corner the contrast stays; in the middle of a triangle the loss is greatest.",
   "But the in-between greys stay.",
-  "Swap the greys for numbers that mix well, mix them, and swap back.",
+  "Two humps run together when mixed, but a bell stays a bell.",
   "The strips where copies mix (orange) get narrower.",
   "The same patches, mixed in four ways: how much contrast is left, how far are the greys off?",
 ];
@@ -1248,7 +1268,7 @@ function update() {
     "The three copies of each triangle mixed by their shares: no seams, but lower contrast; " + numbers(F || D.field("lin", 1)) + ". " + probe + ", which gives " + f2(pr.lin),
     (state.inside ? "A map of the contrast that is left: most at the corners, least in the middle of each triangle" : "The plain average") + (state.numbers ? ", and a chart of the contrast left, squared: the predicted line and the measured dots" : ", and beside it a map of the contrast that is left, bright at the corners and dark in the middle of each triangle") + ". The whole picture keeps " + (F ? pct(F.st.sd * F.st.sd / (D.exStats.sd * D.exStats.sd)) : "") + " of the example's contrast, squared",
     "The mix with its contrast brought back: " + numbers(F || D.field("var", 1)) + "; " + (F ? f1(F.clipped * 100) : "") + " % of the pixels are cut off at black or white. " + probe + ": the plain average " + f2(pr.lin) + " becomes " + f2(pr.vr),
-    "The mix that keeps the example's greys: " + numbers(F || D.field("hist", 1)) + (state.numbers ? ". A chart of the exchange table from greys to new numbers, and a chart of how often each new number occurs, beside a bell curve. " : ". Five greys with their numbers from the table, and the pictures before and after. ") + probe + ", which gives " + f2(pr.hs),
+    "The mix that keeps the example's greys: " + numbers(F || D.field("hist", 1)) + (state.numbers ? ". A chart of the exchange table from greys to new numbers, and a chart of how often each new number occurs, beside a bell curve. " : ". Charts before and after mixing: the greys of the example, and the numbers from the table, which are spread like a bell and stay so. ") + probe + ", which gives " + f2(pr.hs),
     "The mix that keeps the example's greys, with sharpness " + state.gamma + ": " + numbers(F || D.field("hist", state.gamma)) + ". One copy has over 90 % of the share in " + (F ? pct(F.solo) : "") + " of the pixels" + (state.numbers ? "" : ", and small maps show in orange where copies mix, with sharpness 1 and now"),
     "Four pictures of the same patches: " + compareList(state).map(c => { const f = D.field(c[0], c[1]); return compareName(c, state).toLowerCase() + " (contrast " + pct(f.st.sd / D.exStats.sd) + ", greys off by " + f1(f.dist) + " of 255 levels)"; }).join("; "),
   ][s];

@@ -548,7 +548,7 @@ const STEPS = [
   ["Horizon", "Far away, fine layers must go",
     "Far away one pixel covers a lot of ground, and grains finer than a pixel shimmer when the camera moves. So the finest layers are dropped there. A wavelet layer has one size and can go at the right moment. A Perlin layer is a mixture: dropped early, it leaves the distance blurred; kept longer, it shimmers. Try the slider."],
   ["Cut", "A thin cut brings coarse blotches back",
-    "To cover a rock or a statue, its surface is cut out of a block of noise, as if from wood. But a thin cut is no longer one size: coarse blotches come back, the long waves on the left of the chart. The paper averages a thicker slice around the cut, and that keeps most of them out."],
+    "To cover a rock, its surface is cut out of a block of noise, as if from wood. Look at the trunk: where the saw grazes narrow rings, the board shows a broad band. In the same way, fine detail in the block becomes coarse blotches on a thin cut. A thick cut, averaged, evens most of them out."],
 ];
 const S = { TILE: 0, SUBTRACT: 1, SPECTRUM: 2, READ: 3, BANDS: 4, HORIZON: 5, SLICE: 6 };
 const DEFAULTS = { seed: "pebble", step: 1, px: 3.3, py: 2.65, gain: 0.7, norm: true, early: 1, cam: 0, depth: 5.25, inside: false, numbers: false };
@@ -1034,8 +1034,44 @@ function pHorizon(ctx, pal, D, P, x, y, W, narrow) {
     one("P", "Perlin noise", e > 0 ? "each layer dropped " + sizes + "early: blurred far away" : e < 0 ? "each layer kept " + sizes + "longer: it shimmers" : "dropped at the size of a pixel: part of it shimmers", "warm"),
   ], x, y, W, 12);
 }
+// Step 7: a trunk with narrow rings, sawn off its middle, and what the saw leaves on the board; beside it both cuts, close up and from far away.
+const RING = 5, SAWN = 62;                                 // width of a ring, and how far the saw passes from the middle of the trunk, for a trunk 115 thick
+function trunk(ctx, pal, x, y, r) {                        // returns the y under the board
+  const k = r / 115, h = SAWN * k, ring = RING * k, half = Math.sqrt(r * r - h * h), cx = x + r, cy = y + r, by = y + 2 * r + 22, bh = 34;
+  const wood = [0.88, 0.45].map(v => rgb(mix(pal.ground[0], pal.ground[1], v))), shade = q => wood[mod(Math.floor((q - h) / ring + 0.04), 2) ? 0 : 1];      // light and dark rings by turns; the saw grazes the inner edge of a dark one
+  for (let at = h + (Math.ceil((r - h) / ring) - 0.04) * ring; at > 0; at -= ring) dot(ctx, cx, cy, Math.min(r, at), shade(Math.min(r, at) - ring / 2));
+  dot(ctx, cx, cy, r, null, pal.ink);
+  for (let i = 0; i < 2 * half; i += 0.5) { const u = i - half; ctx.fillStyle = shade(Math.sqrt(u * u + h * h)); ctx.fillRect(cx + u, by, 0.6, bh); }
+  rect(ctx, cx - half, by, 2 * half, bh, null, pal.ink, 1.5);
+  seg(ctx, cx - r - 6, cy + h, cx + r + 6, cy + h, pal.bg, 5); seg(ctx, cx - r - 6, cy + h, cx + r + 6, cy + h, pal.warm, 2.5);
+  for (const e of [-half, half]) seg(ctx, cx + e, cy + h, cx + e, by, pal.warm, 1.2, [3, 3]);
+  return by + bh;
+}
+function farAway(Q) {                                      // a cut as the eye sees it from far away: fine detail averaged out (half size, once more, coarser)
+  const S = Q.S, ker = [], t = new Float32Array(S * S), out = new Float32Array(S * S); let ks = 0;
+  for (let m = -11; m <= 11; m++) { ker.push(quad(m / 8)); ks += quad(m / 8); }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let s = 0; for (let m = -11; m <= 11; m++) s += ker[m + 11] * Q.low[y * S + mod(x + m, S)]; t[y * S + x] = s / ks; }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let s = 0; for (let m = -11; m <= 11; m++) s += ker[m + 11] * t[mod(y + m, S) * S + x]; out[y * S + x] = s / ks; }
+  return out;
+}
+function pCut(ctx, pal, D, P, x, y, W, narrow) {
+  const box = 172, r = narrow ? 64 : 115, gx = narrow ? x : x + W - 2 * box - 14, lw = narrow ? W : gx - x - 24, tx = narrow ? x : x + (lw - 2 * r) / 2;
+  const ty = narrow ? y + HEAD + box + 14 : y;
+  [D.A, D.B].forEach((Q, c) => {
+    const px = gx + c * (box + 14), col = signed("div", 3 * Q.sd), far = signed("div", 0.6 * Q.sd), low = memo("far|" + P.seed + "|" + P.depth + "|" + c, () => farAway(Q));
+    if (!narrow) { head(ctx, pal, Q.name, px, y, box, pal[Q.key]); show(ctx, pal, picture(box, box, (i, j) => col(Q.sample(i * 32 / box, j * 32 / box))), px, y + HEAD, box, box); }
+    const fy = narrow ? y : y + HEAD + box + 14;
+    head(ctx, pal, (narrow ? Q.name + ", from far away" : c ? "From far away: few blotches" : "From far away: blotches"), px, fy, box, pal[Q.key]);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(picture(Q.S, Q.S, (i, j) => far(low[j * Q.S + i])), px, fy + HEAD, box, box); ctx.restore();
+    rect(ctx, px - 0.5, fy + HEAD - 0.5, box + 1, box + 1, null, pal.edge, 1);
+  });
+  head(ctx, pal, "A trunk: narrow rings, grazed by a saw", tx, ty, narrow ? W : lw);
+  const under = trunk(ctx, pal, tx, ty + HEAD + 4, r);
+  if (narrow) return say(ctx, pal, "The board: a broad band in the middle.", tx + 2 * r + 20, under - 38, W - 2 * r - 24, 12) + 8;
+  return say(ctx, pal, "The board: a broad band in the middle, where the saw grazed a ring.", tx, under + 10, 2 * r + 20, 13);
+}
 const PLAIN = [pTile, pSubtract, (ctx, pal, D, P, x, y, W, narrow) => pWaves(ctx, pal, D, P, x, y, W, narrow, "Blue stays mostly in the wanted range, orange spills over more"), pRead, pBands, pHorizon,
-  (ctx, pal, D, P, x, y, W, narrow) => pWaves(ctx, pal, D, P, x, y, W, narrow, "The thin cut (orange) has more of the long waves than the thick one")];
+  pCut];
 const HEADLINE = ["128 × 128 random numbers", "Random tile, minus what half size can hold", "A layer of wavelet noise beside Perlin noise", "Nine numbers mixed into one", "Five layers, added up", "Layers dropped when they get too fine", "A cut through a block of noise"];
 function draw(canvas, P, o) {
   const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 10;
@@ -1071,7 +1107,7 @@ const READ = [
   "The nine shares always add up to one whole.",
   "The five layers are the same tile, read at five sizes and moved a little, so that they don't line up.",
   "Move the camera a little: what is too fine for the pixels changes from picture to picture.",
-  "Both cuts lie at the same depth in the same block of noise.",
+  "Both cuts lie at the same depth in the same block of noise. From far away, the eye mixes all fine detail; only what is coarse stays. Those colours are drawn stronger, on both cuts alike.",
 ];
 function renderSide(D) {
   const box_ = $("side"), s = state.step, P = state, pal = palette();
@@ -1190,8 +1226,12 @@ const SHORT = [
   "The nearer a number is, the larger its ring and its share.",
   "The slider sets how strong each layer is, compared with the one before.",
   "A Perlin layer is a mixture: dropped early, it leaves the distance blurred.",
-  "A thicker cut, averaged, keeps most of them out.",
+  "Narrow rings, grazed by a saw, are broad bands on the board.",
 ];
+// With the numbers or the inside shown, step 7 shows the chart of the waves, so it has its own words: long and short.
+const CHART_WORDS = { [S.SLICE]: ["To cover a rock or a statue, its surface is cut out of a block of noise, as if from wood. But a thin cut is no longer one size: coarse blotches come back, the long waves on the left of the chart. The paper averages a thicker slice around the cut, and that keeps most of them out.",
+  "A thicker cut, averaged, keeps most of them out."] };
+const saidAt = (s, k) => (!isPlain(state) && CHART_WORDS[s] ? CHART_WORDS[s][k] : k ? SHORT[s] : STEPS[s][2]);
 // The controls that matter most at each step, most important first (at most two).
 const KEYS = [["seed", "numbers"], ["seed", "numbers"], ["numbers", "seed"], ["px", "py"], ["gain", "norm"], ["early", "cam"], ["depth", "numbers"]];
 const CREDIT = ["Cook and DeRose, Wavelet Noise", "(SIGGRAPH 2005)"];
@@ -1247,7 +1287,7 @@ function syncLayout() {
   if (!state.embed) return;
   const cap_ = $("ccap");
   cap_.textContent = "";
-  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + saidAt(state.step, 1));
   view.parentElement.style.background = palette().bg;
   $("more").hidden = !state.more;
   const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
@@ -1294,7 +1334,7 @@ function update() {
   renderSide(D);
   const s = state.step, [, title_, text_] = STEPS[s], e = state.early;
   $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
-  $("stepText").textContent = text_;
+  $("stepText").textContent = saidAt(s, 0);
   const how = e === 0 ? "at the same size" : Math.abs(e) + (Math.abs(e) === 1 ? " size " : " sizes ") + (e > 0 ? "early" : "late");
   const what = [
     () => "A tile of 128 by 128 random numbers from the seed " + state.seed + ", its top-left corner of 8 by 8 numbers enlarged, and a histogram of the values against a bell curve: mean " + f2(D.mean) + ", variance " + f2(D.variance),
@@ -1312,7 +1352,7 @@ function update() {
     "A corner of the tile as squares with a point, the nine numbers around it ringed by their shares, and the same corner read smoothly",
     "Five layers from broad patches to fine grains, each with a bar for its strength, and all five added up",
     "Two pictures of a plane that runs to the horizon, one textured with wavelet noise and one with Perlin noise whose layers are dropped " + how,
-    "A thin and a thick cut through a block of noise beside a chart of their waves sorted by length: the thin cut has more of the long waves",
+    "A trunk with narrow rings, grazed by a saw, and the board with its broad band; beside it a thin and a thick cut through a block of noise, close up and from far away: only the thin one shows clear blotches",
   ][s];
   view.setAttribute("aria-label", (isPlain(state) ? plain : what) + ". Step " + (s + 1) + ": " + title_ + (state.inside && s !== S.HORIZON ? ", with the inside shown: " + INSIDE_TEXT[s] : ""));
   [...$("steps").children].forEach((b, i) => {

@@ -608,6 +608,7 @@ const cent = v => Math.round(v * 100) + "%";
 const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−");
 const f1 = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "−");
 const vec = (g, f = f2) => "(" + g.map(f).join(", ") + ")";
+const ALIKE = "the two have about as many";
 // Does the count of step 9 differ? Within a tenth of each other is called about the same.
 function verdict({ old: o, new: n }) {
   if (o === 0 && n === 0) return "neither noise has any";
@@ -615,7 +616,7 @@ function verdict({ old: o, new: n }) {
   if (o === 0) return "only the new noise has any";
   if ((o + n) * MEASURE_SEEDS * PER_SEED < 60) return "both have too few to compare";
   const r = n / o;
-  return r > 0.9 && r < 1.1 ? "the two have about as many" : r < 1 ? "the new noise has fewer" : "the new noise has more";
+  return r > 0.9 && r < 1.1 ? ALIKE : r < 1 ? "the new noise has fewer" : "the new noise has more";
 }
 const STEPS = [
   ["Cube", "Eight arrows decide the value of a point",
@@ -625,7 +626,8 @@ const STEPS = [
   ["Votes", "Eight votes are mixed into one value",
    "Each arrow votes on the value at Q: up (orange) if it points to Q's side, down (blue) if it points away. The votes are mixed in pairs until one number is left, the noise at Q. In each pair the side nearer to Q counts more, so its line is wider. Programmers call such a vote a dot product."],
   ["Curve", "The old curve ends in mid-bend, the new one doesn't",
-   "On the way across a cube the influence passes from one corner to the next. The left chart shows how; old and new look much alike. The right chart shows how sharply they bend. At both ends, where the next cube begins, the old curve is still bending and the new one isn't. That small difference is the first fault."],
+   () => state.numbers ? "On the way across a cube the influence passes from one corner to the next. The left chart shows how; old and new look much alike. The right chart shows how sharply they bend. At both ends, where the next cube begins, the old curve is still bending and the new one isn't. That small difference is the first fault."
+     : "The curve says how one corner's influence passes to the next. Think of it as a road with a new piece in every cube. Both roads look alike. Where two pieces meet, the old road is still bending: you'd have to jerk the steering wheel round. On the new road the wheel is straight. That jerk is the first fault."],
   ["Line", "Where cubes meet, the old noise bends abruptly",
    "Walk in a straight line through several cubes. The noise itself, at the top, differs only a little. Below is how sharply it bends. At each dotted line the next cube begins, and there the old noise can jump from one bend to another (thick bars). The new one has no bend at these places, so nothing can jump."],
   ["Light", "Light turns the jumps into visible lines",
@@ -634,8 +636,8 @@ const STEPS = [
    "The second fault: the old arrows point in random directions. Now and then two neighbours on an edge of a cube point more or less at each other. The value climbs from both sides, and between them lies a very strong spot. The slider goes through the ten strongest pairs in a large block of cubes."],
   ["Twelve", "Twelve fixed directions instead of random ones",
    "The repair: an arrow may only point from the middle of a cube to the middle of one of its 12 edges. None of these directions runs along an edge, so two neighbours there can't point straight at each other any more. Four are listed twice (×2), because a computer picks one of 16 faster than one of 12."],
-  ["Count", "Strong spots: a count over many seeds",
-   D => "The paper says that strong spots clump less with the new arrows. This page counts them, over " + MEASURE_SEEDS + " seeds; strong means further from zero than " + state.thr.toFixed(2) + ", up or down. On the edges, right between two neighbours, " + verdict(D.at.edge) + ". Anywhere in space, " + verdict(D.at.all) + ". Move “Strong above”: does that change?"],
+  ["Count", "Did the new arrows help? A count over many seeds",
+   D => "The paper says that strong spots clump less with the new arrows. This page counts them, over " + MEASURE_SEEDS + " seeds; strong means further from zero than " + state.thr.toFixed(2) + ". Right between two neighbours, where the trouble was, " + verdict(D.at.edge) + ". Anywhere in space, " + verdict(D.at.all) + (verdict(D.at.all) === ALIKE ? ", so the pictures look alike" : "") + ". Move “Strong above”: does that change?"],
   ["Seed", "Without the shuffle, only stripes are left",
    "The seed shuffles table P, and that's where the disorder comes from. Pull the slider back to zero, so that P counts 0, 1, 2 and so on: both noises turn into slanting stripes. The old noise needs a second random table, the new one only P. If everybody uses the same P, the noise is the same everywhere."],
 ];
@@ -884,8 +886,46 @@ function frame(ctx, pal, x, y, w, h, x0, x1, y0, y1, ticksX, ticksY, name) {
 const curvePoints = (F, X, Y, n = 60) => Array.from({ length: n + 1 }, (_, k) => [X(k / n), Y(F(k / n))]);
 const DASH = [7, 4];
 
+// A steering wheel, turned as far as the road bends: bend 6 is a good quarter turn to the left, -6 one to the right.
+function wheel(ctx, pal, x, y, r, bend, colour) {
+  const a = -bend / 6 * 1.75;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.setLineDash([]); ctx.lineCap = "round";
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = r * 0.2; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+  ctx.lineWidth = r * 0.17; for (const q of [0, 1, 2]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * Math.cos(q * TAU / 4), r * Math.sin(q * TAU / 4)); ctx.stroke(); }
+  disc(ctx, 0, 0, r * 0.26, pal.ink); ctx.strokeStyle = colour; ctx.lineWidth = r * 0.3; ctx.lineCap = "butt"; ctx.beginPath(); ctx.arc(0, 0, r, -TAU / 4 - 0.28, -TAU / 4 + 0.28); ctx.stroke();   // the coloured mark is on top when the wheel is straight
+  ctx.restore();
+}
+// Step 4 in plain words: each curve as a road seen from above, one piece after another, with the wheel before and after the join.
+function drawRoads(ctx, pal, P, W, H, slim) {
+  const from = -0.75, to = 1.25, rw = slim ? W - 16 : 440, rh = slim ? 128 : 172, up = slim ? 46 : 62;
+  ["old", "new"].forEach((which, q) => {
+    const F = CURVES[which], colour = pal[which], x = 8, y = slim ? 30 + q * 268 : 34 + q * 210;
+    const at = u => { const n = Math.floor(u), s = n + F.s(u - n); return [x + (u - from) / (to - from) * rw, y + rh / 2 - (s - 0.25) * up + 2]; };
+    T(ctx, (q ? "The new curve" : "The old curve") + " as a road, seen from above", x, y - 14, { bold: true, color: colour });
+    box(ctx, x, y, rw, rh, pal.panel, pal.edge, 1, 2);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, rw, rh); ctx.clip();
+    const pts = Array.from({ length: 161 }, (_, k) => at(from - 0.02 + k / 160 * (to - from + 0.04)));
+    path(ctx, pts, colour, 28); path(ctx, pts, themeName() === "dark" ? "#3d434f" : "#8d929a", 23); path(ctx, pts, "#ffffff", 1.6, [9, 8]);
+    for (const e of [0, 1]) line(ctx, at(e)[0], y, at(e)[0], y + rh, pal.ink, 1.4, [3, 4]);
+    // the car at the place of the slider
+    const [cx, cy] = at(P.t), [bx, by] = at(P.t + 0.004), [ax, ay] = at(P.t - 0.004);
+    ctx.translate(cx, cy); ctx.rotate(Math.atan2(by - ay, bx - ax)); box(ctx, -15, -7.5, 30, 15, pal.pick, "#ffffff", 1.5, 5); box(ctx, 2, -5, 6, 10, "#ffffff", null, 1, 2);
+    ctx.restore();
+    // the wheel just before the dotted line, where the piece before this one ends, and the wheel in the car
+    const start = P.t < 0.01, r = slim ? 24 : 32, wx = slim ? [44, 222] : [x + rw + 62, x + rw + 180], wy = slim ? y + rh + 40 : y + 66, now = F.d2(P.t), before = F.d2(1);
+    const turned = b => (Math.abs(b) < 0.3 ? "straight" : (b > 0 ? "to the left" : "to the right"));
+    [[before, "before the line:"], [now, start ? "after it:" : "in the car:"]].forEach(([b, name], k) => {
+      wheel(ctx, pal, wx[k], wy, r, b, colour);
+      if (slim) { T(ctx, name, wx[k] + 36, wy - 9, { size: 12, color: pal.text }); T(ctx, turned(b), wx[k] + 36, wy + 9, { size: 13, bold: true, color: colour }); }
+      else { T(ctx, name, wx[k], wy + 50, { size: 12, color: pal.text, align: "center" }); T(ctx, turned(b), wx[k], wy + 68, { size: 13, bold: true, color: colour, align: "center" }); }
+    });
+    T(ctx, q ? "no jerk where the pieces meet" : "a jerk where the pieces meet", slim ? 8 : x + rw + 121, slim ? y + rh + 82 : y + 14, { size: slim ? 13 : 13.5, bold: true, color: pal.ink, align: slim ? "left" : "center" });
+  });
+  T(ctx, "Dotted line: here the next cube begins.", 8, H - (slim ? 12 : 14), { size: slim ? 11.5 : 12, color: pal.text });
+}
 // Step 4: the two curves, and their second derivatives.
 DRAW[ST.CURVE] = (ctx, pal, P, D, W, H, slim) => {
+  if (!P.numbers) { drawRoads(ctx, pal, P, W, H, slim); return; }
   const t = P.t, O = CURVES.old, N = CURVES.new, w = slim ? W - 52 : 296, h = slim ? 176 : 318, x1 = 40, y1 = 44, x2 = slim ? 40 : 392, y2 = slim ? 288 : 44;
   const tx = P.numbers ? [[0, "0"], [0.25, ""], [0.5, "½"], [0.75, ""], [1, "1"]] : [[0.13, "one corner"], [0.89, "the next one"]];
   const a = frame(ctx, pal, x1, y1, w, h, 0, 1, 0, 1, tx, P.numbers ? [[0, "0"], [0.5, "0.5"], [1, "1"]] : [[0, "none"], [1, "all"]], "How the influence passes over");
@@ -1054,7 +1094,7 @@ DRAW[ST.TWELVE] = (ctx, pal, P, D, W, H, slim) => {
 
 // Step 9: strong values in one slice, and the count over many seeds.
 DRAW[ST.COUNT] = (ctx, pal, P, D, W, H, slim) => {
-  const oldCurve = P.cmp === "all" ? "old" : "new", C = D.C, b = Math.round(P.thr / BIN), w = slim ? 174 : 336, h = P.numbers ? (slim ? 176 : 184) : slim ? 380 : 316, S = slim ? 12 : 16;
+  const oldCurve = P.cmp === "all" ? "old" : "new", C = D.C, b = Math.round(P.thr / BIN), w = slim ? 174 : 336, h = P.numbers ? (slim ? 176 : 184) : slim ? 330 : 262, S = slim ? 12 : 16;
   ["old", "new"].forEach((which, q) => {
     const x = slim ? 8 + q * 182 : 8 + q * 348, y = 28, field = slice(P.seed, which, which === "old" ? oldCurve : "new", P.pz);
     T(ctx, (q ? "New" : "Old") + (slim ? " arrows" : " arrows" + (P.cmp === "all" ? " and " + (q ? "new" : "old") + " curve" : "")), x, y - 13, { bold: true, color: q ? pal.new : pal.old });
@@ -1063,13 +1103,18 @@ DRAW[ST.COUNT] = (ctx, pal, P, D, W, H, slim) => {
   });
   T(ctx, slim ? "Coloured: stronger than " + P.thr.toFixed(2) : "One slice of this seed. Coloured: stronger than " + P.thr.toFixed(2) + ", above or below zero.", 8, 28 + h + 13, { size: slim ? 11.5 : 12, color: pal.text });
   if (!P.numbers) {
-    [["Strong points between two neighbours", "edge"], ["Strong points anywhere in space", "all"]].forEach(([where, k], q) => {
-      const y = 28 + h + (slim ? 40 + q * 48 : 42 + q * 24), o = "old " + pct(C.share[k].old[b]), e = "new " + pct(C.share[k].new[b]);
-      let x = 8;
-      const put = (text, o2) => { T(ctx, text, x, y + (slim && o2.bold ? 20 : 0), { size: 14, ...o2 }); x += ctx.measureText(text).width + 14; };
-      put(where + ":", { color: pal.ink, size: slim ? 12.5 : 14 });
-      if (slim) x = 8;
-      put(o, { bold: true, color: pal.old }); put(e, { bold: true, color: pal.new });
+    // the count as four bars: how many of 1,000 points are strong
+    const most = Math.max(C.share.edge.old[b], C.share.edge.new[b], C.share.all.old[b], C.share.all.new[b], 1e-9), y0 = 28 + h + 36;
+    T(ctx, "Strong points, of 1,000 each", 8, y0, { size: 13, bold: true, color: pal.ink });
+    [["between two neighbours", "edge"], ["anywhere in space", "all"]].forEach(([where, k], q) => {
+      const y = y0 + (slim ? 24 + q * 68 : 26 + q * 48), x = slim ? 8 : 190, bw = slim ? 230 : 350;
+      T(ctx, where, 8, slim ? y : y + 10, { size: 13, color: pal.ink });
+      ["old", "new"].forEach((which, r) => {
+        const v = C.share[k][which][b], n = v * 1000, yy = y + (slim ? 18 : 0) + r * 20, long = v / most * bw;
+        T(ctx, which, x, yy, { size: 13, bold: true, color: pal[which] });
+        ctx.fillStyle = pal[which]; ctx.fillRect(x + 34, yy - 7, Math.max(v ? 1.5 : 0, long), 14);
+        T(ctx, v === 0 ? "none" : n < 0.1 ? "fewer than 0.1" : n < 10 ? n.toFixed(1) : String(Math.round(n)), x + 34 + long + 8, yy, { size: 13, bold: true, color: pal[which] });
+      });
     });
     return;
   }
@@ -1166,7 +1211,7 @@ const READ = [
   "Each of the eight corners has an arrow of its own. The noise is zero at the corners themselves.",
   "Table P is one long list, folded into a square. Every number from 0 to 255 is in it once.",
   "Up is orange, down is blue. A vote is stronger if Q lies further along the arrow.",
-  "Follow a curve to its end: is it still bending there?",
+  "The slider drives both cars across the cube. Watch how far the steering wheels are turned.",
   "Both use the old, random arrows here, so only the curve differs.",
   "The ground has no step and no fold where the lines are: only the light shows them.",
   "Halfway along an edge only the arrows at its two ends count.",
@@ -1185,7 +1230,8 @@ function renderSide(D) {
   if (s === ST.CELL) { add(pal.mark, "The point Q"); add(solid(pal.pick), "Arrow: value climbs this way"); add(solid(pal.cell), "Q's cube"); }
   if (s === ST.HASH) { add("linear-gradient(90deg, " + rgbOf(pal.tab0) + ", " + rgbOf(pal.tab1) + ")", "P: 0 to 255"); add(pal.pick, "Look-ups 1, 2, 3"); }
   if (s === ST.BLEND) add(solid(pal.pick), "Wider: counts more");
-  if (s === ST.CURVE || s === ST.LINE || s === ST.COUNT) { add(dashed(pal.old), "Old"); add(solid(pal.new), "New"); }
+  if (s === ST.CURVE && !P.numbers) { add(pal.old, "Old road, old wheel"); add(pal.new, "New road, new wheel"); add("repeating-linear-gradient(0deg, " + pal.grid + " 0 2px, transparent 2px 5px) center / 2px 100% no-repeat", "The next cube begins"); }
+  else if (s === ST.CURVE || s === ST.LINE || s === ST.COUNT) { add(dashed(pal.old), "Old"); add(solid(pal.new), "New"); }
   if (s === ST.LINE) add("repeating-linear-gradient(0deg, " + pal.grid + " 0 2px, transparent 2px 5px) center / 2px 100% no-repeat", "The next cube begins");
   if (s === ST.CREASE) { add("linear-gradient(90deg, " + rgbOf(CLAY.dark) + ", " + rgbOf(CLAY.lit) + ")", "Turned away, facing the light"); add(solid(pal.ink), "Mark at the rim: cubes meet"); add("#ffe066", "Where the light comes from"); }
   if (s === ST.CLUMP) { if (P.numbers) add(pal.old, "Within " + NEAR_AXIS + "° of x, y or z"); add(solid(pal.old), "The two neighbours"); }
@@ -1346,7 +1392,8 @@ const SHORT = [
   "Each corner's arrow says which way the value climbs there. Together they decide the value at Q.",
   "Each number found, plus the corner's place, says where to look next. The last one picks the arrow.",
   "An arrow that points to Q's side votes up, the others vote down. The nearer corner counts more.",
-  "Both look much alike, but at the ends, where the next cube begins, the old one is still bending.",
+  () => state.numbers ? "Both look much alike, but at the ends, where the next cube begins, the old one is still bending."
+    : "Two pieces of road meet at the dotted line. On the old one, you'd have to jerk the steering wheel round there.",
   "At the dotted lines the next cube begins. There the old bend can jump, the new one can't.",
   "With the old curve, straight lines run through the shading where cubes meet; with the new one they don't.",
   "Between two neighbours that point at each other the value climbs from both sides.",
@@ -1414,7 +1461,7 @@ function syncLayout(D) {
   if (!state.embed) return;
   const cap = $("ccap");
   cap.textContent = "";
-  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + said(SHORT[state.step], D));
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + (STEPS[state.step][1].endsWith("?") ? "" : ".")), " " + said(SHORT[state.step], D));
   view.parentElement.style.background = palette().bg;
   $("more").hidden = !state.more;
   const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
@@ -1459,7 +1506,7 @@ const ARIA = [
   (P, D) => "Left, a flat slice through old Perlin noise with the cube of the point Q outlined; right, that cube in perspective with an arrow at each of its eight corners and the slice inside it. The noise at Q is " + f3(D.I.value),
   (P, D) => { const c = D.I.corners[P.corner - 1]; return "The table P as a square of 256 shades with three entries joined by arrows: for corner " + [c.i, c.j, c.k].join(", ") + " the look-ups give " + [c.p1, c.p2, c.h].join(", ") + ", and arrow " + c.h + " is " + vec(c.g); },
   (P, D) => "A tree: the eight corners' votes " + D.I.corners.map(c => f3(c.dot)).join(", ") + " are mixed to four values, then two, then " + f3(D.I.value),
-  P => "Two charts: how the influence passes over with the old and the new curve, and how sharply each bends. At the ends the old bend is 6 and −6 and the new one 0. At place " + f2(P.t) + " the curves are " + f3(CURVES.old.s(P.t)) + " and " + f3(CURVES.new.s(P.t)),
+  P => !P.numbers ? "Each curve as a road seen from above, with one piece after another. Where two pieces meet, the steering wheel is turned to the right just before and to the left just after with the old curve, and straight both times with the new one" : "Two charts: how the influence passes over with the old and the new curve, and how sharply each bends. At the ends the old bend is 6 and −6 and the new one 0. At place " + f2(P.t) + " the curves are " + f3(CURVES.old.s(P.t)) + " and " + f3(CURVES.new.s(P.t)),
   (P, D) => "Three charts along one line: the noise with both curves, almost the same; how sharply it bends with the old curve, with jumps where cubes meet, by " + f1(Math.max(...D.jumps)) + " at most; and with the new curve, which has no bend at these places",
   (P, D) => "The same surface lit from " + P.light + " degrees with the old curve, where straight lines run where cubes meet, and with the new curve, without them. Average break in the shading there: " + D.kinks[0].mean.toFixed(2) + " and " + D.kinks[1].mean.toFixed(2),
   (P, D) => !P.numbers ? "A slice of old noise with two neighbouring arrows that face each other and a strong spot of " + f3(D.pair.value) + " between them" : "A sphere with 256 random directions, " + D.near + " of them near an axis, and a slice of old noise with two neighbouring arrows that face each other, " + f1(D.pair.ta) + " and " + f1(D.pair.tb) + " degrees off head-on, and a strong spot of " + f3(D.pair.value) + " between them",

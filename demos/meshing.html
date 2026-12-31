@@ -725,7 +725,7 @@ const STEPS = [
   ["Slide", "The outline slides into place",
     "The dots know more than inside or outside: they know how far away the surface is. So each point of the outline moves towards the dot that's nearer to the surface. The lines are the same as before, but now they follow the round shape. Corners are still cut off, because the line inside a square is always straight."],
   ["Hole", "A hole where two neighbours disagree",
-    "In 3D the outline becomes a skin of triangles, built cube by cube. On some sides that two cubes share, there are two ways to draw the lines. If one cube picks the first way and its neighbour the second, a hole stays open, marked in red. Tick “Patterns that agree”, and both always pick the same."],
+    "In 3D the outline becomes a skin of triangles, built cube by cube. On a side that two cubes share, the filled dots may lie at opposite corners. Then there are two ways to draw the lines; the list in step 3 picked one. If the two cubes pick different ways, a hole stays open (red). Tick “Patterns that agree”."],
   ["One point", "One point in each square",
     "Another way: every square that the outline crosses gets one point, in the middle of its crossings, and the points of neighbouring squares are joined. That needs no list of patterns, so no two neighbours can disagree. But corners become round, as you see on the box. Programmers call this surface nets."],
   ["Corners", "Sharp corners come back",
@@ -1224,7 +1224,8 @@ function draw(canvas, P, o) {
       const onFace = squarePairs(ins, rule).map(([e1, e2]) => [pt(edgeIndex(F.corners[e1], F.corners[(e1 + 1) % 4])), pt(edgeIndex(F.corners[e2], F.corners[(e2 + 1) % 4]))]);
       return { p, code, rule, tris: C.tris.map(t => t.map(pt)), onFace, colour: idx ? pal.surfB : pal.surfA, lineColour: idx ? pal.blockB : pal.blockA };
     });
-    clipTo(X, () => {
+    const agree = cubes[0].rule === cubes[1].rule;
+    if (P.inside) clipTo(X, () => {
       const items = [];
       for (const c of cubes) for (const t of c.tris) { const q = t.map(loc); items.push({ q, z: (q[0][2] + q[1][2] + q[2][2]) / 3, c }); }
       items.sort((a, b) => a.z - b.z);
@@ -1246,12 +1247,29 @@ function draw(canvas, P, o) {
         const A = loc(q); if (Gz.val(...q) < 0) disc(ctx, A[0], A[1], 4, pal.ink, pal.card, 1); else disc(ctx, A[0], A[1], 4, pal.card, pal.muted, 1.3);
       }
     });
+    if (!P.inside) {                    // the shared side alone, flat, as each cube draws it: the patterns of step 3, with the lines through the middle of the edges
+      const F = CUBE_FACES[pair.ax * 2 + 1], code = F.corners.reduce((sum, c, b) => sum | (cubes[0].code >> c & 1) << b, 0);
+      const side = (x0, y0, q, which, name, colour) => {
+        const cx = [x0, x0 + q, x0 + q, x0], cy = [y0 + q, y0 + q, y0, y0], at = e => [(cx[e] + cx[(e + 1) % 4]) / 2, (cy[e] + cy[(e + 1) % 4]) / 2];
+        ctx.fillStyle = pal.panel; ctx.fillRect(x0, y0, q, q);
+        if (which.length === 2 && !agree) { poly(ctx, [0, 1, 2, 3].map(at), pal.warnSoft, null); poly(ctx, [0, 1, 2, 3].map(at), pal.warnSoft, null); T_(ctx, "hole", x0 + q / 2, y0 + q / 2, { size: 13, bold: true, color: pal.warn, align: "center" }); }
+        frame(ctx, x0 + 0.5, y0 + 0.5, q - 1, q - 1, pal.muted, 1);
+        for (const k of which) for (const [a, b] of SQUARE_CASES[code][cubes[k].rule]) { const p1 = at(a), p2 = at(b); seg(ctx, p1[0], p1[1], p2[0], p2[1], k ? pal.blockB : pal.blockA, k && which.length === 2 ? 2.6 : 4, k && which.length === 2 ? [6, 4] : []); }
+        for (let b = 0; b < 4; b++) if (code >> b & 1) disc(ctx, cx[b], cy[b], 5.5, pal.ink); else disc(ctx, cx[b], cy[b], 5.5, pal.card, pal.muted, 1.5);
+        T_(ctx, name, x0 + q / 2, y0 + q + 19, { size: 12, bold: true, color: colour, align: "center" });
+      };
+      const q = narrow ? 82 : 92, big_ = narrow ? 82 : 128, y1 = X.y + (narrow ? 62 : 44), y2 = narrow ? y1 : y1 + q + 50, xs = narrow ? [22, 135, 248] : [24, 154, (X.w - big_) / 2];
+      side(X.x + xs[0], y1, q, [0], "one cube", pal.blockA); side(X.x + xs[1], y1, q, [1], "its neighbour", pal.blockB);
+      side(X.x + xs[2], y2, big_, [0, 1], "both together", pal.ink);
+      label(ctx, pal, X, made ? "No such side here: a made-up example" : "The side they share at the ring, seen flat");
+      para(ctx, agree ? "Both cubes draw the same lines, so nothing stays open." : "They draw different lines, and what lies between stays open.", X.x + 14, y2 + big_ + 36, X.w - 28, { size: 13, color: agree ? pal.ink : pal.warn });
+    } else {
     label(ctx, pal, X, made ? "No such side here: a made-up pair of cubes" : "The two cubes at the ring, and their shared side");
-    const agree = cubes[0].rule === cubes[1].rule;
     let y = key(X, X.y + X.h - 122, [[(x, yy) => seg(ctx, x - 5, yy, x + 6, yy, pal.blockA, 4), P.inside ? popcount(cubes[0].code) + " corners inside" : "lines of one cube"], [(x, yy) => seg(ctx, x - 5, yy, x + 6, yy, pal.blockB, 2.2, [5, 3]), P.inside ? popcount(cubes[1].code) + " corners inside" : "of the other"]]);
     para(ctx, agree ? "On the side they share, both cubes draw the same lines, so the skin is closed." : "On the side they share, the two cubes draw different lines. What lies between the lines stays open: a hole.", X.x + 10, y, X.w - 20, { size: 11.5, color: agree ? pal.muted : pal.warn });
+    }
     info.open = open.length;
-    info.what = "The skin of triangles from patterns that " + (P.fix ? "always agree: it is closed" : "can disagree: " + plural(open.length, "open edge") + " around holes") + "; beside it two cubes and the lines each draws on the side they share";
+    info.what = "The skin of triangles from patterns that " + (P.fix ? "always agree: it is closed" : "can disagree: " + plural(open.length, "open edge") + " around holes") + "; beside it " + (P.inside ? "two cubes and the lines each draws on the side they share" : "the side that two cubes share, drawn flat three times: with the lines of one cube, with those of its neighbour, and with both");
   } else if (s === S.NETS) {
     const nets = D.nets;
     backdrop("flat"); gridLines();
@@ -1417,7 +1435,7 @@ function renderSide(info) {
     if ((s === S.DUAL || s === S.KEEP) && state.inside) Ln("normal", "Which way it faces", null, 1.5);
     if (s === S.SEAM) { Ln("blockA", "Left half"); Ln("blockB", "Right half"); Ln("warn", "Missing", [2, 3], 1.4); lg.append(legendItem((ctx, pal) => disc(ctx, 9, 9, 5.5, null, pal.warn, 1.6), "Open end")); }
   }
-  if (s === S.HOLES) { Sq("surf", "Skin from outside"); Sq("back", "Skin from inside"); Ln("warn", "Open edge"); if (state.inside) Ln("amber", "Unclear side", null, 1.4); }
+  if (s === S.HOLES) { Sq("surf", "Skin from outside"); Sq("back", "Skin from inside"); Ln("warn", "Open edge"); if (state.inside) Ln("amber", "Unclear side", null, 1.4); else { Dt("ink", null, "Dot inside"); Dt(null, "muted", "Dot outside"); } }
   if (s >= S.CUBES) {
     if (s === S.DATA) { Sq(p => p.mat[1], "Balls"); Sq(p => p.mat[2], "Box"); Sq(p => p.mat[3], "Air above"); } else Sq("vox", "Side of a cube");
     if (s <= S.CULLED && state.inside) Sq("solid", "Hidden side");
