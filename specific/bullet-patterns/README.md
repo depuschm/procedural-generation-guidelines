@@ -18,17 +18,45 @@ A few words that this page uses: *bullet hell*, or *danmaku* in Japanese ("bulle
 
 ## How it works
 
-**A pattern is a tree of simple shapes.** Bullets that leave one point at the same moment make a *ring* (all around) or a *spread* (a fan). Bullets with the same angle and different speeds make a *stack*. Groups repeat over time, and several groups together make the pattern ([Sparen, guide A3](https://sparen.github.io/ph3tutorials/ddsga3.html)). What gives a pattern its character is how each new shot chooses its angle. BulletML names four ways: at the player, at a fixed angle, relative to the bullet that fires, or relative to the shot before ([BulletML reference](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html)). The last one, a small turn after each shot, makes spirals.
+### Shapes from a few numbers
 
-**A small language keeps patterns short.** Cho wanted patterns like those of Cave's Progear, in which "the bullets fire other bullets and the firing direction changes dynamically", and wrote BulletML to describe them ([Game Developer roundtable](https://www.gamedeveloper.com/design/the-indie-shooter-roundtable-mak-cho-and-omega-fire-at-will)). Any number in it can be a formula with a random part and with the current difficulty, both from 0 to 1. Talakat's scripts work in a similar way: a spawner makes bullets or other spawners, and its angle, speed and number may each change over time between two limits ([Khalifa et al.](https://arxiv.org/abs/1806.04718)).
+Bullets that leave one point at the same moment make a *ring* (all around) or a *spread* (a fan). Bullets with the same angle and different speeds make a *stack*. Groups repeat over time, and several groups together make the pattern ([Sparen, guide A3](https://sparen.github.io/ph3tutorials/ddsga3.html)). What gives a pattern its character is how each new shot chooses its angle. BulletML names four ways: at the player, at a fixed angle, relative to the bullet that fires, or relative to the shot before ([BulletML reference](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html)). The last one, a small turn after each shot, makes spirals.
 
-<div class="demo" data-demo="one-budget-many-guns" data-step="6" data-steps="6-8" markdown>
+In step 2 of the demo one crane flies a spiral, and in step 4 a few numbers make rings of cranes. In step 7 an unseen leader takes a whole arrow round a bend ([`BUL-16`](#BUL-16)):
 
-[Interactive demo: a drop that becomes a pattern, and a limit, steps 6 to 8](../../demos/one-budget-many-guns.html#step=6&steps=6-8)
+<div class="demo" data-demo="cranes-that-keep-their-shape" data-step="4" data-steps="2-8" markdown>
+
+[Interactive demo: cranes that keep their shape, steps 2 to 8](../../demos/cranes-that-keep-their-shape.html#step=4&steps=2-8)
 
 </div>
 
-**Chance has a place, and limits.** ZUN calls chance a double-edged sword. Without it, players feel that every try is the same. With too much of it, they die by bad luck, and learn nothing. So Touhou lets the direction of single bullets vary, but not what a boss does or which stage comes next, and even a random spray has a set share for each part of the circle ([ZUN, 4Gamer](https://www.4gamer.net/specials/shanghai_alice/zone_t.shtml)). Other games choose differently. In Cuphead the next attack, the wait before it and sometimes the whole set of attacks are random, and Jeff Vogel, a designer of role-playing games, still found most situations "fair and survivable" ([Vogel, 2018](https://www.gamedeveloper.com/design/cuphead-cruelty-and-selling-unfairness-to-you-)).
+### Bullets that fire bullets
+
+A small language keeps patterns short ([`BUL-9`](#BUL-9)). Kenta Cho wanted patterns like those of Cave's Progear, in which "the bullets fire other bullets and the firing direction changes dynamically", and wrote BulletML to describe them ([Game Developer roundtable](https://www.gamedeveloper.com/design/the-indie-shooter-roundtable-mak-cho-and-omega-fire-at-will)). Any number in it can be a formula with a random part and with the current difficulty. Talakat's scripts work in a similar way ([Khalifa et al.](https://arxiv.org/abs/1806.04718)).
+
+In the demo the same two orders give another picture the other way round. Each order multiplies the drops until the lawn is full, which is why a limit is needed ([`BUL-11`](#BUL-11)):
+
+<div class="demo" data-demo="a-drop-that-hands-on-its-orders" data-step="3" data-steps="2-5" markdown>
+
+[Interactive demo: a drop that hands on its orders, steps 2 to 5](../../demos/a-drop-that-hands-on-its-orders.html#step=3&steps=2-5)
+
+</div>
+
+### Speed and density
+
+ZUN, the maker of [Touhou](../../examples/touhou/README.md), calls it a common mistake to think that more or faster bullets are harder ([`BUL-6`](#BUL-6)). If chance draws speed, spread and bullet size each by itself, an enemy can get the highest value in all of them. That can happen in Dead Petals, whose developer would now give each enemy a set number of points to share out ([bandaloo, on the game's page](https://bandaloo.itch.io/dead-petals), [`BUL-13`](#BUL-13)).
+
+[Gunroar](../../examples/gunroar/README.md) designs its guns from one such amount. Some of it buys longer bursts, bullets side by side and shorter pauses. The rest becomes speed through two square roots, so the speed grows ever more slowly while the difficulty keeps rising ([Gunroar](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html), [`BUL-14`](#BUL-14)). The demo designs a garden sprinkler in the same way:
+
+<div class="demo" data-demo="a-price-for-every-strength" data-step="6" data-steps="5-6" markdown>
+
+[Interactive demo: a price for every strength, steps 5 to 6](../../demos/a-price-for-every-strength.html#step=6&steps=5-6)
+
+</div>
+
+### Chance, with limits
+
+ZUN calls chance a double-edged sword. Without it, players feel that every try is the same. With too much of it, they die by bad luck, and learn nothing. So Touhou lets the direction of single bullets vary, but not what a boss does or which stage comes next, and even a random spray has a set share for each part of the circle ([ZUN, 4Gamer](https://www.4gamer.net/specials/shanghai_alice/zone_t.shtml)):
 
 <div class="demo" data-demo="chance-with-gaps" data-step="4" data-steps="4-8" markdown>
 
@@ -36,13 +64,35 @@ A few words that this page uses: *bullet hell*, or *danmaku* in Japanese ("bulle
 
 </div>
 
-**One study compared the two.** Manuel Correia changed a boss of [Enter the Gungeon](../../examples/enter-the-gungeon/README.md) into three versions: one with a fixed order of attacks, one that chose at random, and one that moved between the two depending on who was winning. Twenty people played all three. They felt more competent against the fixed order than against the random one. The version that adapted made them feel more able to improve than the random one, but the study found no conclusive evidence that adapting is better overall ([Correia](https://fenix.tecnico.ulisboa.pt/downloadFile/844820067127381/86470-Manuel-Correia-resumo.pdf)).
+Other games choose differently. In Cuphead even the next attack and the wait before it are random, and sometimes the whole set of attacks, and the designer Jeff Vogel still found most situations "fair and survivable" ([Vogel, 2018](https://www.gamedeveloper.com/design/cuphead-cruelty-and-selling-unfairness-to-you-)). In a study with a boss of [Enter the Gungeon](../../examples/enter-the-gungeon/README.md), twenty people felt more competent against a fixed order of attacks than against a random one. An order that adapted to who was winning made them feel more able to improve than the random one, but the study found no conclusive evidence that it is better overall ([Correia](https://fenix.tecnico.ulisboa.pt/downloadFile/844820067127381/86470-Manuel-Correia-resumo.pdf)).
 
-**Generating whole patterns.** Three ways have been tried:
+### A way through, and room on it
+
+Whether a pattern can be survived at all is a weak question. On our page about [Keiki](../../examples/keiki/README.md#can-a-player-survive-it) a search found a way nearly everywhere, for a player who knows everything ([after Wang et al., 2021](https://arxiv.org/abs/2107.02991)). The demo measures how much room the way leaves, and what changes for a duckling that sees only a second ahead ([`BUL-3`](#BUL-3)):
+
+<div class="demo" data-demo="how-much-room-for-the-duckling" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: how much room for the duckling, steps 2 to 9](../../demos/how-much-room-for-the-duckling.html#step=3&steps=2-9)
+
+</div>
+
+In first person most bullets may come from outside the picture, so it also matters what the player can see ([`BUL-17`](#BUL-17)). Patterns that are fair alone can also follow each other badly. In the next demo eight patterns come in a drawn order, and step 8 tries to repair the joins ([`BUL-20`](#BUL-20)):
+
+<div class="demo" data-demo="a-ladybird-on-the-rim" data-step="8" data-steps="5-10" markdown>
+
+[Interactive demo: A ladybird on the rim of a plate, steps 5 to 10](../../demos/a-ladybird-on-the-rim.html#step=8&steps=5-10)
+
+</div>
+
+### Patterns made by rules, by search or by learning
+
+Three ways of generating whole patterns have been tried:
 
 - `7` **From hand-made parts.** [rRootage](../../examples/rrootage/README.md) draws a ready-made pattern file for each group of a boss's guns and splits one amount of difficulty among them. A share sets how dense the pattern is, how fast its bullets fly, and how often a bullet may turn into a pattern of its own ([boss.cc](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/boss.cc)).
 - `7` **By search.** Talakat breeds scripts, and a simulated player tries to survive each one. Results are kept in a map with three axes (how much input the simulated player needs, how close the bullets come to it, and how much of the screen they fill), so that the search finds many kinds of levels and not one best level ([Khalifa et al.](https://arxiv.org/abs/1806.04718)).
 - `6` **By learning.** [Keiki](../../examples/keiki/README.md) trains networks on 34 patterns that its first author wrote, mostly after Touhou. Its authors find that patterns made by search "often look non-realistic" ([Wang, Liu and Yannakakis](https://arxiv.org/abs/2107.02991)).
+
+A search needs somebody who tries every pattern. In the demo that is a moth, which gets slow hands in step 3:
 
 <div class="demo" data-demo="ask-the-dodger" data-step="3" data-steps="2-10" markdown>
 
@@ -50,9 +100,9 @@ A few words that this page uses: *bullet hell*, or *danmaku* in Japanese ("bulle
 
 </div>
 
-A small game shows what can go wrong with chance alone. Dead Petals, made for a game jam on procedural generation, makes 12 enemies for each run, one harder than the last. The difficulty of an enemy raises the limits between which its speed, spread and bullet size are drawn, and lets its tree of patterns grow deeper. Because each property is drawn by itself, an enemy can get the highest value in all of them; its developer would now give each enemy a set number of points to share out ([bandaloo, on the game's page](https://bandaloo.itch.io/dead-petals)).
-
 A game can also generate everything around the fights and leave the fights to people. [Star of Providence](../../examples/star-of-providence/README.md), first released as Monolith, shuffles hand-made rooms, so that "no unbeatable rooms can fall out of the algorithms" ([Miller, in Game Developer](https://www.gamedeveloper.com/design/mixing-bullet-hell-shmup-with-roguelike-in-team-d-13-s-i-monolith-i-)).
+
+More demos on this topic, best first: [all demos on bullet patterns and attacks](../../demos/README.md#bullet-patterns-and-attacks).
 
 ## Techniques
 
@@ -84,51 +134,11 @@ A game can also generate everything around the fights and leave the fights to pe
 
 - `8` `BUL-6` **Don't measure difficulty by the number or the speed of bullets.** ZUN calls it a common mistake that more or faster bullets are harder. Khalifa et al. note that a "higher bullet count does not guarantee a more difficult level", and Sparen gives a chapter to the point that fewer bullets don't mean less difficulty. The authors of Talakat (Khalifa et al.) also doubt a third number, how much of the screen holds bullets: as it rose, the number of levels that their simulated player survived didn't fall. Measure what the player has to do, such as how much they must steer and how close the bullets come. In [our count](../../examples/keiki/README.md#can-a-player-survive-it) patterns that touch more of the screen over their whole time do leave less room to dodge, but one in five of 34 hand-written patterns already touches nearly all of it, and among those the number says nothing more. ([ZUN, 4Gamer](https://www.4gamer.net/specials/shanghai_alice/zone_t.shtml), [Khalifa et al.](https://arxiv.org/abs/1806.04718), [Sparen, guide A4](https://sparen.github.io/ph3tutorials/ddsga4.html), [Keiki, Wang et al., 2021](https://arxiv.org/abs/2107.02991))
 - `6` `BUL-15` **Make the part of the player that can be hit much smaller than the character, and the part of a bullet that hits smaller than the bullet, and show the player's part when precision counts.** A dense pattern can then be crossed, and a bullet that only brushes the picture does no harm. Koncewicz calls a hit area of about one pixel the solution that was "the purest to the genre", and adds that players feel less cheated and more skilled. In Taisei Project the ordinary ball is 28 units wide and hits with 12.6, and a white circle shows the hit area while the player moves slowly. Where the hit area can't be shown, as in first person, leave wider gaps instead, as Luna Abyss does. ([Koncewicz, 2010](https://www.gamedeveloper.com/design/the-1-pixel-collision-box), [PC Gamer, How hitboxes work](https://www.pcgamer.com/how-hitboxes-work/), [Taisei Project, basic.inc.h](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/projectile_prototypes/basic.inc.h), [Taisei Project, GAME.rst](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/doc/GAME.rst), [Luna Abyss, Unreal Engine, 2023](https://www.unrealengine.com/developer-interviews/how-unreal-engine-empowered-a-small-team-to-build-luna-abyss-beautiful-bullet-hell-prison))
-- `5` `BUL-17` **Let what the player can see decide where an attack may come from, and slow down, soften or announce what comes from elsewhere.** This matters most in first person, where the view is narrow. In Luna Abyss all bullets come from the front for a player who looks at the attacker, and for one who looks away they are slower or announced well before. Vossen collected the same advice from makers of other games. God of War's enemies almost never attack from off screen, and in Dead Island 2 a hit from outside the view does less damage. A screen that is wider than high shows attacks from above and below later than those from the sides. In Super Hexagon the turning field evens this out. When it stops turning, players name just that as the trouble. Lasers in [Soundodger 2](../../examples/soundodger/README.md#what-keeps-it-readable) glow for a second before they hurt. ([Luna Abyss, Unreal Engine, 2023](https://www.unrealengine.com/developer-interviews/how-unreal-engine-empowered-a-small-team-to-build-luna-abyss-beautiful-bullet-hell-prison), [Vossen, 2015](https://www.gamedeveloper.com/design/enemy-design-and-enemy-ai-for-melee-combat-systems), [Super Hexagon, JiminP's guide](https://steamcommunity.com/sharedfiles/filedetails/?id=121153531), [Hon, 2023](https://adrianhon.substack.com/p/super-hexagon))
-- `5` `BUL-14` **If the difficulty can rise without end, let the settings that become unfair first grow ever more slowly, and give them a limit.** In Gunroar the speed of the bullets goes through two square roots, so twice the speed takes 16 times the budget. Its maker, Kenta Cho, says that a straight line is usually fine, but uses a square root where a value "could become unreasonably difficult if too large". The runner in Canabalt also gains speed more slowly the faster he is. In Star of Providence each further round through the game adds bullets, and a player who had got to the 13th reported rings with no way through. A later update ended the rounds at 13, and a patch then cut the bullets of at least eight kinds of enemy. In 122 of 184 small games by Cho the difficulty appears under a root, by the count on [the page about them](../../examples/crisp-game-lib/README.md#how-does-the-difficulty-grow). ([Gunroar 0.15, turret.d](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html), [Cho, interview, 2024](https://blog.gingerbeardman.com/2024/02/10/interview-kenta-cho-indie-game-developer/), [Saltsman, Tuning Canabalt](https://www.gamedeveloper.com/design/tuning-canabalt), [Steam forum, 2019](https://steamcommunity.com/app/603960/discussions/0/2626094636170697345/), [Star of Providence, 28 February 2025](https://steamcommunity.com/games/603960/announcements/detail/517454908873507888))
-- `5` `BUL-13` **Give each generated attack one amount of difficulty to share among its properties, instead of drawing speed, density and size each by itself.** In Dead Petals an enemy could "roll 20s for all its stats", and its developer would rather have used "a set amount of 'skill points'" to get enemies as hard as planned. rRootage does share one amount: what one group of guns takes, the others don't get. ([bandaloo, on Dead Petals](https://bandaloo.itch.io/dead-petals), [rRootage, boss.cc](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/boss.cc))
+- `5` `BUL-17` **Let what the player can see decide where an attack may come from, and slow down, soften or announce what comes from elsewhere.** This matters most in first person, where the view is narrow. In Luna Abyss all bullets come from the front for a player who looks at the attacker, and for one who looks away they are slower or announced well before. Vossen collected the same advice from makers of other games. God of War's enemies almost never attack from off screen, and in Dead Island 2 a hit from outside the view does less damage. A screen that is wider than high shows attacks from above and below later than those from the sides. In Super Hexagon the turning field evens this out. When it stops turning, players name just that as the trouble. Lasers in [Soundodger 2](../../examples/soundodger/README.md#what-keeps-it-readable) glow for a second before they hurt. In [the demo](../../demos/snow-from-above-snow-in-the-face.html#step=3), a view of 90 degrees misses most of the snowballs that hit. ([Luna Abyss, Unreal Engine, 2023](https://www.unrealengine.com/developer-interviews/how-unreal-engine-empowered-a-small-team-to-build-luna-abyss-beautiful-bullet-hell-prison), [Vossen, 2015](https://www.gamedeveloper.com/design/enemy-design-and-enemy-ai-for-melee-combat-systems), [Super Hexagon, JiminP's guide](https://steamcommunity.com/sharedfiles/filedetails/?id=121153531), [Hon, 2023](https://adrianhon.substack.com/p/super-hexagon))
+- `5` `BUL-14` **If the difficulty can rise without end, let the settings that become unfair first grow ever more slowly, and give them a limit.** In Gunroar the speed of the bullets goes through two square roots, so twice the speed takes 16 times the budget. Its maker, Kenta Cho, says that a straight line is usually fine, but uses a square root where a value "could become unreasonably difficult if too large". The runner in Canabalt also gains speed more slowly the faster he is. In Star of Providence each further round through the game adds bullets, and a player who had got to the 13th reported rings with no way through. A later update ended the rounds at 13, and a patch then cut the bullets of at least eight kinds of enemy. In 122 of 184 small games by Cho the difficulty appears under a root, by the count on [the page about them](../../examples/crisp-game-lib/README.md#how-does-the-difficulty-grow). In [the demo](../../demos/one-more-drop-each-summer.html#step=8), a square root only puts off the summer in which the last dry way closes. ([Gunroar 0.15, turret.d](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html), [Cho, interview, 2024](https://blog.gingerbeardman.com/2024/02/10/interview-kenta-cho-indie-game-developer/), [Saltsman, Tuning Canabalt](https://www.gamedeveloper.com/design/tuning-canabalt), [Steam forum, 2019](https://steamcommunity.com/app/603960/discussions/0/2626094636170697345/), [Star of Providence, 28 February 2025](https://steamcommunity.com/games/603960/announcements/detail/517454908873507888))
+- `5` `BUL-13` **Give each generated attack one amount of difficulty to share among its properties, instead of drawing speed, density and size each by itself.** In Dead Petals an enemy could "roll 20s for all its stats", and its developer would rather have used "a set amount of 'skill points'" to get enemies as hard as planned. rRootage does share one amount: what one group of guns takes, the others don't get. In [the demo](../../demos/one-budget-many-guns.html#step=5), a nozzle's share of one budget sets how dense its pattern is and how fast its drops fly. ([bandaloo, on Dead Petals](https://bandaloo.itch.io/dead-petals), [rRootage, boss.cc](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/boss.cc))
 - `5` `BUL-7` **Combine an aimed pattern with a fixed one: the first makes the player move, and the second makes the moving hard.** Boghog's guide shows this as a common pair, and Sparen shows how an aimed shot with others at a set angle beside it asks for more than the aimed shot alone. ([Boghog's guide](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101), [Sparen, guide A2](https://sparen.github.io/ph3tutorials/ddsga2.html))
 - `5` `BUL-8` **Choose the size of the field together with the patterns.** Luna Abyss needed bigger levels once its system could make larger patterns, so that players had space to get out of the way. The other way round, a field that is large next to the player's hitbox needs many bullets before anything is a challenge. Its makers also found that bullets live longer in a larger space, so that more of them move at once than planned. ([Luna Abyss, in Game Developer](https://www.gamedeveloper.com/design/building-the-bullet-hell-systems-of-luna-abyss), [Boghog's guide](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101), [Luna Abyss, Unreal Engine, 2023](https://www.unrealengine.com/developer-interviews/how-unreal-engine-empowered-a-small-team-to-build-luna-abyss-beautiful-bullet-hell-prison))
-
-The demo shows what [`BUL-14`](#BUL-14) does to a garden sprinkler that is designed as Gunroar designs a gun: how the speed of the drops grows while the difficulty keeps rising. The garden and its cat are the demo's own ([Gunroar](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html)):
-
-<div class="demo" data-demo="a-price-for-every-strength" data-step="6" data-steps="5-6" markdown>
-
-[Interactive demo: a price for every strength, steps 5 to 6](../../demos/a-price-for-every-strength.html#step=6&steps=5-6)
-
-</div>
-
-To grow more slowly only puts the trouble off if the difficulty never stops rising. In the next demo a sprinkler gets more drops in each ring every summer, and a cat needs a dry way across the courtyard. With a square root the first courtyard closes in summer 17 or 26 instead of summer 5 or 6, but it still closes. A limit prevents that. It is tested by the same search with several starts, because a limit found with one start was too high in 8 of the 12 courtyards. Star of Providence went the same way in 2025: an end after 13 rounds, and then fewer bullets ([Into Oblivion](https://steamcommunity.com/games/603960/announcements/detail/501691675000701061), [28 February 2025](https://steamcommunity.com/games/603960/announcements/detail/517454908873507888)):
-
-<div class="demo" data-demo="one-more-drop-each-summer" data-step="8" data-steps="8-10" markdown>
-
-[Interactive demo: One more drop each summer, steps 8 to 10](../../demos/one-more-drop-each-summer.html#step=8&steps=8-10)
-
-</div>
-
-**A way through, and room on it.** Whether a pattern can be survived at all is a weak question. On our page about [Keiki](../../examples/keiki/README.md#can-a-player-survive-it) a search found a way nearly everywhere, for a player who knows everything ([after Wang et al., 2021](https://arxiv.org/abs/2107.02991)). The next demo measures how much room the way leaves, and what changes for a duckling that sees only a second ahead ([`BUL-3`](#BUL-3), [`BUL-6`](#BUL-6)).
-
-<div class="demo" data-demo="how-much-room-for-the-duckling" data-step="3" data-steps="2-9" markdown>
-
-[Interactive demo: how much room for the duckling, steps 2 to 9](../../demos/how-much-room-for-the-duckling.html#step=3&steps=2-9)
-
-</div>
-
-**The same pattern through the player's eyes.** From above every bullet is in the picture. In first person most of them may come from outside it. The demo shows both views of one snowball fight and tests [`BUL-17`](#BUL-17) with a small program that walks out of the way. With a view of 90 degrees, 72 of 100 balls that hit are never seen. If everything comes from the front, hardly any wave hits, as long as the walker looks there. For somebody who looks away, slower balls help only after a look round, while a call reaches them at once. All numbers are the demo's own.
-
-<div class="demo" data-demo="snow-from-above-snow-in-the-face" data-step="4" data-steps="3-5" markdown>
-
-[Interactive demo: Snow from above, snow in the face, steps 3 to 5](../../demos/snow-from-above-snow-in-the-face.html#step=4&steps=3-5)
-
-</div>
-
-Patterns that are fair alone can still follow each other badly. In the next demo eight patterns come in a drawn order, and the question is from where a repair should measure the way to the next gap ([`BUL-20`](#BUL-20)).
-
-<div class="demo" data-demo="a-ladybird-on-the-rim" data-step="8" data-steps="5-10" markdown>
-
-[Interactive demo: A ladybird on the rim of a plate, steps 5 to 10](../../demos/a-ladybird-on-the-rim.html#step=8&steps=5-10)
-
-</div>
 
 ### Making patterns
 
@@ -138,22 +148,6 @@ Patterns that are fair alone can still follow each other badly. In the next demo
 - `6` `BUL-11` **Limit how much one pattern may create, and prepare the bullets before the fight.** When spawners can make spawners, a generated script can produce "millions of spawners in a fraction of a second"; Talakat sorts such scripts out with a maximum. In rRootage every group of guns counts its bullets and pauses when there are too many. Luna Abyss makes its bullets while the level loads and reuses them, because making them in a large attack slowed the game down at the worst moment. The bullets of a boss are made only when the player comes near its arena and removed after the fight, which keeps the stock small. ([Khalifa et al.](https://arxiv.org/abs/1806.04718), [rRootage, foe.cc](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/foe.cc), [Luna Abyss, in Game Developer](https://www.gamedeveloper.com/design/building-the-bullet-hell-systems-of-luna-abyss))
 - `6` `BUL-12` **Make every bullet readable: draw enemy bullets above everything else, with strong contrast, and give patterns that run at the same time different bullets.** Boghog's guide advises a bright core with a dark edge, over backgrounds in middle tones. Molinari names Touhou as the example for patterns that can be told apart. A generator that combines patterns has to choose their looks as well. ([Boghog's guide](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101), [Molinari, 2010](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup))
 - `5` `BUL-16` **To move a group as one, let an invisible leader fly the path, and place every member relative to it.** The shape then holds through any turn, and a new path is written once. Danmokou's tutorial builds an arrow of bullets this way. The wiki of gdxAI, a library for behaviour in games, recommends an invisible leader for groups of characters too: no member has to take over when another one dies. For people a fixed shape can look wrong. In Planet Coaster a family moves as one body, but its members shift about inside it, because a rigid formation looked odd at corners. ([Danmokou, Tutorial 8](https://dmk.bagoum.com/docs/articles/t08.html), [gdxAI wiki, Formation Motion](https://github.com/libgdx/gdx-ai/wiki/Formation-Motion), [Planet Coaster, Mc Carthy, 2017](https://www.gamedeveloper.com/audio/game-design-deep-dive-creating-believable-crowds-in-i-planet-coaster-i-))
-
-The demo shows what [`BUL-9`](#BUL-9) makes possible and why [`BUL-11`](#BUL-11) is needed. Two small orders give another picture in another order, a small box of them gives 150 patterns of which many look alike, and each order multiplies the drops until the lawn is full.
-
-<div class="demo" data-demo="a-drop-that-hands-on-its-orders" data-step="3" data-steps="2-5" markdown>
-
-[Interactive demo: a drop that hands on its orders, steps 2 to 5](../../demos/a-drop-that-hands-on-its-orders.html#step=3&steps=2-5)
-
-</div>
-
-The demo shows [`BUL-16`](#BUL-16) with an arrow of paper cranes: first every crane turns by itself, then an unseen leader takes the whole arrow round the bend.
-
-<div class="demo" data-demo="cranes-that-keep-their-shape" data-step="7" data-steps="6-8" markdown>
-
-[Interactive demo: cranes that keep their shape, steps 6 to 8](../../demos/cranes-that-keep-their-shape.html#step=7&steps=6-8)
-
-</div>
 
 ## How to check
 

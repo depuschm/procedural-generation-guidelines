@@ -105,6 +105,7 @@ Scores are judgements, so they are checked with blind second opinions, as in the
 
 - **Demos, 31 December 2026.** Seven raters (AI agents) shared 536 demos in random order, with the criteria above and six demos rated beforehand as a scale. They saw the texts and pictures, but neither the labels nor each other's points. 84 demos were rated by two of them: 71 got the same points for focus, 63 for insight and 75 for ease, and no pair was more than one point apart on any of the three. The sums were equal for 48 demos, one point apart for 33 and two points apart for 3, which were looked at again. No rater was stricter than the others by more than a fifth of a point. So a difference of one point between two demos means little, and one of two or more means something.
 - **Archived demos, 31 December 2026.** The five demos in the archive were scored afterwards by one rater, who knew why they are there. So their scores (3 to 5) weren't blind.
+- **Repaired demos, 31 December 2026.** After the texts of 23 demos were repaired, a new rater scored them blind. Of the 69 points, 55 were the same and 14 one apart. The sums were equal for 16 demos, higher for 2 and lower for 5, and only one was two points apart. That one lost a point after another look, and the others keep their scores. So the repairs made the texts more honest, but not easier: 7 of the 23 are still hard to follow, because their steps are full of numbers.
 
 No round has been run yet for sources and rules.
 

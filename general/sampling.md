@@ -18,7 +18,9 @@ Scope: choosing sets of points, such as the positions of trees, spawn points or 
 
 ## How it works
 
-Uniform random points clump together and leave large gaps. Bostock shows this with Voronoi cells of very different sizes, and Amit Patel calls random numbers more "clumpy" than people expect ([Bostock, Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/#sampling), [Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)). There are four common fixes. A jittered grid puts one random point in each cell of a grid: it is cheap and gives a known number of points, but it still clumps. Poisson-disc sampling keeps every point at least a distance r from every other. Mitchell's best-candidate algorithm keeps, of several random candidates, the one farthest from the points so far. Lloyd relaxation moves existing points apart. Poisson-disc sampling lets you choose the spacing but not the number of points, while Lloyd relaxation keeps the number you start with ([Red Blob Games, 2D Point Sets](https://www.redblobgames.com/x/1830-jittered-grid/)).
+### Why pure chance clumps
+
+Uniform random points clump together and leave large gaps. Amit Patel calls random numbers more "clumpy" than people expect ([Bostock, Visualizing Algorithms](https://bost.ocks.org/mike/algorithms/#sampling), [Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)). A jittered grid puts one random point in each cell of a grid. It is cheap and gives a known number of points, but it still clumps. Poisson-disc sampling keeps every point at least a distance r from every other. You choose the spacing, but not the number of points ([Red Blob Games, 2D Point Sets](https://www.redblobgames.com/x/1830-jittered-grid/)). Step 1 is pure chance, and step 3 keeps the distance:
 
 <div class="demo" data-demo="sampling-and-voronoi" data-step="3" data-steps="1-3" markdown>
 
@@ -26,9 +28,11 @@ Uniform random points clump together and leave large gaps. Bostock shows this wi
 
 </div>
 
-Evenly spaced but irregular point sets are called blue noise: their spectrum has little energy at low frequencies, so they have no clumps and no large gaps ([Peters, Free blue noise textures](https://momentsingraphics.de/BlueNoise.html), [Muratori, The Color of Noise](https://caseymuratori.com/blog_0010)). Poisson-disc sets are the usual blue noise for placing objects. Bridson's algorithm grows them outward from a first point, trying up to k candidates around each active point ([Bridson](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf)). Red Blob Games found that lowering k from 30 to 5 runs 2 to 4 times faster, and that values above 30 don't improve the result ([Red Blob Games, 2D Point Sets](https://www.redblobgames.com/x/1830-jittered-grid/)). Blue noise isn't the last word, though. In The Witness, Casey Muratori found that Poisson-disc grass forms nearly straight rows that show gaps from some viewpoints, which he called the Nebraska problem ([Muratori, The Nebraska Problem](https://caseymuratori.com/blog_0011)).
+### Points that keep a distance
 
-Dart throwing and Bridson's algorithm start from a radius and give as many points as fit. Sample elimination starts from the number of points instead, without a radius. It takes several times as many random points as wanted, gives each a weight from its neighbours closer than twice the largest radius that the count allows, closer ones weighing more, and removes the heaviest point again and again, lowering its neighbours' weights, until the count is reached. Going on to half the set, a quarter and so on, and ordering the points in the inverse order of elimination, gives a set in which every subset in the sequence is blue noise ([Yuksel, Sample Elimination](https://www.cemyuksel.com/research/sampleelimination/sampleelimination.pdf)). Yuksel recommends an input at least three times the size of the output, typically five, and, for a box-shaped area, turning on tiling, which wraps distances around the edges, so that points don't crowd near them ([Yuksel, Poisson Disk Sampling](https://www.cemyuksel.com/cyCodeBase/soln/poisson_disk_sampling.html)). The demo below follows the paper with a seed, counts and a density map of its own, and compares the result with dart throwing at the same radius.
+Evenly spaced but irregular point sets are called blue noise. They have no clumps and no large gaps ([Peters, Free blue noise textures](https://momentsingraphics.de/BlueNoise.html), [Muratori, The Color of Noise](https://caseymuratori.com/blog_0010)). Bridson's algorithm grows such a set outward from a first point, trying up to k candidates around each active point ([Bridson](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf)). Red Blob Games found that values of k above 30 don't improve the result, and that 5 runs 2 to 4 times faster than 30 ([Red Blob Games, 2D Point Sets](https://www.redblobgames.com/x/1830-jittered-grid/)). Blue noise isn't the last word, though. In The Witness, Poisson-disc grass forms nearly straight rows that show gaps from some viewpoints ([Muratori, The Nebraska Problem](https://caseymuratori.com/blog_0011)).
+
+Sample elimination starts from the number of points instead of a distance. It takes several times as many random points as wanted and removes the most crowded one again and again ([Yuksel, Sample Elimination](https://www.cemyuksel.com/research/sampleelimination/sampleelimination.pdf)). Yuksel recommends an input at least three times the size of the output, typically five. In a box, distances should wrap around the edges, so that points don't crowd near them ([Yuksel, Poisson Disk Sampling](https://www.cemyuksel.com/cyCodeBase/soln/poisson_disk_sampling.html)). In step 6 the reverse order of removal gives a sequence that stays even while points are added:
 
 <div class="demo" data-demo="sample-elimination" data-step="3" data-steps="1-7" markdown>
 
@@ -36,51 +40,9 @@ Dart throwing and Bridson's algorithm start from a radius and give as many point
 
 </div>
 
-A Voronoi diagram gives each point the cell of the plane that is closer to it than to any other point. Its dual is the Delaunay triangulation, which connects two points when their cells share an edge. Every Delaunay triangle corresponds to a corner of the Voronoi diagram, and every Delaunay edge to a Voronoi edge ([Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)). Delaunator and d3-delaunay build the triangulation first and place each Voronoi corner at the circumcentre of its triangle ([Delaunator guide](https://mapbox.github.io/delaunator/), [d3-delaunay](https://d3js.org/d3-delaunay/voronoi)). Circumcentres can fall outside their triangles. Mapgen2 and the Voronoi maps tutorial use the triangles' centroids instead, which gives a "barycentric dual" mesh with more evenly spaced corners ([Red Blob Games, Alternatives to Voronoi diagrams](https://www.redblobgames.com/x/1721-voronoi-alternative/), [Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)). On a tile map, the same cells come from giving each tile the nearest seed, with Euclidean, Manhattan or Chebyshev distance ([Wolverson, Voronoi Hive Maps](https://bfnightly.bracketproductions.com/chapter_32.html)). Cellular (Worley) noise computes the distance to the nearest point for each pixel ([noise](noise.md), [The Book of Shaders: Cellular noise](https://thebookofshaders.com/12/)).
+### More points here, fewer there
 
-Lloyd relaxation repeats two steps: build the Voronoi diagram, then move each point to the centroid of its cell. Every round makes the cells more even and more regular. Amit Patel averages the corners of each cell instead of computing the exact centroid, and stops after two rounds ([Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)). The centroids can also be approximated on a pixel grid, and the iteration may converge slowly, so implementations stop when the points move less than a threshold ([Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm)).
-
-<div class="demo" data-demo="sampling-and-voronoi" data-step="6" data-steps="4-7" markdown>
-
-[Interactive demo: Delaunay triangles, Voronoi cells, Lloyd relaxation and the dual graph, steps 4 to 7](../demos/sampling-and-voronoi.html#step=6&steps=4-7)
-
-</div>
-
-The cells make a graph for gameplay. Amit Patel started mapgen2, the generator behind [Realm of the Mad God](../examples/realm-of-the-mad-god/README.md), by asking what he could do with 1,000 polygons instead of 1,000,000 tiles: each polygon is an area a player can recognise, a place for a town, a quest, a landmark or a difficulty zone. Adjacency, such as pathfinding, uses the Delaunay graph of cell centres, and shapes, such as borders, use the graph of corners ([Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/), [Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html)). Mapgen2 put biomes, quests and roads on the cell centres, and rivers, ridges and valleys on the corners ([Red Blob Games, Alternatives to Voronoi diagrams](https://www.redblobgames.com/x/1721-voronoi-alternative/)).
-
-<div class="demo" data-demo="sampling-and-voronoi" data-step="8" data-steps="7-8" markdown>
-
-[Interactive demo: from the cell graph to a small island, steps 7 and 8](../demos/sampling-and-voronoi.html#step=8&steps=7-8)
-
-</div>
-
-**Paths between points.** A triangulation is also a good start for a network of roads, paths or star lanes. It has far more links than a map needs, so a generator takes links away where a short way round remains. [FreeOrion](../examples/freeorion/README.md) tests each link once, and a later cut can lengthen the way round of an earlier one ([UniverseGenerator.cpp](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/server/UniverseGenerator.cpp)). If the limit must hold in the finished network, work the other way round: start without links, and add one only if its ends are still too far apart. The result is called a spanner, and the limit holds whatever the order of the links ([Ahmed et al., Graph Spanners, section 4.2](https://arxiv.org/abs/1909.03152)). The demo compares both ways on the same map:
-
-<div class="demo" data-demo="starlanes-thinned-out" data-step="7" data-steps="3-9" markdown>
-
-[Interactive demo: paths from too many links, steps 3 to 9](../demos/starlanes-thinned-out.html#step=7&steps=3-9)
-
-</div>
-
-A finished net has a second price besides its length: how many journeys pass the busiest place. The next demo adds long roads to a valley of villages and counts both ([`SAMP-17`](#SAMP-17)).
-
-<div class="demo" data-demo="the-post-road-through-one-village" data-step="9" data-steps="3-10" markdown>
-
-[Interactive demo: The post road through one village, steps 3 to 10](../demos/the-post-road-through-one-village.html#step=9&steps=3-10)
-
-</div>
-
-Infinite worlds need point sets that can be built one region at a time. Bridson's algorithm grows outward from earlier points, so a region's points depend on everything generated before them. A jittered grid takes each cell's point from a hash of the cell's coordinates, so any point can be found without building the whole set ([Boris the Brave, Fractal Jittered Voronoi Partitions](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/), [`SEED-5`](randomness.md#SEED-5)). Minecraft places structures on such a grid of chunks ([Minecraft Wiki, Structure set](https://minecraft.wiki/w/Structure_set)). Recursive Wang tiles regenerate any part of an infinite blue-noise set deterministically, with a density that can vary ([Kopf et al., Recursive Wang Tiles](https://johanneskopf.de/publications/blue_noise/)).
-
-Factorio places its ore patches region by region with spot noise: candidate points from the seed in each square region, taken in order of favourability until the region's target amount is reached, so that any region can be generated on its own ([TOGoS, Friday Facts #258](https://factorio.com/blog/post/fff-258)).
-
-<div class="demo" data-demo="factorio-ores" data-step="5" data-steps="1-5" markdown>
-
-[Interactive demo: ore patches from spot noise, steps 1 to 5](../demos/factorio-ores.html#step=5&steps=1-5)
-
-</div>
-
-Ordered dithering is another way to turn a density map into evenly spaced points. Horizon Zero Dawn compares each point of a small repeated pattern with the density at its position, so no point depends on another, which suits GPUs; its pattern is not a Bayer matrix, a grid that would show, but a set of explicit positions made as a disc packing with some randomness, each with its own threshold, scaled so that its spacing equals the plant's footprint ([van Muijden, speaker notes](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [van Muijden, slides](https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf)). The demo below compares the two patterns on an island of its own, then shows the rows that even spacing makes at high density and a noise offset that breaks them up.
+Ordered dithering turns a density map into evenly spaced points. Horizon Zero Dawn compares each point of a small repeated pattern with the density at its position, so no point depends on another, which suits GPUs. The usual Bayer matrix is a grid that would show. The game's pattern is a disc packing with some randomness, in which each position has its own threshold ([van Muijden, speaker notes](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [van Muijden, slides](https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf)). Step 6 uses the grid, and step 7 the scattered pattern:
 
 <div class="demo" data-demo="density-dithering" data-step="7" data-steps="6-9" markdown>
 
@@ -88,13 +50,57 @@ Ordered dithering is another way to turn a density map into evenly spaced points
 
 </div>
 
-How a position is measured matters as much as how it is drawn. Age of Empires II puts a starting resource on the free tile closest to the player beyond a minimum distance, but measures closeness in a circle and the minimum distance in a square, so for a time resources lined up on the four sides of the town centre; the fix scattered hidden placeholders on a random ring ([Harris, Part 2](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/), [Zetnus](https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo/edit)):
+### Cells round the points
 
-<div class="demo" data-demo="aoe2-lands" data-step="10" data-steps="9-11" markdown>
+A Voronoi diagram gives each point the cell of the plane that is closer to it than to any other point. Its dual, the Delaunay triangulation, connects two points when their cells share an edge ([Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)). Cellular (Worley) noise computes the distance to the nearest point for each pixel ([noise](noise.md), [The Book of Shaders: Cellular noise](https://thebookofshaders.com/12/)).
 
-[Interactive demo: objects at distances from each player, as in Age of Empires II, steps 9 to 11](../demos/aoe2-lands.html#step=10&steps=9-11)
+Lloyd relaxation repeats two steps: build the Voronoi diagram, then move each point to the centroid of its cell. Every round makes the cells more even and more regular, and Amit Patel stops after two ([Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/), [`SAMP-6`](#SAMP-6)).
+
+The cells also make a graph for gameplay. Amit Patel started mapgen2, the generator behind [Realm of the Mad God](../examples/realm-of-the-mad-god/README.md), by asking what he could do with 1,000 polygons instead of 1,000,000 tiles. Each polygon is an area that a player can recognise, a place for a town, a quest or a landmark ([Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/), [Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html)). Biomes, quests and roads went on the cell centres, and rivers, ridges and valleys on the corners ([Red Blob Games, Alternatives to Voronoi diagrams](https://www.redblobgames.com/x/1721-voronoi-alternative/)). Step 6 relaxes the cells, and step 8 makes a small island from them:
+
+<div class="demo" data-demo="sampling-and-voronoi" data-step="6" data-steps="4-8" markdown>
+
+[Interactive demo: triangles, cells, Lloyd relaxation, two graphs and a small island, steps 4 to 8](../demos/sampling-and-voronoi.html#step=6&steps=4-8)
 
 </div>
+
+### Cells of a certain size
+
+Plain Voronoi cells get whatever size the points leave them. If regions must have certain sizes, each can get a weight ([`SAMP-14`](#SAMP-14)). In the demo, weights set how much land each plot of a garden gets, and irregular patches make the borders look grown:
+
+<div class="demo" data-demo="shares-of-one-garden" data-step="8" data-steps="5-8" markdown>
+
+[Interactive demo: shares of one garden, steps 5 to 8](../demos/shares-of-one-garden.html#step=8&steps=5-8)
+
+</div>
+
+If the borders themselves are drawn at random, two neighbours need one line between them ([`SAMP-16`](#SAMP-16)), and the lines mustn't cross ([`SAMP-15`](#SAMP-15), [demo](../demos/every-fence-in-its-own-strip.html#step=6)).
+
+### Paths between points
+
+A triangulation is also a good start for a network of roads, paths or star lanes. It has far more links than a map needs, so a generator takes links away where a short way round remains. [FreeOrion](../examples/freeorion/README.md) tests each link once, and a later cut can lengthen the way round of an earlier one ([UniverseGenerator.cpp](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/server/UniverseGenerator.cpp)). If the limit must hold in the finished network, start without links, and add one only if its ends are still too far apart ([Ahmed et al., Graph Spanners, section 4.2](https://arxiv.org/abs/1909.03152)). The demo compares both ways on the same map:
+
+<div class="demo" data-demo="starlanes-thinned-out" data-step="7" data-steps="3-9" markdown>
+
+[Interactive demo: paths from too many links, steps 3 to 9](../demos/starlanes-thinned-out.html#step=7&steps=3-9)
+
+</div>
+
+A finished net has a second price besides its length: how many journeys pass the busiest place ([`SAMP-17`](#SAMP-17), [demo](../demos/the-post-road-through-one-village.html#step=9)).
+
+### Worlds without an end
+
+Infinite worlds need point sets that can be built one region at a time. In Bridson's algorithm a region's points depend on everything generated before them. A jittered grid takes each cell's point from a hash of the cell's coordinates, so any point can be found without building the whole set ([Boris the Brave, Fractal Jittered Voronoi Partitions](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/), [`SEED-5`](randomness.md#SEED-5)). Minecraft places structures on such a grid of chunks ([Minecraft Wiki, Structure set](https://minecraft.wiki/w/Structure_set)).
+
+Factorio settles its ore patches region by region with spot noise. It draws candidate points from the seed in each square region and takes them in order of favourability until the region's target amount is reached ([TOGoS, Friday Facts #258](https://factorio.com/blog/post/fff-258)):
+
+<div class="demo" data-demo="factorio-ores" data-step="5" data-steps="1-5" markdown>
+
+[Interactive demo: ore patches from spot noise, steps 1 to 5](../demos/factorio-ores.html#step=5&steps=1-5)
+
+</div>
+
+More demos on this topic, best first: [all demos on sampling](../demos/README.md#sampling).
 
 ## Techniques
 
@@ -125,7 +131,7 @@ How a position is measured matters as much as how it is drawn. Age of Empires II
 - `6` `SAMP-2` **Choose Poisson-disc sampling when even spacing matters most, and a jittered grid when you need speed, a fixed number of points per cell or points you can compute cell by cell.** Red Blob Games found no amount of jitter that gives both evenly spread angles and no outlying distances, and jittered samples still clump; Poisson-disc sets avoid both, but you choose their spacing, not their number. Points can also be worked out in advance. Mapgen4 went from Poisson-disc points to a jittered grid for speed, and back to evenly spread points from a file, because its brush needs a mountain peak near every stroke. Its rivers and mountains then looked too regular. ([Red Blob Games, 2D Point Sets](https://www.redblobgames.com/x/1830-jittered-grid/), [Physically Based Rendering, Stratified Sampler](https://pbr-book.org/4ed/Sampling_and_Reconstruction/Stratified_Sampler), [Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/), [Patel, Mapgen4: bug fixes](https://simblob.blogspot.com/2018/09/mapgen4-bug-fixes.html))
 - `6` `SAMP-3` **Generate Poisson-disc sets with Bridson's algorithm, or another method that draws candidates near accepted points, not by dart throwing over the whole area.** Dart throwing rejects more and more candidates as the area fills, so in practice it stops with gaps, as The Witness's grass planting did; Bridson's algorithm runs in linear time. ([Bridson](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf), [Muratori, The Color of Noise](https://caseymuratori.com/blog_0010))
 - `5` `SAMP-11` **When things must keep their distance, compute a map of the distance to everything already placed, and choose the next place from it.** A breadth-first search that starts at all of them at once gives the distance of every tile in one pass. Barotrauma puts a cave at the nearest point that is far enough from every tunnel, and measures again after each cave. OpenRA works out how much free room lies around every cell before it places each start and each cluster of mines. ([Level.cs](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/Level.cs), [Terraformer.cs](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/Terraformer.cs), [Red Blob Games, Breadth First Search: multiple start points](https://www.redblobgames.com/pathfinding/distance-to-any/))
-- `5` `SAMP-10` **Measure every distance in one placement the same way, or look for a bias where two measures meet.** Age of Empires II's `find_closest` measures distance in a circle while the minimum distance to players is a square, so starting resources gathered near the middle of each side of the square; Arabia's script fixes it with a random number, 220 to 320, of invisible objects around each town centre that the resources avoid, so that the closest free tile falls at a random point on a circle. ([Harris, Part 2](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/))
+- `5` `SAMP-10` **Measure every distance in one placement the same way, or look for a bias where two measures meet.** Age of Empires II's `find_closest` measures distance in a circle while the minimum distance to players is a square, so starting resources gathered near the middle of each side of the square; Arabia's script fixes it with a random number, 220 to 320, of invisible objects around each town centre that the resources avoid, so that the closest free tile falls at a random point on a circle. In [the demo](../demos/aoe2-lands.html#step=10), the resources gather on the four sides of the square until hidden objects scatter them. ([Harris, Part 2](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/))
 
 ### Voronoi cells and relaxation
 
@@ -136,22 +142,6 @@ How a position is measured matters as much as how it is drawn. Age of Empires II
 - `5` `SAMP-14` **If regions must have certain sizes, give each one a weight, deal the land by distance and weight, and correct the weights until the areas fit.** Plain Voronoi cells get whatever size the points leave them. VCMI deals its map 100 times, raises the weight of every zone with too little land, and keeps the best deal. It deals small irregular blocks instead of tiles, so the borders look natural whatever the weights are. Voronoi treemaps, pictures of shares in a whole, use weighted cells for the same reason. ([VCMI, CZonePlacer.cpp](https://github.com/vcmi/vcmi/blob/4b7dbb07b1ea0e3f15a01b4eefe5dba7cee00f6b/lib/rmg/CZonePlacer.cpp), [Abuthawabeh and Aupetit, 2020](https://diglib7.eg.org/bitstream/handle/10.2312/evs20201057/109-113.pdf), [Davies, Voronoi Treemaps](https://www.jasondavies.com/voronoi-treemap/))
 - `5` `SAMP-6` **Run Lloyd relaxation for only a few rounds, and keep the points on the boundary from drifting inwards.** Each round makes the cells more regular, so Amit Patel stops after two; boundary points have neighbours on one side only and move inwards, and Red Blob Games suggests fixed points outside the area, since not moving the boundary points leaves them unevenly spaced. Points can also push each other apart, without any cells. In the model on the page about [Palapeli](../examples/palapeli/README.md) 15 rounds of that bring the spread of the areas from 55% down to 29%, but every fifth edge stays very short. After 15 rounds of Lloyd's method it's 9%, so use that one if the edges must carry something. ([Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/), [Red Blob Games, Lloyd Relaxation](https://www.redblobgames.com/x/1830-jittered-grid/#lloyd-relaxation), [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm), [Palapeli, grid-voronoi.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-voronoi.cpp))
 - `4` `SAMP-7` **Put the cell corners at the triangles' centroids instead of their circumcentres when corners must lie inside their triangles and edges must not get too short.** Circumcentres can fall outside their triangles or almost on top of each other, which makes very short edges; mapgen2's final demo and the Voronoi maps tutorial use centroids, and lose some Voronoi properties, such as each seed always lying inside its own cell. ([Red Blob Games, Alternatives to Voronoi diagrams](https://www.redblobgames.com/x/1721-voronoi-alternative/), [Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/), [Voronoi maps tutorial](https://www.redblobgames.com/x/2022-voronoi-maps-tutorial/))
-
-The demo shows [`SAMP-14`](#SAMP-14) with a garden whose plots must have certain sizes. Weights set how much land each plot gets, and irregular patches make the borders look grown. The two can be turned separately, until the patches get too large.
-
-<div class="demo" data-demo="shares-of-one-garden" data-step="8" data-steps="5-8" markdown>
-
-[Interactive demo: shares of one garden, steps 5 to 8](../demos/shares-of-one-garden.html#step=8&steps=5-8)
-
-</div>
-
-What if the borders themselves are drawn at random? The next demo shows why two neighbours need one line ([`SAMP-16`](#SAMP-16)), what happens if the lines don't look at each other, and what it costs to give each one a room of its own ([`SAMP-15`](#SAMP-15)).
-
-<div class="demo" data-demo="every-fence-in-its-own-strip" data-step="6" data-steps="2-8" markdown>
-
-[Interactive demo: Every fence in its own strip, steps 2 to 8](../demos/every-fence-in-its-own-strip.html#step=6&steps=2-8)
-
-</div>
 
 ### Networks between points
 

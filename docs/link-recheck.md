@@ -13353,6 +13353,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.thesixthaxis.com/2019/12/03/sparklite-review/ | curl on 2026-12-31: HTTP 200, no redirect; "disappointingly narrow" | sameness | examples/sparklite/README.md |
 | https://www.youtube.com/watch?v=BIogJuMF1V0 | curl on 2026-12-31: HTTP 429, sent on to a check for humans, as YouTube does with programs; title, date, length and captions read with Subscribr's lookup the same day ("drawing a new card from a deck", "difficulty on the rooms") | deck of cards, difficulty of rooms | examples/sparklite/README.md |
 | https://www.youtube.com/watch?v=adNL0q-Xcr4 | curl not tried (YouTube: HTTP 429); title, length and captions read with Subscribr's lookup on 2026-12-31 ("highly procedural uh in the sense that we've made them from sort of small building blocks", "some of these puzzle pieces that you don't see you see them rarely") | Nether missions from small blocks, rare pieces | examples/minecraft-dungeons/README.md |
+| https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/Assets/ObstacleTower/Scripts/FloorGeneration/MissionGraph/Graph.cs | raw file at raw.githubusercontent.com on 2026-12-31: HTTP 200, read | `CheckSimilarity` compares the number of links among the chosen rooms, and in its second loop looks up the pattern's own children again, so where the links lead isn't checked | [obstacle-tower](../examples/obstacle-tower/README.md) |
 
 ## Only partly checked
 

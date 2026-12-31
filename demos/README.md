@@ -6,7 +6,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (159 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (160 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (131 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
@@ -244,7 +244,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-51 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+52 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -252,6 +252,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 10 | [Far from the trumpet](far-from-the-trumpet.html) | How to find the two rooms farthest apart on foot, and when the quick search is wrong. | A known method | [The Dungeoning](../examples/the-dungeoning/README.md) |
 | 9 | [A level from a path and room templates](spelunky-rooms.html) | How a Spelunky level is built: first a path through 16 rooms, then a hand-made template for each. | How the game does it | [Spelunky](../examples/spelunky/README.md) |
 | 9 | [Brogue's rooms, loops and lakes](brogue-levels.html) | How Brogue builds a level: rooms join door to wall, then extra doorways shorten the long walks. | How the game does it | [Brogue](../examples/brogue/README.md) |
+| 9 | [One list for a hundred floors](one-list-for-a-hundred-floors.html) | How one ordered list makes both easy and hard floors: the higher the floor, the more lines are read. | How the game does it | [Obstacle Tower](../examples/obstacle-tower/README.md) |
 | 9 | [Rooms on a grid](room-floors.html) | How a Binding of Isaac floor grows from its start room, with the boss in a dead end. | How the game does it | [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) |
 | 9 | [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
 | 9 | [Rooms and mazes](rooms-and-mazes.html) | How a dungeon is made from scattered rooms, mazes between them, a few doors and filled-in dead ends. | A known method |  |
@@ -470,9 +471,9 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [The hill did the climbing](the-hill-did-the-climbing.html) | If players may turn a generator's dial, where, how far and how often decides what stays difficult. | Our own question | [Endless Web](../examples/endless-web/README.md) |
 | 6 | [Which hits may stay?](which-hits-may-stay.html) | Keeping the stronger of two close events can drop far too many; a look four ahead fixes it. | Our own question | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
 | 5 | [One hand-made shell, many arenas](one-shell-arenas.html) | How a one-screen arena changes every round: a hand-drawn layout, parts filled by chance, then a mirror image. | How the game does it, in outline | [TowerFall](../examples/towerfall/README.md) |
-| 5 | [One number or two](one-number-or-two.html) | Random hills play more evenly from day to day if a dip's depth grows with its width. | Our own question | [Tiny Wings](../examples/tiny-wings/README.md) |
 | 4 | [A level that rises twice](level-difficulty-arc.html) | Difficulties drawn piece by piece seldom give a good curve; planning the whole level at once always does. | How the game does it, in outline | [30XX](../examples/30xx/README.md) |
 | 4 | [Sprints from two budgets](budget-sprints.html) | How Sure Footing pays for actions from one budget and for harder pieces from another. | How the game does it, in outline | [Sure Footing](../examples/sure-footing/README.md) |
+| 4 | [One number or two](one-number-or-two.html) | Random hills play more evenly from day to day if a dip's depth grows with its width. | Our own question | [Tiny Wings](../examples/tiny-wings/README.md) |
 
 ### Bullet patterns and attacks
 
