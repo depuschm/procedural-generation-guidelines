@@ -162,15 +162,12 @@
     </div>
   </header>
   <p class="lede" data-full-only>
-    Since version 1.18, Minecraft: Java Edition shapes its Overworld with one function of position, the “final density”: a block is solid where the function is above zero.
-    The function is built from noises and simple operations called density functions, and the same noises choose the biomes.
-    This page rebuilds the structure that the Minecraft Wiki describes in
+    How does Minecraft come up with a mountain, a cave or an arch of stone? Since version 1.18, the Java Edition decides with one number for every block of its Overworld: above zero there's stone, else the block stays empty.
+    This page builds that number up step by step, as the Minecraft Wiki describes it in
     <a href="https://minecraft.wiki/w/World_generation">World generation</a>,
     <a href="https://minecraft.wiki/w/Density_function">Density function</a> and
-    <a href="https://minecraft.wiki/w/Noise_router">Noise router</a>:
-    a map of a region seen from above, and a side view cut through it along the line.
-    Click through the steps, move the line and the probe, and change the seed.
-    The levels, names and numbers marked “wiki” are the Minecraft Wiki's; the noises and the spline values are this page's own, so the same seed will not give a Minecraft world.
+    <a href="https://minecraft.wiki/w/Noise_router">Noise router</a>, with a map of a region and a side view along its dashed line.
+    Levels, names and numbers marked “wiki” are the Minecraft Wiki's; the random maps and the curves are this page's own, so the same seed gives another world than the game.
   </p>
   <div class="demo-label" data-full-only data-demo-label="game" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2f6f3e; color: #fff; border: 1.5px solid #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it</strong><b>From the sources:</b> the Minecraft Wiki and a developer&#x27;s talk: climate noises, curves to a height, solid above zero, caves, water rules, nearest biome. <b>Our own:</b> the noises, the values of the curves and the cave limits.</div>
 
@@ -207,12 +204,12 @@
         <option value="auto">The step's own view</option>
         <option value="temperature">Temperature</option>
         <option value="humidity">Humidity</option>
-        <option value="continentalness">Continentalness</option>
+        <option value="continentalness">Sea to inland</option>
         <option value="erosion">Erosion</option>
         <option value="weirdness">Weirdness</option>
         <option value="pv">Peaks and valleys</option>
-        <option value="height">Height from the splines</option>
-        <option value="factor">Factor from the splines</option>
+        <option value="height">Wanted height</option>
+        <option value="factor">Firmness</option>
         <option value="caves">Caves from above</option>
         <option value="biomes">Biomes</option>
       </select>
@@ -220,19 +217,23 @@
     <label id="zLabel"><span class="lx">Where the line cuts the region (blocks from its north edge)</span><span class="ls">Line at</span> <output id="zOut"></output>
       <input type="range" id="z" min="0" max="272" step="4">
     </label>
-    <label id="xLabel"><span class="lx">Probe: the column whose numbers are shown (blocks from the west edge)</span><span class="ls">Probe at</span> <output id="xOut"></output>
+    <label id="xLabel"><span class="lx">Red point: the place whose numbers are shown (blocks from the west edge)</span><span class="ls">Red point</span> <output id="xOut"></output>
       <input type="range" id="x" min="0" max="1344" step="8">
     </label>
-    <label id="biasLabel"><span class="lx">Factor × (the height bias; low values work like the Amplified world type)</span><span class="ls">Factor ×</span> <output id="biasOut"></output>
+    <label id="biasLabel"><span class="lx">Firmness × (how strictly the ground keeps to the wanted height; low values work like the Amplified world type)</span><span class="ls">Firmness ×</span> <output id="biasOut"></output>
       <input type="range" id="bias" min="20" max="200" step="10">
     </label>
-    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (levels, curves, fields and cells behind the step)</span><span class="ls">Show the inside</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the levels, curves and zones behind the step)</span><span class="ls">Show the inside</span></label>
   </div>
 
   <div class="note" data-full-only>
     <strong>Why one function?</strong> A function of position needs no neighbours: any chunk can be computed on its own, in any order, and the chunks still fit together.
     It also lets a few low-frequency noises steer everything at once. Continentalness, erosion and weirdness bend the height through splines and choose the biomes through a table, so mountains
     usually carry mountain biomes although nothing forces them to; the developers call this a soft coupling. And because the function is data, a data pack can rewrite it.
+  </div>
+  <div class="note" data-full-only>
+    <strong>For those who want the exact words.</strong> Random maps: noises. Sea to inland: continentalness. Wanted height: offset. Firmness: factor. Score: density. Bumps: 3D noise. Zones: aquifer cells.
+    Nested cubic splines give offset and factor. Start value: 4 × quarter_negative(depth × factor). Peaks and valleys: 1 − |3 · |weirdness| − 2|; the sign of weirdness picks biome variants.
   </div>
 
   <h2 data-full-only>Same settings, twelve seeds</h2>
@@ -705,26 +706,26 @@ function sliceOf(seed, z, bias, cols, rws) {
 // The steps. Each one adds a single idea to the one before it.
 // ---------------------------------------------------------------------------
 const STEPS = [
-  ["Climate", "Start with five noises that only depend on the place",
-   "Temperature, humidity, continentalness, erosion and weirdness are flat noises: one value for a whole column, whatever the height. The Minecraft Wiki gives the levels the game cuts each one into, such as ocean, coast and inland for continentalness. Temperature and humidity only choose biomes; the other three also shape the ground. Pick what the map shows."],
-  ["Peaks and valleys", "Fold weirdness into peaks and valleys",
-   "A sixth value is computed, not sampled: peaks and valleys = 1 − |3 · |weirdness| − 2|. Folding the noise twice turns its smooth hills into narrow lines: where weirdness crosses zero the result is −1, a valley, and at ±⅔ it is 1, a peak. Valleys become rivers where the land is low, and the sign of weirdness, which the fold throws away, picks biome variants."],
-  ["Splines", "Map three noises to a height offset and a factor",
-   "Cubic splines turn continentalness, erosion and peaks and valleys into two numbers for each column: an offset, how high the ground should be, and a factor, how firmly it is held there. The splines are nested: a point on the continentalness curve is itself a curve over erosion, whose points are curves over peaks and valleys. So the same peak value means a mountain far inland and almost nothing on the coast."],
-  ["3D density", "Give every block a density: a height bias plus 3D noise",
-   "Depth falls steadily with height and is 0 at the offset. The density is 4 × quarter_negative(depth × factor) plus a 3D noise. Below the offset the bias wins quickly; above it, quarter_negative lets it grow four times more slowly, so the noise can push hills and overhangs up. A small factor weakens the bias and lets more noise through, as the Amplified world type does."],
-  ["Solid or air", "Place a block wherever the density is above zero",
-   "That is the whole rule: above 0 the default block, stone, and nowhere else. The surface is where the density crosses zero, so it follows the offset where the factor is high, and breaks into cliffs, arches and floating pieces where it is low. Nothing here is a heightmap: every block is decided on its own, from its position."],
-  ["Caves", "Cut caves with more noises inside the same function",
-   "Caves are not dug afterwards. Each kind is a noise term, and the final density is the lowest of the terrain and the cave terms. Cheese caves are where a noise is high: large chambers. Spaghetti and the thinner noodle caves are where two noises are both close to zero: long tunnels, which a slice mostly cuts across. Pillars are a noise that puts rock back inside big chambers."],
-  ["Aquifers", "Let aquifers decide between air, water and lava",
-   "Without aquifers every empty block below sea level would be water. An aquifer cell is empty, flooded to sea level, or filled to a level of its own; above the surface it is always flooded, which gives the sea and the rivers. Low down the fluid can be lava, and below Y −55 it always is. Where neighbouring cells disagree, a barrier of rock keeps them apart."],
-  ["Biomes", "Pick each biome as the closest entry in the climate space",
-   "Each biome covers intervals of temperature, humidity, continentalness, erosion, weirdness and depth, and a place takes the biome whose intervals are closest to its six values. Terrain and biomes read the same noises but nothing else ties them: a soft coupling. Depth, 0 at the surface and growing by 1/128 a block, lets cave biomes win underground where their other intervals fit."],
+  ["Five maps", "Five random maps of the same land",
+   "The game starts with random maps that say for every place how warm, how wet, how far inland, how worn down and how “weird” it is. The first two only choose the biome; the other three also shape the ground. Pick what the map shows, and follow the curves along the dashed line. Programmers call such soft random maps noise."],
+  ["Folding", "Fold a map, and ridges and valleys appear",
+   "The upper curve, weirdness, goes softly up and down. The program folds it twice, as you fold a strip of paper, and gets the lower curve: pointed valleys wherever weirdness crosses 0, ridges well above and well below it. So round hills turn into long, narrow lines, as the map shows. Where the land is low, the valleys become rivers."],
+  ["Height", "Three maps decide how high the ground should be",
+   "The black line is the wanted height. Far inland, where little is worn down, a peak becomes a mountain; on the coast the same peak stays low. The three maps also decide how strictly the ground must keep to its line: the blue band shows the room that's left. Programmers do this with curves called splines."],
+  ["Score", "Every block gets a score",
+   "A block below the wanted height starts with a score above zero, a block above it with one below zero. Then random bumps are added everywhere, so the black line, where the score is exactly zero, gets dents and bulges. Lower “Firmness ×” and the bumps win, as in Amplified worlds. The game calls this score density."],
+  ["Stone or air", "Above zero there's stone, else air",
+   "That's the whole rule; nobody draws a mountain. Every block is decided on its own, from its score, so stone can hang over air. A map that stores one height for each place couldn't do that. Lower “Firmness ×” and watch cliffs, overhangs and floating pieces appear."],
+  ["Caves", "Caves come from the same score",
+   "Nobody digs these caves afterwards. Each kind of cave gives every block one more score, and the lowest one counts: below zero, the block stays empty. “Cheese” caves are big chambers. “Spaghetti” and the thinner “noodle” caves are long tunnels; the side view mostly cuts across them, so there they look like holes."],
+  ["Water, lava", "Air, water or lava?",
+   "If every empty block below sea level held water, all deep caves would be drowned. So the rock is divided into zones: some stay dry, some fill up to sea level, some have a level of their own; far down it can be lava. Where zones disagree, a wall of stone keeps them apart. The game calls this aquifers."],
+  ["Biomes", "Every place gets the biome that fits best",
+   "The random maps are read once more. Every biome has its wishes: how warm, how wet, how far inland and so on, and each place takes the biome whose wishes it meets best. So mountains usually carry mountain biomes, although nothing forces them to. Deep down, cave biomes can win; there the stone is tinted."],
 ];
 const S = { CLIMATE: 0, PV: 1, SPLINES: 2, DENSITY: 3, SOLID: 4, CAVES: 5, AQUIFERS: 6, BIOMES: 7 };
 const LAYERS = ["auto", "temperature", "humidity", "continentalness", "erosion", "weirdness", "pv", "height", "factor", "caves", "biomes"];
-const LAYER_NAMES = { temperature: "Temperature", humidity: "Humidity", continentalness: "Continentalness", erosion: "Erosion", weirdness: "Weirdness", pv: "Peaks and valleys", height: "Height from the splines", factor: "Factor from the splines", caves: "Caves from above, Y −6 to 6", biomes: "Biomes" };
+const LAYER_NAMES = { temperature: "Temperature", humidity: "Humidity", continentalness: "Sea to inland", erosion: "Erosion", weirdness: "Weirdness", pv: "Peaks and valleys", height: "Wanted height", factor: "Firmness", caves: "Caves from above, height −6 to 6", biomes: "Biomes" };
 const AUTO_LAYER = ["continentalness", "pv", "height", "factor", "height", "caves", "height", "biomes"];
 const layerOf = P => P.layer === "auto" ? AUTO_LAYER[P.step] : P.layer;
 
@@ -914,11 +915,11 @@ function strip(ctx, pal, G, text) { setFont(ctx, 11.5, false); T(ctx, fit(ctx, t
 function seaLine(ctx, pal, G, label) {
   const y = Math.round(G.Y(DATA.sea)) + 0.5;
   ctx.strokeStyle = pal.water; ctx.lineWidth = 1; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(G.mx, y); ctx.lineTo(G.mx + G.mw, y); ctx.stroke(); ctx.setLineDash([]);
-  if (label) chip(ctx, pal, "sea level, Y 63", G.mx + G.mw - 4, y - 19, { align: "right", color: pal.muted });
+  if (label) chip(ctx, pal, "sea level, 63", G.mx + G.mw - 4, y - 19, { align: "right", color: pal.muted });
 }
 function yLabels(ctx, pal, G) {
-  chip(ctx, pal, "Y 256", G.mx + 4, G.sy + 4, { color: pal.muted });
-  chip(ctx, pal, "Y −64", G.mx + 4, G.sy + G.sh - 21, { color: pal.muted });
+  chip(ctx, pal, "height 256", G.mx + 4, G.sy + 4, { color: pal.muted });
+  chip(ctx, pal, "height −64", G.mx + 4, G.sy + G.sh - 21, { color: pal.muted });
 }
 function drawSlice(ctx, pal, G, SL, step, inside) {
   ctx.imageSmoothingEnabled = false;
@@ -956,7 +957,7 @@ function compute(P) {
 }
 
 function paintClimate(ctx, D, P, W, pal) {
-  const layer = layerOf(P), top = heading(ctx, pal, P.step === S.PV ? "Peaks and valleys = 1 − |3 · |weirdness| − 2|: one noise, folded twice" : "Five flat noises over a region; the lines mark the wiki's levels", W), G = geometry(W, top), c = D.probe, cols = D.SL.col;
+  const layer = layerOf(P), top = heading(ctx, pal, P.step === S.PV ? "Peaks and valleys: the map of weirdness, folded twice" : "Five random maps of one region; dotted lines mark the wiki's levels", W), G = geometry(W, top), c = D.probe, cols = D.SL.col;
   if (P.step === S.PV && P.inside) {
     // the fold itself
     const x0 = G.mx + 34, w = G.mw - 44, y0 = G.my + 12, h = G.mh - 30, X = v => x0 + (v + 1) / 2 * w, Y = v => y0 + (1 - v) / 2 * h;
@@ -974,8 +975,8 @@ function paintClimate(ctx, D, P, W, pal) {
     T(ctx, "weirdness →", X(0.5), y0 + h + 9, { size: 10.5, align: "center", color: pal.muted });
     T(ctx, "peaks and valleys", x0 + 6, y0 + h - 8, { size: 10.5, color: pal.muted });
   } else drawMap(ctx, pal, G, P, layer, P.inside && !!LEVEL_CUTS[layer]);
-  const list = P.step === S.PV ? [["W", "weirdness", "Weirdness"], ["PV", "pv", "Peaks and valleys"]] : [["T", "temperature", "Temperature"], ["H", "humidity", "Humidity"], ["C", "continentalness", "Continentalness"], ["E", "erosion", "Erosion"], ["W", "weirdness", "Weirdness"]];
-  strip(ctx, pal, G, "Along the dashed line, west to east" + (G.narrow ? "" : ": each noise as a curve, coloured as on the map"));
+  const list = P.step === S.PV ? [["W", "weirdness", "Weirdness"], ["PV", "pv", "Peaks and valleys"]] : [["T", "temperature", "Temperature"], ["H", "humidity", "Humidity"], ["C", "continentalness", "Sea to inland"], ["E", "erosion", "Erosion"], ["W", "weirdness", "Weirdness"]];
+  strip(ctx, pal, G, "Along the dashed line, west to east" + (G.narrow ? "" : ": each map as a curve, in the colours of the map"));
   const gap = 3, h = (G.sh - gap * (list.length - 1)) / list.length;
   list.forEach(([key, name, label], i) => {
     const y = Math.round(G.sy + i * (h + gap));
@@ -983,9 +984,9 @@ function paintClimate(ctx, D, P, W, pal) {
   });
   probeLine(ctx, pal, G, P, G.sy, G.sy + G.sh);
   let y = G.sy + G.sh + 6;
-  y = note(ctx, pal, W, y, P.step === S.PV ? "At the probe: weirdness " + f2(c.W) + " folds to " + f2(c.PV) + ", “" + PV_NAMES[levelsOf(c).pv].toLowerCase() + "”. Valleys follow the lines where weirdness is 0."
-    : "At the probe: " + C_NAMES[levelsOf(c).c].toLowerCase() + ", temperature level " + levelsOf(c).t + ", humidity level " + levelsOf(c).h + ", erosion level " + levelsOf(c).e + ".");
-  return note(ctx, pal, W, y, "Levels: Minecraft Wiki. The noises are this page's own, so this is not a Minecraft seed.", true);
+  y = note(ctx, pal, W, y, P.step === S.PV ? "At the red point: weirdness " + f2(c.W) + " folds to " + f2(c.PV) + ", “" + PV_NAMES[levelsOf(c).pv].toLowerCase() + "”. Valleys follow the lines where weirdness is 0."
+    : "At the red point: " + C_NAMES[levelsOf(c).c].toLowerCase() + ", temperature level " + levelsOf(c).t + ", humidity level " + levelsOf(c).h + ", erosion level " + levelsOf(c).e + ".");
+  return note(ctx, pal, W, y, "Levels: Minecraft Wiki. The random maps are this page's own, so this isn't a Minecraft world.", true);
 }
 
 // A small plot of the offset (as a height) and the factor along one coordinate, the others kept at the probe's values.
@@ -1009,14 +1010,14 @@ function splinePlot(ctx, pal, x, y, w, h, c, key, lo, hi, knots, label, bias) {
   T(ctx, f2(c[key]), clamp(px, x + 24, x + w - 24), y + h - 7, { size: 10, align: "center", color: pal.probe });
 }
 function paintSplines(ctx, D, P, W, pal) {
-  const c = D.probe, l = levelsOf(c), top = heading(ctx, pal, "Splines: three noises in, a height offset and a factor out", W), G = geometry(W, top), cols = D.SL.col, n = cols.length, amp = 0.55;
+  const c = D.probe, l = levelsOf(c), top = heading(ctx, pal, "Three maps in, a wanted height and a firmness out", W), G = geometry(W, top), cols = D.SL.col, n = cols.length, amp = 0.55;
   if (P.inside) {
     const gap = 6, w = (G.mw - 2 * gap) / 3;
-    splinePlot(ctx, pal, G.mx, G.my, w, G.mh, c, "C", -1.2, 1, C_KNOTS, G.narrow ? "Continental." : "Along continentalness", D.bias);
-    splinePlot(ctx, pal, G.mx + w + gap, G.my, w, G.mh, c, "E", -1, 1, E_KNOTS, G.narrow ? "Erosion" : "Along erosion", D.bias);
-    splinePlot(ctx, pal, G.mx + 2 * (w + gap), G.my, w, G.mh, c, "W", -1, 1, [], G.narrow ? "Weirdness" : "Along weirdness (folded)", D.bias);
+    splinePlot(ctx, pal, G.mx, G.my, w, G.mh, c, "C", -1.2, 1, C_KNOTS, G.narrow ? "To inland" : "From sea to inland", D.bias);
+    splinePlot(ctx, pal, G.mx + w + gap, G.my, w, G.mh, c, "E", -1, 1, E_KNOTS, G.narrow ? "Erosion" : "With more erosion", D.bias);
+    splinePlot(ctx, pal, G.mx + 2 * (w + gap), G.my, w, G.mh, c, "W", -1, 1, [], G.narrow ? "Weirdness" : "With more weirdness (folded)", D.bias);
   } else drawMap(ctx, pal, G, P, layerOf(P), false);
-  strip(ctx, pal, G, P.inside ? "Solid: surface height. Dashed: factor (0 to 7). Squares: points of the curve. Below: the line on the map" : "Along the dashed line: the height the splines ask for, and the room the factor leaves the 3D noise");
+  strip(ctx, pal, G, P.inside ? "Solid: wanted height. Dashed: firmness (0 to 7)." + (G.narrow ? "" : " Squares: points chosen by eye. Below: the line on the map") : "Along the dashed line: wanted height, room for bumps");
   ctx.fillStyle = pal.sky; ctx.fillRect(G.mx, G.sy, G.mw, G.sh);
   // the band the 3D noise can move the surface in, the ground under it, and the spline's own line
   for (const [pass, colour] of [[0, pal.rock], [1, pal.band]]) {
@@ -1032,21 +1033,21 @@ function paintSplines(ctx, D, P, W, pal) {
   seaLine(ctx, pal, G, true); frame(ctx, pal, G.mx, G.sy, G.mw, G.sh); yLabels(ctx, pal, G);
   probeLine(ctx, pal, G, P, G.sy, G.sy + G.sh);
   let y = G.sy + G.sh + 6;
-  y = note(ctx, pal, W, y, "At the probe: " + C_NAMES[l.c].toLowerCase() + ", erosion level " + l.e + ", “" + PV_NAMES[l.pv].toLowerCase() + "” → offset " + f2(c.off) + ", a surface near Y " + yText(c.surf) + "; factor " + f1(c.fac) + ".");
-  return note(ctx, pal, W, y, "Bold line: where depth is 0. Blue band: how far a 3D noise of ±" + amp + " can move the surface; a low factor makes it wide.", true);
+  y = note(ctx, pal, W, y, "At the red point: " + C_NAMES[l.c].toLowerCase() + ", erosion level " + l.e + ", “" + PV_NAMES[l.pv].toLowerCase() + "” → wanted height " + yText(c.surf) + ", firmness " + f1(c.fac) + ".");
+  return note(ctx, pal, W, y, "Black line: the wanted height. Blue band: how far random bumps of ±" + amp + " can move it; low firmness makes it wide.", true);
 }
 
 function paintTerrain(ctx, D, P, W, pal) {
   const s = P.step, SL = D.SL, st = SL.stats, c = D.probe, layer = layerOf(P);
-  const head = s === S.DENSITY ? "Density = 4 × quarter_negative(depth × factor) + 3D noise"
-    : s === S.SOLID ? "Solid where the density is above 0: " + pct(st.solid) + " of this slice"
-    : s === S.CAVES ? "Caves in the same function: " + pct(st.cut) + " of the rock in this slice is cut away"
-    : s === S.AQUIFERS ? "Aquifers fill the empty blocks: air, water or lava"
-    : "Biomes: the closest entry in the climate space. The probe is in " + BIOMES[c.biome][0].toLowerCase();
+  const head = s === S.DENSITY ? "Score of a block = start value from its height + random bumps"
+    : s === S.SOLID ? "Stone where the score is above 0: " + pct(st.solid) + " of this slice"
+    : s === S.CAVES ? "Caves: " + pct(st.cut) + " of the stone in this slice is cut away"
+    : s === S.AQUIFERS ? "What fills the empty blocks: air, water or lava"
+    : "Biomes: the best fit for each place. The red point is in " + BIOMES[c.biome][0].toLowerCase();
   const top = heading(ctx, pal, head, W), G = geometry(W, top);
   if (s === S.BIOMES && P.inside) paintSpace(ctx, D, P, pal, G);
   else drawMap(ctx, pal, G, P, layer, false);
-  strip(ctx, pal, G, "Side view along the dashed line, looking north" + (G.narrow ? "" : ", from Y −64 to 256; heights are stretched 1.4 times"));
+  strip(ctx, pal, G, "Side view along the dashed line, looking north" + (G.narrow ? "" : ", from height −64 to 256; heights are stretched 1.4 times"));
   drawSlice(ctx, pal, G, SL, s, P.inside);
   if (s !== S.DENSITY) seaLine(ctx, pal, G, s === S.AQUIFERS || s === S.SOLID);
   if (s === S.SOLID && P.inside || s === S.AQUIFERS && P.inside) {
@@ -1069,17 +1070,17 @@ function paintTerrain(ctx, D, P, W, pal) {
   }
   if (s === S.CAVES && layer === "caves") {
     for (const yy of [-6, 6]) { const y = Math.round(G.Y(yy)) + 0.5; ctx.strokeStyle = pal.cut; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(G.mx, y); ctx.lineTo(G.mx + G.mw, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
-    chip(ctx, pal, "the map shows Y −6 to 6", G.mx + G.mw - 4, G.Y(6) - 20, { align: "right", color: pal.muted });
+    chip(ctx, pal, "the map shows height −6 to 6", G.mx + G.mw - 4, G.Y(6) - 20, { align: "right", color: pal.muted });
   }
   yLabels(ctx, pal, G);
   probeLine(ctx, pal, G, P, G.sy, G.sy + G.sh);
   if (s === S.DENSITY && P.inside) profile(ctx, D, P, pal, G);
   let y = G.sy + G.sh + 6, a, b;
-  if (s === S.DENSITY) { a = "At the probe the factor is " + f1(c.fac) + ": above Y " + yText(c.surf) + " the bias falls by " + f2(c.fac * WIKI.depthPerBlock) + " a block, and below it rises by " + f2(4 * c.fac * WIKI.depthPerBlock) + "."; b = "Brown: above 0. Blue: below. Black line: exactly 0. Each band is a step in density. Lower “Factor ×” to let the noise win."; }
-  else if (s === S.SOLID) { a = "No heightmap: every sample is decided on its own. Lower “Factor ×” for overhangs and floating pieces."; b = "Dashed blue: sea level, still dry. Water comes with the aquifers, two steps on."; }
-  else if (s === S.CAVES) { a = "Of the blocks cut away: cheese " + pct(st.cheese) + ", spaghetti " + pct(st.spaghetti) + ", noodle " + pct(st.noodle) + "; " + st.pillars + " samples kept as pillars."; b = "A slice cuts most tunnels across, so they show as holes; from above (the map) they are lines. Thresholds: this page's."; }
-  else if (s === S.AQUIFERS) { a = "Of " + st.cells + " cells below ground here, " + st.flooded + " are flooded to sea level, " + st.local + " have a level of their own, and the rest are empty."; b = "Cut-offs, cell sizes and the lava rules: Minecraft Wiki. The noise that picks the state: this page's."; }
-  else { const l = levelsOf(c); a = "Probe: temperature level " + l.t + ", humidity level " + l.h + ", " + C_NAMES[l.c].toLowerCase() + ", erosion level " + l.e + ", “" + PV_NAMES[l.pv].toLowerCase() + "”, weirdness " + (c.W > 0 ? "above" : "below") + " 0."; b = "Surface strip: the surface biome. Tinted rock: a cave biome is closer there. Table: shortened from the Minecraft Wiki."; }
+  if (s === S.DENSITY) { a = "At the red point the firmness is " + f1(c.fac) + ": above height " + yText(c.surf) + " the start value falls by " + f2(c.fac * WIKI.depthPerBlock) + " a block, and below it rises by " + f2(4 * c.fac * WIKI.depthPerBlock) + "."; b = "Brown: above 0. Blue: below. Black line: exactly 0. Each band is a step in the score. Low firmness lets the bumps win."; }
+  else if (s === S.SOLID) { a = "Every block is decided on its own. Lower “Firmness ×” for overhangs and floating pieces."; b = "Dashed blue: sea level, still dry. The water comes two steps on."; }
+  else if (s === S.CAVES) { a = "Of the blocks cut away: cheese " + pct(st.cheese) + ", spaghetti " + pct(st.spaghetti) + ", noodle " + pct(st.noodle) + "; " + st.pillars + " spots kept as pillars."; b = "A slice cuts most tunnels across, so they show as holes; from above (the map) they are lines. Limits: this page's."; }
+  else if (s === S.AQUIFERS) { a = "Of " + st.cells + " zones below ground here, " + st.flooded + " are flooded to sea level, " + st.local + " have a level of their own, and the rest are empty."; b = "Limits, zone sizes and lava rules: Minecraft Wiki. The random maps behind the choice: this page's."; }
+  else { const l = levelsOf(c); a = "Red point: temperature level " + l.t + ", humidity level " + l.h + ", " + C_NAMES[l.c].toLowerCase() + ", erosion level " + l.e + ", “" + PV_NAMES[l.pv].toLowerCase() + "”, weirdness " + (c.W > 0 ? "above" : "below") + " 0."; b = "Strip: the biome of the surface. Tinted stone: a cave biome fits better. Table: shortened from the Minecraft Wiki."; }
   y = note(ctx, pal, W, y, a);
   return note(ctx, pal, W, y, b, true);
 }
@@ -1094,15 +1095,15 @@ function profile(ctx, D, P, pal, G) {
     for (let yy = YTOP; yy >= DATA.yMin; yy -= 2) { if (yy === YTOP) ctx.moveTo(X(fn(yy)), Y(yy)); else ctx.lineTo(X(fn(yy)), Y(yy)); }
     ctx.stroke();
   }
-  T(ctx, "Density up the probe", x + 6, y + 10, { size: 11, bold: true, color: pal.ink });
+  T(ctx, "Score at the red point", x + 6, y + 10, { size: 11, bold: true, color: pal.ink });
   T(ctx, "−2", X(-2), y + h - 6, { size: 10, color: pal.muted }); T(ctx, "+2", X(2), y + h - 6, { size: 10, align: "right", color: pal.muted }); T(ctx, "0", X(0) + 4, y + h - 6, { size: 10, color: pal.muted });
-  T(ctx, "bias alone", X(-2), y + h - 34, { size: 10, color: pal.curve2 }); T(ctx, "bias + 3D noise", X(-2), y + h - 21, { size: 10, color: pal.curve });
+  T(ctx, "start value", X(-2), y + h - 34, { size: 10, color: pal.curve2 }); T(ctx, "start + bumps", X(-2), y + h - 21, { size: 10, color: pal.curve });
 }
 // Inside, step 8: the probe's six values on the wiki's levels, and the closest entries at three depths.
 function paintSpace(ctx, D, P, pal, G) {
   const c = D.probe, l = levelsOf(c);
   ctx.fillStyle = pal.card; ctx.fillRect(G.mx, G.my, G.mw, G.mh); frame(ctx, pal, G.mx, G.my, G.mw, G.mh);
-  const bars = [["Temperature", "T", "temperature", WIKI.T, l.t], ["Humidity", "H", "humidity", WIKI.H, l.h], ["Continentalness", "C", "continentalness", WIKI.C, l.c], ["Erosion", "E", "erosion", WIKI.E, l.e], ["Weirdness", "W", "weirdness", [0], c.W > 0 ? 1 : 0], ["Peaks, valleys", "PV", "pv", WIKI.PV, l.pv]];
+  const bars = [["Temperature", "T", "temperature", WIKI.T, l.t], ["Humidity", "H", "humidity", WIKI.H, l.h], ["Sea to inland", "C", "continentalness", WIKI.C, l.c], ["Erosion", "E", "erosion", WIKI.E, l.e], ["Weirdness", "W", "weirdness", [0], c.W > 0 ? 1 : 0], ["Peaks, valleys", "PV", "pv", WIKI.PV, l.pv]];
   const rh = (G.mh - 8) / bars.length, lab = G.narrow ? 0 : 104, bw = (G.narrow ? G.mw - 16 : G.mw * 0.5) - lab, bx = G.mx + 8 + lab;
   bars.forEach(([name, key, rampName, cuts, lv], i) => {
     const y = G.my + 5 + i * rh, lo = key === "C" ? -1.2 : -1, X = v => bx + (v - lo) / (1 - lo) * bw, edges = [lo, ...cuts, 1];
@@ -1115,7 +1116,7 @@ function paintSpace(ctx, D, P, pal, G) {
   });
   if (G.narrow) return;
   const x = G.mx + G.mw * 0.5 + 22;
-  T(ctx, "Closest entries, by squared distance", x, G.my + 13, { size: 11, bold: true, color: pal.ink });
+  T(ctx, "Best fits (0 meets every wish)", x, G.my + 13, { size: 11, bold: true, color: pal.ink });
   [[0, "at the surface"], [0.5, "64 blocks down"], [1.1, "141 blocks down"]].forEach(([depth, where], i) => {
     const list = closestBiomes(c, depth, c.biome), y = G.my + 34 + i * 36;
     T(ctx, "Depth " + depth + ", " + where + ":", x, y, { size: 11, color: pal.muted });
@@ -1186,40 +1187,40 @@ function renderSide(D) {
     else if (layer === "erosion") rampKey(layer, -0.9, 0.9, "Low: mountains", "High: flat");
     else if (layer === "weirdness") rampKey(layer, -0.9, 0.9, "Below 0", "Above 0");
     else if (layer === "pv") { L(cssOf(RAMPS.pv(-0.95)), "Valleys"); L(cssOf(RAMPS.pv(0)), "Mid"); L(cssOf(RAMPS.pv(0.6)), "High"); L(cssOf(RAMPS.pv(1)), "Peaks"); }
-    else if (layer === "height") { L(cssOf(RAMPS.height(40)), "Below Y 63"); L(cssOf(RAMPS.height(75)), "Low land"); L(cssOf(RAMPS.height(150)), "High land"); L(cssOf(RAMPS.height(225)), "Peaks"); }
-    else if (layer === "factor") { L(cssOf(RAMPS.factor(1)), "Low: noise wins"); L(cssOf(RAMPS.factor(6)), "High: bias wins"); }
+    else if (layer === "height") { L(cssOf(RAMPS.height(40)), "Below sea level"); L(cssOf(RAMPS.height(75)), "Low land"); L(cssOf(RAMPS.height(150)), "High land"); L(cssOf(RAMPS.height(225)), "Peaks"); }
+    else if (layer === "factor") { L(cssOf(RAMPS.factor(1)), "Low: bumps win"); L(cssOf(RAMPS.factor(6)), "High: height holds"); }
     else if (layer === "biomes") {
       D.M.count.map((n, i) => [n, i]).filter(q => q[0]).sort((a, b) => b[0] - a[0]).slice(0, 12).forEach(([n, i]) => L(BIOMES[i][1], BIOMES[i][0] + " " + (n / D.M.biome.length < 0.005 ? "<1%" : pct(n / D.M.biome.length))));
     }
   }
-  if (s === S.DENSITY) { L(cssOf(densityRamp()(1.5)), "Density above 0"); L(cssOf(densityRamp()(-0.4)), "Below 0"); L("#0b0c0e", "Exactly 0"); }
-  if (s >= S.SOLID) { L(pal.rock, "Solid"); L(pal.sky, "Open air"); }
-  if (s === S.CAVES || (showsMap && layer === "caves")) { L(pal.cheese, "Cheese cave"); L(pal.spaghetti, "Spaghetti cave"); L(pal.noodle, "Noodle cave"); L(pal.pillar, "Pillar"); }
-  if (s >= S.AQUIFERS) { L(pal.cave, "Cave air"); L(pal.water, "Water"); L(pal.lava, "Lava"); if (s === S.AQUIFERS && P.inside) { L(pal.barrier, "Barrier, surface estimate"); L("#3fc9aa", "A local level"); } }
+  if (s === S.DENSITY) { L(cssOf(densityRamp()(1.5)), "Score above 0"); L(cssOf(densityRamp()(-0.4)), "Below 0"); L("#0b0c0e", "Exactly 0"); }
+  if (s >= S.SOLID) { L(pal.rock, "Stone"); L(pal.sky, "Open air"); }
+  if (s === S.CAVES || (showsMap && layer === "caves")) { L(pal.cheese, "Cheese cave"); L(pal.spaghetti, "Spaghetti cave"); L(pal.noodle, "Noodle cave"); L(pal.pillar, "Pillar: stone put back"); }
+  if (s >= S.AQUIFERS) { L(pal.cave, "Cave air"); L(pal.water, "Water"); L(pal.lava, "Lava"); if (s === S.AQUIFERS && P.inside) { L(pal.barrier, "Wall, guessed surface"); L("#3fc9aa", "A level of its own"); } }
   if (s === S.BIOMES) { L(BIOMES[BID["Lush caves"]][1], "Lush caves"); L(BIOMES[BID["Dripstone caves"]][1], "Dripstone caves"); L(BIOMES[BID["Deep dark"]][1], "Deep dark"); }
-  L(pal.probe, "Probe", true);
+  L(pal.probe, "Red point", true);
   box.append(lg);
   const p = text => box.append(el("p", text));
-  box.append(el("h3", "At the probe"));
-  p("x " + P.x + ", z " + P.z + ": temperature " + f2(c.T) + " (level " + l.t + "), humidity " + f2(c.H) + " (level " + l.h + "), continentalness " + f2(c.C) + " (" + C_NAMES[l.c].toLowerCase() + "), erosion " + f2(c.E) + " (level " + l.e + "), weirdness " + f2(c.W) + ", peaks and valleys " + f2(c.PV) + " (" + PV_NAMES[l.pv].toLowerCase() + ").");
-  if (s >= S.SPLINES) p("Offset " + f2(c.off) + " (−0.50375 + " + f2(c.spline) + " from the spline): depth is 0 at Y " + yText(c.surf) + ". Factor " + f1(c.fac) + (P.bias !== 100 ? " (× " + P.bias / 100 + ")" : "") + ".");
+  box.append(el("h3", "At the red point"));
+  p("x " + P.x + ", z " + P.z + ": temperature " + f2(c.T) + " (level " + l.t + "), humidity " + f2(c.H) + " (level " + l.h + "), sea to inland " + f2(c.C) + " (" + C_NAMES[l.c].toLowerCase() + "), erosion " + f2(c.E) + " (level " + l.e + "), weirdness " + f2(c.W) + ", peaks and valleys " + f2(c.PV) + " (" + PV_NAMES[l.pv].toLowerCase() + ").");
+  if (s >= S.SPLINES) p("Wanted height " + yText(c.surf) + ", firmness " + f1(c.fac) + (P.bias !== 100 ? " (with × " + P.bias / 100 + ")" : "") + ". Offset in the game's terms: " + f2(c.off) + " (−0.50375 + " + f2(c.spline) + " from the spline).");
   if (s === S.BIOMES) p("Surface biome: " + BIOMES[c.biome][0] + (l.c >= 3 ? ", from the “" + (c => CAT_NAMES[c[c.length > 1 && l.t !== 0 ? 1 : 0]] || "middle")(category(l.c, l.e, l.pv)) + "” group of the table" : "") + ".");
-  box.append(el("h3", "As density functions"));
+  box.append(el("h3", "For those who want the formula"));
   const code = el("p"); code.append(el("code", FORMULAS[s][0])); box.append(code);
   p(FORMULAS[s][1]);
   if (!P.inside) return;
   box.append(el("h3", "Inside"));
-  if (s === S.CLIMATE) p("The map is cut into the wiki's levels where the layer has them. Each noise is a stream named after its job (“T”, “H”, “C”, “E”, “W”), with a wavelength of " + Object.values(OWN.climate).map(v => num(v[0])).join(", ") + " blocks: this page's numbers.");
-  else if (s === S.PV) p("The fold as a curve: peaks at weirdness ±⅔, valleys at 0 and ±1⅓ (out of range), and the wiki's five levels as bands. The probe sits at (" + f2(c.W) + ", " + f2(c.PV) + ").");
-  else if (s === S.SPLINES) p("Three cuts through the nested spline at the probe: one coordinate moves, the other two keep the probe's values. The squares are the curve's points; their values are this page's own, " + (4 + LAND.length * 4 * PV_KNOTS.length) + " numbers against about 200 in the game's offset spline.");
-  else if (s === S.DENSITY) p("The plot follows the probe's column from Y 256 down to −64. Ochre: the bias alone, 4 × quarter_negative(depth × factor), with its bend at depth 0. Blue: with the 3D noise added. The column is solid wherever the blue curve is right of 0.");
-  else if (s === S.SOLID) p("Rock is shaded by its density, and the dashed line is where depth is 0. The real surface sits above it: quarter_negative gives the noise four times more room upwards than downwards.");
-  else if (s === S.CAVES) p("Rock is tinted yellow where the cheese noise is rising towards its cut-off of " + OWN.cheese.cut + " (this page's). In the top few blocks, where the terrain's density is below " + OWN.near + ", only spaghetti caves are allowed through, as entrances.");
-  else if (s === S.AQUIFERS) p("Cells of 16 × 40 blocks: blue ones are flooded to sea level, green ones have their own level (the line), orange ones hold lava, and the rest are empty. Pink: barriers, and the surface estimate above which everything counts as flooded. " + st.barrier + " samples are barrier.");
+  if (s === S.CLIMATE) p("The map is cut into the wiki's levels where it has them. From one hill to the next, the five random maps have distances of about " + Object.values(OWN.climate).map(v => num(v[0])).join(", ") + " blocks. These numbers are this page's.");
+  else if (s === S.PV) p("The fold as a curve: peaks at weirdness ±⅔, valleys at 0, and the wiki's five levels as bands. The red point sits at (" + f2(c.W) + ", " + f2(c.PV) + ").");
+  else if (s === S.SPLINES) p("What if one map had another value at the red point? In each plot one value moves and the other two stay. The squares are points chosen by eye for this page: " + (4 + LAND.length * 4 * PV_KNOTS.length) + " numbers, against about 200 in the game.");
+  else if (s === S.DENSITY) p("The plot follows the red point's column from height 256 down to −64. Ochre: the start value alone, with its bend at the wanted height. Blue: with the random bumps added. There's stone wherever the blue curve is right of 0.");
+  else if (s === S.SOLID) p("Stone is shaded by its score, and the dashed line is the wanted height. The bumps can lift the surface further above that line than they can push it below, because the start value changes four times more slowly above it.");
+  else if (s === S.CAVES) p("Stone is tinted yellow where the random map for cheese caves rises towards its limit of " + OWN.cheese.cut + " (this page's). In the top few blocks, where the score is below " + OWN.near + ", only spaghetti caves are let through, as entrances.");
+  else if (s === S.AQUIFERS) p("Zones of 16 × 40 blocks: blue ones are flooded to sea level, green ones have a level of their own (the line), orange ones hold lava, and the rest are empty. Pink: the walls between zones, and a guessed surface above which everything counts as flooded. " + st.barrier + " spots are wall.");
   else {
     const ul = el("ul");
     for (const [depth, where] of [[0, "surface"], [0.5, "64 down"], [1.1, "141 down"]]) ul.append(el("li", "Depth " + depth + " (" + where + "): " + closestBiomes(c, depth, c.biome).map(e => BIOMES[e.id][0] + " " + f2(e.d)).join(", ")));
-    p("Squared distance from the probe's six values to each entry, at three depths:");
+    p("How far the red point's six values are from each biome's wishes, as a squared distance, at three depths:");
     box.append(ul);
   }
 }
@@ -1283,14 +1284,14 @@ function buildStepButtons() {
 // The existing elements are moved, not copied, so every id and listener stays the same.
 // ---------------------------------------------------------------------------
 const SHORT = [
-  "One value for each column; the game cuts each noise into named levels.",
-  "Folding weirdness twice turns smooth hills into narrow valleys and ridges.",
-  "Nested curves: how high the ground should be, and how firmly it is held.",
-  "A bias that falls with height, plus a 3D noise that the factor keeps in check.",
-  "No heightmap: each block is solid if its own density is above zero.",
-  "Each cave kind is one more noise term, and the lowest term wins.",
-  "Empty, flooded to sea level, or a level of its own; lava far down.",
-  "The same noises, read a second time: the closest entry of a table wins.",
+  "How warm is it here, how wet, how far inland, how worn down, how “weird”?",
+  "Round hills turn into long, narrow lines. Where the land is low, valleys become rivers.",
+  "Black line: the wanted height. Blue band: the room left for random bumps.",
+  "It's above zero below the wanted height, and below zero above it. Then random bumps are added.",
+  "Every block is decided on its own, so stone can hang over air.",
+  "Each kind of cave gives every block one more score, and the lowest one counts.",
+  "Zones in the rock stay dry, fill up to sea level or have a level of their own.",
+  "The random maps are read once more. Deep down, cave biomes can win.",
 ];
 // The controls that matter most at each step, most important first (at most two).
 const KEYS = [["layer", "inside"], ["z", "inside"], ["x", "inside"], ["bias", "inside"], ["bias", "z"], ["z", "inside"], ["z", "inside"], ["x", "inside"]];
@@ -1345,7 +1346,7 @@ function syncLayout() {
   if (!state.embed) return;
   const cap = $("ccap");
   cap.textContent = "";
-  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + (STEPS[state.step][1].endsWith("?") ? "" : ".")), " " + SHORT[state.step]);
   view.parentElement.style.background = palette().bg;
   $("more").hidden = !state.more;
   const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
@@ -1391,17 +1392,17 @@ function update() {
   const s = state.step, [, title, text] = STEPS[s], c = D.probe, l = levelsOf(c), st = D.SL.stats, layer = layerOf(state);
   $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
   $("stepText").textContent = text;
-  const mapWhat = state.inside && s === S.PV ? "A plot of peaks and valleys against weirdness" : state.inside && s === S.SPLINES ? "Three plots of the height offset and the factor along continentalness, erosion and weirdness"
-    : state.inside && s === S.BIOMES ? "The probe's six climate values on bars cut into levels, with the closest biome entries at three depths" : "A map from above of a region of " + num(OWN.w) + " by " + OWN.d + " blocks showing " + LAYER_NAMES[layer].toLowerCase();
+  const mapWhat = state.inside && s === S.PV ? "A plot of peaks and valleys against weirdness" : state.inside && s === S.SPLINES ? "Three plots of the wanted height and the firmness, from sea to inland, with more erosion and with more weirdness"
+    : state.inside && s === S.BIOMES ? "The red point's six values on bars cut into levels, with the best fitting biomes at three depths" : "A map from above of a region of " + num(OWN.w) + " by " + OWN.d + " blocks showing " + LAYER_NAMES[layer].toLowerCase();
   let what;
-  if (s === S.CLIMATE) what = "and curves of temperature, humidity, continentalness, erosion and weirdness along a line through it";
-  else if (s === S.PV) what = "and curves of weirdness and of peaks and valleys along a line through it; at the probe weirdness " + f2(c.W) + " folds to " + f2(c.PV);
-  else if (s === S.SPLINES) what = "and a side view along the line with the height the splines ask for, between Y " + yText(Math.min(...D.SL.col.map(q => q.surf))) + " and " + yText(Math.max(...D.SL.col.map(q => q.surf))) + ", and the band the factor leaves for the 3D noise";
-  else if (s === S.DENSITY) what = "and a side view along the line coloured by density, with the line where it is zero";
-  else if (s === S.SOLID) what = "and a side view along the line where " + pct(st.solid) + " of the blocks are solid";
-  else if (s === S.CAVES) what = "and a side view along the line with " + pct(st.cut) + " of the rock cut away by cheese, spaghetti and noodle caves";
-  else if (s === S.AQUIFERS) what = "and a side view along the line with water up to sea level, " + plural(st.local, "aquifer cell") + " with a level of their own, and lava at the bottom";
-  else what = "and a side view along the line with the surface coloured by biome and cave biomes tinted; the probe is in " + BIOMES[c.biome][0].toLowerCase();
+  if (s === S.CLIMATE) what = "and curves of temperature, humidity, sea to inland, erosion and weirdness along a line through it";
+  else if (s === S.PV) what = "and curves of weirdness and of peaks and valleys along a line through it; at the red point weirdness " + f2(c.W) + " folds to " + f2(c.PV);
+  else if (s === S.SPLINES) what = "and a side view along the line with the wanted height, between " + yText(Math.min(...D.SL.col.map(q => q.surf))) + " and " + yText(Math.max(...D.SL.col.map(q => q.surf))) + ", and the band that is left for random bumps";
+  else if (s === S.DENSITY) what = "and a side view along the line coloured by the score of each block, with a black line where it is zero";
+  else if (s === S.SOLID) what = "and a side view along the line where " + pct(st.solid) + " of the blocks are stone";
+  else if (s === S.CAVES) what = "and a side view along the line with " + pct(st.cut) + " of the stone cut away by cheese, spaghetti and noodle caves";
+  else if (s === S.AQUIFERS) what = "and a side view along the line with water up to sea level, " + plural(st.local, "zone") + " with a level of their own, and lava at the bottom";
+  else what = "and a side view along the line with the surface coloured by biome and cave biomes tinted; the red point is in " + BIOMES[c.biome][0].toLowerCase();
   view.setAttribute("aria-label", mapWhat + ", " + what + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + (state.inside ? ", with the inside shown" : ""));
   [...$("steps").children].forEach((b, i) => {
     b.setAttribute("aria-pressed", String(i === s));
@@ -1418,7 +1419,7 @@ function update() {
   $("bias").value = state.bias; $("biasOut").textContent = (state.bias / 100).toFixed(1);
   $("bias").disabled = s < S.SPLINES;
   $("inside").checked = state.inside;
-  $("budget").textContent = "Seed " + state.seed + " · line at z " + state.z + " · probe at x " + state.x + " · factor × " + (state.bias / 100).toFixed(1);
+  $("budget").textContent = "Seed " + state.seed + " · line z " + state.z + " · red point x " + state.x + " · firmness × " + (state.bias / 100).toFixed(1);
   $("summary").textContent = "computed in " + (simMs < 10 ? simMs.toFixed(1) : Math.round(simMs)) + " ms · drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
   syncLayout();
   writeHash();
