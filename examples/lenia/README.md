@@ -100,6 +100,14 @@ These searches changed everything at once. We kept Orbium's ring and changed onl
 - **The start should have the grain of the creature.** White noise in a patch gave 16 creatures in 1,000 tries, soft discs 57. White noise over the whole world gave none in 100: each time a restless web filled the world ([our model](#how-our-numbers-were-made)).
 - **You can steer.** If a pattern spreads, raise the centre or lower the width. If it fades, do the opposite. Chan did so by hand with many creatures, but adds that it isn't guaranteed to work ([Chan, 2023](https://arxiv.org/abs/2304.05639)).
 
+The demo asks the same questions in a smaller and coarser pond, in whole numbers. Its jellies come from its own random starts and are Orbium by weight and speed. Of 1,000 starts 49 left one there.
+
+<div class="demo" data-demo="the-jelly-nobody-drew" data-step="1" data-steps="1-5" markdown>
+
+[Interactive demo: the jelly nobody drew, steps 1 to 5](../../demos/the-jelly-nobody-drew.html#step=1&steps=1-5)
+
+</div>
+
 ## What does an Orbium bear?
 
 Chan finds the creatures "surprisingly resilient" ([Chan, 2019](https://arxiv.org/abs/1812.05433)). Hamon and others call Orbium "fragile" ([Hamon et al., 2024](https://arxiv.org/abs/2402.10236)). Both are right, for different kinds of trouble:
@@ -116,6 +124,14 @@ Chan finds the creatures "surprisingly resilient" ([Chan, 2019](https://arxiv.or
 - **What changes everywhere at once does little harm within wide limits, a local wound does** (our reading). If creatures should be shot at or bump into walls, search for ones that can. Hamon and others did, with obstacles, and 261 of their 486 moving creatures scored above 0.95 of 1 in their test of surviving them ([Hamon et al., 2024](https://arxiv.org/abs/2402.10236)).
 - **Most others do worse at meetings.** In the first Lenia only Orbium's family, one of 18, survives them. The others lose their shape and die ([Chan, 2020](https://arxiv.org/abs/2005.03742)).
 - **The step belongs to the rule.** Orbium doesn't mind, others do. Davis and Bongard show a glider that lives only with steps between about 0.25 and 0.98, and vanishes with smaller ones, too. Another pattern, in a relative of Lenia, hops, meanders or corkscrews, depending on the step alone ([Davis and Bongard, 2022](https://arxiv.org/abs/2205.12728)). So don't tie the step to the frame rate (our reading).
+
+Finer numbers aren't always better. In step 9 of the demo 10 levels are enough with steps of a tenth, but with 16 levels only 9 of 48 jellies lived. A tenth is then 1.6 levels, and a cell that drains loses 2. With steps of an eighth, exactly 2 of 16 levels, all 48 did. Steps 6 and 7 have the bite and the meetings, and step 8 a room full of jellies.
+
+<div class="demo" data-demo="the-jelly-nobody-drew" data-step="9" data-steps="6-10" markdown>
+
+[Interactive demo: the jelly nobody drew, steps 6 to 10](../../demos/the-jelly-nobody-drew.html#step=9&steps=6-10)
+
+</div>
 
 ## Does one seed give one world?
 
