@@ -4,19 +4,6 @@ On 31 December 2026 all 543 demos were read again, step by step, and got their l
 
 - **Too weak, 5 demos.** They taught too little, or ran on rules of our own although the real ones are known. Four were rebuilt on what the makers or the code tell, and one wasn't replaced. The old versions are in the [archive](../demos/README.md#archive), with the reasons ([ADR-0009](decisions/0009-weak-demos-go-to-an-archive.md)).
 - **More than one subject, 82 demos.** Their extra steps have dashed buttons now, and the label box says what these steps turn to (`extra` and `about` in [demos.csv](../demos/demos.csv)). No step was taken out, so every address still works.
-- **Texts, the table below.** Take a row out when its demo is repaired.
+- **Texts, 23 demos.** One or two sentences were hard to follow, or claimed more than the demo shows. All are repaired.
 
-| Demo | What to repair |
-| --- | --- |
-| [Terrain from one noise with many knobs](../demos/nms-uber-noise.html) | Steps 8 and 9 tell our own reading as if it were told. Say so in the steps, not only in the footer. |
-| [A coast you can read](../demos/a-coast-you-can-read.html) | Two subjects, and the link between them, the promise of one of each, comes only in step 8. Say it at the start. |
-| [Snow from above, snow in the face](../demos/snow-from-above-snow-in-the-face.html) | Step 9 judges by seven figures. One comparison is enough: hits without the check and with it. |
-| [The one gap in the hedge](../demos/the-one-gap-in-the-hedge.html) | Steps 8 and 10 show many numbers and leave the answer to the reader. Give it in the first sentence. |
-| [Six seeds in every box](../demos/six-seeds-in-every-box.html) | No step says where a generator has such boxes. Only the notes do. |
-| [A hedge from five neighbours](../demos/a-hedge-from-five-neighbours.html) | Steps 6 to 9 prove the promise for the game's easy setting only, and don't say so. |
-| [The street that moves last](../demos/the-street-that-moves-last.html) | The steps spread the moves evenly over town and year. In the makers' case, changes come where people work, the lock helps less. Only the notes say it. |
-| [One tree in ten](../demos/one-tree-in-ten.html) | The best figures of steps 5 and 10 are true by definition. The steps should say it. |
-| [A hundred corals of one age](../demos/a-hundred-corals-of-one-age.html) | Step 10 says that only way 6 suits everybody, but that holds only for the settings at the start and for a limit of our own. |
-| [A cellar in the sky](../demos/a-cellar-in-the-sky.html) | Two subjects: islands in the air (steps 1 to 4) and a place for a cellar. The start should name both. |
-| [Too many cousins](../demos/too-many-cousins.html) | The title of step 10 speaks of testers, but they are the same program as the players. Say "simulated". |
-| [Everybody keeps their garden plot](../demos/everybody-keeps-their-garden-plot.html) | Steps 1 to 3 don't say that this cause is our guess. Only the introduction and the footer do. |
+Nothing is left on this list. New finds go into a table here: the demo, and what to repair.

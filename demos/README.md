@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (159 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (130 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (131 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -81,10 +81,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Textures and sprites
 
-19 demos. The guidelines: [Textures and sprites](../specific/textures/README.md).
+20 demos. The guidelines: [Textures and sprites](../specific/textures/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [What do the dots hold on to?](what-do-the-dots-hold-on-to.html) | Why dots fixed to the screen flicker when you turn your head, and why a ball round it helps. | How the game does it, in outline | [Return of the Obra Dinn](../examples/return-of-the-obra-dinn/README.md) |
 | 8 | [Rain from two small pictures](rain-from-pictures.html) | How Remember Me makes rain from two small pictures: one for rings on puddles, one for heights. | How the game does it | [Remember Me](../examples/remember-me/README.md) |
 | 8 | [One design, worn differently on every box](worn-paint.html) | How one painted design wears differently on every item: shape maps, scratches and a few random numbers. | How the game does it, in outline | [Counter-Strike](../examples/counter-strike/README.md) |
 | 8 | [A picture from four numbers](a-picture-from-four-numbers.html) | How a tiny network paints a picture: it turns each spot's position into a shade, at any size. | A known method | [Picbreeder](../examples/picbreeder/README.md) |

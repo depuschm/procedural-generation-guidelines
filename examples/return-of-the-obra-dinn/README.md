@@ -47,6 +47,14 @@ Related pages: [Sampling](../../general/sampling.md) explains blue noise and ord
 
 No source that we could read lists the steps in order. The table puts together what Pope and others say, in the order in which a picture must be made (our reading). It's the state at the release.
 
+The demo builds such a picture in a small garden, and asks the question behind the game's look: when you turn your head, what should the dots hold on to? In step 4 they stay on the screen, in step 5 they are painted on the things, and in step 6 they lie on a ball round the head, as in the game. Step 8 counts which way is the calmest, once for an eye that rests on the screen and once for one that follows the wall:
+
+<div class="demo" data-demo="what-do-the-dots-hold-on-to" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: What do the dots hold on to?, steps 1 to 9](../../demos/what-do-the-dots-hold-on-to.html#step=4&steps=1-9)
+
+</div>
+
 | Step | What happens | Evidence | Source |
 | --- | --- | --- | --- |
 | 1 | **Prepare textures for the program, not for the eye.** Pope painted them knowing "exactly what the shader is going to do to each of the RGB channels". What each channel is for, we found no source that says | Developer | [Pope, Game Maker's Notebook, 2019](https://www.youtube.com/watch?v=quNbkpzhx1E) |
