@@ -88,6 +88,16 @@ A full market simulates its traders. In Doran and Parberry's model, each agent p
 
 </div>
 
+### Animals that change from parent to young
+
+In [The Sapling](../../examples/the-sapling/README.md) every limb has its place in a tree. A newborn may get a part one place above or below its parent's, and a piece of its trunk may be doubled, which gives more room for limbs ([Patch 12.27](https://steamcommunity.com/games/997380/announcements/detail/535461877640070019), [Patch 12.38](https://steamcommunity.com/games/997380/announcements/detail/537719203759653959)). So the way to a hoof leads through every form in between, and each of them has to be of use by itself ([`SBS-24`](../../general/search-based.md#SBS-24)). A changed group gets a name of its own only when it is large enough ([`ECO-20`](#ECO-20)). In step 5 of the demo you choose, and in step 6 nobody does:
+
+<div class="demo" data-demo="from-a-first-fin-to-a-hoof" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: how a first fin becomes a hoof, steps 1 to 8](../../demos/from-a-first-fin-to-a-hoof.html#step=6&steps=1-8)
+
+</div>
+
 ### Balance over a long time
 
 A market can swing by itself, without any chance or shock. Economists call one such swing the cobweb: sellers answer a price late, and all together ([`ECO-14`](#ECO-14), [Poitras, 2023](https://www.cambridge.org/core/journals/journal-of-the-history-of-economic-thought/article/cobweb-theory-market-stability-and-price-expectations/EF014F2F0378CB5CE259E12E5CDD5C2D), [demo](../../demos/everybody-bakes-pretzels.html#step=5), after the market of [Offworld Trading Company](../../examples/offworld-trading-company/README.md#one-price-for-everybody)).

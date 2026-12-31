@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (167 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (138 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (139 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -358,11 +358,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Ecosystems and economies
 
-8 demos. The guidelines: [Ecosystems and economies](../specific/ecosystems-and-economies/README.md).
+9 demos. The guidelines: [Ecosystems and economies](../specific/ecosystems-and-economies/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A food web from two numbers](niche-food-web.html) | How two numbers are enough to make a believable web of who eats whom. | A known method |  |
+| 8 | [How a first fin becomes a hoof](from-a-first-fin-to-a-hoof.html) | How blind small changes along a drawn tree of parts turn a swimmer into a runner with hooves. | How the game does it, in outline | [The Sapling](../examples/the-sapling/README.md) |
 | 8 | [A market of agents](economy-agents.html) | How prices arise when fifty agents only guess, trade and learn, and nobody sets a price. | A known method |  |
 | 7 | [A world made of resources](uo-resources.html) | Why Ultima Online's world ran out of animals: players hoarded what new animals are made of. | How the game does it, in outline | [Ultima Online](../examples/ultima-online/README.md) |
 | 7 | [Creatures that live on out of sight](rain-world-sim.html) | How Rain World keeps creatures alive off screen: a full simulation nearby, a simple board game elsewhere. | How the game does it, in outline | [Rain World](../examples/rain-world/README.md) |
