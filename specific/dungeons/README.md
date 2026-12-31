@@ -120,6 +120,14 @@ Rooms and mazes grows the corridors instead of choosing them: it scatters rooms 
 
 </div>
 
+**Walls and locks after the rooms.** The prototypes of [Heat Signature](../../examples/heat-signature/README.md#build-a-ship-experiments-of-2014-and-2015) show how one condition keeps a ship connected while walls go up, and how locks and keys can come in a second pass. When the ship is finished, the two nearest dead ends get a key, the sectors on the way to them stay open, and everything else goes up by one level ([Francis, July 2014](https://www.pentadact.com/2014-07-19-improving-heat-signatures-randomly-generated-ships-inside-and-out/), [Locks and keys, 2015](https://www.pentadact.com/2015-11-28-generating-locks-and-keys-in-heat-signatures-ships/)).
+
+<div class="demo" data-demo="a-ship-from-rooms" data-step="9" data-steps="4-9" markdown>
+
+[Interactive demo: How a ship is put together from rooms, steps 4 to 9](../../demos/a-ship-from-rooms.html#step=9&steps=4-9)
+
+</div>
+
 A solver can also guarantee the goal: an answer set program generates the level and a way to play it at once, so no level comes out without a solution, and further constraints can require that every way to play it takes detours ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf)).
 
 <div class="demo" data-demo="asp-dungeon" data-step="8" data-steps="6-9" markdown>
@@ -328,14 +336,6 @@ The demo shows [`DUNG-29`](#DUNG-29) on a lawn that is filled with blankets of s
 - `5` `DUNG-31` **When the balance of a game depends on its encounters, choose the encounter first and then look for a room that fits it, not the other way round.** Cogmind draws an encounter and then finds a room that is large enough. Ge knows that this wastes some space, which only the designer sees, and prefers it because encounters matter more for balance than rooms. Brogue picks the plan of a special room, such as a treasure room, from those allowed at that depth, then looks for a part of the level of the right size, and gives up after ten failed attempts ([`DUNG-12`](#DUNG-12)). ([Ge, 2017](https://www.gridsagegames.com/blog/2017/01/map-prefabs-in-depth/), [Brogue CE 1.15.1, Architect.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Architect.c))
 - `4` `DUNG-32` **Choose a few kinds of enemy for each level before you place any, within a limit such as the memory their graphics take.** Diablo gives each kind of monster a size and draws random kinds that still fit within a level's total of 4000, so the first levels have many kinds and the last ones two or three. Levels of the Marathon games load only a few sets of monster graphics, in Marathon 2 at most three with one exception, because computers had little memory; this also made each level feel different. Marathon's levels are made by hand. ([Jarulf's Guide, Monster size](https://wheybags.gitlab.io/jarulfs-guide/#monster-size), [Freed, Where Are Monsters in Marathon](https://aaronfreed.github.io/marathonmonsters.html))
 - `4` `DUNG-33` **Add a rare room that holds more treasure than usual and is guarded by monsters from deeper levels.** One level of Rogue in 20 has a treasure room with 2 to 9 items and, if they fit, at least two more monsters than items, drawn from those of the next level down. Angband's developers call its vaults "very dangerous and lucrative rooms": the smaller ones are among the rarest rooms of a level, and the marks in their plans place monsters up to 40 levels too deep and treasure up to 20 levels too deep. [`DUNG-18`](#DUNG-18) asks that players can see such a risk before they take it. ([Rogue 5.4.4, new_level.c](https://github.com/Davidslv/rogue/blob/master/new_level.c), [Angband 4.2.6, vault.txt](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/vault.txt), [dungeon_profile.txt](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/dungeon_profile.txt), [Angband, Modifying the game](https://angband.readthedocs.io/en/latest/hacking/modifying.html))
-
-The demo tests [`DUNG-44`](#DUNG-44) with 100 shuffled cellars, four tools and three rules for the night, and counts how many ways are really different.
-
-<div class="demo" data-demo="plain-rooms-better-tools" data-step="9" data-steps="7-10" markdown>
-
-[Interactive demo: plain rooms, better tools, steps 7 to 10](../../demos/plain-rooms-better-tools.html#step=9&steps=7-10)
-
-</div>
 
 Does another visitor make the same house new? It depends on what people look at, as this demo shows with garden huts, a hedgehog and a goose. It also sets twelve huts with good rules against 24 huts without any.
 

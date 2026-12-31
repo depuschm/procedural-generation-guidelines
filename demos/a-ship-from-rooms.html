@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a ship is put together from rooms</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  /* The theme switch stays at the top right: a long title wraps beside it, and on a phone it sits above the title. */
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+  :is(button, input, select, canvas, .side, .long):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1000 1 520px; max-width: 700px; min-width: 0; position: relative; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; }
+  canvas#view:focus-visible { outline-offset: -3px; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 14px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .side pre { margin: 0; font: 11px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .side .long { max-height: 190px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 2px 8px; margin: 0; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 6px; margin: 1px 0; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn { font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; }
+  .steps button[aria-pressed="true"], .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .btn { white-space: nowrap; touch-action: manipulation; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); min-width: 5em; }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { position: relative; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  output { color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row, .line { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .line input[type="range"] { flex: 1 1 auto; min-width: 40px; margin: 0; }
+  .line output { flex: none; min-width: 3.6em; }
+  .controls .few .line { flex-wrap: wrap; gap: 6px; }
+  .controls .check { flex-direction: row; align-items: center; align-self: end; gap: 8px; color: var(--fg); min-height: 34px; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  .ls, [data-embed-only] { display: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed.narrow canvas#view { max-height: none; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter, .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 42px; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; gap: 4px 12px; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label, .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; max-width: 360px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl.few, .ckey label.check { flex: 0 1 auto; max-width: 100%; }
+  .ckey .line { flex: 1 1 auto; gap: 5px; }
+  .ckey output { font-weight: 600; text-align: right; }
+  .ckey .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; white-space: nowrap; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps button .nm, .embed .cnav .btn .nm { display: none; }
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; min-height: 36px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; min-height: 36px; padding: 3px 4px; }
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+    .ckey .btn { padding: 3px 5px; } .ckey .btn.go { padding: 3px 9px; } .ckey .line { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a ship is put together from rooms</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In the game Heat Signature the player breaks into spaceships that are put together by chance. Its designer, Tom Francis, told in blog posts how the prototypes of 2014 and 2015 did that. A prototype is an early version, made to try things out. This demo runs the told rules one after the other. How the finished game of 2017 builds its ships is only told in outline, and nobody says how much of these prototypes is still in it. More is on <a href="../examples/heat-signature/">our page on Heat Signature</a>. The rules behind it are <a href="../specific/dungeons/#DUNG-1">DUNG-1</a>, on goals that can always be reached, <a href="../general/agents/#WALK-6">WALK-6</a>, on what the order of growth does, and <a href="../specific/dungeons/#DUNG-8">DUNG-8</a>, on what dead ends are good for.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Tom Francis&#x27;s posts on the prototypes of 2014 and 2015: rows, doors, walls, sectors, four orders of growth, locks in a second pass; a talk of 2023. <b>Our own:</b> the sizes and chances, a few choices of order that the posts leave open, the drawing and all counts.</div>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A ship of square blocks, seen from above"></canvas>
+      <div class="meta">
+        <span id="nameLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the ship. It decides everything that is drawn by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the ship, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Rows in place, from the back (or keys A, D)</span><span class="ls">Rows</span><span class="line"><input type="range" id="rows" aria-label="Rows in place"><output id="rowsOut"></output></span></label>
+    <div class="ctl few"><span class="lx">Where does a row lie? (or keys W, S)</span><span class="ls">Rows lie</span><div class="line"><button class="btn" data-loose="0" type="button">Centred</button><button class="btn" data-loose="1" type="button">Anywhere</button></div></div>
+    <label><span class="lx">Way from the airlock to block (or tap a block, or keys A, D)</span><span class="ls">Way to block</span><span class="line"><input type="range" id="to" aria-label="Block at the end of the way"><output id="toOut"></output></span></label>
+    <div class="ctl"><span class="lx">Blocks in place (or keys A, D, or Space to play)</span><div class="line"><button class="btn go" data-play="made" type="button">Play</button><input type="range" id="made" aria-label="Blocks in place"><output id="madeOut"></output></div></div>
+    <div class="ctl few"><span class="lx">“Does the row already have a door to the row behind?” (or keys W, S)</span><span class="ls">The question is</span><div class="line"><button class="btn" data-cut="0" type="button">Asked</button><button class="btn" data-cut="1" type="button">Taken out</button></div></div>
+    <label><span class="lx">Which of 100 ships (or tap a mark, or keys A, D)</span><span class="ls">Ship</span><span class="line"><input type="range" id="nr" aria-label="Which of the hundred ships"><output id="nrOut"></output></span></label>
+    <div class="ctl"><span class="lx">Sectors in place (or keys A, D, or Space to play)</span><div class="line"><button class="btn go" data-play="grown" type="button">Play</button><input type="range" id="grown" aria-label="Sectors in place"><output id="grownOut"></output></div></div>
+    <div class="ctl few"><span class="lx">In which order are the ways to lay a sector tried? (or keys W, S)</span><span class="ls">Ways tried</span><div class="line"><button class="btn" data-fixed="0" type="button">By lot</button><button class="btn" data-fixed="1" type="button">In one fixed order</button></div></div>
+    <div class="ctl few"><span class="lx">Order of growth for the steps from 6 on (or tap a ship, or keys W, S)</span><div class="line"><button class="btn" data-order="0" type="button">Snaking</button><button class="btn" data-order="1" type="button">Branching</button><button class="btn" data-order="2" type="button">Sidewinder</button><button class="btn" data-order="3" type="button">Drunk Snake</button></div></div>
+    <div class="ctl"><span class="lx">Sectors in place, in all four (or keys A, D, or Space to play)</span><div class="line"><button class="btn go" data-play="four" type="button">Play</button><input type="range" id="four" aria-label="Sectors in place in all four ships"><output id="fourOut"></output></div></div>
+    <div class="ctl"><span class="lx">Walk to the cockpit (or keys A, D, or Space to play)</span><div class="line"><button class="btn go" data-play="walk" type="button">Play</button><input type="range" id="walk" aria-label="Place on the way to the cockpit"><output id="walkOut"></output></div></div>
+    <div class="ctl"><span class="lx">Rounds of the second pass (or keys A, D, or Space to play)</span><div class="line"><button class="btn go" data-play="round" type="button">Play</button><input type="range" id="round" aria-label="Rounds of the second pass"><output id="roundOut"></output></div></div>
+    <label><span class="lx">The best key that you carry (or keys W, S)</span><span class="ls">You carry</span><span class="line"><input type="range" id="key" aria-label="The best key that you carry"><output id="keyOut"></output></span></label>
+    <div class="ctl few"><span class="lx">What changes? (or keys A, D)</span><span class="ls">Draw</span><div class="line"><button class="btn" id="newRooms" type="button">New rooms</button><button class="btn" id="newCards" type="button">New cards</button></div></div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>Prototypes.</strong> Tom Francis told these rules in five blog posts, two of 2014 and three of November 2015. The sectors took the place of the rows with walls. The game came out in September 2017. How it builds its ships is only told in outline, and nobody says how much of this code is in it.</p>
+    <p><strong>Why each step came.</strong> The first rules were the simplest that always worked. They gave many rooms and only one way between any two, so walls and further doors followed in July 2014. In 2015 the ships still felt like random mazes. Sectors were to make them look designed, and locks and keys were to make each one a small challenge. Dead ends became the place for keys because guards or cameras can be put in front of them there.</p>
+    <p><strong>Gaps that we filled.</strong> No post gives the sizes of the ships or the chances, so those are ours; what is told and what is ours stands beside each picture. Tom Francis’s ships of 2015 lie on their side, so “above and below” in the posts is “across the ship” here. We only use the shape of the first tests, three blocks in a line. Later a sector was to be a template with a size of its own, holding one big room, corridors or small rooms.</p>
+    <p><strong>The numbers.</strong> On Tom Francis’s medium ships they usually went up to about 8. Once there was a 23. It looked like a fault, but the way really was that long. The same numbers were to show where a shortcut would pay: a door between a 14 and a 3 that touch. No source says that it was built.</p>
+    <p><strong>What follows from the second pass.</strong> No key lies behind a door of its own level or a higher one, and most can be found in two places. With an odd number of dead ends the last key lies in one place only. The keys of the last round open nothing new, because no sector is left to lock.</p>
+  </div>
+  <h2 data-full-only>Eight more ships</h2>
+  <p class="lede" data-full-only>All grown in the order that you chose in step 7. Click one to see it there.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.pentadact.com/2015-11-28-generating-locks-and-keys-in-heat-signatures-ships/" target="_blank" rel="noopener">Tom Francis, 2015</a> ·
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-ship-from-rooms.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. The rules are from Tom Francis’s posts on Heat Signature:
+      <a href="https://www.pentadact.com/2014-02-07-randomly-generating-simple-spaceships-in-heat-signature/">February 2014</a> (steps 1 to 3),
+      <a href="https://www.pentadact.com/2014-07-19-improving-heat-signatures-randomly-generated-ships-inside-and-out/">July 2014</a> (steps 4 and 5),
+      <a href="https://www.pentadact.com/2015-11-14-teaching-heat-signatures-ship-generator-to-think-in-sectors/">Sectors</a> (steps 6 and 8),
+      <a href="https://www.pentadact.com/2015-11-26-laying-out-heat-signatures-ships-snakey-vs-branchy/">Snakey vs branchy</a> (step 7) and
+      <a href="https://www.pentadact.com/2015-11-28-generating-locks-and-keys-in-heat-signatures-ships/">Locks and keys</a> (step 9), all three of November 2015. Step 10 follows Tom Francis’s <a href="https://www.youtube.com/watch?v=3vSCncV5hkI">talk of 2023</a>, as summed up on <a href="../examples/heat-signature/">our page</a>.
+    </p>
+    <p>
+      The ships, their sizes and chances, the furniture, the cards’ wording, every count and every picture are this page’s own. Nothing is taken from the game’s art, and the demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written separately in Python, builds the same ships from the same lots in another way and gets the same counts.
+      The name and all settings are in the page’s address, so a copied link shows this exact picture. The first name was chosen because its ship shows every step clearly.
+      See also <a href="key-levels.html">Key levels</a> and <a href="unexplored-cycles.html">Dungeons grown from cycles</a>, which plan the locks at another moment.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that is drawn by lot follows from the name of the ship
+// ---------------------------------------------------------------------------
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) {
+  let h = 2166136261;
+  for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); }
+  return stir(h);
+}
+function lots(name) {      // a row of numbers from 0 up to 1 that follows from the name
+  let a = hash(name + "|1") | 0, b = hash(name + "|2") | 0, c = hash(name + "|3") | 0, d = 1;
+  const raw = () => {
+    const t = (a + b | 0) + d | 0;
+    d = d + 1 | 0; a = b ^ b >>> 9; b = c + (c << 3) | 0; c = c << 21 | c >>> 11; c = c + t | 0;
+    return (t >>> 0) / 4294967296;
+  };
+  for (let i = 0; i < 12; i++) raw();
+  return raw;
+}
+const pickOf = (r, list) => list[Math.floor(r() * list.length)];
+function shuffled(r, list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// ---------------------------------------------------------------------------
+// The hull: rows of blocks. Row 0 is at the back, x runs from 0 to 8, and the middle of the ship is x = 4.
+// Our numbers: 6 to 9 rows, each 3, 5, 7 or 9 blocks wide (odd, so that the blocks of all rows line up)
+// ---------------------------------------------------------------------------
+const WIDEST = 9, MID = 4, DOOR_CHANCE = 0.5, WALL_CHANCE = 0.75, SYSTEMS = 3;
+function hullOf(name) {
+  const r = lots(name + "|hull"), rows = 6 + Math.floor(r() * 4), w = [], drawn = [];
+  for (let y = 0; y < rows; y++) { const u = r(); drawn.push(u); w.push(3 + 2 * Math.floor(u * 4)); }
+  const lock = Math.floor(r() * rows), q = lots(name + "|loose");
+  const loose = w.map(n => Math.floor(q() * (WIDEST - n + 1)));      // where each row would begin if nobody centred it
+  const from = w.map(n => MID - (n - 1) / 2), blocks = [], at = new Map();
+  w.forEach((n, y) => { for (let i = 0; i < n; i++) { at.set(y * WIDEST + from[y] + i, blocks.length); blocks.push({ x: from[y] + i, y }); } });
+  const has = (x, y) => y >= 0 && y < rows && x >= from[y] && x < from[y] + w[y];
+  return { name, rows, w, drawn, lock, loose, from, blocks, has, id: (x, y) => (has(x, y) ? at.get(y * WIDEST + x) : -1), start: at.get(lock * WIDEST + from[lock]) };
+}
+const touching = (h, y) => {      // the places where row y touches the row behind it
+  const out = [];
+  for (let x = Math.max(h.from[y], h.from[y - 1]); h.has(x, y) && h.has(x, y - 1); x++) out.push(x);
+  return out;
+};
+// ---------------------------------------------------------------------------
+// Doors. links[i] holds, for block i, whether there is a door to the [left, right, back, front]
+// ---------------------------------------------------------------------------
+function doorsOf(h, across, back) {      // across(x, y): a door to the left neighbour? back(x, y): a door to the row behind?
+  const links = h.blocks.map(() => [false, false, false, false]);
+  h.blocks.forEach(({ x, y }, i) => {
+    if (h.has(x - 1, y) && across(x, y)) { links[i][0] = true; links[h.id(x - 1, y)][1] = true; }
+    if (h.has(x, y - 1) && back(x, y)) { links[i][2] = true; links[h.id(x, y - 1)][3] = true; }
+  });
+  return links;
+}
+const countOf = l => l.filter(Boolean).length, STEP = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+function walkFrom(h, links, from) {      // how many doors away each block is, and from where one comes
+  const far = links.map(() => -1), via = links.map(() => -1), queue = [from];
+  far[from] = 0;
+  for (const i of queue) links[i].forEach((open, d) => {
+    if (!open) return;
+    const j = h.id(h.blocks[i].x + STEP[d][0], h.blocks[i].y + STEP[d][1]);
+    if (far[j] < 0) { far[j] = far[i] + 1; via[j] = i; queue.push(j); }
+  });
+  return { far, via };
+}
+function february(h) {      // all neighbours in a row; then one block that touches the next row
+  const r = lots(h.name + "|doors"), door = [-1], touch = [[]];
+  for (let y = 1; y < h.rows; y++) { touch.push(touching(h, y)); door.push(pickOf(r, touch[y])); }
+  const links = doorsOf(h, () => true, (x, y) => door[y] === x);
+  const corridor = links.map(l => countOf(l) === 2 && ((l[0] && l[1]) || (l[2] && l[3])));
+  return { links, corridor, door, touch, ...walkFrom(h, links, h.start) };
+}
+function july(h, ask) {      // ask: is a wall only allowed if the row already has a door to the row behind?
+  const r = lots(h.name + "|walls"), log = [], back = new Map(), walled = new Map();
+  for (let y = 0; y < h.rows; y++) {
+    const touch = y ? touching(h, y) : [], sure = y ? pickOf(r, touch) : -1;
+    let has = 0;
+    for (let x = h.from[y]; x < h.from[y] + h.w[y]; x++) {
+      const e = { x, y, touches: touch.includes(x), sure: x === sure, door: false, had: has, first: x === h.from[y], may: false, wall: false, u: -1, v: -1 };
+      if (y) { e.u = r(); e.v = r(); }      // the lots are the same whether or not the question is asked
+      e.door = e.touches && (e.sure || e.u < DOOR_CHANCE);
+      e.may = e.door && !e.first && (!ask || has > 0);
+      e.wall = e.may && e.v < WALL_CHANCE;
+      if (e.door) has++;
+      back.set(y * WIDEST + x, e.door); walled.set(y * WIDEST + x, e.wall); log.push(e);
+    }
+  }
+  const links = doorsOf(h, (x, y) => !walled.get(y * WIDEST + x), (x, y) => back.get(y * WIDEST + x));
+  const system = new Set(shuffled(lots(h.name + "|systems"), h.blocks.map((_, i) => i)).slice(0, SYSTEMS));
+  const corridor = links.map((l, i) => countOf(l) !== 1 && !system.has(i)), walk = walkFrom(h, links, h.start);
+  return { links, corridor, system, log, ...walk, lost: walk.far.filter(f => f < 0).length };
+}
+// ---------------------------------------------------------------------------
+// Sectors that grow from the airlock. Orders: 0 Snaking, 1 Branching, 2 Sidewinder, 3 Drunk Snake.
+// Told: a new sector is surrounded as soon as it is placed (not in Branching), the coin is tossed once for each sector,
+// a sector is turned until it fits, lengthwise first if the order of the turns is fixed, and a single block fills what is left.
+// Ours: the free spot is always one end of the sector; the fixed order is forwards, backwards, left, right; left before right, front before back; along a side from the left or from the back
+// ---------------------------------------------------------------------------
+const TURNS = [[0, 1], [0, -1], [-1, 0], [1, 0]], ACROSS = [[-1, 0], [1, 0]], LENGTHWISE = [[0, 1], [0, -1]];
+function grow(h, order, fixed) {
+  const r = lots(h.name + "|grow|" + order), own = new Map(), S = [], key = (x, y) => y * WIDEST + x, free = (x, y) => h.has(x, y) && !own.has(key(x, y));
+  const place = (x, y, p, fx, fy) => {
+    let cells = [[x, y]], lie = 0;
+    for (const [dx, dy] of fixed ? TURNS : shuffled(r, TURNS)) {
+      const c = [0, 1, 2].map(k => [x + k * dx, y + k * dy]);
+      if (c.every(([a, b]) => free(a, b))) { cells = c; lie = dx ? 1 : 2; break; }
+    }
+    for (const [a, b] of cells) own.set(key(a, b), S.length);
+    S.push({ id: S.length, cells, lie, p, d: p < 0 ? 0 : S[p].d + 1, door: p < 0 ? null : [fx, fy, x, y], kids: [], done: false });
+    if (p >= 0) S[p].kids.push(S.length - 1);
+    return S.length - 1;
+  };
+  const surround = id => {
+    const s = S[id], lengthFirst = order === 2 || (order === 3 && r() < 0.5), cells = [...s.cells].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    s.done = true;
+    for (const [dx, dy] of lengthFirst ? [...LENGTHWISE, ...ACROSS] : [...ACROSS, ...LENGTHWISE]) for (const [a, b] of cells) if (free(a + dx, b + dy)) { const n = place(a + dx, b + dy, id, a, b); if (order !== 1) surround(n); }
+  };
+  surround(place(h.from[h.lock], h.lock, -1));
+  for (let wait = S.filter(s => !s.done); wait.length; wait = S.filter(s => !s.done)) surround(pickOf(r, wait).id);      // only Branching has any left here
+  return { S, own, at: (x, y) => own.get(key(x, y)), top: Math.max(...S.map(s => s.d)), ends: S.filter(s => !s.kids.length).map(s => s.id) };
+}
+const pathTo = (S, id) => { const out = []; for (let i = id; i >= 0; i = S[i].p) out.unshift(i); return out; };
+// ---------------------------------------------------------------------------
+// Locks. First try: a door gets a higher level if it leads closer to the cockpit. Second pass: rounds over the dead ends
+// ---------------------------------------------------------------------------
+const middleOf = s => s.cells[(s.cells.length - 1) / 2];
+function firstLocks(h, G) {
+  const goal = G.at(MID, h.rows - 1), far = G.S.map(s => { const [x, y] = middleOf(s); return Math.hypot(x - MID, y - (h.rows - 1)); });
+  const lev = [], keys = [];
+  for (const s of G.S) {
+    lev[s.id] = s.p < 0 ? 0 : lev[s.p] + (far[s.id] < far[s.p] - 1e-9 ? 1 : 0);
+    if (s.p >= 0 && lev[s.id] > lev[s.p] && !keys.some(k => k.at === s.p)) keys.push({ at: s.p, lev: lev[s.id] });
+  }
+  return { goal, far, lev, keys, way: pathTo(G.S, goal) };
+}
+function secondPass(G) {
+  const left = [...G.ends].sort((a, b) => G.S[a].d - G.S[b].d || a - b), settled = G.S.map(() => 0), keys = [], rounds = [];
+  while (left.length) {
+    const two = left.splice(0, 2), k = rounds.length + 1;
+    for (const e of two) { keys.push({ at: e, lev: k }); for (const i of pathTo(G.S, e)) if (!settled[i]) settled[i] = k; }
+    rounds.push(two);
+  }
+  return { keys, rounds, settled, levAt: (id, round) => (settled[id] <= round ? settled[id] - 1 : round) };
+}
+function openWith(G, lev, key) {      // which sectors can be reached with a key of this level
+  const ok = G.S.map(() => false); ok[0] = true;
+  for (const s of G.S) if (s.p >= 0 && ok[s.p] && Math.max(lev[s.id], lev[s.p]) <= key) ok[s.id] = true;
+  return ok;
+}
+// ---------------------------------------------------------------------------
+// A hundred ships of one name: the ship itself and 99 more, called "name 2", "name 3" and so on
+// ---------------------------------------------------------------------------
+const FLEET = 100, shipName = (name, nr) => (nr === 1 ? name : name + " " + nr);
+const meanOf = l => l.reduce((a, b) => a + b, 0) / l.length;
+function fleetWalls(name) {      // how many blocks are cut off in each of the hundred ships: with the question, and without it
+  const lost = [[], []];
+  for (let nr = 1; nr <= FLEET; nr++) { const h = hullOf(shipName(name, nr)); lost[0].push(july(h, true).lost); lost[1].push(july(h, false).lost); }
+  return { lost, broken: lost.map(l => l.filter(n => n > 0).length) };
+}
+function fleetGrow(name) {      // the highest number for each order, and how many sectors of three lie lengthwise
+  const top = [[], [], [], []], along = [0, 0], lines = [0, 0];
+  for (let nr = 1; nr <= FLEET; nr++) {
+    const h = hullOf(shipName(name, nr));
+    for (let o = 0; o < 4; o++) top[o].push(grow(h, o, false).top);
+    for (const f of [0, 1]) for (const s of grow(h, 0, !!f).S) if (s.lie) { lines[f]++; if (s.lie === 2) along[f]++; }
+  }
+  return { top: top.map(meanOf), most: top.map(l => Math.max(...l)), along: along.map((n, f) => 100 * n / lines[f]) };
+}
+// ---------------------------------------------------------------------------
+// Small helpers, and what is kept so that it isn’t worked out twice
+// ---------------------------------------------------------------------------
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+const kept = new Map();
+function once(key, make) {
+  if (!kept.has(key)) { if (kept.size > 80) kept.delete(kept.keys().next().value); kept.set(key, make()); }
+  return kept.get(key);
+}
+const hull = name => once("hull " + name, () => hullOf(name)), grown = (name, order, fixed) => once("grow " + [order, fixed, name], () => grow(hull(name), order, !!fixed));
+const wallsFleet = name => once("walls100 " + name, () => fleetWalls(name)), growFleet = name => once("grow100 " + name, () => fleetGrow(name));
+// ---------------------------------------------------------------------------
+// The state, and the page’s address
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, S_ = { ROWS: 0, DOORS: 1, NAMES: 2, WALLS: 3, BREAK: 4, GROW: 5, ORDERS: 6, FIRST: 7, SECOND: 8, KEPT: 9 }, ALL = 99;
+const DEFAULTS = { seed: "Lucky Monday", rows: ALL, loose: 0, to: -1, made: ALL, cut: 0, nr: 1, grown: ALL, fixed: 0, order: 3, four: ALL, walk: ALL, round: ALL, key: ALL, rooms: 1, cards: 1, inside: false };
+const NUMBERS = { rows: [1, ALL], loose: [0, 1], to: [-1, 80], made: [1, ALL], cut: [0, 1], nr: [1, FLEET], grown: [1, ALL], fixed: [0, 1], order: [0, 3], four: [1, ALL], walk: [0, ALL], round: [0, ALL], key: [0, ALL], rooms: [1, 99], cards: [1, 99] };
+const SHOWN = { rows: [0, 1], loose0: [0], to: [2, 3], made: [3], cut0: [4], nr: [4], grown: [5], fixed0: [5], order0: [6], four: [6], walk: [7], round: [8], key: [8], newRooms: [9] };
+const KEYS = [["rows", "loose0"], ["rows", "inside"], ["to", "inside"], ["made", "inside"], ["cut0", "nr"], ["grown", "fixed0"], ["order0", "four"], ["walk", "inside"], ["round", "key"], ["newRooms"]];
+const HANDS = [["rows", "loose"], ["rows", "rows"], ["to", "to"], ["made", "made"], ["nr", "cut"], ["grown", "fixed"], ["four", "order"], ["walk", "walk"], ["round", "key"], ["rooms", "cards"]];      // what the keys A and D, W and S change
+const CLOCKS = { [S_.WALLS]: ["made", 110], [S_.GROW]: ["grown", 260], [S_.ORDERS]: ["four", 230], [S_.FIRST]: ["walk", 700], [S_.SECOND]: ["round", 1300] };      // what runs in which step, and how many thousandths of a second one move takes
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); }
+  state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), a, b) ?? DEFAULTS[k];
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1);
+  if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); }
+  if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  if (state.inside) q.set("inside", 1);
+  return q.toString();
+}
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const NB = "\u00a0", WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], word = n => WORDS[n] ?? String(n), cap = t => t[0].toUpperCase() + t.slice(1), stop_ = t => (/[.?!]$/.test(t) ? "" : ".");
+const many = (n, w) => word(n) + NB + w + (n === 1 ? "" : "s"), f1 = v => v.toFixed(1), and = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const ORDERS = ["Snaking", "Branching", "Sidewinder", "Drunk Snake"];
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 560], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#eef2f6", star: "#c9d4df", ink: "#1f262e", muted: "#525d69", line: "#c6d0da", halo: "#ffffff", hull: "#4c6078", hull2: "#33465b", glass: "#8fd0e6", flame: "#f2a65a", empty: "#7f93aa", plain: "#f4f1e8", room: "#ffdc94", item: "#a8711a", corridor: "#cfdde8", door: "#fffdf5", wall: "#c4431f", lock: "#e0641f", way: "#a01a58", bad: "#c12a2a", badP: "#f3c4bd", good: "#1d7a50", accent: "#2b6cb0", three: ["#dcd3ee", "#ffdc94", "#b9dfd0"],
+    tint: ["#f4f1e8", "#ffe08a", "#bfe5ab", "#a5dcdc", "#b3ccf5", "#d6c1f1", "#f5bdd3"], deep: ["#5d6a78", "#8a5f00", "#2c7430", "#0b6d72", "#2354ad", "#653ab0", "#a22c69"], ramp: [[238, 244, 249], [24, 72, 124]] },
+  dark: { bg: "#12161d", star: "#39434f", ink: "#e9ecef", muted: "#a9b3bf", line: "#3a4552", halo: "#0d1015", hull: "#5d7189", hull2: "#93a7bf", glass: "#79c3dd", flame: "#e08a3c", empty: "#8397ad", plain: "#262e39", room: "#6a4f17", item: "#efc163", corridor: "#2b3b4b", door: "#d9cfb4", wall: "#ff8a5c", lock: "#ff8a45", way: "#ff86ba", bad: "#ff8278", badP: "#5a2723", good: "#72d6a0", accent: "#6fa8f0", three: ["#463a69", "#6a4f17", "#1f5346"],
+    tint: ["#262e39", "#5e4a0c", "#25512c", "#14504f", "#24437a", "#48327a", "#682a4c"], deep: ["#a7b4c2", "#ffd45e", "#8bdc8f", "#64d6d8", "#93bcff", "#c8a9ff", "#ff9fca"], ramp: [[34, 44, 56], [132, 190, 245]] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, hits = [], phone = false, sharp = 1;      // labels: filled only while a test looks for texts that touch each other. hits: the places in the picture that can be tapped
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; };
+function say(ctx, s, x, y, o = {}) {
+  const size = o.size || 12.5; setFont(ctx, size, o.bold); ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) labels.push({ s: String(s), x: x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0), y: y - size * 0.5, w, h: size, size });
+  return w;
+}
+function para(ctx, s, x, y, w, o = {}) {      // a text that is broken into lines. Returns where the next one can begin
+  const size = o.size || 12.5, step = o.step || Math.round(size * 1.36); setFont(ctx, size, o.bold); let l = "", yy = y + step / 2; const out = [];
+  for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && ctx.measureText(n).width > w) { out.push(l); l = t; } else l = n; }
+  for (const t of [...out, l]) { say(ctx, t, x, yy, { ...o, size }); yy += step; }
+  return yy - step / 2;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) {
+  ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+function trace(ctx, p) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); }
+function shape(ctx, p, fill) { trace(ctx, p); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+function line(ctx, p, c, w = 1, dash) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function hatch(ctx, x, y, w, h, c, gap = 7, width = 1.4) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.beginPath(); for (let i = -h; i < w + h; i += gap) { ctx.moveTo(x + i, y + h); ctx.lineTo(x + i + h, y); } ctx.strokeStyle = c; ctx.lineWidth = width; ctx.stroke(); ctx.restore(); }
+const tick = (ctx, x, y, r, c) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], c, 2.1);
+const cross = (ctx, x, y, r, c) => { line(ctx, [[x - r, y - r], [x + r, y + r]], c, 2); line(ctx, [[x - r, y + r], [x + r, y - r]], c, 2); };
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go });
+const levelOf = (list, l) => list[l ? 1 + (l - 1) % 6 : 0], ramp = (pal, d) => { const t = Math.min(1, d / 16), [a, b] = pal.ramp; return "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")"; };
+const onRamp = d => ((themeName() === "dark") === d < 8 ? "#ffffff" : "#10151b");
+function keyIcon(ctx, x, y, s, c) {      // a key of about 2 s by s
+  disc(ctx, x - s * 0.55, y, s * 0.42, null, c, s * 0.24); line(ctx, [[x - s * 0.1, y], [x + s, y]], c, s * 0.24);
+  for (const t of [0.55, 0.92]) line(ctx, [[x + s * t, y], [x + s * t, y + s * 0.4]], c, s * 0.22);
+}
+function badge(ctx, pal, x, y, t, c, r = 8) { disc(ctx, x, y, r, c, pal.halo, 1.4); say(ctx, t, x, y + 0.5, { size: 12, bold: true, color: pal.halo, align: "center" }); }
+function sky(ctx, pal, W, H) { const r = lots("stars"); for (let i = 0; i < 46; i++) disc(ctx, r() * W, r() * H, 0.6 + r() * 0.9, pal.star); }
+// ---- The ship. g says where a block lies: g.X(x), g.Y(y) is its upper left corner, g.c its size. The front is at the top ----
+const frameOf = (h, c, left, top) => ({ h, c, X: x => left + x * c, Y: y => top + (h.rows - 1 - y) * c, top, bottom: top + h.rows * c, wall: Math.max(1, c * 0.06) });
+const layShip = h => (phone ? frameOf(h, 37, 20, 24 + (9 - h.rows) * 7) : frameOf(h, 42, 26, Math.round((440 - h.rows * 42) / 2) - 2));
+const panelOf = g => (phone ? { x: 18, y: g.bottom + 32, w: 336 } : { x: 432, y: 34, w: 250 });
+const centre = (g, x, y) => [g.X(x) + g.c / 2, g.Y(y) + g.c / 2];
+function drawHull(ctx, pal, g, o = {}) {      // o.upto: rows in place; o.xs: where each row begins
+  const { h, c } = g, upto = o.upto ?? h.rows, xs = o.xs || h.from, pad = c * 0.13, n = h.w[0], w = c * 0.5;
+  for (const x of n >= 5 ? [0, (n - 1) / 2, n - 1] : [0, n - 1]) {
+    const X = g.X(xs[0] + x) + (c - w) / 2, Y = g.Y(0) + c + pad - 1;
+    shape(ctx, [[X + w * 0.16, Y + c * 0.16], [X + w * 0.84, Y + c * 0.16], [X + w / 2, Y + c * 0.42]], pal.flame);
+    shape(ctx, [[X + w * 0.2, Y], [X + w * 0.8, Y], [X + w, Y + c * 0.2], [X, Y + c * 0.2]], pal.hull2);
+  }
+  if (upto === h.rows && !o.xs) { const X = g.X(xs[h.rows - 1]), W = h.w[h.rows - 1] * c, Y = g.top; ctx.beginPath(); ctx.moveTo(X + 1, Y); ctx.quadraticCurveTo(X + W / 2, Y - c * 0.85, X + W - 1, Y); ctx.fillStyle = pal.hull; ctx.fill(); }
+  for (let y = 0; y < upto; y++) box(ctx, g.X(xs[y]) - pad, g.Y(y) - pad, h.w[y] * c + 2 * pad, c + 2 * pad, pal.hull, null, 0, c * 0.17);
+}
+function drawAirlock(ctx, pal, g, xs) {
+  const { h, c } = g, X = g.X((xs || h.from)[h.lock]), y = g.Y(h.lock) + c / 2, b = c * 0.27;
+  box(ctx, X - b - 1, y - c * 0.21, b + g.wall + 2, c * 0.42, pal.lock, null, 0, 2);
+  line(ctx, [[X - b * 0.62, y - c * 0.09], [X - b * 0.28, y], [X - b * 0.62, y + c * 0.09]], pal.halo, Math.max(1.2, c * 0.05));
+}
+const drawFloor = (ctx, g, x, y, fill) => box(ctx, g.X(x) + g.wall, g.Y(y) + g.wall, g.c - 2 * g.wall, g.c - 2 * g.wall, fill, null, 0, g.c * 0.07);
+const hatchFloor = (ctx, g, x, y, c) => hatch(ctx, g.X(x) + g.wall, g.Y(y) + g.wall, g.c - 2 * g.wall, g.c - 2 * g.wall, c);
+function doorBox(g, x0, y0, x1, y1) {      // the doorway between two blocks that touch
+  const s = g.c * 0.36, t = g.wall + 1, [a, b] = centre(g, x0, y0), [c, d] = centre(g, x1, y1), mx = (a + c) / 2, my = (b + d) / 2;
+  return x0 === x1 ? [mx - s / 2, my - t, s, 2 * t] : [mx - t, my - s / 2, 2 * t, s];
+}
+const drawDoor = (ctx, pal, g, door, c) => box(ctx, ...doorBox(g, ...door), c || pal.door);
+const drawDoors = (ctx, pal, g, links, shown = () => true) => g.h.blocks.forEach(({ x, y }, i) => { if (!shown(i)) return; if (links[i][0]) drawDoor(ctx, pal, g, [x - 1, y, x, y]); if (links[i][2]) drawDoor(ctx, pal, g, [x, y - 1, x, y]); });
+function drawItem(ctx, pal, g, x, y) {      // a bed, a table, crates or a plant, so that a room looks like one
+  const [a, b] = centre(g, x, y), s = g.c / 42, c = pal.item, kind = hash(x + "/" + y) % 4;
+  if (kind === 0) { box(ctx, a - 11 * s, b - 12 * s, 12 * s, 19 * s, null, c, 1.6, 2 * s); line(ctx, [[a - 11 * s, b - 6 * s], [a + s, b - 6 * s]], c, 1.4); }
+  if (kind === 1) { disc(ctx, a, b, 6 * s, null, c, 1.6); disc(ctx, a - 10 * s, b, 2 * s, c); disc(ctx, a + 10 * s, b, 2 * s, c); }
+  if (kind === 2) for (const [p, q] of [[-11, 1], [1, 1], [-5, -10]]) box(ctx, a + p * s, b + q * s, 9 * s, 9 * s, null, c, 1.6);
+  if (kind === 3) { disc(ctx, a, b + 5 * s, 4 * s, c); for (const t of [-0.8, 0, 0.8]) line(ctx, [[a, b + 2 * s], [a + Math.sin(t) * 11 * s, b - Math.cos(t) * 11 * s]], c, 1.8); }
+}
+function drawSystem(ctx, pal, a, b, s) {      // a machine: one of the ship’s systems
+  for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; line(ctx, [[a + Math.cos(t) * 7 * s, b + Math.sin(t) * 7 * s], [a + Math.cos(t) * 11.5 * s, b + Math.sin(t) * 11.5 * s]], pal.item, 3 * s); }
+  disc(ctx, a, b, 7 * s, null, pal.item, 2.4 * s);
+}
+function drawWay(ctx, pal, g, ids) {
+  if (!ids.length) return;
+  const p = ids.map(i => centre(g, g.h.blocks[i].x, g.h.blocks[i].y)), e = p[p.length - 1]; p.unshift([g.X(g.h.from[g.h.lock]) - 2, p[0][1]]);
+  line(ctx, p, pal.halo, 6.5); line(ctx, p, pal.way, 3.4); disc(ctx, e[0], e[1], 7, pal.halo, pal.way, 3);
+}
+const wayTo = (via, id) => { const out = []; for (let i = id; i >= 0; i = via[i]) out.unshift(i); return out; };
+function spanOf(g, s) { const xs = s.cells.map(q => q[0]), ys = s.cells.map(q => q[1]), x = Math.min(...xs), y = Math.max(...ys); return [g.X(x), g.Y(y), (Math.max(...xs) - x + 1) * g.c, (y - Math.min(...ys) + 1) * g.c]; }
+const drawSector = (ctx, g, s, fill) => { const [x, y, w, h] = spanOf(g, s); box(ctx, x + g.wall, y + g.wall, w - 2 * g.wall, h - 2 * g.wall, fill, null, 0, g.c * 0.07); };      // the blocks of a sector are one floor
+const edgeOf = (ctx, g, s, c, w) => { const [x, y, a, b] = spanOf(g, s); box(ctx, x + 1.5, y + 1.5, a - 3, b - 3, null, c, w, 3); };
+const sectorWay = (g, S, ids) => { const p = [[g.X(g.h.from[g.h.lock]) - 2, g.Y(g.h.lock) + g.c / 2], centre(g, g.h.from[g.h.lock], g.h.lock)]; for (const i of ids) { const q = S[i].door; if (q) p.push(centre(g, q[0], q[1]), centre(g, q[2], q[3])); } p.push(centre(g, ...middleOf(S[ids[ids.length - 1]]))); return p; };
+function glass(ctx, pal, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, Math.PI, 0); ctx.closePath(); ctx.fillStyle = pal.glass; ctx.fill(); ctx.strokeStyle = pal.hull2; ctx.lineWidth = 1.4; ctx.stroke(); }
+const drawFree = (ctx, pal, g, x, y) => box(ctx, g.X(x) + 3, g.Y(y) + 3, g.c - 6, g.c - 6, null, pal.empty, 1.2, 3);
+function swatch(ctx, pal, x, y, fill, text, tube) { if (tube) box(ctx, x + 1, y - 5, 13, 10, fill, null, 0, 2); else box(ctx, x, y - 7, 14, 14, fill, pal.muted, 1, 3); say(ctx, text, x + 21, y, { color: pal.muted }); }
+// ---------------------------------------------------------------------------
+// What each step shows
+// ---------------------------------------------------------------------------
+const HIGH = {      // how far each slider goes
+  rows: D => D.h.rows, to: D => D.h.blocks.length - 1, made: D => D.h.blocks.length, nr: () => FLEET, grown: D => D.G.S.length, four: D => Math.max(...D.all.map(G => G.S.length)), walk: D => D.L.way.length - 1, round: D => D.Q.rounds.length, key: D => D.Q.rounds.length,
+};
+function measure(P) {
+  const s = P.step, name = s === S_.BREAK ? shipName(P.seed, P.nr) : P.seed, h = hull(name), D = { P, s, h, name }, cut = s === S_.BREAK && !!P.cut;
+  if (s === S_.ROWS) D.gaps = range(h.rows).filter(y => y && (h.loose[y] >= h.loose[y - 1] + h.w[y - 1] || h.loose[y - 1] >= h.loose[y] + h.w[y]));
+  if (s === S_.DOORS || s === S_.NAMES) D.F = once("feb " + name, () => february(h));
+  if (s === S_.WALLS || s === S_.BREAK) { D.J = once("july " + cut + name, () => july(h, !cut)); D.walls = D.J.log.filter(e => e.wall).length; }
+  if (s === S_.BREAK) D.fleet = wallsFleet(P.seed);
+  if (s === S_.GROW) { D.G = grown(name, 0, P.fixed); D.along = growFleet(P.seed).along; }
+  if (s === S_.ORDERS) { D.all = range(4).map(o => grown(name, o, 0)); D.G = D.all[P.order]; D.fleet = growFleet(P.seed); }
+  if (s === S_.FIRST || s === S_.SECOND) D.G = grown(name, P.order, 0);
+  if (s === S_.FIRST) D.L = firstLocks(h, D.G);
+  if (s === S_.SECOND) D.Q = secondPass(D.G);
+  for (const [k, top] of Object.entries(HIGH)) if ((SHOWN[k] || []).includes(s)) D[k] = Math.min(P[k], top(D));
+  if (s === S_.NAMES) { if (P.to < 0) D.to = D.F.far.indexOf(Math.max(...D.F.far)); D.way = wayTo(D.F.via, D.to); }
+  if (s === S_.WALLS) { D.done = D.made === h.blocks.length; D.e = D.J.log[D.made - 1]; D.way = D.done && P.to >= 0 ? wayTo(D.J.via, D.to) : []; }
+  if (s === S_.FIRST) { D.at = D.L.way[D.walk]; D.next = D.L.way[D.walk + 1]; D.rises = D.next !== undefined && D.L.lev[D.next] > D.L.lev[D.at]; }
+  if (s === S_.SECOND) { D.lev = D.G.S.map(q => D.Q.levAt(q.id, D.round)); D.open = openWith(D.G, D.lev, D.key); D.all = D.key >= D.Q.rounds.length; }
+  return D;
+}
+function shipOfWalls(ctx, pal, g, D, made) {      // the ship of July 2014, as far as it is built
+  const { h, J, P } = D, on = i => i < made, whole = made === h.blocks.length, lost = i => D.s === S_.BREAK && J.far[i] < 0;
+  drawHull(ctx, pal, g);
+  h.blocks.forEach((b, i) => (on(i) ? drawFloor(ctx, g, b.x, b.y, !whole ? pal.plain : lost(i) ? pal.badP : J.corridor[i] ? pal.corridor : pal.room) : drawFree(ctx, pal, g, b.x, b.y)));
+  drawDoors(ctx, pal, g, J.links, on); drawAirlock(ctx, pal, g);
+  J.log.forEach((e, i) => { if (on(i) && e.wall) line(ctx, [[g.X(e.x), g.Y(e.y) + 3], [g.X(e.x), g.Y(e.y) + g.c - 3]], pal.wall, g.c * 0.11); });
+  if (whole) h.blocks.forEach((b, i) => {
+    if (lost(i)) hatchFloor(ctx, g, b.x, b.y, pal.bad);
+    else if (D.s === S_.BREAK && P.inside) say(ctx, J.far[i], ...centre(g, b.x, b.y), { size: 13, bold: true, color: pal.ink, align: "center" });
+    else if (J.system.has(i)) drawSystem(ctx, pal, ...centre(g, b.x, b.y), g.c / 42); else if (!J.corridor[i] && !(D.way || []).includes(i)) drawItem(ctx, pal, g, b.x, b.y);
+  });
+}
+function lockedShip(ctx, pal, g, G, lev, closed) {
+  drawHull(ctx, pal, g); for (const s of G.S) drawSector(ctx, g, s, levelOf(pal.tint, lev[s.id]));
+  for (const s of G.S) if (closed(s.id)) for (const [x, y] of s.cells) hatchFloor(ctx, g, x, y, pal.muted);
+  for (const s of G.S) if (s.door) { const l = Math.max(lev[s.id], lev[s.p]); drawDoor(ctx, pal, g, s.door, l ? levelOf(pal.deep, l) : null); }
+  drawAirlock(ctx, pal, g);
+}
+function doorTags(ctx, pal, g, G, lev) { for (const s of G.S) if (s.door && lev[s.id] > lev[s.p]) { const [x, y, w, h] = doorBox(g, ...s.door); badge(ctx, pal, x + w / 2, y + h / 2, lev[s.id], levelOf(pal.deep, lev[s.id])); } }
+function keyAt(ctx, pal, g, s, lev, at) { const [x, y] = centre(g, ...(at || middleOf(s))), c = levelOf(pal.deep, lev); disc(ctx, x, y, g.c * 0.33, pal.halo, c, 1.4); keyIcon(ctx, x - 0.5, y - 5, 7.5, c); say(ctx, lev, x, y + 6.5, { size: 12, bold: true, color: c, align: "center" }); }
+const roomBeside = (h, S) => { const own = new Set(S.flatMap(s => s.cells.map(q => q.join()))); return S.filter(s => s.cells.some(([a, b]) => STEP.some(([c, d]) => h.has(a + c, b + d) && !own.has([a + c, b + d].join())))).map(s => s.id + 1); };
+const HOW = ["Each new sector is surrounded at once, across the ship first.", "One sector is surrounded all round, then another, drawn by lot.", "Like Snaking, but lengthwise first.", "Like Snaking, but for each sector a coin says which comes first."];
+const PIC = [
+  function (ctx, pal, D) {      // rows
+    const { h, P } = D, g = layShip(h), xs = P.loose ? h.loose : h.from, p = panelOf(g), midOf = y => [g.X(xs[y] + (h.w[y] - 1) / 2) + g.c / 2, g.Y(y) + g.c / 2]; let y = p.y;
+    drawHull(ctx, pal, g, { upto: D.rows, xs: P.loose ? xs : null });
+    for (let r = 0; r < D.rows; r++) for (let i = 0; i < h.w[r]; i++) drawFloor(ctx, g, xs[r] + i, r, pal.plain);
+    if (D.rows > h.lock) drawAirlock(ctx, pal, g, xs);
+    if (!P.loose) line(ctx, [[g.X(MID) + g.c / 2, g.top - 14], [g.X(MID) + g.c / 2, g.bottom + 14]], pal.way, 1.6, [5, 5]);
+    for (let r = 0; r < D.rows; r++) { const [a, b] = midOf(r); disc(ctx, a, b, 11, pal.halo, pal.way, 1.6); say(ctx, h.w[r], a, b + 0.5, { size: 13.5, bold: true, color: pal.way, align: "center" }); }
+    const torn = P.loose ? D.gaps.filter(r => r < D.rows) : [];
+    for (const r of torn) { const X = (Math.min(g.X(xs[r] + h.w[r]), g.X(xs[r - 1] + h.w[r - 1])) + Math.max(g.X(xs[r]), g.X(xs[r - 1]))) / 2, Y = g.Y(r - 1); disc(ctx, X, Y, 10, pal.halo, pal.bad, 2); cross(ctx, X, Y, 4.2, pal.bad); }
+    y = para(ctx, h.rows + " rows", p.x, y, p.w, { size: 22, bold: true, color: pal.ink }) + 2;
+    y = para(ctx, "The length, drawn by lot. The number in each row is its width in blocks, drawn by lot too.", p.x, y, p.w, { color: pal.muted }) + 10;
+    if (P.loose) { const c = torn.length ? pal.bad : pal.good; disc(ctx, p.x + 9, y + 9, 8, null, c, 1.8); (torn.length ? cross : tick)(ctx, p.x + 9, y + 9, 3.6, c); y = para(ctx, torn.length ? "Torn in " + many(torn.length, "place") : "No gap here, by luck", p.x + 26, y, p.w - 26, { bold: true, color: pal.ink }) + 8; }
+    else { line(ctx, [[p.x, y + 9], [p.x + 18, y + 9]], pal.way, 1.6, [5, 4]); y = para(ctx, "the middle of the ship", p.x + 26, y, p.w - 26, { color: pal.muted }) + 6; }
+    box(ctx, p.x + 1, y + 4, 13, 10, pal.lock, null, 0, 2); y = para(ctx, phone && P.inside ? "the airlock, on the left" : "the airlock, where you come in: always on the left, in a row drawn by lot", p.x + 26, y, p.w - 26, { color: pal.muted }) + 8;
+    if (P.inside) para(ctx, "Lots, from the back: " + h.drawn.slice(0, D.rows).map((u, i) => u.toFixed(2) + " → " + h.w[i]).join(",  "), p.x, y, p.w, { size: 12, color: pal.ink });
+  },
+  function (ctx, pal, D) {      // doors
+    const { h, F, P } = D, g = layShip(h), p = panelOf(g), up = D.rows; let y = p.y;
+    drawHull(ctx, pal, g, { upto: up }); h.blocks.forEach(b => { if (b.y < up) drawFloor(ctx, g, b.x, b.y, pal.plain); });
+    drawDoors(ctx, pal, g, F.links, i => h.blocks[i].y < up); if (up > h.lock) drawAirlock(ctx, pal, g);
+    for (let r = 1; r < up; r++) {
+      const fresh = r === up - 1 && up < h.rows;
+      for (const x of F.touch[r]) { const X = g.X(x) + g.c / 2, Y = g.Y(r) + g.c; if (F.door[r] === x) disc(ctx, X, Y, fresh ? 7.5 : 5.5, pal.way, pal.halo, 1.6); else if (P.inside || fresh) disc(ctx, X, Y, 4.5, pal.halo, pal.way, 1.6); }
+    }
+    const rule = (n, t) => { badge(ctx, pal, p.x + 9, y + 9, n, pal.deep[0], 9); y = para(ctx, t, p.x + 28, y, p.w - 28, { color: pal.ink, size: phone ? 12.5 : 13.5 }) + (phone ? 5 : 12); };
+    rule(1, "All neighbours in a row get a door."); rule(2, "One block that touches the next row, drawn by lot, gets a door into it.");
+    const key = (draw, t) => { draw(); say(ctx, t, p.x + 28, y + 9, { color: pal.muted }); y += 22; };
+    key(() => disc(ctx, p.x + 9, y + 9, 6, pal.way, pal.halo, 1.6), "the door into the next row");
+    if (P.inside || up < h.rows) key(() => disc(ctx, p.x + 9, y + 9, 4.5, pal.halo, pal.way, 1.6), "could have been drawn instead");
+    key(() => box(ctx, p.x + 2, y + 4, 13, 10, pal.lock, null, 0, 2), "the airlock");
+  },
+  function (ctx, pal, D) {      // names, and the one way
+    const { h, F, P } = D, g = layShip(h), p = panelOf(g), n = F.corridor.filter(Boolean).length; let y = p.y;
+    drawHull(ctx, pal, g); h.blocks.forEach((b, i) => drawFloor(ctx, g, b.x, b.y, F.corridor[i] ? pal.corridor : pal.room)); drawDoors(ctx, pal, g, F.links); drawAirlock(ctx, pal, g);
+    if (!P.inside) h.blocks.forEach((b, i) => { if (!F.corridor[i] && !D.way.includes(i)) drawItem(ctx, pal, g, b.x, b.y); });
+    drawWay(ctx, pal, g, D.way);
+    if (P.inside) h.blocks.forEach((b, i) => { if (i !== D.to) say(ctx, countOf(F.links[i]), ...centre(g, b.x, b.y), { size: 13, bold: true, color: pal.ink, halo: F.corridor[i] ? pal.corridor : pal.room, align: "center" }); });
+    h.blocks.forEach((b, i) => tap(g.X(b.x), g.Y(b.y), g.c, g.c, () => { state.to = i; }));
+    y = para(ctx, h.blocks.length + " blocks, " + (h.blocks.length - 1) + " doors", p.x, y, p.w, { size: phone ? 17 : 20, bold: true, color: pal.ink }) + 6;
+    swatch(ctx, pal, p.x, y + 9, pal.room, h.blocks.length - n + " rooms"); y += 22; swatch(ctx, pal, p.x, y + 9, pal.corridor, n + " corridors: two doors, straight on"); y += 28;
+    line(ctx, [[p.x, y + 9], [p.x + 15, y + 9]], pal.way, 3.4); y = para(ctx, "The way to the ringed block: " + many(D.way.length - 1, "door"), p.x + 23, y, p.w - 23, { color: pal.ink, bold: true }) + 6;
+    para(ctx, P.inside ? "The numbers count the doors of each block. The airlock doesn’t count." : "Tap any block to see the way there.", p.x, y, p.w, { color: pal.muted });
+  },
+  function (ctx, pal, D) {      // walls
+    const { h, P, e } = D, g = layShip(h), p = panelOf(g); let y = p.y;
+    shipOfWalls(ctx, pal, g, D, D.made); drawWay(ctx, pal, g, D.way);
+    if (D.done) h.blocks.forEach((b, i) => tap(g.X(b.x), g.Y(b.y), g.c, g.c, () => { state.to = i; })); else box(ctx, g.X(e.x) + 1, g.Y(e.y) + 1, g.c - 2, g.c - 2, null, pal.way, 3, 4);
+    if (D.done && !P.inside) {
+      y = para(ctx, many(D.walls, "wall").replace(NB, " ").replace(/^./, c => c.toUpperCase()), p.x, y, p.w, { size: phone ? 17 : 20, bold: true, color: pal.ink }) + 6;
+      line(ctx, [[p.x + 7, y + 2], [p.x + 7, y + 16]], pal.wall, 4); say(ctx, "a wall inside a row", p.x + 21, y + 9, { color: pal.muted }); y += 22;
+      swatch(ctx, pal, p.x, y + 9, pal.room, "room: a single door, or a system"); y += 22; swatch(ctx, pal, p.x, y + 9, pal.corridor, "corridor: every other block"); y += 22;
+      drawSystem(ctx, pal, p.x + 7, y + 9, 0.7); say(ctx, "one of the ship’s systems", p.x + 21, y + 9, { color: pal.muted }); y += phone ? 20 : 28;
+      para(ctx, D.way.length ? "The way to the ringed block: " + many(D.way.length - 1, "door") : phone ? "Move the slider, or tap a block." : "Move the slider to see how each wall was decided. Tap a block to see the way there.", p.x, y, p.w, { color: D.way.length ? pal.ink : pal.muted, bold: !!D.way.length });
+      return;
+    }
+    const row = (ok, t) => { const c = ok ? pal.good : pal.muted; disc(ctx, p.x + 8, y + 9, 8, null, c, 1.6); (ok ? tick : cross)(ctx, p.x + 8, y + 9, 3.4, c); y = para(ctx, t, p.x + 24, y, p.w - 24, { color: ok ? pal.ink : pal.muted }) + 5; };
+    const lot = v => (P.inside ? " (lot " + v.toFixed(2) + ")" : "");
+    y = para(ctx, "Block " + D.made + ", row " + (e.y + 1) + " from the back", p.x, y, p.w, { size: phone ? 14.5 : 16, bold: true, color: pal.ink }) + 5;
+    if (!e.y) { row(true, "The row at the very back never gets a wall. There’s no row behind it to go round by."); return; }
+    row(e.touches, e.touches ? "It touches the row behind." : "It doesn’t touch the row behind."); if (!e.touches) return;
+    row(e.door, e.sure ? "It gets a door to it: the sure one of this row." : (e.door ? "It gets a door to it, by lot" : "It gets no door to it, by lot") + lot(e.u) + "."); if (!e.door) return;
+    row(e.may, e.first ? "It’s the first of its row: nothing to wall off yet." : e.may ? "The row already has a door to the row behind, so a wall is allowed." : "The row has no other door to the row behind yet, so no wall."); if (!e.may) return;
+    row(e.wall, (e.wall ? "The lot says: a wall" : "The lot says: no wall") + lot(e.v) + ".");
+  },
+  function (ctx, pal, D) {      // one question less
+    const { h, P, fleet } = D, g = layShip(h), p = panelOf(g), n = fleet.broken[P.cut], bad = fleet.lost[P.cut], cols = phone ? 20 : 10, u = phone ? 16.8 : 24, r = phone ? 5.4 : 7.5; let y = p.y;
+    shipOfWalls(ctx, pal, g, D, h.blocks.length);
+    y = para(ctx, n + " of 100 ships", p.x, y, p.w, { size: phone ? 17 : 20, bold: true, color: n ? pal.bad : pal.good }) + (phone ? 0 : 2);
+    y = para(ctx, n === 1 ? "has blocks that nobody can reach." : "have blocks that nobody can reach.", p.x, y, p.w, { color: pal.ink }) + (phone ? 5 : 10);
+    range(FLEET).forEach(i => {
+      const X = p.x + (i % cols + 0.5) * u, Y = y + (Math.floor(i / cols) + 0.5) * u;
+      if (bad[i]) { box(ctx, X - r, Y - r, 2 * r, 2 * r, pal.badP, pal.bad, 1.4, 1.5); line(ctx, [[X - r * 0.55, Y + r * 0.55], [X + r * 0.55, Y - r * 0.55]], pal.bad, 1.6); } else disc(ctx, X, Y, r, pal.good);
+      if (i + 1 === P.nr) box(ctx, X - u / 2 + 0.5, Y - u / 2 + 0.5, u - 1, u - 1, null, pal.ink, 2, 4); tap(X - u / 2, Y - u / 2, u, u, () => { state.nr = i + 1; });
+    });
+    y += FLEET / cols * u + (phone ? 4 : 10); const t = P.inside ? "The numbers count the doors from the airlock." : P.cut ? "Hatched red: cut off from the airlock." : "Each mark is a ship. Tap one to see it."; para(ctx, t, p.x, y, p.w, { color: pal.muted });
+  },
+  function (ctx, pal, D) {      // sectors
+    const { h, G, P } = D, g = layShip(h), p = panelOf(g), S = G.S.slice(0, D.grown), last = S[S.length - 1], whole = S.length === G.S.length, n = [0, 1, 2].map(k => S.filter(s => s.lie === k).length); let y = p.y;
+    drawHull(ctx, pal, g); h.blocks.forEach(b => drawFree(ctx, pal, g, b.x, b.y)); for (const s of S) drawSector(ctx, g, s, pal.three[s.lie]); for (const s of S) if (s.door) drawDoor(ctx, pal, g, s.door); drawAirlock(ctx, pal, g);
+    if (!whole) { if (last.p >= 0) edgeOf(ctx, g, S[last.p], pal.ink, 2.4); edgeOf(ctx, g, last, pal.way, 3.6); }
+    if (P.inside) for (const s of S) say(ctx, s.id + 1, ...centre(g, ...middleOf(s)), { size: 13, bold: true, color: pal.ink, align: "center" });
+    y = para(ctx, S.length + " of " + G.S.length + " sectors", p.x, y, p.w, { size: phone ? 17 : 20, bold: true, color: pal.ink }) + 6;
+    for (const [k, t] of [[2, "lie lengthwise"], [1, "lie across the ship"], [0, n[0] === 1 ? "single block" : "single blocks"]]) { swatch(ctx, pal, p.x, y + 9, pal.three[k], n[k] + " " + t); y += phone ? 20 : 23; }
+    y += phone ? 0 : 8;
+    if (!whole) { y = para(ctx, last.p < 0 ? "The first sector goes to the airlock." : "Sector " + (last.id + 1) + " (thick edge) is put against sector " + (last.p + 1) + " (thin edge).", p.x, y, p.w, { color: pal.ink, bold: true }) + 5; if (P.inside) para(ctx, "Sectors with room beside them: " + roomBeside(h, S).join(", "), p.x, y, p.w, { color: pal.muted }); return; }
+    y = para(ctx, "Lengthwise in 100 ships, of all sectors of three:", p.x, y, p.w, { color: pal.ink }) + 4;
+    [["by lot", 0], ["fixed order", 1]].forEach(([t, k]) => { const v = D.along[k], x = p.x + 82, w = p.w - 126, on = P.fixed === k; say(ctx, t, p.x, y + 9, { color: on ? pal.ink : pal.muted, bold: on }); box(ctx, x, y + 2, w, 14, null, pal.muted, 1, 3); box(ctx, x, y + 2, w * v / 100, 14, on ? pal.way : pal.muted, null, 0, 3); say(ctx, Math.round(v) + "%", x + w + 7, y + 9, { color: pal.ink, bold: on }); y += 22; });
+  },
+  function (ctx, pal, D) {      // four orders
+    const { h, P } = D, W = phone ? 186 : 350, H = phone ? 280 : 220, c = phone ? 18 : 20;
+    D.all.forEach((G, o) => {
+      const x0 = (o % 2) * W, y0 = Math.floor(o / 2) * H, on = o === P.order, g = frameOf(h, c, x0 + (phone ? 15 : 18), y0 + (phone ? 82 : 22) + (9 - h.rows) * c / 2), S = G.S.slice(0, D.four), T = S.reduce((a, b) => (b.d > a.d ? b : a));
+      box(ctx, x0 + 4, y0 + 4, W - 8, H - 8, on ? pal.halo : null, on ? pal.accent : pal.line, on ? 2.6 : 1, 8); tap(x0, y0, W, H, () => { state.order = o; });
+      drawHull(ctx, pal, g); h.blocks.forEach(b => drawFree(ctx, pal, g, b.x, b.y)); for (const s of S) drawSector(ctx, g, s, ramp(pal, s.d)); for (const s of S) if (s.door) drawDoor(ctx, pal, g, s.door); drawAirlock(ctx, pal, g);
+      const p = sectorWay(g, S, pathTo(S, T.id)); line(ctx, p, pal.halo, 4); line(ctx, p, pal.way, 2.2);
+      for (const s of S) { const [x, y] = centre(g, ...middleOf(s)); if (s === T) disc(ctx, x, y, 9, pal.way); say(ctx, s.d, x, y + 0.5, { size: 12, bold: true, color: s === T ? pal.halo : onRamp(s.d), halo: s === T ? null : ramp(pal, s.d), align: "center" }); }
+      const tx = phone ? x0 + 13 : x0 + 214, tw = phone ? W - 22 : 124; let y = y0 + (phone ? 10 : 18);
+      y = para(ctx, ORDERS[o], tx, y, tw, { size: 15, bold: true, color: on ? pal.accent : pal.ink }) + (phone ? 0 : 6);
+      y = para(ctx, "Highest: " + T.d, tx, y, tw, { bold: true, color: pal.ink }) + (phone ? 0 : 4);
+      y = para(ctx, "in 100 ships: " + f1(D.fleet.top[o]) + (P.inside && !phone ? ", at most " + D.fleet.most[o] : ""), tx, y, tw, { size: 12, color: pal.muted }) + 8;
+      if (!phone) para(ctx, HOW[o], tx, y, tw, { size: 12, color: pal.ink });
+    });
+  },
+  function (ctx, pal, D) {      // the first lock
+    const { h, G, L, P } = D, g = layShip(h), p = panelOf(g), w = sectorWay(g, G.S, L.way.slice(0, D.walk + 1)), u = phone ? 41 : 48, per = phone ? 8 : 5, down = phone ? 36 : 42; let y = p.y;
+    lockedShip(ctx, pal, g, G, L.lev, () => false); glass(ctx, pal, g.X(MID) + g.c / 2, g.Y(h.rows - 1) + g.c * 0.24, g.c * 0.3);
+    if (P.inside) for (const s of G.S) say(ctx, f1(L.far[s.id]), ...centre(g, ...middleOf(s)), { size: 12, color: pal.ink, align: "center" });
+    line(ctx, w, pal.halo, 6); line(ctx, w, pal.way, 3); const spots = keySpots(G, L); if (!P.inside) for (const k of spots) keyAt(ctx, pal, g, null, k.lev, k.at); doorTags(ctx, pal, g, G, L.lev);
+    const [a, b] = w[w.length - 1]; disc(ctx, a, b + (!P.inside && spots.some(k => k.at.join() === middleOf(G.S[D.at]).join()) ? g.c * 0.36 : 0), 6, pal.halo, pal.way, 3.2);
+    y = para(ctx, "The way to the cockpit", p.x, y, p.w, { size: phone ? 15 : 16, bold: true, color: pal.ink }) + 6;
+    L.way.forEach((id, i) => {
+      const X = p.x + 13 + (i % per) * u, Y = y + 13 + Math.floor(i / per) * down, up = i + 1 < L.way.length && L.lev[L.way[i + 1]] > L.lev[id], rise = i && L.lev[id] > L.lev[L.way[i - 1]];
+      if (i % per) line(ctx, [[X - u + 13, Y], [X - 13, Y]], pal.muted, 2); box(ctx, X - 12, Y - 12, 24, 24, levelOf(pal.tint, L.lev[id]), i === D.walk ? pal.way : pal.muted, i === D.walk ? 3.2 : 1.2, 5);
+      if (up) keyIcon(ctx, X - 0.5, Y - 1, 8, levelOf(pal.deep, L.lev[id] + 1)); if (i === L.way.length - 1) glass(ctx, pal, X, Y + 4, 7);
+      if (rise) badge(ctx, pal, i % per ? X - u / 2 : X - 11, i % per ? Y : Y - 13, L.lev[id], levelOf(pal.deep, L.lev[id]), 7.5);
+    });
+    y += Math.ceil(L.way.length / per) * down - (phone ? 3 : 6); y = para(ctx, placeWords(D), p.x, y, p.w, { bold: true, color: pal.ink }) + (phone ? 4 : 12);
+    badge(ctx, pal, p.x + 8, y + 9, 1, pal.deep[1], 7.5); say(ctx, "door, level 1", p.x + 21, y + 9, { color: pal.muted }); keyIcon(ctx, p.x + 118, y + 9, 8, pal.deep[1]); say(ctx, "its key", p.x + 134, y + 9, { color: pal.muted }); glass(ctx, pal, p.x + 197, y + 13, 7); say(ctx, "cockpit", p.x + 209, y + 9, { color: pal.muted });
+    if (P.inside && !(phone && L.way.length > 16)) para(ctx, phone ? "The numbers: straight distance to the cockpit, in blocks." : "The numbers are the straight distance to the cockpit, in blocks. The keys are hidden for now.", p.x, y + 22, p.w, { color: pal.muted, size: 12 });
+  },
+  function (ctx, pal, D) {      // the second pass
+    const { h, G, Q, P } = D, g = layShip(h), p = panelOf(g), keys = Q.keys.filter(k => k.lev <= D.round), list = Q.rounds.flatMap((r, i) => r.map(id => [id, i + 1])), cols = phone || list.length > 11 ? 2 : 1, rows = Math.ceil(list.length / cols), rh = phone ? Math.min(20, 96 / rows) : 23, cw = p.w / cols; let y = p.y;
+    lockedShip(ctx, pal, g, G, D.lev, id => !D.open[id]);
+    if (P.inside) for (const s of G.S) if (!keys.some(k => k.at === s.id)) say(ctx, s.d, ...centre(g, ...middleOf(s)), { size: 12.5, bold: true, color: pal.ink, halo: levelOf(pal.tint, D.lev[s.id]), align: "center" });
+    if (D.round && D.all) for (const id of Q.rounds[D.round - 1]) edgeOf(ctx, g, G.S[id], pal.way, 3.4);
+    for (const k of keys) keyAt(ctx, pal, g, G.S[k.at], k.lev); doorTags(ctx, pal, g, G, D.lev);
+    y = para(ctx, "Dead ends, nearest first", p.x, y, p.w, { size: phone ? 14 : 16, bold: true, color: pal.ink }) + (phone ? 3 : 6);
+    list.forEach(([id, k], i) => {
+      const X = p.x + Math.floor(i / rows) * cw, Y = y + (i % rows + 0.5) * rh, on = k <= D.round, kx = X + (cols > 1 ? 76 : 112);
+      if (k === D.round && D.all) box(ctx, X - 6, Y - rh / 2 + 1, cw - 6, rh - 2, pal.halo, pal.way, 1.6, 4);
+      say(ctx, G.S[id].d + (G.S[id].d === 1 ? " door" : " doors") + (cols > 1 ? "" : " away"), X, Y, { color: on ? pal.ink : pal.muted }); if (on) { keyIcon(ctx, kx, Y, 8, levelOf(pal.deep, k)); badge(ctx, pal, kx + 22, Y, k, levelOf(pal.deep, k), 7.5); }
+    });
+    y += rows * rh + (phone ? 4 : 10); const n = D.open.filter(Boolean).length;
+    y = para(ctx, D.all ? (D.round ? "Keys and doors after round " + D.round : "Before the first round no door is locked.") : (D.key ? "With a key of level " + D.key : "Without a key") + " you get into " + n + " of " + G.S.length + " sectors.", p.x, y, p.w, { bold: true, color: pal.ink }) + 4;
+    if (P.inside) para(ctx, "The numbers count the sectors that lead there.", p.x, y, p.w, { color: pal.muted }); else if (!phone) para(ctx, D.all ? "Pull “You carry” down to see how far a lower key gets you." : "Hatched: you can’t get in there yet.", p.x, y, p.w, { color: pal.muted });
+  },
+  zones,
+];
+const keySpots = (G, L) => { const seen = new Set(), out = []; for (const s of G.S) if (s.p >= 0 && L.lev[s.id] > L.lev[s.p] && !seen.has(s.door.slice(0, 2).join())) { seen.add(s.door.slice(0, 2).join()); out.push({ at: s.door.slice(0, 2), lev: L.lev[s.id] }); } return out; };      // right in front of each door
+const placeWords = D => (D.next === undefined ? "You’re at the cockpit." : D.rises ? "Key " + D.L.lev[D.next] + " lies right in front of door " + D.L.lev[D.next] + "." : D.L.lev[D.next] ? "The next door needs no new key." : "The next door isn’t locked.");
+// ---- The last step: a row of plain zones, and three cards ----
+const CARDS = [
+  ["A tool for you", ["Jumps only where an open path leads", "Swaps places with a person", "Jumps anywhere in range, but brings you back after 3 seconds"]],
+  ["What a guard can do", ["Feels warmth through walls, but not far", "Jumps to any noise, but has to hear it", "Always knows where you are, but has to walk there"]],
+  ["For the whole ship", ["Nobody may be killed", "Nobody who saw you may be left", "The alarm sends the ship to a station: your time is short"]],
+];
+const handOf = P => { const r = lots(P.seed + "|cards|" + P.cards); return CARDS.map(c => Math.floor(r() * c[1].length)); };
+function zoneRooms(P, k) {      // two or three columns, each cut into one or two rooms; then a key and some guards
+  const r = lots(P.seed + "|zone|" + P.rooms + "|" + k), n = 2 + Math.floor(r() * 2), cuts = range(n).map(() => (r() < 0.65 ? 0.38 + 0.24 * r() : 0)), rooms = shuffled(r, cuts.flatMap((c, i) => (c ? [[i, 0, c], [i, c, 1]] : [[i, 0, 1]])));
+  return { n, cuts, doors: range(n).map(() => (r() < 0.5 ? 0.2 : 0.8)), key: rooms[0], guards: rooms.slice(1, 3) };
+}
+function drawZone(ctx, pal, P, k, x, y, w, h, level) {
+  const z = zoneRooms(P, k), cw = w / z.n, at = ([i, a, b]) => [x + (i + 0.5) * cw, y + (a + b) / 2 * h], wall = p => line(ctx, p, pal.hull, 4);
+  box(ctx, x - 5, y - 5, w + 10, h + 10, pal.hull, null, 0, 7); box(ctx, x, y, w, h, levelOf(pal.tint, level), null, 0, 3);
+  z.cuts.forEach((q, i) => {
+    const X = x + i * cw, d = y + z.doors[i] * h, half = Math.min(9, h * 0.13);
+    if (q) { wall([[X, y + q * h], [X + cw * 0.32, y + q * h]]); wall([[X + cw * 0.68, y + q * h], [X + cw, y + q * h]]); } if (i) { wall([[X, y], [X, d - half]]); wall([[X, d + half], [X, y + h]]); }
+  });
+  for (const q of z.guards) { const [a, b] = at(q); guard(ctx, pal, a, b, h < 70 ? 0.8 : 1); }
+  const [a, b] = at(z.key); keyIcon(ctx, a, b, 9, levelOf(pal.deep, level));
+}
+function guard(ctx, pal, x, y, s) { ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 14 * s, -0.5, 0.5); ctx.closePath(); ctx.globalAlpha = 0.4; ctx.fillStyle = pal.wall; ctx.fill(); ctx.globalAlpha = 1; disc(ctx, x, y, 5 * s, pal.wall, pal.halo, 1.2); }
+function card(ctx, pal, k, i, x, y, w, h) {
+  const c = [pal.accent, pal.wall, pal.deep[5]][k], X = x + 22, Y = y + (phone ? 20 : 24); box(ctx, x, y, w, h, pal.halo, c, 1.6, 8);
+  if (k === 0) { disc(ctx, X, Y, 10, null, c, 2); line(ctx, [[X - 4, Y + 4], [X + 4, Y - 4], [X - 1, Y - 4]], c, 2); line(ctx, [[X + 4, Y - 4], [X + 4, Y + 1]], c, 2); }
+  if (k === 1) guard(ctx, pal, X - 5, Y, 1.2); if (k === 2) { disc(ctx, X, Y, 10, null, c, 2); line(ctx, [[X, Y - 6], [X, Y], [X + 4, Y + 3]], c, 2); }
+  say(ctx, CARDS[k][0], x + 42, Y, { bold: true, color: c, size: 13 }); para(ctx, CARDS[k][1][i], x + 14, Y + (phone ? 15 : 24), w - 26, { color: pal.ink, size: phone ? 12.5 : 14 });
+}
+function zones(ctx, pal, D) {
+  const { P } = D, hand = handOf(P), link = p => line(ctx, p, pal.hull, 9), head = (t, x, y) => say(ctx, t, x, y, { bold: true, color: pal.ink, align: "center", size: 13 });
+  const gate = (x, y, l) => { box(ctx, x - 10, y - 12, 20, 24, levelOf(pal.deep, l), null, 0, 4); ctx.beginPath(); ctx.arc(x, y - 2, 4, Math.PI, 0); ctx.strokeStyle = pal.halo; ctx.lineWidth = 2; ctx.stroke(); box(ctx, x - 5.5, y - 2, 11, 8, pal.halo, null, 0, 1.5); };      // a locked door
+  if (!phone) {
+    box(ctx, 372, 14, 316, 256, null, pal.muted, 1.4, 10); link([[170, 139], [204, 139]]); link([[344, 139], [390, 139]]); link([[420, 90], [390, 90], [390, 206], [420, 206]]);
+    drawZone(ctx, pal, P, 1, 30, 84, 140, 110, 1); drawZone(ctx, pal, P, 2, 204, 84, 140, 110, 2); drawZone(ctx, pal, P, 3, 424, 50, 122, 80, 3); drawZone(ctx, pal, P, 4, 424, 166, 122, 80, 3);
+    box(ctx, 11, 130, 14, 18, pal.lock, null, 0, 2); gate(187, 139, 1); gate(358, 139, 2);
+    head("A zone of level 1", 100, 64); head("A zone of level 2", 274, 64); head("A choice at level 3", 485, 31); say(ctx, "airlock", 12, 216, { color: pal.muted }); line(ctx, [[18, 152], [18, 206]], pal.muted, 1.2);
+    para(ctx, "The goal lies somewhere in levels 3 to 5.", 564, 56, 116, { bold: true, color: pal.ink }); para(ctx, "How these levels hang together isn’t told, so it’s left open here.", 564, 128, 114, { color: pal.muted, size: 12 });
+    range(3).forEach(k => card(ctx, pal, k, hand[k], 14 + k * 226, 296, 220, 118));
+  } else {
+    box(ctx, 8, 152, 356, 146, null, pal.muted, 1.4, 10); link([[166, 84], [206, 84]]); link([[273, 130], [273, 200]]); link([[273, 168], [97, 168], [97, 200]]);
+    drawZone(ctx, pal, P, 1, 32, 40, 134, 88, 1); drawZone(ctx, pal, P, 2, 206, 40, 134, 88, 2); drawZone(ctx, pal, P, 3, 30, 204, 134, 56, 3); drawZone(ctx, pal, P, 4, 206, 204, 134, 56, 3);
+    box(ctx, 13, 76, 14, 18, pal.lock, null, 0, 2); gate(186, 84, 1); gate(273, 142, 2); head("Level 1, from the airlock", 99, 22); head("Level 2", 273, 22);
+    say(ctx, "A choice at level 3; the goal is somewhere in 3 to 5", 186, 282, { color: pal.ink, bold: true, align: "center" }); range(3).forEach(k => card(ctx, pal, k, hand[k], 8, 308 + k * 83, 356, 78));
+  }
+}
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = clamp(window.devicePixelRatio || 1, 1, 3);
+  const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); if (P.step !== S_.ORDERS) sky(ctx, pal, W, H);
+  hits = []; const D = measure(P); PIC[P.step](ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (one to four sentences), caption
+// ---------------------------------------------------------------------------
+const pct = v => Math.round(v) + " of 100", most = D => D.fleet.broken[1];
+const STEPS = [
+  ["Rows", D => (!D.P.loose ? "A ship is a stack of rows" : D.gaps.length ? "Without the middle line the ship falls apart" : "It holds together, but only by luck"),
+    D => (!D.P.loose ? "First a length is drawn by lot: this ship gets " + many(D.h.rows, "row") + ". Then a width is drawn for each row, that many square blocks are laid side by side, and the row is centred on the middle of the ship. So both sides are alike and there are no gaps. Stack the rows with the slider, then let them lie anywhere."
+      : "Now each row lies wherever the lot puts it. " + (D.gaps.length ? "In " + many(D.gaps.length, "place") + " a row doesn’t touch the one behind it, and the ship comes apart there." : "This ship happens to hold together. Others come apart; try another name.") + " Rows that are centred all cover the middle, so they always touch."),
+    D => (!D.P.loose ? "A length, a width for each row, and every row centred: no gaps, and both sides alike." : D.gaps.length ? "Rows that lie anywhere leave " + many(D.gaps.length, "gap") + "; centred rows leave none." : "Rows that lie anywhere can leave gaps; this ship was lucky.")],
+  ["Doors", () => "Two rules for the doors",
+    () => "These are the rules of February 2014, and they were meant to be the simplest thing that always works. All neighbours in a row get a door between them. Then one block that touches the next row, drawn by lot, gets a door into it. So every block can be reached: along the row to its one door, and on to the next row.",
+    () => "All neighbours in a row get a door, and one block, drawn by lot, leads into the next row."],
+  ["One way", () => "Room or corridor, and only one way",
+    D => "The third rule only gives names: a block with exactly two doors in a straight line is a corridor, and any other is a room. Now tap a block: whatever you choose, there’s only one way there that never turns back. Tom Francis expected that to become too boring, and so the rules changed.",
+    D => "The way to this block leads through " + many(D.way.length - 1, "door") + ", and there’s no other that never turns back."],
+  ["Walls", () => "July 2014: a wall where there’s a way round",
+    () => "The ship is built block by block, starting with the row at the back. One block of each row still gets a door to the row behind, but now each of the others has a chance of one too. If a block gets such a door and its row already has one, a wall may go up between it and the part of the row that’s already there. Nobody is cut off, because people can go round by the row behind.",
+    D => { const e = D.e; return D.done ? "Corridors now bend, fork and cross, and some rooms lie at the end of a passage, as if planned." : !e.y ? "The row at the very back never gets a wall." : !e.door ? "This block gets no door to the row behind, so there’s no wall either." : !e.may ? "This door is the first of its row, so no wall is allowed." : "This row already has a door to the row behind, so a wall is allowed; the lot says " + (e.wall ? "yes." : "no."); }],
+  ["Break it", D => (!D.P.cut ? "One question holds the ship together" : D.J.lost ? "One question less, and " + many(D.J.lost, "block") + (D.J.lost === 1 ? " is" : " are") + " cut off" : "This ship got away with it"),
+    D => (!D.P.cut ? "Before each wall the builder asks: does this row already have a door to the row behind? Only then is a wall allowed, because then there’s a way out on both sides of it. So in all 100 ships every block can be reached. Take the question out and look again."
+      : "The same ship and the same lots, but nobody asks any more. Now a wall can go up beside blocks that have no door to the row behind. " + (D.J.lost ? "Here " + many(D.J.lost, "block") + (D.J.lost === 1 ? " is" : " are") + " cut off from the airlock (hatched red). " : "Here every block can still be reached, by luck. ") + "Of the 100 ships, " + most(D) + " have at least one such block."),
+    D => (!D.P.cut ? "“Does this row already have a door to the row behind?” With this question no ship has a block that’s cut off." : "Without the question " + most(D) + " of 100 ships have blocks that nobody can reach.")],
+  ["Sectors", D => (D.P.fixed ? "In a fixed order, more sectors point the same way" : "November 2015: small groups grow from the airlock"),
+    D => (!D.P.fixed ? "Tom Francis found the ships too much like random, empty mazes, so now they grow from sectors, small groups of blocks. The first sector, three blocks in a line, goes to the airlock. The next is put against it with a door between the two, and so on until the ship is full; where three don’t fit, a single block fills the gap. Each is joined to one that’s already there, so each has a way back to the airlock."
+      : "A sector is turned until it fits. The first version always tried lengthwise first, and Tom Francis got a lot of sectors that lay lengthwise. In our 100 ships " + pct(D.along[1]) + " sectors of three do. If the turns are tried in random order, it’s " + pct(D.along[0]) + "."),
+    D => (D.P.fixed ? "Lengthwise is always tried first: " + pct(D.along[1]) + " sectors of three lie lengthwise, against " + Math.round(D.along[0]) + " by lot." : "Each new sector is joined to one that’s already there, so everything has a way back.")],
+  ["Orders", D => ["Snaking: one long, winding way", "Branching: many ways side by side", "Sidewinder: two pieces of code swapped", "Drunk Snake: a coin decides"][D.P.order],
+    D => "Four ships in the same hull: only the order of growth differs. A number says how many sectors away the airlock is, and the line leads to the highest. " + [
+      "Snaking surrounds each new sector as soon as it’s placed, across the ship first. That makes one long way with few branches, and players might feel that it only takes up their time.",
+      "Branching surrounds the first sector all round, then another drawn by lot. Early sectors get many neighbours and late ones few, and on all but tiny ships that leads to several long ways side by side.",
+      "Sidewinder is Snaking with lengthwise first. It was only a test whether the order matters, and it made a huge difference.",
+      "In Drunk Snake a coin says for each sector whether across or lengthwise comes first. Tom Francis called it “probably the best algorithm so far”."][D.P.order],
+    D => { const t = D.fleet.top; return "The highest number is " + D.G.top + " here, and " + f1(t[D.P.order]) + " on average in 100 ships" + (D.P.order === 1 ? "; with Snaking it’s " + f1(t[0]) + "." : "; with Branching it’s " + f1(t[1]) + "."); }],
+  ["First lock", () => "A first lock, not much of a challenge yet",
+    () => "The goal is the cockpit. If the next sector lies closer to it, the door gets a higher level, and a key of that level is put right in front of it. So every ship can be finished, “though obviously not challenging yet”, as Tom Francis wrote. Walk to the cockpit: you never have to look for a key.",
+    D => placeWords(D) + " Nobody ever has to look for a key."],
+  ["Second pass", () => "Keys go into dead ends, in a second pass",
+    () => "The keys should lie off the main way, so that something can guard them. While a ship still grows, nobody knows where its dead ends will be, so the locks wait until it’s finished. Then the two nearest dead ends get a key of level 1, the sectors on the way to them are settled, and all others go up to level 1. The next two get keys of level 2, and so on until no dead end is left.",
+    D => { const Q = D.Q, k = D.key, n = (Q.rounds[k] || []).length; return !D.all ? (n ? (k ? "Key " + k : "No key") + " gets you to " + (n > 1 ? "both keys" : "the only key") + " of level " + (k + 1) + "." : "") : D.round === 0 ? "The ship is finished and every door is still open." : "Round " + D.round + ": " + ((Q.rounds[D.round - 1] || []).length > 1 ? "two dead ends get" : "the last dead end gets") + " a key of level " + D.round + (D.round < Q.rounds.length ? ", and what isn’t settled yet goes up to level " + D.round + "." : ", and every sector is settled."); }],
+  ["What stayed", () => "What the finished game kept: a plain chain",
+    () => "The finished game puts its security zones in a row, with few branches. Each is basically a rectangle with a key, some guards and a locked door. Draw new rooms, and little changes; Tom Francis says plainly that this is boring, and that it’s fine. The variety comes from elsewhere: draw new cards, and the same rooms ask for another plan.",
+    () => "New rooms change little. New cards, a tool, a guard and a condition, change how you have to play."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what is told and what is ours, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep = [labels, phone, hits, sharp]; labels = null; phone = false; hits = []; paint(); [labels, phone, hits, sharp] = keep; }      // drawing outside the picture leaves no trace in it
+const OURS = [
+  "Told: both draws, the centring, and the airlock on the left. Ours: 6 to 9 rows, each 3, 5, 7 or 9 blocks wide. With odd widths the blocks of all rows line up. “Anywhere” is our test.",
+  "Told: both rules. Ours: nothing but the lots.",
+  "Told: the rule for the names, and that there’s one way only. Ours: the airlock doesn’t count as a door, and the furniture is only drawn for looks.",
+  "Told: the rules, and that the row at the back never gets a wall. Ours: a chance of 1 in 2 for a further door, 3 in 4 for an allowed wall, three systems, and building from left to right.",
+  "Told: the question, and why it’s needed. Ours: the test without it, and the count of 100 ships.",
+  "Told: sectors of three and single blocks, joining, turning, and lengthwise first in the first version. Ours: the free spot is one end of the sector, and the fixed order is forwards, backwards, left, right. The ship here grows by Snaking.",
+  "Told: the four orders, and the number. Ours: left before right, front before back, and along a side from the left or from the back.",
+  "Told: closer to the goal means a higher level, and the key lies in front of the door. Ours: one level at a time, and the cockpit in the middle of the front row.",
+  "Told: every step of it. Ours: if two dead ends are equally near, the one that was built first comes first.",
+  "Told: zones in a row, a zone of level 1, one of level 2, a choice at level 3, the goal in levels 3 to 5, and all nine cards as examples. Ours: the rooms, the places, and dealing one card of each kind. Nobody says how much of the prototypes is in the finished game.",
+];
+function renderSide(D) {
+  const side = $("side"), { s, P, h } = D, pal = palette(), add = t => side.append(el("p", t)), head = t => side.append(el("h3", t));
+  side.textContent = ""; head("Legend");
+  aside(() => {
+    const list = el("ul", null, "legend"), item = (paint, text) => { const li = el("li"), c = el("canvas"), k = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); c.width = 34 * k; c.height = 24 * k; c.style.width = "34px"; c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(k, k); paint(ctx, 17, 12); li.append(c, el("span", text)); list.append(li); };
+    const plate = (c, fill) => box(c, 7, 2, 20, 20, fill, pal.hull, 2.4, 3), room = f => c => { plate(c, f); };
+    if (s !== S_.KEPT) item(c => { box(c, 8, 6, 18, 12, pal.lock, null, 0, 2); line(c, [[14, 9], [19, 12], [14, 15]], pal.halo, 1.8); }, "airlock, where you come in");
+    if (s <= S_.DOORS) item(room(pal.plain), "a block of the ship");
+    if ([S_.NAMES, S_.WALLS, S_.BREAK].includes(s)) { item(room(pal.room), "room"); item(room(pal.corridor), "corridor"); }
+    if ([S_.WALLS, S_.BREAK].includes(s)) { item(c => line(c, [[17, 3], [17, 21]], pal.wall, 4.5), "wall inside a row"); item(c => drawSystem(c, pal, 17, 12, 0.85), "one of the ship’s systems"); }
+    if (s === S_.BREAK) { item(c => { plate(c, pal.badP); hatch(c, 8, 3, 18, 18, pal.bad); }, "cut off from the airlock"); item(c => disc(c, 17, 12, 7, pal.good), "every block can be reached"); item(c => { box(c, 10, 5, 14, 14, pal.badP, pal.bad, 1.4, 1.5); line(c, [[13, 16], [21, 8]], pal.bad, 1.6); }, "a ship with blocks cut off"); }
+    if (s === S_.GROW) { item(room(pal.three[2]), "sector, lengthwise"); item(room(pal.three[1]), "sector, across"); item(room(pal.three[0]), "single block"); }
+    if (s === S_.ORDERS) { item(c => { for (const [i, d] of [0, 8, 16].entries()) box(c, 2 + i * 10, 5, 10, 14, ramp(pal, d)); }, themeName() === "dark" ? "the brighter, the farther" : "the darker, the farther"); }
+    if ([S_.NAMES, S_.WALLS, S_.ORDERS, S_.FIRST].includes(s)) item(c => { line(c, [[3, 12], [25, 12]], pal.way, 3); disc(c, 26, 12, 5, pal.halo, pal.way, 2.4); }, "a way from the airlock");
+    if (s === S_.FIRST || s === S_.SECOND) { item(c => badge(c, pal, 17, 12, 1, pal.deep[1]), "door of level 1"); item(c => keyIcon(c, 17, 12, 9, pal.deep[1]), "key of level 1"); } if (s === S_.FIRST) item(c => glass(c, pal, 17, 17, 9), "cockpit");
+    if (s === S_.SECOND) item(c => { plate(c, pal.tint[2]); hatch(c, 8, 3, 18, 18, pal.muted); }, "closed to you");
+    if (s === S_.KEPT) { item(c => keyIcon(c, 17, 12, 9, pal.deep[1]), "key"); item(c => guard(c, pal, 13, 12, 1), "guard, and where they look"); item(c => box(c, 8, 1, 18, 22, pal.deep[1], null, 0, 4), "locked door"); item(c => box(c, 10, 4, 14, 16, pal.lock, null, 0, 2), "airlock"); }
+    side.append(list);
+  });
+  head("Told, and ours"); add(OURS[s]);
+  if (!P.inside) { add("Tick “Show the inside” for the numbers behind this step."); return; }
+  head("The inside");
+  const table = (top, rows) => { const wrap = el("div", null, "long"), pre = el("pre"), all = [top, ...rows].map(r => r.map(String)), wide = top.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => c.padStart(wide[i])).join("  ")).join("\n"); wrap.tabIndex = 0; wrap.setAttribute("role", "region"); wrap.setAttribute("aria-label", "Table of numbers"); wrap.append(pre); side.append(wrap); };
+  if (s === S_.ROWS) table(["row", "lot", "width"], h.w.map((w, i) => [i + 1, h.drawn[i].toFixed(2), w]));
+  if (s === S_.DOORS) table(["row", "blocks that touch", "drawn"], range(h.rows - 1).map(i => [i + 2, D.F.touch[i + 1].length, D.F.touch[i + 1].indexOf(D.F.door[i + 1]) + 1]));
+  if (s === S_.NAMES) table(["doors", "blocks"], [1, 2, 3, 4].map(n => [n, D.F.links.filter(l => countOf(l) === n).length]));
+  if (s === S_.WALLS || s === S_.BREAK) table(["block", "row", "door", "lot", "wall?", "lot", "wall"], D.J.log.filter(e => e.y).map(e => [h.id(e.x, e.y) + 1, e.y + 1, e.door ? (e.sure ? "sure" : "yes") : "-", !e.touches || e.sure ? "" : e.u.toFixed(2), e.may ? "may" : "-", e.may ? e.v.toFixed(2) : "", e.wall ? "yes" : "-"]));
+  if ([S_.GROW, S_.ORDERS, S_.FIRST, S_.SECOND].includes(s)) { const L = s === S_.FIRST ? D.L.lev : s === S_.SECOND ? D.lev : null; table(["sector", "beside", "blocks", "away", ...(L ? ["level"] : [])], D.G.S.map(q => [q.id + 1, q.p < 0 ? "-" : q.p + 1, q.cells.length, q.d, ...(L ? [L[q.id]] : [])])); }
+  if (s === S_.KEPT) add("Rooms: draw number " + P.rooms + ". Cards: draw number " + P.cards + ". There are 3 × 3 × 3 = 27 hands of cards here.");
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a caption and the step’s one or two key controls;
+// everything else moves behind “More”. The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(el("span", String(i + 1), "num"), el("span", " " + STEPS[i][0], "nm")); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so that narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = el("div", null, "cnav"), key = el("div", null, "ckey"), caption = el("p", null, "ccap"), foot = el("div", null, "cfoot"), more = el("div", null, "cmore");
+  caption.id = "ccap"; more.id = "more"; key.id = "ckey"; caption.setAttribute("aria-live", "polite"); caption.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), el("span", null, "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = el("button", null, "morebtn"), credit = document.querySelector(".credit"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); foot.append(moreBtn, credit);
+  const left = el("div"), right = el("div"); left.append(explain, document.querySelector(".meta"), el("h4", "Settings"), controls); right.append($("side")); more.append(left, right); stage.after(nav, caption, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 5;
+  nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return; const e = $("ccap"), t = state.step + 1 + ". " + titleOf(D), a = t + stop_(t), c = " " + captionOf(D); if (e.textContent === a + c) return;
+  e.textContent = ""; e.append(el("strong", a), c);
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() {
+  const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);
+}
+// ---------------------------------------------------------------------------
+// Changing things: controls, keys, taps, and the films, which run only after a click and stop by themselves
+// ---------------------------------------------------------------------------
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; update(); }
+const GROUPS = { loose: 2, cut: 2, fixed: 2, order: 4 }, SLIDERS = {
+  rows: (v, D) => v + " of " + D.h.rows, to: v => String(v + 1), made: (v, D) => v + " of " + D.h.blocks.length, nr: v => String(v), grown: (v, D) => v + " of " + D.G.S.length, four: (v, D) => v + " of " + HIGH.four(D), walk: v => v + (v === 1 ? " door" : " doors"), round: (v, D) => v + " of " + D.Q.rounds.length, key: v => (v ? "key " + v : "no key") };
+function set(k, v) { halt(); const top = HIGH[k] && k !== "nr" && k !== "to" && (SHOWN[k] || []).includes(state.step) ? HIGH[k](shown) : Infinity; state[k] = v >= top ? ALL : v; update(); }      // “all” stays “all” when another ship comes
+let frame = 0, playing = "", lastAt = 0;
+function halt() { cancelAnimationFrame(frame); frame = 0; playing = ""; }
+function play() {
+  const clock = CLOCKS[state.step]; if (!clock) return; if (playing) { halt(); update(); return; }
+  const [k] = clock, low = NUMBERS[k][0]; if (shown[k] >= HIGH[k](shown)) state[k] = low; else state[k] = shown[k];
+  if (calm.matches) { state[k] = Math.min(state[k] + 1, HIGH[k](shown)); if (state[k] >= HIGH[k](shown)) state[k] = ALL; update(); return; }      // less motion is wished for: one move for each click
+  playing = k; lastAt = performance.now(); update("run"); frame = requestAnimationFrame(goOn);
+}
+function goOn(now) {
+  if (!playing) return; const k = playing, wait = CLOCKS[state.step][1];
+  if (now - lastAt >= wait) { lastAt = now; state[k]++; if (state[k] >= HIGH[k](shown)) { state[k] = ALL; halt(); update(); return; } update("run"); }
+  frame = requestAnimationFrame(goOn);
+}
+let renderCount = 0, galleryTimer = 0, galleryFor = "", shown = null;
+const SOME_NAMES = ["Tin Kettle", "Slow Heron", "Second Sunday", "Copper Goose", "Long Ladder", "Paper Lantern", "Old Umbrella", "Salt Barrel"];
+function drawGallery() {      // other names, with the same order of growth
+  const wrap = $("gallery"), id = themeName() + state.order; if (id === galleryFor) return; galleryFor = id; wrap.textContent = "";
+  for (const seed of SOME_NAMES) {
+    const b = el("button"), cv = el("canvas"), h = hull(seed), G = grown(seed, state.order, 0); b.type = "button"; cv.width = 440; cv.height = 400; b.append(cv, el("span", seed + ": " + G.S.length + " sectors, highest " + G.top)); wrap.append(b);
+    b.addEventListener("click", () => { halt(); Object.assign(state, { step: S_.ORDERS, seed, four: ALL }); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    aside(() => { const c = cv.getContext("2d"), pal = palette(), g = frameOf(h, 20, 20, 12 + (9 - h.rows) * 10); c.scale(2, 2); box(c, 0, 0, 220, 200, pal.bg); drawHull(c, pal, g); for (const q of G.S) drawSector(c, g, q, ramp(pal, q.d)); for (const q of G.S) if (q.door) drawDoor(c, pal, g, q.door); drawAirlock(c, pal, g); });
+  }
+}
+const isNarrow = () => view.parentElement.clientWidth < 520;      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A ship seen from above, made of rows of square blocks, with the number of blocks in each row", "The ship with doors between its blocks", "The ship with rooms, corridors and one marked way from the airlock", "The ship with walls inside its rows, and how each was decided", "The ship and a hundred marks, one for each ship: whole, or with blocks cut off", "The ship filled with sectors of three blocks and single blocks", "Four ships in the same hull, grown in four orders, with numbers that count the sectors from the airlock", "The ship with locked doors, each with its key in front of it, and the way to the cockpit", "The ship with keys in its dead ends and locked doors, and a list of the dead ends", "A row of plain zones, each with a key, guards and a locked door, and three cards"];
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); $("inside").checked = state.inside;
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[k] === state[k])));
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); if (!quiet) writeHash();      // while a film runs, the address waits
+  const { D, ms } = draw(view, state), title = titleOf(D), heading = "Step " + (s + 1) + " of " + N_STEPS + ": " + title; shown = D;
+  for (const [k, words] of Object.entries(SLIDERS)) if (SHOWN[k].includes(s)) { const e = $(k), v = k === "nr" ? state.nr : k === "to" && s === S_.WALLS ? Math.max(0, Math.min(state.to, D.to)) : D[k]; e.min = k === "to" ? 0 : NUMBERS[k][0]; e.max = HIGH[k](D); e.value = v; const t = k === "to" && s === S_.WALLS && state.to < 0 ? "none" : words(v, D); $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); }
+  document.querySelectorAll("[data-play]").forEach(b => { const k = b.dataset.play; if (SHOWN[k].includes(s)) b.textContent = playing ? "Stop" : D[k] >= HIGH[k](D) ? "Play" : calm.matches ? "Go on" : "Play"; });
+  if ($("stepTitle").textContent !== heading) $("stepTitle").textContent = heading; const text = textOf(D); if ($("stepText").textContent !== text) $("stepText").textContent = text;
+  if ((!state.embed || state.more) && quiet !== "run") renderSide(D); syncCaption(D);
+  $("nameLine").textContent = "“" + (state.seed.length > 24 ? state.seed.slice(0, 23) + "…" : state.seed) + (s === S_.BREAK && state.nr > 1 ? " " + state.nr : "") + "”"; $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  if (quiet !== "run") view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop_(title) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; clearTimeout(galleryTimer); if (!state.embed && !playing) galleryTimer = setTimeout(drawGallery, 300);
+}
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; };
+const under = (x, y) => hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+function byKey(e) {      // A and D change the first thing of the step, W and S the second
+  const key = e.key.toLowerCase(), by = { d: 1, a: -1, w: 1, s: -1 }[key]; if (!by) return false; const k = HANDS[state.step][key === "w" || key === "s" ? 1 : 0], top = HIGH[k] ? HIGH[k](shown) : NUMBERS[k][1], low = k === "to" ? 0 : NUMBERS[k][0], now = HIGH[k] ? (k === "nr" ? state.nr : shown[k]) : state[k];
+  if (k === "to" && state.step === S_.WALLS && state.to < 0) set(k, 0); else set(k, clamp(now + by, low, top)); return true;
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1));
+  document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", play)); on("newRooms", () => set("rooms", state.rooms % 99 + 1)); on("newCards", () => set("cards", state.cards % 99 + 1));
+  on("reroll", () => { const a = ["Tin", "Copper", "Paper", "Slow", "Long", "Second", "Old", "Quiet", "Salt", "Green", "Crooked", "Patient", "Little", "Northern", "Borrowed", "Wooden"], b = ["Kettle", "Goose", "Lantern", "Heron", "Ladder", "Sunday", "Umbrella", "Barrel", "Teapot", "Ferry", "Button", "Walnut"], r = crypto.getRandomValues(new Uint32Array(3)); set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  $("inside").addEventListener("change", e => { halt(); state.inside = e.target.checked; update(); });
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.dataset[k])));
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under(...placeAt(e)) ? "pointer" : ""; });
+  view.addEventListener("click", e => { const h = under(...placeAt(e)); if (h) { halt(); h.go(); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1);
+    if (e.key === " " && CLOCKS[state.step] && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) play(); return; }
+    if (byKey(e)) e.preventDefault();
+  });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } });
+  darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) {      // embedded: tell the page around it how tall this one is
+    let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body);
+  }
+}
+STEPS.forEach(([name], i) => { const b = el("button", i + 1 + ". " + name); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").append(b); });
+for (const k of Object.keys(GROUPS)) document.querySelector("[data-" + k + "='0']").id = k + "0";
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

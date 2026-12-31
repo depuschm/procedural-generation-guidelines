@@ -7,9 +7,9 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (157 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (127 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (128 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (154 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **Our own question** (153 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -276,6 +276,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | [Almost a mirror](almost-a-mirror.html) | How a floor plan grows in equal pairs, and why equal pairs alone don't make a mirrored house. | How the game does it, in outline | [Watabou's Procgen Arcana](../examples/procgen-arcana/README.md) |
 | [An expedition map from a few settings](darkest-expedition.html) | How a designer's list of smallest and largest counts decides what each Darkest Dungeon map holds. | How the game does it, in outline | [Darkest Dungeon](../examples/darkest-dungeon/README.md) |
 | [Dungeons grown from cycles](unexplored-cycles.html) | How Unexplored builds a dungeon floor around one loop, then adds locks, keys, rooms and corridors. | How the game does it, in outline | [Unexplored](../examples/unexplored/README.md) |
+| [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
 | [Layouts made before the game](stored-layouts.html) | Why a studio ran its slow room generator in advance and lets the game only pick stored layouts. | How the game does it, in outline | [Returnal](../examples/returnal/README.md) |
 | [New ways between old places](new-ways-between-old-places.html) | How a map can be new in every game although its important places never move. | How the game does it, in outline | [Chasm](../examples/chasm/README.md) |
 | [Rooms that fit a hand-made graph](dead-cells-rooms.html) | How Dead Cells fills a hand-drawn plan with hand-made rooms and counts its monsters by room length. | How the game does it, in outline | [Dead Cells](../examples/dead-cells/README.md) |
@@ -290,7 +291,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | [How many cabins must the carpenter build?](how-many-cabins.html) | How many hand-made rooms of each shape a generator needs, and how many a player still sees twice. | Our own question | [Eldritch](../examples/eldritch/README.md) |
 | [How small do you cut the beach?](how-small-do-you-cut-the-beach.html) | Middle-sized pieces give the most results that look different; tiny ones all look alike, whole ones run out. | Our own question | [Moon Hunters and Shattered Planet](../examples/moon-hunters/README.md) |
 | [No duck in the Parlour of Ducks](no-duck-in-the-parlour-of-ducks.html) | How a room's random name can also decide what stands in it, so that name and room fit. | Our own question | [Dungeons of Dredmor](../examples/dungeons-of-dredmor/README.md) |
-| [Plain rooms, better tools](plain-rooms-better-tools.html) | Tools with clever limits give shuffled rooms more choice, but hardly more different ways through. | Our own question | [Heat Signature](../examples/heat-signature/README.md) |
 | [The key is in there, somewhere](the-key-is-in-there.html) | A key on every floor can still lie in a hidden room, and spare keys hide that fault. | Our own question | [The Dungeoning](../examples/the-dungeoning/README.md) |
 | [The museum night with a wrong turn](the-museum-night-with-a-wrong-turn.html) | A house tuned to a curve of tension works on the shortest way, but not for somebody lost. | Our own question | [Sonancia](../examples/sonancia/README.md) |
 | [The tree house that stopped growing](the-tree-house-that-stopped-growing.html) | Rooms with many doors come most often, and evening that out makes the whole building smaller. | Our own question | [Dungeons of Dredmor](../examples/dungeons-of-dredmor/README.md) |
@@ -795,6 +795,7 @@ Demos that no page shows any more. They still work, and each says why it is here
 | Demo | Since | Why it is here | See instead |
 | --- | --- | --- | --- |
 | [A tree from sixty bits](a-tree-from-sixty-bits.html) | 31 December 2026 | It puts growth rules of its own in place of the game's public ones, so its counts differ from the game's. Its second half, on crossing two seeds and breeding towards a goal, is still worth a look. | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) |
+| [Plain rooms, better tools](plain-rooms-better-tools.html) | 31 December 2026 | It counts how invented tools do in an invented cellar, although the designer's real rules for building ships are known. Its last step is hard to follow and takes back part of the main idea. | [How a ship is put together from rooms](a-ship-from-rooms.html) |
 | [Room for one more tent](room-for-one-more-tent.html) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) |
 | [Which market shall we open?](which-market-shall-we-open.html) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [A place for the tea house](a-place-for-the-tea-house.html) |
 
