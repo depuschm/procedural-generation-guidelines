@@ -143,6 +143,14 @@ Here a limit strikes after a quarter of the boxes, and only the order of work ch
 - **If the boxes come only at the end, no order helps.** Then draw a stand-in for each call that is still waiting. The program knows their places and sizes ([our model](#how-our-numbers-were-made)).
 - **A smallest size can be chosen in advance.** If a rule always calls itself alike, what an end would still have grown is a small copy of the whole, as many times smaller as its box is narrower. For the stem with twigs a smallest width of 0.2 left the farthest missing place at 21% of the longest side, 0.1 at 10% and 0.05 at 5%. So pick the share that nobody will miss ([our model](#how-our-numbers-were-made)).
 
+The demo asks the same in the flat, with a gecko that paints a tree until a bell rings. After a quarter of the work, largest first has 55% of the tree there on average, round by round 48% and by lot 47%. If the gecko keeps time for a leaf on every open end, largest first gets to 79%. The tree, the lanterns and the counts are the demo's own.
+
+<div class="demo" data-demo="the-curtain-is-going-up" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: the curtain is going up, steps 1 to 10](../../demos/the-curtain-is-going-up.html#step=4&steps=1-10)
+
+</div>
+
 ## Where will a chain end?
 
 A rule that only calls itself, moved, turned and shrunk a little, winds round an axis towards one point. That point can be worked out from the matrix before a single box is placed. It's the only place that the matrix doesn't move. Take the first rule of the [Structure Synth, tutorial](https://structuresynth.sourceforge.net/learn.php): 0.9 along x, 6 degrees about z, 6 about y, size 0.99. The chain turns by 8.5 degrees at each step, about an axis 6.1 box widths from the first box, and ends 6.9 widths from the start (our calculation). What do small changes do?

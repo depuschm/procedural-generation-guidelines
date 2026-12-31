@@ -147,6 +147,14 @@ The demo shows [`GRAM-16`](#GRAM-16) with a hero's name that is saved on a pile.
 
 </div>
 
+If work may be cut off at any moment, the order decides what is left of it ([`GRAM-14`](#GRAM-14)). [Structure Synth](../examples/structure-synth/README.md#what-does-a-cut-leave) goes round by round and [Context Free](../examples/context-free/README.md) takes the largest shape first ([ChangeLog](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/ChangeLog)). In the next demo a gecko paints a tree in four orders, and the bell may ring at any moment.
+
+<div class="demo" data-demo="the-curtain-is-going-up" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: the curtain is going up, steps 2 to 9](../demos/the-curtain-is-going-up.html#step=3&steps=2-9)
+
+</div>
+
 A shape grammar that covers a wall with ready-made pieces has to come out even. The next demo shows which walls a kit can fill, and what decides it ([`GRAM-19`](#GRAM-19)).
 
 <div class="demo" data-demo="a-bookshelf-that-comes-out-even" data-step="5" data-steps="3-9" markdown>

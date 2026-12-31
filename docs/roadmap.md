@@ -127,7 +127,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A firefly to follow: a light that must be caught leads through a dense shower, beside the same shower without it (Soundodger, `BUL-3`)
 - Build it from the top down: nested blocks that must stick out somewhere, against sections with ledges from the ground up (Pixel City)
 - Whose turn is it?: three kinds of tents on lots of drawn sizes, dealt by lot or to the kind that is behind, with a lot that insists on its kind (Pixel City, `SEED-24`)
-- Stop now!: a shape grows, the reader stops it at any moment, and four orders of work show what is left of it (Structure Synth, `GRAM-14`)
 - Where will the spiral end?: move, turn and shrink a chain, with its end marked before the first link is placed (Structure Synth)
 - Does it hold together?: a chain of bricks, one joint tested for all, and what a printer would drop (Structure Synth, `MESH-18`)
 - A nerve, read number by number: a wave with three inputs, one joint, one fin, and what a copied fin brings along (Ecosystem, `ANIM-42`)
