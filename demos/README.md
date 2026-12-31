@@ -8,7 +8,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (158 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
-- **A known method** (106 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
+- **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
@@ -342,12 +342,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Cities, roads and buildings
 
-23 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
+24 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [How a city at night is built from nine pictures of windows](a-city-from-nine-windows.html) | How a few rules, black boxes and nine pictures of windows make a whole city at night. | How the game does it | [Pixel City](../examples/pixel-city/README.md) |
 | 9 | [An organic grid of quads](townscaper-grid.html) | How to make a crooked grid whose cells all have four sides: merge triangles, split, then even out. | A known method | [Townscaper](../examples/townscaper/README.md) |
+| 9 | [How a town builds itself](a-town-that-nobody-planned.html) | How a town grows without a planner: draws propose, land and need decide, and an occasional step back helps. | A known method | [Transport Fever](../examples/transport-fever/README.md) |
 | 8 | [A street with half its data](half-known-street.html) | How to fill in missing building heights: draw from a table by type, then ask the neighbours. | How the game does it | [Arnis](../examples/arnis/README.md) |
 | 8 | [A tent town from layers](a-town-from-layers.html) | How a town grows by itself: rough maps that read one another, one demand, and a draw per plot. | How the game does it | [SimCity](../examples/simcity/README.md) |
 | 8 | [A village that grows at its open ends](a-village-at-its-open-ends.html) | How Minecraft places a village and lets it grow piece by piece from its open ends. | How the game does it | [Starbound](../examples/starbound/README.md) |

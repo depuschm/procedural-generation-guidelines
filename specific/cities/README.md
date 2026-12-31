@@ -96,13 +96,7 @@ A building needs a flat floor, and the land rarely has one. The entries of the [
 
 ### Rooms inside
 
-Interiors are planned as a list of rooms and connections first, then laid out on the floor ([Merrell et al.](https://paulmerrell.org/floorplan-final.pdf), [Jefferies, Shadows of Doubt](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/), [`CITY-14`](#CITY-14)). Rooms can also grow. On a grid, each group of rooms, such as the shared or the private ones, grows from a cell of its own until the floor is full, and is then divided into rooms in the same way ([Lopes et al., 2010](https://publications.tno.nl/publication/104066/Yar9HQ/lopes-2010-constrained.pdf)). [ProcTHOR](../../examples/procthor/README.md) made 10,000 training houses like this ([Deitke et al., 2022](https://arxiv.org/abs/2206.06994)). In step 5, rooms of one group stay together:
-
-<div class="demo" data-demo="house-from-a-tree" data-step="5" data-steps="1-7" markdown>
-
-[Interactive demo: a house grown from a tree of rooms, steps 1 to 7](../../demos/house-from-a-tree.html#step=5&steps=1-7)
-
-</div>
+Interiors are planned as a list of rooms and connections first, then laid out on the floor ([Merrell et al.](https://paulmerrell.org/floorplan-final.pdf), [Jefferies, Shadows of Doubt](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/), [`CITY-14`](#CITY-14)). Rooms can also grow. On a grid, each group of rooms, such as the shared or the private ones, grows from a cell of its own until the floor is full, and is then divided into rooms in the same way ([Lopes et al., 2010](https://publications.tno.nl/publication/104066/Yar9HQ/lopes-2010-constrained.pdf)). [ProcTHOR](../../examples/procthor/README.md) made 10,000 training houses like this ([Deitke et al., 2022](https://arxiv.org/abs/2206.06994)). In step 5 of [a demo](../../demos/house-from-a-tree.html#step=5), rooms of one group stay together.
 
 The routine that draws a good town can draw a bad office, as Chris Delay found while working on [Subversion](../../examples/subversion/README.md) ([diary, part 4](https://forums.introversion.co.uk/viewtopic.php?t=40397), [demo](../../demos/nobody-walks-on-a-wall.html#step=5)).
 
@@ -141,6 +135,14 @@ A city can also be simulated instead of drawn. In [SimCity](../../examples/simci
 </div>
 
 The value of a place can also come from what people reach on foot ([demo](../../demos/how-far-is-a-quarter-of-an-hour.html#step=2)). And towns can grow from their own roads, without a plan. [OpenTTD](../../examples/openttd/README.md)'s towns walk along the roads they already have and, at each step, extend a road, start one or build a house ([OpenTTD 15.3, town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp), [demo](../../demos/openttd-tgp.html#step=14)).
+
+A paper of 2009 lets streets, uses and houses grow together: a weighted draw proposes a street, the land corrects it, traffic decides whether it's built, and each plot tries other uses, sometimes for the worse ([Weber et al., 2009](https://cgl.ethz.ch/Downloads/Publications/Papers/2009/Web09/Web09.pdf)). Its first author later led the studio of [Transport Fever](../../examples/transport-fever/README.md#a-town-from-a-thesis). In the demo you shape the valley, and the town does the rest:
+
+<div class="demo" data-demo="a-town-that-nobody-planned" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: how a town builds itself, steps 1 to 8](../../demos/a-town-that-nobody-planned.html#step=6&steps=1-8)
+
+</div>
 
 More demos on this topic, best first: [all demos on cities, roads and buildings](../../demos/README.md#cities-roads-and-buildings).
 

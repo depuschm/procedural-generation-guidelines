@@ -164,6 +164,14 @@ A town of 3,005 streets grew in 58 seconds, about one second for each step ([Web
 
 In Train Fever the same ideas return in the words of a game. Land has a price, the price sets how densely it is built, and houses keep away from dirty industry ([Train Fever, Simulation](https://www.train-fever.com/game-info/simulation/)). One thing is different. The paper does without single persons, because this made it ten to a hundred times faster ([Weber et al., 2009](https://cgl.ethz.ch/Downloads/Publications/Papers/2009/Web09/Web09.pdf)). In the game every person is simulated, with a home and a workplace ([Train Fever, Simulation](https://www.train-fever.com/game-info/simulation/)). It has to be so, for these people are the passengers.
 
+The demo builds a small town by the water with the rules of the paper. A weighted draw proposes a street, the land bends or refuses it, and people have to need it before it's built. Plots try other uses all the time. In step 6 the same shuffled town grows twice. The one that sometimes keeps a change for the worse ended better in all 100 towns that we tried. These are the rules of 2009, not those of the games, and nearly all numbers are ours.
+
+<div class="demo" data-demo="a-town-that-nobody-planned" data-step="2" data-steps="1-8" markdown>
+
+[Interactive demo: How a town builds itself, steps 1 to 8](../../demos/a-town-that-nobody-planned.html#step=2&steps=1-8)
+
+</div>
+
 ### What makes a town grow
 
 | Game | What drives growth | Can the player see it? | Source |
