@@ -102,6 +102,14 @@ A search needs somebody who tries every pattern. In the demo that is a moth, whi
 
 A game can also generate everything around the fights and leave the fights to people. [Star of Providence](../../examples/star-of-providence/README.md), first released as Monolith, shuffles hand-made rooms, so that "no unbeatable rooms can fall out of the algorithms" ([Miller, in Game Developer](https://www.gamedeveloper.com/design/mixing-bullet-hell-shmup-with-roguelike-in-team-d-13-s-i-monolith-i-)).
 
+A song can give the orders, too. The Auto-Gen mode of [Soundodger+](../../examples/soundodger/README.md) knows only how loud a song is. The whole song sets the number of enemies, each peak is a shot, and how far the peak stands out picks the pattern ([Molinari, 2013](https://steamcommunity.com/app/247140/discussions/0/792923683723407317/)). In the demo two quite different songs give nearly the same storm:
+
+<div class="demo" data-demo="a-song-becomes-a-storm" data-step="5" data-steps="2-8" markdown>
+
+[Interactive demo: a song becomes a storm, steps 2 to 8](../../demos/a-song-becomes-a-storm.html#step=5&steps=2-8)
+
+</div>
+
 More demos on this topic, best first: [all demos on bullet patterns and attacks](../../demos/README.md#bullet-patterns-and-attacks).
 
 ## Techniques

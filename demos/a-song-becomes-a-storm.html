@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a program that hears only loudness turns a song into a storm</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo ---- */
+  canvas#view { cursor: ew-resize; }
+  .ctl .btn { min-height: 30px; } #play, #playm, #playz { min-width: 5.2em; touch-action: manipulation; } #playz { min-width: 6em; }
+  .ckey .ctl .btn { padding: 3px 9px; font-size: .82rem; } .ckey label output, .ckey .ctl output { min-width: 3.6em; } .ckey #wallOut { min-width: 4.6em; }
+  .ckey label:has(input[type="range"]) { max-width: 300px; } .ckey .ctl:has(input[type="range"]) { max-width: 380px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .side p + h3 { margin-top: 12px; } .hint { font-size: .85rem; color: var(--muted); margin: 14px 0 0; }
+  body:not(.embed) .ckey { padding: 8px 2px 0; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  #play { min-width: 5.4em; } .ckey #atOut { min-width: 3.6em; } .ckey #volOut { min-width: 5.2em; } .ckey #hitOut { min-width: 4.4em; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 530px; } }
+  .meta { min-height: 1.5em; } #summary { color: var(--fg); font-weight: 600; }
+  .side .legend { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; } .legend .sw { width: 22px; height: 22px; border: 0; } .embed .side .legend { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  canvas#view { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  @media (max-width: 420px) { .ckey .ctl.few.tog .btn { padding: 3px 9px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a program that hears only loudness turns a song into a storm</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In <a href="../examples/soundodger/">Soundodger+</a>, a game of 2013, you dodge bullets that are shot in time with music. Its mode Auto-Gen makes a level from any song on your computer, although it knows only how loud the song is. Michael Molinari, who made the game, has told how. This page does the same with songs, flowers and a bee of its own. Nothing plays until you press Play, and you can follow everything without sound.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Michael Molinari, 2013–2014: loudness over time, 1 to 8 enemies from the whole song, how far peaks stand out picks the pattern, louder turns faster, silence freezes. <b>Our own:</b> the songs, flowers, seeds and bee, what counts as a peak, which pattern belongs to it, every other number.</div>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" tabindex="0" aria-label="A round meadow with flowers that shoot seeds, and a line of how loud a song is"></canvas>
+      <div class="meta">
+        <span id="summary" role="status"></span>
+        <span id="budgetLine"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="What is in the picture, what is told, what is ours, and the inside"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the songs (another name, other songs)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the songs. Another name gives other songs"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl"><div class="line"><button class="btn go" id="play" type="button" aria-pressed="false">▶ Play</button><input type="range" id="at" aria-label="Moment in the song"><output id="atOut"></output></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-song="0" type="button">Lively song</button><button class="btn" data-song="1" type="button">Lullaby</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-ear="0" type="button">The song</button><button class="btn" data-ear="1" type="button">Only how loud</button></div></div>
+    <label><span class="ls">The song</span> <output id="volOut"></output><input type="range" id="vol" aria-label="How loud the song is"></label>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-tone="0" type="button">The song</button><button class="btn" data-tone="1" type="button">One long tone</button><button class="btn" id="nextPeak" type="button">Next peak</button></div></div>
+    <label><span class="ls">Drum hit</span> <output id="hitOut"></output><input type="range" id="hit" aria-label="How hard the drum is hit"></label>
+    <div class="ctl few"><div class="line"><button class="btn" id="toSoft" type="button">A soft part</button><button class="btn" id="toLoud" type="button">A loud part</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-hear="0" type="button">Hear the band</button><button class="btn" data-hear="1" type="button">Hear the harp</button></div></div>
+    <label class="check"><input type="checkbox" id="mute"> <span class="lx">Play without sound</span><span class="ls">Without sound</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <p class="hint" data-full-only>While a song plays, the arrow keys or W, A, S and D move the bee, and Space stops it. At rest, ← and → go to another step.</p>
+  <div class="note" data-full-only>
+    <p><strong>What is told, and what isn’t.</strong> Molinari told in the game’s forum what Auto-Gen listens to and what each part of the level follows: the number of enemies, the moments of the shots, their patterns, the turning, the silence. No number was told except “1-8” enemies. How high a peak must be, which pattern belongs to it, who shoots and how fast things turn are our choices, and we took the simplest.</p>
+    <p><strong>How we measure.</strong> 24 times a second we take the loudness of a twelfth of a second. A peak has to be louder than the two moments before and after it, and louder than the average of the half second on both sides. A bump right beside a much louder hit often isn’t above that average. Then it gets no dot. We compare a peak with the loudest moment of its own song. That’s why a softer file brings fewer flowers, but as many shots.</p>
+    <p><strong>What we left out.</strong> In the game the length of the song gives the colours, and a finished level can be opened in the editor and changed by hand. A player noticed that a beat that’s held longer brings a longer string of bullets. Ours doesn’t do that.</p>
+    <p><strong>And by hand?</strong> All levels of the main game are made by people, who mark the beats and choose a pattern for each. Of the 100 reviews that the shop shows as most helpful, about 19 judge Auto-Gen, and 12 of them are against it. The second game came without it.</p>
+    <p><strong>No chance in it.</strong> On this page the name decides only what the songs sound like. The storm follows from the sound alone, so the same song always brings the same storm. Whether that’s so in the game isn’t told.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://steamcommunity.com/app/247140/discussions/0/792923683723407317/" target="_blank" rel="noopener">Michael Molinari, 2013</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-song-becomes-a-storm.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are from Michael Molinari’s answers in the forum of Soundodger+: <a href="https://steamcommunity.com/app/247140/discussions/0/792923683723407317/">Using your own music</a>, 2013 (loudness over time, peaks and their neighbors, turning, silence, 1 to 8 enemies), and <a href="https://steamcommunity.com/app/247140/discussions/0/630802344469221018/">Question about Auto-Gen</a>, 2014 (volume and variety, and the song that’s too quiet). The complaints are from two <a href="https://steamcommunity.com/id/HauntedFurret/recommended/247140/">reviews</a> <a href="https://steamcommunity.com/id/lostemple/recommended/247140/">by players</a>. More is on <a href="../examples/soundodger/">our page about the game</a>.
+    </p>
+    <p>
+      Our own: the songs and all sounds, the meadow, the flowers, the seeds, the bee, and every number except the 1 to 8. Nothing here is taken from the game, and this demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written apart in Python, got only the raw sound of 121 songs. It found the same number of flowers at each loudness, the same shots, seeds and silences, and in step 8 the same number of shared shots. It moved the seeds bit by bit, not by a formula, and had as many in the air.
+    </p>
+    <p>
+      The name, the settings, the moment and the place of the bee are in the page’s address, so a copied link brings back the same picture. See also <a href="the-beat-gets-lost-over-the-pond.html">The beat gets lost over the pond</a>, on when such bullets arrive, and <a href="track-from-a-song.html">A track from a song</a>, where loudness makes hills.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: only the songs come by lot, and they follow from a name. The program that makes the storm uses no chance
+// ---------------------------------------------------------------------------
+const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), range = n => Array.from({ length: n }, (_, i) => i);
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function lots(name) {      // a row of numbers from 0 up to 1 that follows from the name
+  let a = hash(name); return () => { a = a + 1831565813 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const oneOf = (r, list) => list[Math.floor(r() * list.length)];
+// ---------------------------------------------------------------------------
+// The songs: lists of notes. Each lasts 16 seconds: eight bars of two seconds, and a bar has eight short beats
+// ---------------------------------------------------------------------------
+const SECONDS = 16, RATE = 24000, TOTAL = SECONDS * RATE, SHORT = 0.25, BAR = 2;
+const SCALE = [0, 2, 4, 5, 7, 9, 11], FIVE = [0, 2, 4, 7, 9], pitch = m => 440 * 2 ** ((m - 69) / 12);
+const chordOf = (root, degree) => [0, 2, 4].map(k => root + SCALE[(degree + k) % 7] + 12 * Math.floor((degree + k) / 7));
+const nearest = (m, tones) => { let best = 99; for (const c of tones) { const up = ((c - m) % 12 + 12) % 12, d = up > 6 ? up - 12 : up; if (Math.abs(d) < Math.abs(best)) best = d; } return m + best; };      // the closest note of the chord, in any octave
+const WAYS = [[0, 5, 3, 4, 0, 3, 4, 0], [0, 4, 5, 3, 5, 3, 4, 0], [5, 3, 0, 4, 5, 3, 4, 0], [0, 3, 5, 4, 0, 5, 4, 0]], SOFT_WAYS = [[0, 3, 0, 4, 5, 3, 4, 0], [0, 5, 3, 0, 3, 0, 4, 0], [5, 3, 0, 4, 0, 3, 4, 0]];
+const TUNES = [[0, 2, 3, 4, 6], [0, 1, 3, 4, 6, 7], [0, 3, 4, 6, 7], [0, 2, 3, 5, 6]], BEFORE_HIT = [[0, 2, 3, 4], [0, 1, 2, 4], [0, 1, 3, 4]], DRUMS = [[0, 4], [0, 3, 4], [0, 4, 5], [0, 3, 5]];
+const HITS = [0, 0.3, 0.62, 1.3], HIT_AT = 1 * BAR + 6 * SHORT;      // step 5: how hard the one lone drum hit is played, and when
+function melody(r, ladder) {      // two short ideas that take turns
+  const make = () => ({ start: 2 + Math.floor(r() * (ladder.length - 5)), moves: range(8).map(() => oneOf(r, [-2, -1, -1, 1, 1, 2, 0])) }), ideas = [make(), make()];
+  return (bar, beats, tones, put, home) => { const T = ideas[bar % 4 === 2 ? 1 : 0]; let at = T.start; beats.forEach((q, i) => { at = clamp(at + (i ? T.moves[i] : 0), 0, ladder.length - 1); let m = ladder[at]; if (q % 4 === 0 || tones.some(c => [1, 11].includes(((m - c) % 12 + 12) % 12))) m = nearest(m, tones); if (home) m = nearest(m, [tones[0]]); put(q, m); }); };
+}
+function band(name) {      // song 1: drums, bass, chords and a tune
+  const r = lots(name + "|band"), root = 48 + Math.floor(r() * 7), way = oneOf(r, WAYS), notes = [], ladder = range(3).flatMap(o => FIVE.map(s => root + 12 + 12 * o + s)).filter(m => m >= 64 && m <= 83);
+  const add = (kind, bar, q, m, loud, long = 9) => notes.push({ kind, at: bar * BAR + q * SHORT, m, loud, long }), sing = melody(r, ladder), a = oneOf(r, TUNES), b = oneOf(r, TUNES), drums = oneOf(r, DRUMS), late = r() < 0.5, low = m => { while (m > 45) m -= 12; while (m < 34) m += 12; return m; };
+  const strong = [[], [], [0], late ? [6] : [0], [0], [0], late ? [0, 3] : [0, 6], [0, 2, 4]];      // the moments at which everybody plays together
+  way.forEach((degree, bar) => {
+    const tones = chordOf(root, degree), soft = bar < 2, end = bar === 7, stop = bar === 4, near = tones.map(m => (m > 62 ? m - 12 : m));
+    for (const m of near) add("air", bar, 0, m, soft ? 0.7 : bar === 6 ? 3 : 2.4, stop ? 0.5 : end ? 1.9 : BAR);
+    sing(bar, bar === 1 ? oneOf(r, BEFORE_HIT) : stop ? [0] : end ? [0, 2, 4] : bar % 2 ? b : a, tones, (q, m) => { add("pluck", bar, q, m, soft ? 0.6 : 1, stop ? 0.45 : 9); if (!soft) add("pluck", bar, q, m - 12, 0.5, stop ? 0.45 : 9); }, end);
+    if (bar > 0) for (const q of bar === 1 ? [0, 4] : stop ? [0] : end ? [0, 2, 4] : [0, 3, 4, 7]) add("bass", bar, q, low(tones[0]), bar === 1 ? 0.45 : q % 4 ? 0.6 : 0.9, stop ? 0.45 : 9);
+    if (!soft && !stop && !end) { for (const q of drums) if (!strong[bar].includes(q)) add("drum", bar, q, 0, 0.6); for (const q of [2, 6]) if (!strong[bar].includes(q)) add("snare", bar, q, 0, 0.85); for (const q of [1, 3, 5, 7]) add("rattle", bar, q, 0, 0.6); }
+    for (const q of strong[bar]) { add("drum", bar, q, 0, 1.05); add("snare", bar, q, 0, 0.7); for (const m of [...near, near[0] + 12]) add("brass", bar, q, m, 1, 0.42); }
+  });
+  notes.push({ kind: "drum", at: HIT_AT, m: 0, loud: 1, long: 9, hit: true }); return notes;
+}
+function lullaby(name) {      // song 2: slow and soft, in threes
+  const r = lots(name + "|lullaby"), root = 53 + Math.floor(r() * 6), way = oneOf(r, SOFT_WAYS), notes = [], third = BAR / 3, ladder = range(3).flatMap(o => FIVE.map(s => root + 12 + 12 * o + s)).filter(m => m >= 69 && m <= 88), sing = melody(r, ladder);
+  way.forEach((degree, bar) => {
+    const tones = chordOf(root, degree), stop = bar === 4, at = q => bar * BAR + q * third; for (const m of tones) notes.push({ kind: "air", at: at(0), m, loud: 1.6, long: stop ? 0.5 : BAR });
+    sing(bar, stop || bar === 7 ? [0] : oneOf(r, [[0, 1, 2], [0, 2], [0, 1, 2, 2.5], [0, 1.5, 2]]), tones, (q, m) => notes.push({ kind: "box", at: at(q), m, loud: q ? 1.3 : 1.7, long: stop ? 0.45 : 9 }), bar === 7);
+    if (!stop) tones.forEach((m, i) => { if (i === 0 || bar < 7) notes.push({ kind: "pluck", at: at(i), m: i ? m : m - 12, loud: i ? 0.5 : 1.1, long: 9 }); });
+  }); return notes;
+}
+function harp(name, like) {      // song 3: a harp and bells, with other notes in another key. Its notes come when the band’s come, and are as strong as the band is then
+  const r = lots(name + "|harp"), root = 50 + Math.floor(r() * 6), way = oneOf(r, SOFT_WAYS), notes = [], MINOR = [0, 2, 3, 5, 7, 8, 10], minor = d => [0, 2, 4].map(k => root + MINOR[(d + k) % 7] + 12 * Math.floor((d + k) / 7));
+  const ladder = range(3).flatMap(o => [0, 3, 5, 7, 10].map(s => root + 12 * o + 12 + s)).filter(m => m >= 60 && m <= 86); let at = Math.floor(ladder.length / 2), up = 1;
+  const times = [...new Set(like.notes.filter(n => n.kind !== "air").map(n => n.at))].sort((a, b) => a - b);
+  for (const t of times) {
+    const bar = Math.floor(t / BAR + 1e-9), tones = minor(way[bar]), n = Math.round(t * TICKS), loud = Math.max(...range(4).map(i => like.L.loud[Math.min(LAST, n + i)])); if (r() < 0.3) up = -up; at += up * (r() < 0.25 ? 2 : 1); if (at < 0 || at >= ladder.length) { up = -up; at = clamp(at, 0, ladder.length - 1); }
+    const m = nearest(ladder[at], tones), long = bar === 4 ? 0.45 : 9, k = loud / 0.1; notes.push({ kind: "harp", at: t, m, loud: k, long }); if (loud > 0.4 * like.L.top) { notes.push({ kind: "harp", at: t, m: nearest(m - 12, tones), loud: k * 0.7, long }); notes.push({ kind: "harp", at: t, m: nearest(m + 7, tones), loud: k * 0.6, long }); }
+  }
+  way.forEach((d, bar) => { for (const m of minor(d)) notes.push({ kind: "air", at: bar * BAR, m, loud: bar < 2 ? 0.7 : 2.4, long: bar === 4 ? 0.5 : bar === 7 ? 1.9 : BAR }); });
+  for (let k = 0; k < 2; k++) { const now = listen(record(notes)).loud, top = (loud, n) => Math.max(...range(4).map(i => loud[Math.min(LAST, n + i)])); for (const q of notes) if (q.kind === "harp") { const n = Math.round(q.at * TICKS); q.loud *= clamp(top(like.L.loud, n) / top(now, n), 0.3, 2.5); } } return notes;
+}
+// ---------------------------------------------------------------------------
+// The sound: each note is worked out as a wave
+// ---------------------------------------------------------------------------
+const VOICES = {      // loudness, how fast it swells (seconds), and for each part of its tone: pitch as a multiple, strength, time until it has faded to a third (0: it doesn’t fade)
+  air: { loud: 0.011, rise: 0.12, tones: [[1, 1, 0], [2, 0.25, 0]] }, pluck: { loud: 0.09, rise: 0.004, tones: [[1, 1, 0.24], [2, 0.3, 0.12], [3.98, 0.12, 0.04]] }, bass: { loud: 0.12, rise: 0.01, tones: [[1, 1, 0.28], [2, 0.45, 0.18], [3, 0.12, 0.1]] },
+  brass: { loud: 0.044, rise: 0.012, tones: [[1, 1, 0.15], [2, 0.7, 0.13], [3, 0.45, 0.11], [4, 0.25, 0.08]] }, box: { loud: 0.055, rise: 0.003, tones: [[1, 1, 0.42], [3, 0.16, 0.16], [5.4, 0.05, 0.05]] }, harp: { loud: 0.135, rise: 0.004, tones: [[1, 1, 0.13], [2, 0.4, 0.09], [3, 0.16, 0.06]] },
+};
+function ring(out, from, f, loud, fade, long, rise) {      // one pure tone. Each value follows from the two before it
+  if (f > RATE * 0.45) return; const n = Math.min(Math.ceil(long * RATE), out.length - from), up = Math.max(1, Math.round(rise * RATE)), down = Math.min(n, Math.round(0.03 * RATE)), k = 2 * Math.cos(TAU * f / RATE), d = fade ? Math.exp(-1 / (fade * RATE)) : 1; let a = 0, b = -Math.sin(TAU * f / RATE), e = loud;
+  for (let i = 0; i < n; i++) { out[from + i] += a * e * (i < up ? i / up : 1) * (i > n - down ? (n - i) / down : 1); e *= d; const c = k * a - b; b = a; a = c; }
+}
+let struck = null;
+function strikes() {      // drum, snare and rattle sound the same each time, so they are made once
+  if (struck) return struck; const r = lots("dry peas"), drum = new Float32Array(Math.round(0.4 * RATE)), noise = (long, fade, loud, cut, tone) => { const o = new Float32Array(Math.round(long * RATE)); let was = 0, y = 0; for (let i = 0; i < o.length; i++) { const x = r() * 2 - 1, t = i / RATE; y = cut * (y + x - was); was = x; o[i] = (loud * y + tone * Math.sin(TAU * 185 * t)) * Math.exp(-t / fade) * Math.min(1, i / 30) * Math.min(1, (o.length - i) / 300); } return o; };
+  let phase = 0; for (let i = 0; i < drum.length; i++) { const t = i / RATE; phase += TAU * (52 + 120 * Math.exp(-t / 0.03)) / RATE; drum[i] = 0.42 * Math.sin(phase) * Math.exp(-t / 0.1) * Math.min(1, i / 40) * Math.min(1, (drum.length - i) / 400); }
+  return struck = { drum, snare: noise(0.3, 0.06, 0.24, 0.7, 0.13), rattle: noise(0.1, 0.02, 0.2, 0.5, 0) };
+}
+function record(notes, hard = 1) {      // hard: how strong the one lone hit is
+  const out = new Float32Array(TOTAL), S = strikes();
+  for (const { kind, at, m, loud, long, hit } of notes) { const v = VOICES[kind], i = Math.round(at * RATE), g = loud * (hit ? hard : 1); if (v) for (const [k, s, fade] of v.tones) ring(out, i, pitch(m) * k, v.loud * g * s, fade, fade ? Math.min(long, fade * 6) : long, v.rise); else { const s = S[kind]; for (let j = 0; j < s.length && i + j < TOTAL; j++) out[i + j] += s[j] * g; } }
+  const soft = Math.round(0.4 * RATE); for (let i = 0; i < soft; i++) out[TOTAL - 1 - i] *= i / soft; return out;
+}
+function longTone() {      // one loud tone that swells slowly, stays, and fades slowly
+  const out = new Float32Array(TOTAL), slow = 3 * RATE; for (const [f, g] of [[120, 1], [240, 0.7], [360, 0.4], [480, 0.25]]) ring(out, 0, f, 0.3 * g, 0, SECONDS, 0.001); for (let i = 0; i < TOTAL; i++) { const e = Math.min(1, i / slow, (TOTAL - 1 - i) / slow); out[i] *= (1 - Math.cos(Math.PI * e)) / 2; } return out;
+}
+// ---------------------------------------------------------------------------
+// From here on the program gets only the wave, never the notes.
+// 1. How loud the song is, 24 times a second: the usual measure, the root of the mean square, over a twelfth of a second
+// ---------------------------------------------------------------------------
+const TICKS = 24, TICK = 1 / TICKS, HOP = RATE / TICKS, LAST = SECONDS * TICKS;
+function listen(wave) {
+  const sums = new Float64Array(LAST + 1), loud = new Float64Array(LAST + 1); for (let n = 0; n < LAST; n++) { let s = 0; for (let i = n * HOP; i < (n + 1) * HOP; i++) s += wave[i] * wave[i]; sums[n] = s; }
+  let top = 0, all = 0; for (let n = 0; n <= LAST; n++) { loud[n] = Math.sqrt(((n ? sums[n - 1] : 0) + sums[n]) / (2 * HOP)); top = Math.max(top, loud[n]); all += loud[n]; }
+  const mean = all / (LAST + 1); let off = 0; for (let n = 0; n <= LAST; n++) off += (loud[n] - mean) ** 2; return { loud, top, mean, varied: Math.sqrt(off / (LAST + 1)) };
+}
+// 2. The whole song first: how loud it is in all, and how much that goes up and down, give the number of flowers
+const PER_FLOWER = 0.0165, MOST = 8, columnOf = (L, gain) => [L.mean * gain / PER_FLOWER, L.varied * gain / PER_FLOWER], flowersFor = (L, gain) => { const [a, b] = columnOf(L, gain); return clamp(Math.ceil(a + b), 1, MOST); };
+// 3. Peaks: louder than the moments just before and after, and above the average of the half second on both sides. How far above decides what is shot
+const REACH = 12, NEXT = 2, MARKS = [0.02, 0.2, 0.42], KINDS = ["one", "fan", "all"];
+function around(loud, n) { let s = 0, c = 0; for (let i = Math.max(0, n - REACH); i <= Math.min(LAST, n + REACH); i++) { s += loud[i]; c++; } return s / c; }
+function peaksOf({ loud, top }) {      // measured against the loudest moment of the same song, so that a quiet file has as many peaks as a loud one
+  const out = []; for (let n = 1; n < LAST; n++) { let is = true; for (let i = 1; i <= NEXT; i++) if (loud[n] <= loud[Math.max(0, n - i)] || loud[n] < loud[Math.min(LAST, n + i)]) is = false; if (!is) continue; const base = around(loud, n), over = (loud[n] - base) / top; if (over < MARKS[0]) continue; out.push({ n, base, over, kind: over >= MARKS[2] ? 2 : over >= MARKS[1] ? 1 : 0 }); } return out;
+}
+// 4. The louder the music is around a moment, the faster the meadow turns. In silence everything stands still
+const SILENT = 0.02, FASTEST = 2.2;      // silence: under a fiftieth of the loudest moment. How fast the meadow would turn if the song stayed at its loudest (radians a second)
+function clockOf({ loud, top }) {      // time: seconds that have passed in the meadow. turn: how far it has turned
+  const time = new Float64Array(LAST + 1), turn = new Float64Array(LAST + 1), speed = new Float64Array(LAST + 1), quiet = new Uint8Array(LAST + 1);
+  for (let n = 0; n <= LAST; n++) { quiet[n] = loud[n] < SILENT * top ? 1 : 0; let s = 0, c = 0; for (let i = Math.max(0, n - 6); i <= Math.min(LAST, n + 6); i++) { s += loud[i]; c++; } speed[n] = quiet[n] ? 0 : FASTEST * s / c / top; if (n) { time[n] = time[n - 1] + (quiet[n] ? 0 : TICK); turn[n] = turn[n - 1] + speed[n] * TICK; } } return { time, turn, speed, quiet };
+}
+// 5. The shots. A small peak: the next flower shoots one seed. A clear one: the next flower shoots a fan of five. A tall one: every flower shoots a fan
+const SPEED = 0.66, SPREAD = [-2, -1, 0, 1, 2].map(k => k * 0.27), RIM = 1;      // the meadow has a radius of 1; seeds fly 0.66 of it in a second
+function stormOf(L, gain) {
+  const n = flowersFor(L, gain), peaks = peaksOf(L), C = clockOf(L), seeds = []; let turn = 0;
+  const shots = peaks.map((p, k) => { const who = p.kind === 2 ? range(n) : [turn++ % n], from = seeds.length; for (const j of who) for (const s of p.kind ? SPREAD : [0]) { const a = C.turn[p.n] + TAU * j / n; seeds.push({ shot: k, kind: p.kind, born: C.time[p.n], x: Math.cos(a), y: Math.sin(a), dx: -Math.cos(a + s), dy: -Math.sin(a + s) }); } return { ...p, who, seeds: seeds.length - from }; });
+  return { n, peaks, shots, seeds, C, L, gain };
+}
+const at_ = (list, t) => { const i = Math.floor(t); return i >= LAST ? list[LAST] : list[i] + (list[i + 1] - list[i]) * (t - i); };      // between two ticks
+function flying(S, t) {      // where the seeds are at a moment
+  const now = at_(S.C.time, t), out = []; S.seeds.forEach((s, id) => { const d = (now - s.born) * SPEED; if (d < 0 || d > 2.1 || S.shots[s.shot].n > t) return; const x = s.x + s.dx * d, y = s.y + s.dy * d; if (d > 0.1 && x * x + y * y > 1) return; out.push({ id, s, x, y, d }); }); return out;
+}
+// ---------------------------------------------------------------------------
+// What a step shows. Every song is worked out once and kept
+// ---------------------------------------------------------------------------
+const S_ = { PLAY: 0, LINE: 1, WHOLE: 2, PEAKS: 3, HEIGHT: 4, TURN: 5, SILENCE: 6, TWINS: 7 }, N_STEPS = 8, GAINS = [0.1, 0.35, 0.6, 0.85, 1], USUAL = 2, kept = new Map();
+function once(key, make) { if (!kept.has(key)) { kept.set(key, make()); if (kept.size > 16) kept.delete(kept.keys().next().value); } return kept.get(key); }
+const songOf = (seed, which, hit = 2) => once([seed, which, hit].join("|"), () => {      // which: 0 band, 1 lullaby, 2 harp, 3 one long tone
+  const notes = which === 0 ? band(seed) : which === 1 ? lullaby(seed) : which === 2 ? harp(seed, songOf(seed, 0)) : [], wave = which === 3 ? longTone() : record(notes, HITS[hit]); return { notes, wave, L: listen(wave) };
+});
+const stormFor = (seed, which, vol, hit = 2) => once([seed, which, hit, "storm", vol].join("|"), () => { const song = songOf(seed, which, hit); return { ...stormOf(song.L, GAINS[vol]), notes: song.notes, wave: song.wave, full: songOf(seed, 0).L.top }; });      // full: how high the line may get, the same for all songs of a name
+const humOf = seed => once(seed + "|hum", () => {      // step 2: one plain tone that is as loud as the song at each moment
+  const { loud } = songOf(seed, 0).L, out = new Float32Array(TOTAL); for (let i = 0; i < TOTAL; i++) { const t = i / HOP, n = Math.floor(t), l = loud[n] + (loud[Math.min(LAST, n + 1)] - loud[n]) * (t - n), a = TAU * 262 * i / RATE; out[i] = l * 1.33 * (Math.sin(a) + 0.35 * Math.sin(2 * a)); } return out;
+});
+const HIT_TICK = Math.round(HIT_AT * TICKS), stillOf = S => { const from = S.C.quiet.findIndex((q, n) => q && n > 24 && S.C.quiet[n + 5]); let to = from; while (to < LAST && S.C.quiet[to + 1]) to++; return [from, to]; };      // the silence in the middle of the song
+function restAt(P, S) {      // where the line stands before anybody has moved it: a moment at which there is something to see
+  const s = P.step, richest = (a, b) => { let best = a, most = -1; for (let n = a; n <= b; n += 2) { const f = flying(S, n), v = f.length + 12 * new Set(f.map(q => q.s.kind)).size + 0.4 * f.filter(q => q.d > 0.5).length; if (v > most) { most = v; best = n; } } return best; };
+  if (s === S_.LINE) return 0; if (s === S_.PEAKS) { const p = S.shots.find((q, i, all) => q.n > 110 && q.kind === 1 && q.n - all[i - 1].n > 7 && all[i + 1] && all[i + 1].n - q.n > 7) || S.shots.find(q => q.n > 110 && q.kind === 1) || S.shots.find(q => q.n > 110); return p ? p.n + 5 : 150; } if (s === S_.HEIGHT) return HIT_TICK + 11; if (s === S_.TURN) return loudest(S); if (s === S_.SILENCE) { const [a, b] = stillOf(S); return Math.round((a + b) / 2); }
+  return s === S_.TWINS ? richest(250, 330) : richest(130, 200);
+}
+const loudest = S => { let best = 40; for (let n = 100; n < 330; n++) if (S.C.speed[n] > S.C.speed[best] + 1e-9) best = n; return best; }, softest = S => { let best = 40; for (let n = 30; n < 80; n++) if (S.C.speed[n] < S.C.speed[best] - 1e-9) best = n; return best; };
+function look(P) {      // P.now: the moment between two ticks while something plays
+  const s = P.step, S = s === S_.PEAKS && P.tone ? stormFor(P.seed, 3, USUAL) : stormFor(P.seed, s === S_.PLAY ? P.song : 0, s === S_.WHOLE ? P.vol : USUAL, s === S_.HEIGHT ? P.hit : 2), n = P.now != null ? Math.round(P.now) : P.at < 0 ? restAt(P, S) : P.at, D = { s, P, S, n, t: P.now ?? n, untouched: P.at < 0 && P.now == null };
+  if (s === S_.TWINS) D.Z = stormFor(P.seed, 2, USUAL); D.wave = s === S_.LINE && P.ear ? humOf(P.seed) : s === S_.TWINS && P.hear ? D.Z.wave : S.wave; return D;
+}
+const lastShot = (S, t) => S.shots.filter(q => q.n <= t + 1e-6).pop();
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 450], PHONE = [372, 496], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {      // kinds: one seed, five seeds, every flower
+  light: { bg: "#f8f5ec", ink: "#23262b", muted: "#565c63", paper: "#fffdf7", edge: "#d9d3c3", past: "#5f7f9f", next: "#bccbd9", hush: "#e6e2d6", now: "#23262b", grass: ["#dde8c4", "#d2e0b4"], rim: "#9db37a", rim2: "#7f9660", flower: "#8b79c6", flower2: "#6a58a6", mouth: "#e4dcf8", leaf: "#6f8f52", kinds: ["#a85f00", "#0b7285", "#bb2058"], pale: ["#fbe8c6", "#cfe9ec", "#f8d5e0"], bee: "#f5c211", bee2: "#33291a", wing: "rgba(255,255,255,.85)", wing2: "#8b8f98", halo: "rgba(255,255,255,.7)", tail: "#6a58a6", bars: ["#44709b", "#93b5d4"], tune: "#7a4fb0", bass: "#2f7a55", drum: "#7d5a3c", air: "#dcd3ea" },
+  dark: { bg: "#171b22", ink: "#e9e8e4", muted: "#abb1bb", paper: "#1f242d", edge: "#3a414d", past: "#86a9cc", next: "#3d4e61", hush: "#2b303a", now: "#f2f0ea", grass: ["#24372f", "#2a4036"], rim: "#4d6a50", rim2: "#6a8a66", flower: "#a797e2", flower2: "#d3c8f7", mouth: "#41376b", leaf: "#6d9463", kinds: ["#f2b04d", "#56c8d8", "#ff86ab"], pale: ["#4a3a1c", "#1c4149", "#502838"], bee: "#ffd23f", bee2: "#2a2114", wing: "rgba(235,240,255,.75)", wing2: "#aeb6c6", halo: "rgba(10,14,18,.55)", tail: "#c5b9f5", bars: ["#7fa8d1", "#46658a"], tune: "#c39bf0", bass: "#74c79b", drum: "#cfa27c", air: "#393449" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, zones = { arenas: [], strips: [] }, phone = false, sharp = 1;      // labels: filled only while a test looks for labels that touch each other. zones: where the bee can fly, and where the line can be dragged
+const NB = " ", f1 = v => v.toFixed(1), num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), plural = (n, w) => n + NB + w + (n === 1 ? "" : "s"), sec = n => f1(n * TICK) + NB + "s", stop_ = t => (/[.?!]$/.test(t) ? "" : ".");
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = Math.max(o.size || 13, phone ? 13.1 : 12); setFont(ctx, size, o.bold); if (o.max) while (size > (phone ? 13 : 11.9) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.3, o.bold); ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y); if (labels) labels.push({ s, x: x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0), y: y - size * 0.55, w, h: size * 1.1, size, max: o.max }); return w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function line(ctx, p, c, w = 1, dash) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function disc(ctx, x, y, rx, ry, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function arrow(ctx, x0, y0, x1, y1, c, w = 1.6) { const a = Math.atan2(y1 - y0, x1 - x0); line(ctx, [[x0, y0], [x1, y1]], c, w); line(ctx, [[x1 - 7 * Math.cos(a - 0.5), y1 - 7 * Math.sin(a - 0.5)], [x1, y1], [x1 - 7 * Math.cos(a + 0.5), y1 - 7 * Math.sin(a + 0.5)]], c, w); }
+// ---- Small pictures ----
+function trumpet(ctx, pal, x, y, a, u, glow, c) {      // a trumpet flower that looks along a. glow: 1 when it has just shot, then fading
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); const k = u * (1 + 0.16 * glow); ctx.scale(k, k);
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-1.02, 0); ctx.quadraticCurveTo(-0.95, s * 0.62, -0.42, s * 0.6); ctx.quadraticCurveTo(-0.6, s * 0.18, -1.02, 0); ctx.fillStyle = pal.leaf; ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(-0.95, -0.13); ctx.bezierCurveTo(-0.3, -0.16, 0.05, -0.28, 0.36, -0.72); ctx.quadraticCurveTo(0.62, 0, 0.36, 0.72); ctx.bezierCurveTo(0.05, 0.28, -0.3, 0.16, -0.95, 0.13); ctx.closePath(); ctx.fillStyle = pal.flower; ctx.fill(); ctx.strokeStyle = pal.flower2; ctx.lineWidth = 0.07; ctx.stroke();
+  disc(ctx, 0.38, 0, 0.22, 0.72, pal.mouth, pal.flower2, 0.07); if (glow > 0.01) { ctx.globalAlpha = Math.min(1, glow * 1.3); disc(ctx, 0.38, 0, 0.18, 0.62, c); ctx.globalAlpha = 1; } ctx.restore();
+}
+function bee(ctx, pal, x, y, r) {
+  disc(ctx, x, y, r * 1.75, r * 1.75, pal.halo); ctx.save(); ctx.translate(x, y); ctx.scale(r, r); for (const s of [-1, 1]) disc(ctx, s * 0.5, -0.72, 0.42, 0.68, pal.wing, pal.wing2, 0.1, s * 0.5);
+  ctx.beginPath(); ctx.ellipse(0, 0.1, 1.08, 0.82, 0, 0, TAU); ctx.fillStyle = pal.bee; ctx.fill(); ctx.save(); ctx.clip(); for (const q of [-0.62, -0.08]) box(ctx, q, -1, 0.3, 2.2, pal.bee2); ctx.restore(); ctx.beginPath(); ctx.ellipse(0, 0.1, 1.08, 0.82, 0, 0, TAU); ctx.strokeStyle = pal.bee2; ctx.lineWidth = 0.14; ctx.stroke(); disc(ctx, 0.66, -0.05, 0.13, 0.16, pal.bee2); ctx.restore();
+}
+function seedling(ctx, pal, x, y, a, r, c) { ctx.beginPath(); ctx.ellipse(x, y, r * 1.55, r * 0.95, a, 0, TAU); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = pal.bg; ctx.lineWidth = 1; ctx.stroke(); }
+// ---- The meadow ----
+function meadow(ctx, pal, cx, cy, R, D, S, o = {}) {      // o.only: the shot whose seeds are drawn strongly; o.tails: how far each flower has moved in the last second; o.which: whose bee it is
+  const t = D.t, turn = at_(S.C.turn, t), now = at_(S.C.time, t), u = R * 0.135, P = D.P; zones.arenas.push({ cx, cy, R, which: o.which || 0 });
+  disc(ctx, cx, cy, R * 1.055, R * 1.055, pal.rim); ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip(); for (let k = 0; k < 16; k++) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R + 2, turn + k * TAU / 16, turn + (k + 1) * TAU / 16 + 0.004); ctx.closePath(); ctx.fillStyle = pal.grass[k % 2]; ctx.fill(); } ctx.restore();
+  if (o.tails) { const back = turn - at_(S.C.turn, Math.max(0, t - TICKS)); if (back > 0.01) for (let j = 0; j < S.n; j++) { const a = turn + TAU * j / S.n; for (let k = 0; k < 14; k++) { ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, a - back * (k + 1) / 14, a - back * k / 14 + 0.004); ctx.strokeStyle = pal.tail; ctx.globalAlpha = 0.9 * (1 - k / 16); ctx.lineWidth = 6 * (1 - k / 18); ctx.stroke(); } ctx.globalAlpha = 1; } }
+  const hit = o.gone, fly = o.empty ? [] : flying(S, t); for (const q of fly) { if (hit && hit.has(q.id)) continue; const strong = o.only == null || q.s.shot === o.only; ctx.globalAlpha = strong ? 1 : 0.28; seedling(ctx, pal, cx + q.x * R, cy + q.y * R, Math.atan2(q.s.dy, q.s.dx), Math.max(2.3, R * 0.03), pal.kinds[q.s.kind]); } ctx.globalAlpha = 1;
+  const glow = new Float64Array(S.n), tone = new Array(S.n).fill(0); for (const s of S.shots) { const age = (now - S.C.time[s.n]) / 0.55; if (s.n <= t && age >= 0 && age < 1) for (const j of s.who) if (1 - age > glow[j]) { glow[j] = 1 - age; tone[j] = s.kind; } }
+  for (let j = 0; j < S.n; j++) { const a = turn + TAU * j / S.n; trumpet(ctx, pal, cx + Math.cos(a) * R * 1.02, cy + Math.sin(a) * R * 1.02, a + Math.PI, u, o.empty ? 0 : glow[j], pal.kinds[tone[j]]); }
+  const bx = P.fx ?? P.bx / 100, by = P.fy ?? P.by / 100, x = cx + bx * R, y = cy + by * R; if (o.puffs) for (const p of o.puffs) { const g = (D.wall - p) / 0.5; if (g >= 0 && g < 1) { ctx.globalAlpha = 0.8 * (1 - g); disc(ctx, x, y, R * (0.07 + 0.09 * g), R * (0.07 + 0.09 * g), null, pal.ink, 2); ctx.globalAlpha = 1; } }
+  bee(ctx, pal, x, y, Math.max(6, R * 0.058)); return [x, y];
+}
+// ---- The line of loudness ----
+function strip(ctx, pal, x, y, w, h, D, S, o = {}) {      // o.dots: the peaks; o.all: no moment is marked; o.title; o.scale: how high the loudest moment of the band reaches at full strength
+  const X = n => x + n / LAST * w, floor = y + h - 5, high = (o.room ?? h - 24), Y = n => floor - at_(S.L.loud, n) / S.full * (o.scale ?? 1.5) * S.gain * high, t = D.t; zones.strips.push({ x, y, w, h }); box(ctx, x - 6, y, w + 12, h, pal.paper, pal.edge, 1, 8);
+  if (o.silence) { const [a, b] = o.silence; box(ctx, X(a), y + 1, X(b) - X(a), h - 2, pal.hush); }
+  const area = (a, b, c) => { if (b <= a) return; ctx.beginPath(); ctx.moveTo(X(a), floor); ctx.lineTo(X(a), Y(a)); for (let n = Math.floor(a) + 1; n < b; n++) ctx.lineTo(X(n), Y(n)); ctx.lineTo(X(b), Y(b)); ctx.lineTo(X(b), floor); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }; if (o.all) area(0, LAST, pal.past); else { area(t, LAST, pal.next); area(0, t, pal.past); } line(ctx, [[x, floor], [x + w, floor]], pal.past, 1.2);
+  if (D.P.inside && o.dots) { ctx.beginPath(); for (let n = 0; n <= LAST; n++) { const yy = floor - around(S.L.loud, n) / S.full * (o.scale ?? 1.5) * S.gain * high; if (n) ctx.lineTo(X(n), yy); else ctx.moveTo(X(n), yy); } ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
+  if (o.frame) { const [a, b] = o.frame; box(ctx, X(a), y + 3, X(b) - X(a), h - 6, null, pal.ink, 1.4, 4); }
+  if (o.dots) { const r = o.small ? 2.5 : phone ? 3 : 4; for (const p of S.peaks) { const px = X(p.n), py = Y(p.n) - r - 1, age = (t - p.n) / 14; if (!o.all && age >= 0 && age < 1) { ctx.globalAlpha = 0.5 * (1 - age); disc(ctx, px, py, r * 2.6, r * 2.6, pal.kinds[p.kind]); ctx.globalAlpha = 1; } if (o.all || p.n <= t) disc(ctx, px, py, r, r, pal.kinds[p.kind]); else disc(ctx, px, py, r - 0.7, r - 0.7, pal.paper, pal.kinds[p.kind], 1.5); } }
+  if (!o.all) { const nx = X(t); line(ctx, [[nx, y + 2], [nx, y + h - 2]], pal.now, 2); disc(ctx, nx, y + h - 1, 5, 5, pal.now, pal.paper, 1.5); } if (o.title) say(ctx, o.title, x + 2, y + 11, { size: 12.5, color: pal.muted, max: w - 8, halo: pal.paper }); return { X, Y, floor, high };
+}
+const liveOf = (D, k) => ({ gone: D.live ? D.live.gone[k] : null, puffs: D.live ? D.live.puffs[k] : null, which: k });
+function tally(ctx, pal, D, x, y, k = 0, align = "left") { if (D.live && !calm.matches) say(ctx, "Hits: " + D.live.gone[k].size, x, y, { size: 15, bold: true, color: pal.ink, align }); }
+const HOW_LOUD = "How loud the song is, from start to end";
+// ---------------------------------------------------------------------------
+// The eight pictures
+// ---------------------------------------------------------------------------
+function base(ctx, pal, D, o = {}) {      // the meadow with the line below it. o.aside: room for something beside it (above it on a phone)
+  const S = D.S, [W, H] = phone ? PHONE : WIDE, sh = o.tall ? (phone ? 104 : 104) : phone ? 92 : 94, side = !!o.aside, R = phone ? (o.close ? 97 : side ? 106 : o.head ? 146 : 152) : side && o.tall ? 136 : 142, sy = H - sh - 12, cy = phone ? (side ? sy - 8 - R * 1.17 : (sy + (o.head || 0)) / 2) : (sy + 4) / 2, cx = phone ? W / 2 : side ? 506 : W / 2;
+  if (o.aside) o.aside(phone ? { x: 10, y: 8, w: W - 20, h: cy - R * 1.17 - 10 } : { x: 16, y: 14, w: 308, h: sy - 28 }); const spot = meadow(ctx, pal, cx, cy, R, D, S, { ...o, ...liveOf(D, 0) }), T = strip(ctx, pal, 14, sy, W - 28, sh, D, S, { dots: true, title: phone ? "How loud the song is" : HOW_LOUD, ...o.strip }); if (phone) tally(ctx, pal, D, 12, sy - 14); else tally(ctx, pal, D, cx - R * 1.2, 22); return { cx, cy, R, T, sy, sh, spot, W, H };
+}
+function closeUp(ctx, pal, B, D, S, p, o = {}) {      // a little more than a second of the line around the peak p
+  const wide = o.wide || 4, from = p.n - wide, to = p.n + wide, { x, y, w, h } = B, floor = y + h - 12, room = h - (o.head ?? 44), most = o.most || Math.max(...range(2 * wide + 1).map(i => S.L.loud[clamp(from + i, 0, LAST)])) * 1.02, X = n => x + 10 + (n - from) / (to - from) * (w - 20), V = v => floor - v / most * room, L = n => at_(S.L.loud, clamp(n, 0, LAST));
+  box(ctx, x, y, w, h, pal.paper, pal.ink, 1.4, 8); if (o.under) o.under(V, X); ctx.beginPath(); ctx.moveTo(X(from), floor); ctx.lineTo(X(from), V(L(from))); for (let n = from; n < to; n++) { const s = k => (L(k + 1) - L(k - 1)) / 2 * (k === p.n ? 0 : 1); ctx.bezierCurveTo(X(n + 1 / 3), V(Math.max(0, L(n) + s(n) / 3)), X(n + 2 / 3), V(Math.max(0, L(n + 1) - s(n + 1) / 3)), X(n + 1), V(L(n + 1))); } ctx.lineTo(X(to), floor); ctx.closePath(); ctx.globalAlpha = o.under ? 0.85 : 1; ctx.fillStyle = pal.past; ctx.fill(); ctx.globalAlpha = 1; return { X, V, floor, L, from, to };
+}
+const PICTURES = [
+  (ctx, pal, D) => {      // 1: play
+    const G = base(ctx, pal, D); if (!D.live) { const [x, y] = G.spot, r = G.R * 0.058; say(ctx, "you", x + r * 2 + 4, y, { size: 14, bold: true, color: pal.ink, halo: pal.grass[0] }); }
+  },
+  (ctx, pal, D) => {      // 2: the notes, and the line
+    const S = D.S, [W, H] = phone ? PHONE : WIDE, gone = !!D.P.ear, x = 14, w = W - 28, y = 34, h = phone ? 196 : 186, X = t => x + t / SECONDS * w, t = D.t; zones.strips.push({ x, y, w, h }); let after = x - 4 + say(ctx, phone && !gone ? "What you hear:" : "What you hear", x - 4, 18, { size: 15, bold: true, color: gone ? pal.muted : pal.ink }); if (phone && !gone) for (const [s, c] of [["tune", pal.tune], ["bass", pal.bass], ["drums", pal.drum]]) after += 9 + say(ctx, s, after + 9, 18, { size: 14.5, bold: true, color: c }); box(ctx, x - 6, y, w + 12, h, pal.paper, pal.edge, 1, 8);
+    ctx.globalAlpha = gone ? 0.13 : 1; const top = y + 24, tuneH = h * 0.44, high = S.notes.filter(n => n.kind === "pluck").map(n => n.m), lo = Math.min(...high), hi = Math.max(...high), bassY = m => y + h * 0.76 - (m - 34) / 12 * h * 0.1;
+    for (const n of S.notes) { const px = X(n.at), nw = n => Math.max(4, w / SECONDS * n - 2); if (n.kind === "pluck") box(ctx, px, top + tuneH * (1 - (n.m - lo) / (hi - lo || 1)) - 2, nw(0.24), phone ? 4.5 : 5.5, pal.tune, null, 1, 2.5); if (n.kind === "bass") box(ctx, px, bassY(n.m), nw(0.4), 6, pal.bass, null, 1, 3); if (n.kind === "drum" || n.kind === "snare") disc(ctx, px + 3, y + h - (n.kind === "drum" ? 11 : 24), n.hit ? 3.6 : 2.2 + 1.8 * n.loud, n.hit ? 3.6 : 2.2 + 1.8 * n.loud, pal.drum); } ctx.globalAlpha = 1;
+    if (!gone) { if (!phone) for (const [s, yy, c] of [["the tune", y + 12, pal.tune], ["the bass", y + h * 0.72, pal.bass], ["the drums", y + h - 17, pal.drum]]) say(ctx, s, x + 2, yy, { size: 13, bold: true, color: c, halo: pal.paper }); } else say(ctx, "The notes are gone", W / 2, y + h / 2, { size: phone ? 17 : 19, bold: true, color: pal.ink, align: "center", halo: pal.paper });
+    const y2 = y + h + (phone ? 66 : 54), h2 = H - y2 - 12; arrow(ctx, W / 2, y + h + 8, W / 2, y + h + 30, pal.muted, 2.2); say(ctx, "What the program hears: only how loud it is", phone ? W / 2 : x - 4, y2 - 15, { size: phone ? 14.5 : 15, bold: true, color: pal.ink, max: W - 20, align: phone ? "center" : "left" });
+    const T = strip(ctx, pal, x, y2, w, h2, D, S, { all: D.untouched }); if (phone) { say(ctx, "loud", x + 1, y2 + 12, { size: 13, color: pal.muted }); say(ctx, "soft", x + 1, Math.min(...range(34).map(i => T.Y(i))) - 11, { size: 13, color: pal.muted }); } else { say(ctx, "loud", x + 2, y2 + 14, { size: 13, color: pal.muted }); say(ctx, "soft", x + 2, T.Y(2) - 14, { size: 13, color: pal.muted }); } if (!D.untouched) line(ctx, [[T.X(t), y + 2], [T.X(t), y + h - 2]], pal.now, 2);
+  },
+  (ctx, pal, D) => {      // 3: the whole song gives the number of flowers
+    const S = D.S, n = S.n, col = columnOf(S.L, S.gain), G = base(ctx, pal, D, { tall: true, strip: { dots: false, scale: 1, room: (phone ? 104 : 104) - 32, title: "How loud the song is" }, aside: B => {
+      const total = Math.min(MOST, col[0] + col[1]), words = [["how loud the song is in all", pal.bars[0]], ["how much that goes up and down", pal.bars[1]]];
+      if (phone) { const bw = B.w / 8, y = B.y + 24, h = 26, a = Math.min(col[0], MOST) * bw; say(ctx, plural(n, "flower"), B.x + B.w / 2, B.y + 8, { size: 15, bold: true, color: pal.ink, align: "center" }); box(ctx, B.x, y, B.w, h, pal.paper); box(ctx, B.x, y, a, h, pal.bars[0]); box(ctx, B.x + a, y, total * bw - a, h, pal.bars[1]); for (let k = 0; k < 8; k++) { box(ctx, B.x + k * bw, y, bw, h, null, k < n ? pal.ink : pal.edge, k < n ? 1.6 : 1); say(ctx, String(k + 1), B.x + (k + 0.5) * bw, y + h + 11, { size: 13, bold: k < n, color: k < n ? pal.ink : pal.muted, align: "center" }); } words.forEach(([s, c], i) => { box(ctx, B.x, y + h + 27 + i * 18, 12, 12, c, null, 1, 3); say(ctx, s, B.x + 18, y + h + 33.5 + i * 18, { size: 13, color: pal.ink }); }); return; }
+      const bh = (B.h - 44) / 8, bw = 60, x = B.x + 24, floor = B.y + B.h, a = Math.min(col[0], MOST) * bh; box(ctx, x, floor - 8 * bh, bw, 8 * bh, pal.paper); box(ctx, x, floor - a, bw, a, pal.bars[0]); box(ctx, x, floor - total * bh, bw, total * bh - a, pal.bars[1]);
+      for (let k = 0; k < 8; k++) { const y = floor - (k + 1) * bh; box(ctx, x, y, bw, bh, null, k < n ? pal.ink : pal.edge, k < n ? 1.6 : 1); say(ctx, String(k + 1), x - 9, y + bh / 2, { size: 13, bold: k < n, color: k < n ? pal.ink : pal.muted, align: "right" }); }
+      const y = floor - (n - 0.5) * bh; say(ctx, plural(n, "flower"), x + bw + 12, y, { size: 17, bold: true, color: pal.ink }); arrow(ctx, x + bw + 94, y, x + bw + 128, y, pal.ink, 2); const low = n < 4; words.forEach(([s, c], i) => { const yy = low ? B.y + 52 + i * 22 : floor - 30 + i * 22; box(ctx, x + bw + 14, yy - 6, 12, 12, c, null, 1, 3); say(ctx, s, x + bw + 32, yy + 0.5, { size: 13.5, color: pal.ink }); });
+      say(ctx, "The song fills the boxes", B.x + 4, B.y + 8, { size: 13.5, color: pal.muted });
+    } }); const top = G.T.floor - G.T.high; line(ctx, [[14, top], [G.W - 14, top]], pal.muted, 1.2, [5, 4]); say(ctx, "about as loud as this file can get", G.W - 18, top - 9, { size: 12.5, color: pal.muted, align: "right" });
+  },
+  (ctx, pal, D) => {      // 4: peaks
+    const S = D.S, p = lastShot(S, D.t) || S.shots[0], mid = p ? p : { n: clamp(Math.round(D.t), 40, LAST - 40) }; base(ctx, pal, D, { only: D.live || !p ? null : S.shots.indexOf(p), close: true, strip: { frame: [mid.n - (p ? 4 : 12), mid.n + (p ? 4 : 12)] }, aside: B => {
+      const y = phone ? B.y : B.y + 26, h = phone ? B.h : B.h - 30; if (!phone) say(ctx, "The framed piece of the line, close up", B.x, B.y + 6, { size: 13.5, color: pal.muted });
+      if (!p) { const C = closeUp(ctx, pal, { x: B.x, y, w: B.w, h }, D, S, mid, { most: S.L.top * 1.02, head: phone ? 40 : 60, wide: 12 }); say(ctx, "Loud, but the same all along: no peak", B.x + B.w / 2, y + (phone ? 16 : 26), { size: 14, bold: true, color: pal.ink, align: "center", max: B.w - 16 }); return C; }
+      const C = closeUp(ctx, pal, { x: B.x, y, w: B.w, h }, D, S, p, { head: phone ? 56 : 74 }), px = C.X(p.n), py = C.V(C.L(p.n)), c = pal.kinds[p.kind]; disc(ctx, px, py - 8, 7, 7, c); say(ctx, "a peak: shoot!", px, py - (phone ? 24 : 28), { size: 14.5, bold: true, color: c, align: "center" });
+      if (phone) for (const k of [-1, 1]) say(ctx, k < 0 ? "softer before" : "softer after", C.X(p.n + k * 2.75), Math.min(...range(6).map(i => C.V(C.L(p.n + k * (1.8 + i * 0.4))))) - 11, { color: pal.ink, align: "center" }); else for (const k of [-1, 1]) { const q = p.n + k * 3, y1 = Math.min(...range(5).map(i => C.V(C.L(p.n + k * (2.2 + i * 0.4))))) - 12; say(ctx, "softer", C.X(q), y1 - 17, { size: 13.5, color: pal.ink, align: "center" }); say(ctx, k < 0 ? "before" : "after", C.X(q), y1 - 1, { size: 13.5, color: pal.ink, align: "center" }); } return C;
+    } });
+  },
+  (ctx, pal, D) => {      // 5: how far a peak stands out
+    const S = D.S, i = S.shots.findIndex(q => Math.abs(q.n - HIT_TICK) <= 3), p = S.shots[i], n = p ? p.n : HIT_TICK; base(ctx, pal, D, { only: D.live ? null : p ? i : -1, close: true, strip: { frame: [n - 8, n + 8] }, aside: B => {
+      const y = phone ? B.y : B.y + 26, h = phone ? B.h : B.h - 30, b = around(S.L.loud, n), top = S.L.top, names = ["one seed", "five seeds", phone ? "all flowers" : "every flower"]; if (!phone) say(ctx, "The drum hit in the frame, close up", B.x, B.y + 6, { size: 13.5, color: pal.muted });
+      const C = closeUp(ctx, pal, { x: B.x, y, w: B.w, h }, D, S, { n }, { most: top * 1.06, head: 16, wide: 8, under: V => { const e = v => V(b + v * top); [[MARKS[0], MARKS[1]], [MARKS[1], MARKS[2]], [MARKS[2], 9]].forEach(([a, z], k) => { const y1 = Math.max(y + 1.5, e(z)), y0 = e(a); box(ctx, B.x + 1.5, y1, B.w - 3, y0 - y1, pal.pale[k]); }); } });
+      const e = v => C.V(b + v * top); [[MARKS[0], MARKS[1]], [MARKS[1], MARKS[2]], [MARKS[2], 9]].forEach(([a, z], k) => { const y1 = Math.max(y + 1.5, e(z)), on = p && p.kind === k; say(ctx, names[k], B.x + B.w - 10, (y1 + e(a)) / 2 - (k || phone ? 0 : 6), { size: on ? 15 : 13.5, bold: on, color: on ? pal.kinds[k] : pal.ink, align: "right" }); }); line(ctx, [[B.x + 6, C.V(b)], [B.x + B.w - 6, C.V(b)]], pal.ink, 1.4, [5, 4]);
+      if (p) { const px = C.X(p.n), py = C.V(S.L.loud[p.n]); disc(ctx, px, py - 5, 6, 6, pal.kinds[p.kind], pal.paper, 1.5); } say(ctx, phone ? "around it" : "the sound around it", B.x + 10, C.V(b) - 10, { size: 12.5, color: pal.ink });
+    } });
+  },
+  (ctx, pal, D) => {      // 6: turning
+    const S = D.S, G = base(ctx, pal, D, { tails: true }), v = at_(S.C.speed, D.t) / (FASTEST * 0.62), a = Math.PI * (1 + clamp(v, 0, 1)), dial = (x, y, r) => { for (let k = 0; k < 24; k++) { const q = k / 24; ctx.beginPath(); ctx.arc(x, y, r, Math.PI * (1 + q) + 0.012, Math.PI * (1 + (k + 1) / 24) - 0.012); ctx.strokeStyle = q < v ? pal.tail : pal.edge; ctx.lineWidth = r * 0.24; ctx.stroke(); } line(ctx, [[x, y], [x + Math.cos(a) * r * 0.92, y + Math.sin(a) * r * 0.92]], pal.ink, 3); disc(ctx, x, y, 5, 5, pal.ink); };
+    if (phone) { dial(40, 40, 28); say(ctx, "slow", 12, 54, { size: 12.5, color: pal.muted }); say(ctx, "fast", 74, 54, { size: 12.5, color: pal.muted, align: "right" }); } else { dial(92, 108, 58); say(ctx, "still", 34, 124, { size: 13, color: pal.muted, align: "center" }); say(ctx, "fast", 150, 124, { size: 13, color: pal.muted, align: "center" }); say(ctx, "How fast it turns", 92, 28, { size: 14.5, bold: true, color: pal.ink, align: "center" }); }
+  },
+  (ctx, pal, D) => {      // 7: silence
+    const S = D.S, q = stillOf(S), G = base(ctx, pal, D, { head: 26, strip: { silence: q } }), mid = (G.T.X(q[0]) + G.T.X(q[1])) / 2; say(ctx, "silence", mid, G.sy + G.sh / 2, { size: phone ? 12.5 : 14, bold: true, color: pal.ink, align: "center", halo: pal.hush });
+    if (D.t >= q[0] && D.t <= q[1]) { if (phone) say(ctx, "Everything stands still", G.W / 2, 13, { size: 14.5, bold: true, color: pal.ink, align: "center" }); else { say(ctx, "Everything", 92, 150, { size: 17, bold: true, color: pal.ink, align: "center" }); say(ctx, "stands still", 92, 172, { size: 17, bold: true, color: pal.ink, align: "center" }); } }
+  },
+  (ctx, pal, D) => {      // 8: two songs, each with its notes and its line
+    const [W] = phone ? PHONE : WIDE, R = phone ? 74 : 95, cx = phone ? [93, 279] : [175, 525], cy = phone ? 129 : 134, lane = phone ? 46 : 32, sh = phone ? 78 : 60, y1 = phone ? 230 : 253, both = [D.S, D.Z], names = phone ? ["Band", "Harp"] : ["A band: drums, bass and a tune", "A harp alone, with other notes"], X = t => 14 + t / SECONDS * (W - 28);
+    both.forEach((S, k) => {
+      const on = D.live && D.P.hear === k, y = y1 + k * (lane + sh + (phone ? 8 : 6)); say(ctx, (on ? "♪ " : "") + names[k], cx[k], 14, { size: 15, bold: true, color: pal.ink, align: "center" }); if (phone) say(ctx, k ? "other notes, no drums" : "drums, bass, a tune", cx[k], 32, { size: 12.5, color: pal.muted, align: "center", max: 176 }); meadow(ctx, pal, cx[k], cy, R, D, S, { ...liveOf(D, k) }); tally(ctx, pal, D, phone ? cx[k] - 84 : cx[k] - R * 1.7, phone ? 222 : 44, k);
+      strip(ctx, pal, 14, y, W - 28, lane + sh, D, S, { dots: true, small: true, room: sh - 14 }); const m = S.notes.filter(n => n.kind === "pluck" || n.kind === "harp").map(n => n.m), lo = Math.min(...m), hi = Math.max(...m);
+      for (const n of S.notes) { const px = X(n.at), c = n.kind === "pluck" ? pal.tune : n.kind === "harp" ? pal.bass : n.kind === "bass" ? pal.muted : pal.drum; if (n.kind === "pluck" || n.kind === "harp") box(ctx, px, y + 6 + (lane - 16) * (1 - (n.m - lo) / (hi - lo || 1)) * (k ? 1 : 0.62), phone ? 4.5 : 8, 3.4, c, null, 1, 1.7); else if (n.kind === "bass") box(ctx, px, y + lane - 9, phone ? 4.5 : 8, 3, c, null, 1, 1.5); else if (n.kind === "drum") disc(ctx, px + 2, y + lane - 2, 1.4 + n.loud, 1.4 + n.loud, c); }
+    });
+  },
+];
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(), D = look(P), t1 = performance.now(); D.live = P.live || null; D.wall = P.wall || 0; phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); zones = { arenas: [], strips: [] }; PICTURES[P.step](ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t1, made: t1 - t0 };
+}
+// ---------------------------------------------------------------------------
+// The address holds everything: name, step, the moment in the song, the place of the bee and the settings
+// ---------------------------------------------------------------------------
+const DEFAULTS = { seed: "Honeycomb", at: -1, song: 0, ear: 0, vol: USUAL, tone: 0, hit: 2, hear: 0, bx: 0, by: 45, inside: false, mute: false }, NUMBERS = { at: [-1, LAST, 1], song: [0, 1, 1], ear: [0, 1, 1], vol: [0, GAINS.length - 1, 1], tone: [0, 1, 1], hit: [0, 3, 1], hear: [0, 1, 1], bx: [-92, 92, 1], by: [-92, 92, 1] }, TICKBOX = ["inside", "mute"];
+const SHOWN = { at: range(N_STEPS), song0: [S_.PLAY], ear0: [S_.LINE], vol: [S_.WHOLE], tone0: [S_.PEAKS], hit: [S_.HEIGHT], toSoft: [S_.TURN], hear0: [S_.TWINS], inside: range(N_STEPS) }, KEYS = [["at", "song0"], ["at", "ear0"], ["at", "vol"], ["at", "tone0"], ["at", "hit"], ["at", "toSoft"], ["at", "mute"], ["at", "hear0"]];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption, what the sources tell, what is ours
+// ---------------------------------------------------------------------------
+const flowers = n => (n === 1 ? "1 flower" : n + " flowers"), twinsOf = D => D.S.shots.filter(p => D.Z.shots.some(q => Math.abs(q.n - p.n) <= 2 && q.kind === p.kind)).length, LOUDER = ["much softer", "softer", "as it was", "louder", "as loud as it can get"];
+const quietFor = D => { const [a, b] = stillOf(D.S); return f1((b - a + 1) * TICK); };
+const STEPS = [
+  ["Play", D => "A song plays, and flowers shoot seeds at you",
+    D => "You’re the bee. Press Play, then fly with the mouse, a finger or the arrow keys, and don’t let the seeds hit you. Nobody planned this storm. A program made it from the song, and it hears only one thing: how loud the song is. How can that be enough?",
+    D => "You’re the bee. Press Play and dodge the seeds, with or without sound.",
+    "Michael Molinari, 2013: Auto-Gen looks at how loud a song is over time, and picks the moments to shoot.",
+    "The songs, the flowers, the seeds and the bee. In the game, enemies on the rim of an arena shoot bullets."],
+  ["One line", D => (D.P.ear ? "The same song, as the program hears it" : "All that the program hears of a song is one line"),
+    D => (D.P.ear ? "Press Play. Now you hear a plain hum that is always as loud as the song, and nothing else is left of it. Could you tell which song it is? The program can’t either. This line is all it has to make a storm from." : "On top you see the notes that you hear: a tune, a bass and drums. Below is all that the program gets. The line is high where the song is loud and low where it’s soft. Tap “Only how loud”, and you hear it like the program."),
+    D => (D.P.ear ? "A hum, as loud as the song at each moment. Nothing else is left." : "Tap “Only how loud” and press Play to hear it like the program."),
+    "Auto-Gen “looks at the volume level of an MP3 over time”. Molinari’s reason: Flash, the technique behind the game, “is limited with sound capabilities”.",
+    "The hum. It makes the line audible. We measure the loudness 24 times a second."],
+  ["Whole song", D => (D.P.vol === USUAL ? "First it measures the whole song: that gives " + flowers(D.S.n) : D.P.vol > USUAL ? "The same song, but louder: now it’s " + flowers(D.S.n) : "The same song, but softer: now it’s only " + flowers(D.S.n)),
+    D => { if (D.P.vol === USUAL) return "Before the first shot, the program measures the whole song: how loud it is, and how much that goes up and down. Together they fill the boxes, and each box they reach is a flower. Here that’s " + D.S.n + ". Now make the song louder. Not one note changes, but more flowers come."; const U = stormFor(D.P.seed, 0, USUAL), more = D.P.vol > USUAL; return "Not one note has changed. The song is only " + (more ? "louder" : "softer") + ", so it fills " + (more ? "more" : "fewer") + " boxes: " + flowers(D.S.n) + " in place of " + U.n + ", and " + D.S.seeds.length + " seeds in place of " + U.seeds.length + ". The game does it, too: to a player who always got a single enemy, the maker’s advice was to make the file louder, or to try other songs."; },
+    D => (D.P.vol === USUAL ? "This song gives " + flowers(D.S.n) + " and " + D.S.seeds.length + " seeds. Now make it louder." : "The song is " + LOUDER[D.P.vol] + ": " + flowers(D.S.n) + ", " + D.S.seeds.length + " seeds. Not one note is different."),
+    "From 1 to 8 enemies, “based on the general volume and variety” of the file. A player who always got a single one was told in 2014 that the song was probably too quiet: boost the file, or try other songs.",
+    "How the two are added up. We take the average loudness, and how far the song usually strays from it. That each of our songs has as many shots when it’s softer is ours, too."],
+  ["Peaks", D => (D.P.tone ? "Loud all the time, and nobody shoots" : "Every peak of the line is a shot"),
+    D => (D.P.tone ? "This is one long, loud tone. It’s loud enough for " + flowers(D.S.n) + ", but " + (D.S.shots.length ? "hardly any moment stands" : "no moment stands") + " out from those around it. So there’s no peak, and no shot. The program doesn’t look for loud places. It looks for places that are louder than what’s around them." : "A peak is a moment that is louder than just before and just after. Each dot on the line is one. Drag along the line from dot to dot and watch the flowers: at every dot, there’s a shot. Then try “One long tone”. What will happen?"),
+    D => (D.P.tone ? "One loud tone without an end. No moment stands out, so nobody shoots." : "Each dot is a peak, and at each peak there’s a shot. Drag along the line."),
+    "The program goes along the line, “picking points of interest to shoot bullets”. Molinari speaks of a peak and its “neighbors” in the sound.",
+    "What exactly counts as a peak. That the flowers take turns, and that they aim at the middle. The long tone."],
+  ["How high", D => ["Without the drum hit, nobody shoots", "The hit stands out a little: one seed", "The hit stands out clearly: five seeds", "The hit stands out far: every flower shoots"][D.P.hit],
+    D => "Here is one single drum hit. Make it softer or harder and see how far it sticks out of the sound around it. A little: one flower shoots one seed. Clearly: one flower shoots five. Far: all the flowers shoot at once. So a song with hard hits gives a storm.",
+    D => ["No hit, no peak, no shot. Now play it softly.", "A soft hit. Play it harder.", "A clear hit. Play it softer or harder.", "A hard hit: all flowers shoot at once."][D.P.hit],
+    "“The specific patterns are based on how much louder and singled-out an audio peak is over its neighbors.”",
+    "Which peak gets which pattern. The sources don’t say, so we took three that are easy to tell apart, and chose the two borders between them."],
+  ["Turning", D => "The louder the music, the faster the meadow turns",
+    D => "The flowers stand in a ring, and the ring turns. In a soft part it creeps, in a loud part it hurries. The tail behind each flower shows how far it has moved in the last second. Tap “A soft part” and then “A loud part”, and compare the tails.",
+    D => "The tail behind each flower shows how far it moved in the last second.",
+    "The level “spins faster during more intense moments”.",
+    "How fast that is. We take the average loudness of the half second around each moment."],
+  ["Silence", D => "The music stops, and everything stops with it",
+    D => "In the grey part the song is silent for " + quietFor(D) + " seconds. No sound, no peak, no shot. But there’s more: the whole meadow stands still, and the seeds hang in the air. Only your bee can still move. When the music comes back, the seeds fly on.",
+    D => "Press Play, or drag along the grey part: the seeds hang in the air.",
+    "The level turns faster when the music is intense, “even freezing the gameplay during silence”.",
+    "What counts as silence: less than a fiftieth of the loudest moment. That you can still move is ours, too. The sources don’t say."],
+  ["Two songs", D => "Two different songs, and nearly the same storm",
+    D => { const a = twinsOf(D), n = D.S.shots.length; return "A band and a harp. Other notes, another key, no drums: you’d never mix them up. But both are loud and soft at the same moments, and the program hears nothing else. So " + (a === n ? "all " + n : a + " of the " + n) + " shots of the band come with the harp, too. The program knows nothing of beat or tune. That’s what players complained about."; },
+    D => { const a = twinsOf(D), n = D.S.shots.length; return (a === n ? "All " + n : a + " of the " + n) + " shots of the band come with the harp, too."; },
+    "A player in 2016: two songs of different styles gave bullets with nearly the same rhythm. Another in 2015: the mode “just pays attention to how loud it is”. Molinari hadn’t promised more. It’s less intricate than work by hand, “but it’s something”.",
+    "Both songs. We wrote the harp’s notes so that they are loud and soft when the band is."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: what is told, what is ours, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legend(side, D) {      // what the things in the picture are
+  const ul = el("ul", null, "legend"), pal = palette(), item = (paint, words) => { const li = el("li"), c = el("canvas", null, "sw"); c.width = c.height = 66; const x = c.getContext("2d"); x.scale(3, 3); paint(x); li.append(c, words); ul.append(li); };
+  if (D.s !== S_.LINE) { item(x => { x.translate(1, 1.5); bee(x, pal, 10, 10, 6); }, "You, the bee"); item(x => trumpet(x, pal, 12, 11, 0, 10, 0, "#000"), "A flower that shoots seeds"); } if (D.s === S_.LINE || D.s === S_.WHOLE) item(x => { x.beginPath(); x.moveTo(1, 20); x.lineTo(5, 14); x.lineTo(9, 4); x.lineTo(13, 13); x.lineTo(17, 9); x.lineTo(21, 20); x.fillStyle = pal.past; x.fill(); }, "How loud the song is");
+  if (D.s === S_.LINE) return; if (D.s === S_.WHOLE) { side.append(ul); return; } for (const [k, words] of [[0, "A small peak, and its seed"], [1, "A clear peak, and its five seeds"], [2, "A high peak, and its many seeds"]]) item(x => { disc(x, 6, 11, 4, 4, pal.kinds[k]); seedling(x, pal, 16, 11, 0, 3, pal.kinds[k]); }, words); side.append(ul);
+}
+function renderSide(D) {
+  const side = $("side"), { s, S, n } = D, p = x => side.append(el("p", x)), h3 = t => side.append(el("h3", t)); side.textContent = ""; if (s !== S_.LINE) { h3("In the picture"); legend(side, D); } h3("From the sources"); p(STEPS[s][4]); h3("Our own"); p(STEPS[s][5]); if (!D.P.inside) return; h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(q => q.map(String)), wd = hd.map((_, i) => Math.max(...all.map(q => q[i].length))); pre.textContent = all.map(q => q.map((c, i) => c.padStart(wd[i])).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); side.append(w); };
+  const pc = v => Math.round(v * 100) + "%", when = q => (q * TICK).toFixed(2), names = ["one", "five", "all"], shotRows = S => S.shots.map(q => [when(q.n), pc(q.over), names[q.kind], q.seeds]);
+  if (s === S_.LINE || s === S_.TURN || s === S_.SILENCE) { p(s === S_.LINE ? "The line around this moment. 100% is the loudest moment of the song:" : "Around this moment: how loud, in percent of the loudest moment, and how fast the meadow turns, in degrees a second:"); table(s === S_.LINE ? ["second", "loud"] : ["second", "loud", "turns"], range(13).map(i => n - 6 + i).filter(i => i >= 0 && i <= LAST).map(i => [when(i), (100 * S.L.loud[i] / S.L.top).toFixed(1) + "%", Math.round(S.C.speed[i] * 360 / TAU)].slice(0, s === S_.LINE ? 2 : 3))); return; }
+  if (s === S_.WHOLE) { const [a, b] = columnOf(S.L, S.gain); p("Average loudness: " + f1(a) + " boxes. How far the song usually strays from it: " + f1(b) + " boxes. Together " + f1(a + b) + ", so the program needs " + flowers(S.n) + "."); return; }
+  if (s === S_.TWINS) { p("Each shot of the band, and the shot of the harp at that moment:"); table(["second", "band", "harp"], S.shots.map(q => { const z = D.Z.shots.find(r => Math.abs(r.n - q.n) <= 2); return [when(q.n), names[q.kind], z ? names[z.kind] : "-"]; })); return; }
+  if (!S.shots.length) { p("No peak was found."); return; } p("The dotted line in the picture is the average of the half second before and after. For each peak: how far it’s above that, in percent of the loudest moment, and what is shot. From " + pc(MARKS[0]) + " on it’s one seed, from " + pc(MARKS[1]) + " five, from " + pc(MARKS[2]) + " all flowers."); table(["second", "above", "shoots", "seeds"], shotRows(S));
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  LAY.controls = document.querySelector(".controls"); LAY.order = [...LAY.controls.children]; if (!state.embed) { LAY.key = el("div", null, "ckey"); view.after(LAY.key); return; }      // on the full page the key controls stand right under the picture, too
+  const mk = (tag, cls, text) => el(tag, text || null, cls), stage = document.querySelector(".stage"), explain = $("explain"), oldNav = $("prev").parentElement;
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  const arrow = (id, words, before) => { const a = mk("span", "", before ? "←" : "→"), t = mk("span", "nm", before ? " " + words : words + " "); a.setAttribute("aria-hidden", "true"); $(id).replaceChildren(...(before ? [a, t] : [t, a])); $(id).setAttribute("aria-label", words + " step"); $(id).title = "The ← → keys also change the step"; }; arrow("prev", "Previous", true); arrow("next", "Next", false);
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore"), left = mk("div"), right = mk("div"), btn = mk("button", "morebtn"); key.id = "ckey"; cap.id = "ccap"; more.id = "more"; btn.id = "moreBtn"; btn.type = "button"; btn.setAttribute("data-more-toggle", ""); btn.setAttribute("aria-controls", "more"); cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove(); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.replaceChildren(mk("span", "aft", "After "), first, " · ", open); foot.append(btn, credit);
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), LAY.controls); right.append($("side")); more.append(left, right); stage.after(nav, cap, key, foot, more); LAY.key = key; LAY.nav = nav; btn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap = $("ccap"), t = state.step + 1 + ". " + titleOf(D) + stop_(titleOf(D)), c = score ? scoreWords() + "." : captionOf(D); if (cap.dataset.now === t + c) return; cap.dataset.now = t + c; cap.replaceChildren(el("strong", t), " " + c); }
+function syncLayout() {
+  if (state.embed) { view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the sources, the name and every setting"; fitNav(); }
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() {
+  const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; for (const k of ["at", "song", "ear", "vol", "tone", "hit", "hear"]) state[k] = DEFAULTS[k]; score = null; update(); }
+const GROUPS = { song: 0, ear: 0, tone: 0, hear: 0 }, SLIDERS = { at: v => sec(v), vol: v => ["very soft", "softer", "as it was", "louder", "very loud"][v], hit: v => ["left out", "soft", "medium", "hard"][v] };
+function buildControls() {
+  STEPS.forEach(([short], i) => { const b = el("button", i + 1 + ". " + short); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").append(b); }); for (const [k, v] of Object.entries(GROUPS)) document.querySelector("[data-" + k + "='" + v + "']").id = k + v;
+}
+function set(k, v) { const on = playing && k !== "at" && k !== "seed", moment = state.now; halt(); state[k] = v; score = null; if (k === "seed" || k === "song" && !on) state.at = -1; if (on) state.at = Math.min(LAST - 1, Math.round(moment)); update(); if (on) play(); }      // another song or loudness while something plays: it goes on with that one
+// ---------------------------------------------------------------------------
+// Sound: only after a press on Play. It fades in and out within hundredths of a second, so that nothing clicks
+// ---------------------------------------------------------------------------
+const FADE_IN = 0.015, FADE_OUT = 0.05; let ear = null, voice = null;
+function wire(ctx, wave, from, when, loud) {      // the song from tick `from` to its end, played by any audio context
+  const cut = wave.subarray(from * HOP), buf = ctx.createBuffer(1, Math.max(1, cut.length), RATE), src = ctx.createBufferSource(), gain = ctx.createGain(); buf.copyToChannel(cut, 0); src.buffer = buf; gain.gain.setValueAtTime(0, when); gain.gain.linearRampToValueAtTime(loud, when + FADE_IN); src.connect(gain); gain.connect(ctx.destination); src.start(when); return { src, gain };
+}
+function hush() { if (!voice) return; const { src, gain } = voice, t = ear.currentTime; voice = null; try { const v = gain.gain.value; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(v, t); gain.gain.linearRampToValueAtTime(0, t + FADE_OUT); src.stop(t + FADE_OUT + 0.01); } catch { /* it has ended by itself */ } }
+// ---------------------------------------------------------------------------
+// Playing: picture and sound follow the same clock. If less motion is wished for, the picture moves on once a second only
+// ---------------------------------------------------------------------------
+const TOUCH = 0.085, KEY_SPEED = 1.25; let frame_ = 0, playing = null, shown = null, score = null, renderCount = 0; const pressed = new Set();      // TOUCH: how near a seed has to come to hit the bee
+const withMeadow = () => state.step !== S_.LINE;
+function halt() {
+  if (!playing) return; cancelAnimationFrame(frame_); frame_ = 0; hush(); pressed.clear(); if (state.live && withMeadow() && !calm.matches) score = state.live.gone.map((g, k) => [g.size, playing.shot(k)]); state.at = clamp(Math.round(state.now), 0, LAST); state.bx = Math.round(playing.x * 100); state.by = Math.round(playing.y * 100); playing = null; for (const k of ["now", "live", "wall", "fx", "fy"]) delete state[k]; view.style.touchAction = "";
+}
+function firstTick(D) { const s = D.s; return s === S_.HEIGHT ? HIT_TICK - 40 : s === S_.SILENCE ? stillOf(D.S)[0] - 52 : s === S_.TURN ? 60 : 0; }      // where Play begins if nobody has moved the line
+function play() {
+  if (playing) { halt(); update(); return; } score = null;
+  const D = look(state), a = state.at < 0 || state.at >= LAST ? firstTick(D) : state.at, me = playing = { a, t0: 0, clock: null, x: state.bx / 100, y: state.by / 100, tx: null, ty: null, was: 0 }; state.now = a; state.live = { gone: [new Set(), new Set()], puffs: [[], []] }; me.shot = k => { const S = k ? shown.Z : shown.S; return S ? S.seeds.filter(q => S.shots[q.shot].n >= a && S.shots[q.shot].n <= state.now).length : 0; };
+  if (!state.mute) try { const AC = window.AudioContext || window.webkitAudioContext; ear = ear || new AC(); if (ear.state === "suspended") ear.resume(); const when = ear.currentTime + 0.06; voice = wire(ear, D.wave, a, when, D.S.gain); me.clock = () => ear.currentTime - when - (ear.outputLatency || 0); me.woken = performance.now(); } catch { me.clock = null; }
+  view.style.touchAction = "none"; update("run"); frame_ = requestAnimationFrame(goOn);
+}
+function moveBee(me, dt) {
+  const kx = (pressed.has("arrowright") || pressed.has("d") ? 1 : 0) - (pressed.has("arrowleft") || pressed.has("a") ? 1 : 0), ky = (pressed.has("arrowdown") || pressed.has("s") ? 1 : 0) - (pressed.has("arrowup") || pressed.has("w") ? 1 : 0);
+  if (kx || ky) { const l = Math.hypot(kx, ky); me.tx = null; me.x += kx / l * KEY_SPEED * dt; me.y += ky / l * KEY_SPEED * dt; } else if (me.tx != null) { const dx = me.tx - me.x, dy = me.ty - me.y, d = Math.hypot(dx, dy), go = Math.min(d, 5 * dt); if (d > 1e-4) { me.x += dx / d * go; me.y += dy / d * go; } }
+  const r = Math.hypot(me.x, me.y); if (r > 0.92) { me.x *= 0.92 / r; me.y *= 0.92 / r; }
+}
+function goOn(now) {
+  const me = playing; if (!me) return; if (!me.t0) me.t0 = now; if (me.clock && ear.state !== "running" && now - me.woken > 700) { me.clock = null; me.t0 = now; }      // no sound here: the picture goes on alone
+  let s = Math.max(0, me.clock ? me.clock() : (now - me.t0) / 1000); if (calm.matches) s = Math.floor(s); const dt = me.was ? Math.min(0.05, (now - me.was) / 1000) : 0; me.was = now; const t = me.a + s * TICKS; if (t >= LAST) { state.now = LAST; halt(); update(); return; }
+  state.now = Math.max(state.now, t); state.wall = now / 1000; moveBee(me, dt); state.fx = me.x; state.fy = me.y;
+  if (withMeadow() && !calm.matches) [shown.S, shown.Z].forEach((S, k) => { if (!S) return; for (const q of flying(S, state.now)) if (S.shots[q.s.shot].n >= me.a && !state.live.gone[k].has(q.id) && Math.hypot(q.x - me.x, q.y - me.y) < TOUCH) { state.live.gone[k].add(q.id); state.live.puffs[k].push(state.wall); } });
+  update("run"); frame_ = requestAnimationFrame(goOn);
+}
+function showPlay() { const t = playing ? "■ Stop" : state.at >= LAST ? "▶ Again" : "▶ Play"; if ($("play").textContent !== t) { $("play").textContent = t; $("play").setAttribute("aria-pressed", String(!!playing)); } }
+const scoreWords = () => (!score ? "" : score.length && shown.Z ? "Hits: " + score[0][0] + " in the band’s storm, " + score[1][0] + " in the harp’s" : score[0][0] === 0 ? "Not one of " + score[0][1] + " seeds hit you" : score[0][0] + " of " + score[0][1] + " seeds hit you");
+const isNarrow = () => view.parentElement.clientWidth < 520;      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A round meadow with flowers around it that shoot seeds at a bee, and below it a line of how loud the song is", "The notes of a song, and below them a line of how loud it is", "Boxes that say how many flowers there are, the meadow, and the line of loudness", "A peak of the line close up, the meadow, and the line with a dot on each peak", "One drum hit close up with three heights, the meadow, and the line of loudness", "The meadow with a tail behind each flower, a dial for how fast it turns, and the line", "The meadow with seeds hanging in the air, and the line with a silent part", "Two meadows with nearly the same seeds, and two lines of loudness"];
+function update(run) {      // run: while something plays, only the picture and the slider follow; the address waits
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; const s = state.step;
+  if (!run) {
+    document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto")))); state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+    for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; $("nextPeak").disabled = !!state.tone; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); writeHash();
+  }
+  showPlay(); const { D, ms, made } = draw(view, state), title = titleOf(D); shown = D; for (const [k, words] of Object.entries(SLIDERS)) { const e = $(k), v = k === "at" ? D.n : state[k], t = words(v); if (e.dataset.now === String(v)) continue; e.dataset.now = v; e.min = 0; e.max = NUMBERS[k][1]; e.step = 1; e.value = v; $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); }
+  renderCount++; if (!run) {
+    for (const [id, t] of [["stepTitle", "Step " + (s + 1) + " of " + N_STEPS + ": " + title], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); $("budgetLine").textContent = "Song: “" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"; view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop_(title) + " " + captionOf(D));
+  }
+  const words = playing || score ? (playing ? (calm.matches ? "Your device asks for less motion, so the picture moves once a second" : withMeadow() ? "Fly with the mouse, a finger or the arrow keys" : "") : scoreWords()) : ""; if ($("summary").textContent !== words) $("summary").textContent = words;
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms, made };
+}
+// ---- By hand: the bee, the line, and the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, stripAt = (x, y) => zones.strips.find(z => x >= z.x - 8 && x <= z.x + z.w + 8 && y >= z.y - 2 && y <= z.y + z.h + 12), meadowAt = (x, y, far = 1.25) => zones.arenas.find(z => Math.hypot(x - z.cx, y - z.cy) <= z.R * far);
+let grip = null;      // what is being dragged: { strip }, { bee } or, while something plays, { from, bee } for a finger
+const inMeadow = (z, x, y) => { let u = (x - z.cx) / z.R, v = (y - z.cy) / z.R; const r = Math.hypot(u, v); if (r > 0.92) { u *= 0.92 / r; v *= 0.92 / r; } return [u, v]; };
+function pull(x) { const z = grip.strip, on = grip.on; halt(); score = null; state.at = clamp(Math.round((x - z.x) / z.w * LAST), 0, on ? LAST - 1 : LAST); update(); }
+function put(x, y) { const [u, v] = inMeadow(grip.bee, x, y); state.bx = Math.round(u * 100); state.by = Math.round(v * 100); score = null; update(); }
+function down(e) {
+  if (e.button) return; const [x, y] = placeAt(e), z = stripAt(x, y); if (z) { grip = { strip: z, on: !!playing }; pull(x); } else if (playing) { const m = meadowAt(x, y, 9); if (!m) return; if (e.pointerType === "mouse") return; grip = { from: [x, y], start: [playing.x, playing.y], m }; } else { const m = meadowAt(x, y, 0.98); if (!m) return; grip = { bee: m }; put(x, y); } try { view.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
+}
+function moved(e) {
+  const [x, y] = placeAt(e); if (grip && grip.strip) { pull(x); return; } if (grip && grip.bee) { put(x, y); return; }
+  if (playing && withMeadow()) { if (grip && grip.from) { const k = 1.35 / grip.m.R; playing.tx = grip.start[0] + (x - grip.from[0]) * k; playing.ty = grip.start[1] + (y - grip.from[1]) * k; const r = Math.hypot(playing.tx, playing.ty); if (r > 0.92) { playing.tx *= 0.92 / r; playing.ty *= 0.92 / r; } } else if (e.pointerType === "mouse") { const m = zones.arenas.reduce((a, b) => (a && Math.hypot(x - a.cx, y - a.cy) < Math.hypot(x - b.cx, y - b.cy) ? a : b), null); if (m) [playing.tx, playing.ty] = inMeadow(m, x, y); } }
+  if (e.pointerType === "mouse") view.style.cursor = stripAt(x, y) ? "ew-resize" : playing && meadowAt(x, y) ? "none" : withMeadow() && meadowAt(x, y, 0.98) ? "pointer" : "default";
+}
+function letGo() { const again = grip && grip.strip && grip.on; grip = null; if (again && !playing) play(); }
+function nextPeak() { const S = shown.S, p = S.shots.find(q => q.n + 5 > shown.n) || S.shots[0]; if (p) { halt(); score = null; state.at = Math.min(LAST, p.n + 5); update(); } }
+const FLY = ["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s"];
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("play", play); on("nextPeak", nextPeak); on("toSoft", () => set("at", softest(shown.S))); on("toLoud", () => set("at", loudest(shown.S)));
+  on("reroll", () => { const a = ["Apple", "Copper", "Summer", "Paper", "Garden", "Sunday", "Silver", "Rolling", "Yellow", "Quiet", "Wooden", "Morning", "River", "Pepper"], b = ["Kettle", "Window", "Lantern", "Bicycle", "Gate", "Train", "Roof", "Bridge", "Button", "Ladder", "Harbour", "Whistle", "Corner", "Cake"], r = crypto.getRandomValues(new Uint32Array(3)); set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointerdown", down); view.addEventListener("pointermove", moved); for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) view.addEventListener(t, letGo);
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => {      // while something plays, the arrows move the bee. At rest they go to another step
+    if (e.target.closest && e.target.closest("input:not([type=checkbox]), textarea, select") && !(playing && e.target.id === "at") || e.altKey || e.ctrlKey || e.metaKey) return; const key = e.key.toLowerCase(); if (playing && withMeadow() && FLY.includes(key)) { pressed.add(key); e.preventDefault(); return; }
+    if (key === "arrowright") go(1); if (key === "arrowleft") go(-1); if (key === "escape" && playing) play(); if (e.key === " " && !(e.target.closest && e.target.closest("button, a, input"))) { e.preventDefault(); if (!e.repeat) play(); }
+  });
+  document.addEventListener("keyup", e => pressed.delete(e.key.toLowerCase())); window.addEventListener("blur", () => pressed.clear());
+  window.addEventListener("hashchange", () => { halt(); score = null; const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); for (const q of [darkQuery, calm]) q.addEventListener("change", () => { halt(); update(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } }); window.addEventListener("pagehide", halt);      // no sound from a page that nobody is looking at
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (166 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (135 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (136 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -481,11 +481,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Bullet patterns and attacks
 
-11 demos. The guidelines: [Bullet patterns and attacks](../specific/bullet-patterns/README.md).
+12 demos. The guidelines: [Bullet patterns and attacks](../specific/bullet-patterns/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 8 | [Cranes that keep their shape](cranes-that-keep-their-shape.html) | How a few numbers describe a flock of bullets, and how an unseen leader keeps it in shape. | How the game does it | [Danmokou](../examples/danmokou/README.md) |
+| 8 | [A song becomes a storm](a-song-becomes-a-storm.html) | A program that hears only how loud a song is can still turn it into shots to dodge. | How the game does it, in outline | [Soundodger](../examples/soundodger/README.md) |
 | 8 | [How much room for the duckling?](how-much-room-for-the-duckling.html) | Don't only ask whether a way through exists: measure how wide it is and how far players see. | Our own question | [Keiki](../examples/keiki/README.md) |
 | 7 | [A drop that hands on its orders](a-drop-that-hands-on-its-orders.html) | How PARSEC47 gets many patterns from few files: each bullet runs the next file on its list. | How the game does it | [PARSEC47 and Torus Trooper](../examples/parsec47/README.md) |
 | 7 | [Ask a dodger how hard it is](ask-the-dodger.html) | How a program can judge a bullet pattern: let a clumsy or short-sighted player try it many times. | A known method | [Talakat](../examples/talakat/README.md) |

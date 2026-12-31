@@ -70,6 +70,14 @@ The place can follow the music, too. One of Molinari's songs is played on an ins
 
 A player who watched it closely adds that the longer a beat is held, the longer is the string of bullets ([Using your own music, 2013](https://steamcommunity.com/app/247140/discussions/0/792923683723407317/)). Neither says how loud a peak must be, which enemy shoots, or how steps 3 and 4 share the work.
 
+The demo carries out steps 2 to 5 with short songs of its own. Flowers shoot seeds, and you are the bee. What counts as a peak, which pattern belongs to it and how fast the ring turns are our guesses there. Press Play to hear it, or follow the line without sound:
+
+<div class="demo" data-demo="a-song-becomes-a-storm" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: a song becomes a storm, steps 1 to 8](../../demos/a-song-becomes-a-storm.html#step=4&steps=1-8)
+
+</div>
+
 ## What is left to chance?
 
 Very little. Burst is "the only random part of the game", says Molinari's lesson on it ([More bullets](https://www.youtube.com/watch?v=R-I6N2br3eI)). In the second game a burst comes out differently every time ([Soundodger 2, bullets](https://www.youtube.com/watch?v=nRcOOuCIiFw)). Everything else comes back the same, or nearly. An update of January 2022 made the turning more even from one computer to the next. Since then the direction at each moment is the same "for everybody on every computer" ([Update 0.2.1, video](https://www.youtube.com/watch?v=jlkl3SRrGdA), [Update 0.2.0](https://store.steampowered.com/news/app/1400910/view/3120432756096402324)).
