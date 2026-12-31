@@ -34,13 +34,7 @@ sfxr makes a sound from about twenty numbers, such as a waveform, the length of 
 
 ### Notes, chords and rhythms from rules
 
-Brian Eno contrasted classical music, which specifies a piece in advance, with generative music, which specifies rules and lets them make the piece ([Eno, Generative Music](https://inmotionmagazine.com/eno1.html)). One such rule keeps all notes in a scale ([`AUDIO-9`](#AUDIO-9)). Step 6 moves random notes into a scale, step 7 makes a tune of them, and step 8 changes the key with the mood of the game:
-
-<div class="demo" data-demo="sound-effects" data-step="6" data-steps="6-8" markdown>
-
-[Interactive demo: notes kept in a scale, and a melody that follows the mood, steps 6 to 8](../../demos/sound-effects.html#step=6&steps=6-8)
-
-</div>
+Brian Eno contrasted classical music, which specifies a piece in advance, with generative music, which specifies rules and lets them make the piece ([Eno, Generative Music](https://inmotionmagazine.com/eno1.html)). One such rule keeps all notes in a scale ([`AUDIO-9`](#AUDIO-9)). [This demo](../../demos/sound-effects.html#step=6) moves random notes into a scale, makes a tune of them and changes the key with the mood of the game.
 
 Chords can follow a rule as well. When [Mini Motorways](../../examples/mini-motorways/README.md) asks for a new chord, it draws scales at random from a pool the composer chose, until one shares the requested number of notes with the scale that is playing. That number falls as the city gets busier, and never below one ([Vreeland, Postmortem: Mini Motorways](https://disasterpeace.com/blog/mini-motorways.postmortem), [`AUDIO-19`](#AUDIO-19)). Step 3 shows the search, and in step 5 you choose the number:
 
@@ -119,6 +113,14 @@ It also works the other way round: a program listens to music, and the game foll
 <div class="demo" data-demo="how-a-road-is-drawn-from-music" data-step="7" data-steps="1-9" markdown>
 
 [Interactive demo: How a road is drawn from music, steps 1 to 9](../../demos/how-a-road-is-drawn-from-music.html#step=7&steps=1-9)
+
+</div>
+
+[Beat Hazard](../../examples/beat-hazard/README.md) doesn't even look for the beats. It reacts while the song plays and doesn't know what's coming ([Hunt, 2018](https://www.youtube.com/watch?v=Llecn4LnrHY), [Hunt, 2023](https://www.youtube.com/watch?v=gXOZDCGIiq8)). The sound builds up pressure, and at a certain level something happens: some parts of the game fill up quickly, others over a long time ([Kotaku, 2010](https://kotaku.com/beat-hazard-one-mans-quest-to-make-your-music-hurt-you-5520256)). In the demo the sound fills three tanks. A squirt of water, a row of flames and a big flame come out of them, and step 8 shows what a quiet end does:
+
+<div class="demo" data-demo="the-song-fills-the-tanks" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: how a song becomes a fight while it plays, steps 1 to 8](../../demos/the-song-fills-the-tanks.html#step=1&steps=1-8)
 
 </div>
 

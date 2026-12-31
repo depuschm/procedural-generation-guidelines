@@ -41,7 +41,15 @@ The page on [Vib-Ribbon](../vib-ribbon/README.md#three-ways-to-hear-a-players-mu
 
 ## How it works
 
-Steps 1 to 8 are the fight, and steps 9 to 12 what a track leaves behind: a name, a ship and a planet. Where no game is named, Hunt has said the same of more than one. Hunt describes the parts and not their order inside one frame, so the order of steps 5 to 8 is this page's choice.
+The demo runs the fight in outline, with tunes, tanks and numbers of its own. In step 1 a tune becomes a fight, steps 3 to 5 show the three speeds, and in step 8 the music goes quiet at the wrong moment:
+
+<div class="demo" data-demo="the-song-fills-the-tanks" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: how a song becomes a fight while it plays, steps 1 to 8](../../demos/the-song-fills-the-tanks.html#step=1&steps=1-8)
+
+</div>
+
+In the table, steps 1 to 8 are the fight, and steps 9 to 12 what a track leaves behind: a name, a ship and a planet. Where no game is named, Hunt has said the same of more than one. Hunt describes the parts and not their order inside one frame, so the order of steps 5 to 8 is this page's choice.
 
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
