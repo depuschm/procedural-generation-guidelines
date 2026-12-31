@@ -88,6 +88,14 @@ By our count, filler takes up 44% of the time, and in 13 of 100 cases a pattern 
 
 The two parts sound like the two kinds of wall that Cavanagh describes in Super Hexagon: waves without patterns, and patterns. Whether the later game picks them in the same way, no source says.
 
+The demo shows both games in a flea circus. Steps 1 to 3 show what is told of Super Hexagon, with walls of our own. Steps 4 to 6 run the rule from the table, and the patterns in it are ours. Step 7 sets this plain chance beside the shuffled list of [Open Hexagon](#open-hexagon-another-makers-answer). Step 8 asks how much of a minute is chance. It's about half, although it looks wild (our count).
+
+<div class="demo" data-demo="what-comes-next-on-the-ring" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: How an endless game chooses what comes next, steps 1 to 8](../../demos/what-comes-next-on-the-ring.html#step=6&steps=1-8)
+
+</div>
+
 ## Six levels
 
 | Level | What sets it apart | Who says so | Source |

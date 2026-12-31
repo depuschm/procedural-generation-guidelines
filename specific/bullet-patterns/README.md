@@ -66,6 +66,14 @@ ZUN calls chance a double-edged sword. Without it, players feel that every try i
 
 Other games choose differently. In Cuphead even the next attack and the wait before it are random, and sometimes the whole set of attacks, and the designer Jeff Vogel still found most situations "fair and survivable" ([Vogel, 2018](https://www.gamedeveloper.com/design/cuphead-cruelty-and-selling-unfairness-to-you-)). In a study with a boss of [Enter the Gungeon](../../examples/enter-the-gungeon/README.md), twenty people felt more competent against a fixed order of attacks than against a random one. An order that adapted to who was winning made them feel more able to improve than the random one, but the study found no conclusive evidence that it is better overall ([Correia](https://fenix.tecnico.ulisboa.pt/downloadFile/844820067127381/86470-Manuel-Correia-resumo.pdf)).
 
+Chance can also decide only the order. In the Super Gravitron, a part of VVVVVV, two draws and a die choose between loose shots and eleven finished patterns, and nothing is remembered ([Entity.cpp](https://github.com/TerryCavanagh/VVVVVV/blob/2a4e1c1b15576adf9c1e2944393a7842baba7be7/desktop_version/src/Entity.cpp), [Super Hexagon](../../examples/super-hexagon/README.md#the-game-before-it)). So it looks wild and can still be learned. The demo runs this rule with patterns of its own:
+
+<div class="demo" data-demo="what-comes-next-on-the-ring" data-step="6" data-steps="4-8" markdown>
+
+[Interactive demo: how an endless game chooses what comes next, steps 4 to 8](../../demos/what-comes-next-on-the-ring.html#step=6&steps=4-8)
+
+</div>
+
 ### A way through, and room on it
 
 Whether a pattern can be survived at all is a weak question. On our page about [Keiki](../../examples/keiki/README.md#can-a-player-survive-it) a search found a way nearly everywhere, for a player who knows everything ([after Wang et al., 2021](https://arxiv.org/abs/2107.02991)). The demo measures how much room the way leaves, and what changes for a duckling that sees only a second ahead ([`BUL-3`](#BUL-3)):

@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (159 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (160 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -619,7 +619,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Seeds and randomness
 
-38 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
+39 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -646,6 +646,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [A deal from its number](freecell-deals.html) | How one number deals the same 52 cards to everybody, and which deals nobody can win. | How the game does it | [Microsoft FreeCell](../examples/freecell/README.md) |
 | 7 | [A die or a bag](die-or-bag.html) | Why Threes deals from a shuffled bag and not by dice: long runs of one piece stay rare. | How the game does it | [Threes!](../examples/threes/README.md) |
 | 7 | [One seed, a stream for each kind of draw](balatro-seed.html) | How one seed fixes Balatro's shops: every kind of draw gets its own row of random numbers. | How the game does it | [Balatro](../examples/balatro/README.md) |
+| 7 | [How an endless game chooses what comes next](what-comes-next-on-the-ring.html) | Finished patterns in an order set by chance let an endless game feel wild and still be learned. | How the game does it, in outline | [Super Hexagon](../examples/super-hexagon/README.md) |
 | 7 | [Both on the same day](both-on-the-same-day.html) | Why waiting for two chance events at once takes so long, and why limiting each doesn't help. | Our own question | [Blue Prince](../examples/blue-prince/README.md) |
 | 7 | [Everybody keeps their garden plot](everybody-keeps-their-garden-plot.html) | Why a place worked out from a thing's own name stays put when others come or go. | Our own question | [Beat Hazard](../examples/beat-hazard/README.md) |
 | 7 | [I turned the knob. Did anything happen?](i-turned-the-knob.html) | A small change in odds shows only after many samples, or sooner if drafts are compared and chosen. | Our own question | [Endless Web](../examples/endless-web/README.md) |

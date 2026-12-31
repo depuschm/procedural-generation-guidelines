@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an endless game chooses what comes next</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; } .ckey .ctl output, .controls .ctl output { min-width: 1.7em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons for the keyboard and for screen readers. A finger or a mouse goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button.dot { border-radius: 50%; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #1f6fe0; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 48px; gap: 6px 8px; } .embed.narrow .ccap { min-height: 4.4em; }
+  .ckey { gap: 6px 10px; } .btn.go { color: var(--fg); }
+  /* ---- This demo ---- */
+  .hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hint { font-size: .84rem; color: var(--muted); }
+  .seg2 .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+  .pace { flex-direction: row !important; align-items: center; gap: 8px !important; }
+  .ckey label.pace { flex: 0 1 auto; } .ckey label.pace .ls { display: inline; } .ckey select { min-height: 38px; font-size: .88rem; padding: 3px 8px; }
+  .side pre { max-height: 230px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; } .side pre:focus-visible { outline: 3px solid var(--accent); }
+  .btn.go { border-color: var(--accent); } .btn.go[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How an endless game chooses what comes next</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In Super Hexagon walls close in from all sides and never stop. They come in groups that players know by name, and still nobody knows which group is next. How does a game choose, so that it feels wild and can still be learned? For this game its maker, Terry Cavanagh, has told only half of it. For an earlier one the program is public. A flea circus of our own shows both. <a href="../examples/super-hexagon/">Our page on the game</a> tells more, and the guidelines behind it are <a href="../specific/bullet-patterns/#BUL-10">BUL-10</a> and <a href="../general/randomness/#SEED-14">SEED-14</a>.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Super Hexagon&#x27;s maker and players: loose walls, set pieces, more spirals, a lost lane; the published rule of its forerunner; Open Hexagon&#x27;s shuffled list. <b>Our own:</b> the flea circus, the eleven patterns and their pauses, walls, odds and times on the ring, all counts.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="450" role="img" aria-label="A ring with walls that close in on a flea"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="evening"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few" id="playCtl"><div class="line"><button class="btn go" id="watch" type="button">Watch</button><button class="btn go" id="play" type="button">Play</button><button class="btn go" id="onward" type="button" hidden>Next wall</button></div></div>
+    <label id="paceCtl" class="pace"><span class="lx">How fast it goes</span><span class="ls">Speed</span><select id="pace" aria-label="How fast it goes"><option value="steps">step by step</option><option value="slow">slow</option><option value="full">full speed</option></select></label>
+    <div class="ctl few" id="sendCtl"><div class="line"><button class="btn go" id="send" type="button">Send them again</button><button class="btn" id="otherGroup" type="button">Another group</button></div></div>
+    <div class="ctl few" id="levelCtl"><div class="line seg2"><button class="btn" data-level="1" type="button">First level</button><button class="btn" data-level="2" type="button">Second level</button></div></div>
+    <div class="ctl few" id="laneCtl"><div class="line"><button class="btn go" id="close" type="button">Close the gap</button><button class="btn" id="twelve" type="button">Twelve others</button></div></div>
+    <div class="ctl few" id="throwCtl"><div class="line"><button class="btn go" id="throwAgain" type="button">Throw again</button></div></div>
+    <div class="ctl few" id="flyCtl"><div class="line"><button class="btn go" id="flyAgain" type="button">Fly it again</button><button class="btn" id="nextPattern" type="button">Next pattern</button></div></div>
+    <div class="ctl few" id="drawCtl"><div class="line"><button class="btn go" id="drawNext" type="button">Draw the next one</button></div></div>
+    <div class="ctl few" id="rowCtl"><div class="line"><button class="btn go" id="upper" type="button">The upper row</button><button class="btn go" id="lower" type="button">The lower row</button><button class="btn go" id="newRows" type="button">Two other rows</button></div></div>
+    <div class="ctl few" id="guessCtl"><div class="line"><button class="btn go" data-guess="1" type="button">About 25</button><button class="btn go" data-guess="2" type="button">About 50</button><button class="btn go" data-guess="3" type="button">About 90</button></div></div>
+    <div class="ctl few" id="mixCtl"><div class="line seg2"><button class="btn" data-mix="0" type="button">By the rule</button><button class="btn" data-mix="1" type="button">Only loose</button><button class="btn" data-mix="2" type="button">Only patterns</button></div></div>
+    <div class="ctl few" id="minuteCtl"><div class="line"><button class="btn" id="minute" type="button">Another minute</button></div></div>
+    <label id="seedCtl"><span class="lx">Name of the evening. It decides everything that chance does here</span><span class="ls">Evening</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the evening, which decides everything that chance does here"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check" id="insideCtl"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what was drawn, and when)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <p id="status" class="hidden" role="status"></p>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> A game can keep a small set of finished patterns and leave their order to chance. Then the patterns can be learned, and still no two tries are alike.</p>
+    <p><strong>What is told, and what is ours.</strong> Steps 1 to 3 show what Terry Cavanagh and players say about Super Hexagon. The walls, times and odds there are ours, and for their order we borrowed the rule of step 6. No source says that Super Hexagon draws like that. Steps 4 to 8 run the rule that Cavanagh published for the Super Gravitron, a part of VVVVVV: the draws, the limits, the loose rows, and how the lists are filled. The program has numbers where we show dice. The eleven patterns are not the game’s. Their shapes, pauses and names are ours, and so are the circus, the flea and the two tests in step 8. We made the patterns about as large as the game’s are on average, so that the count in step 8 stays fair: in the long run a die places 48.5 of 100 balls here, and 48.5 with the game’s own patterns, too.</p>
+    <p><strong>In more detail.</strong> Drawing from a list in which some things stand twice is called a weighted random choice. Here two patterns stand twice in the hard list, and one of these stands in the simple list, too. All in all, 86 of 100 patterns that come are one of the six simple ones. Loose balls follow each other every 9 frames, pairs every 15, at about 30 frames a second. The pattern begins 18 frames after the last of them. Then comes a rest that belongs to the pattern; ours last 15 to 27 frames.</p>
+    <p><strong>Plain chance or a shuffled list.</strong> The second is often called a shuffle bag. In step 7 both use only the simple list. By the full rule, the same pattern follows itself in 13 of 100 cases. The four lists of Open Hexagon that we read have 11 to 20 entries, some of them the same, so there it still happens in 5 to 10 of 100 (our counts). A comment in that program gives the reason for shuffling: every pattern is sure to get its turn.</p>
+    <p><strong>What neither can do.</strong> They don’t look at where the player is, or at how two patterns fit together. Each may be fair alone and too much right after another. <a href="a-ladybird-on-the-rim.html">A ladybird on the rim of a plate</a> is about that.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    <span class="aft">After </span><a href="https://github.com/TerryCavanagh/VVVVVV/blob/2a4e1c1b15576adf9c1e2944393a7842baba7be7/desktop_version/src/Entity.cpp" target="_blank" rel="noopener">Terry Cavanagh, VVVVVV</a> ·
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="what-comes-next-on-the-ring.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. Loose walls and spirals: <a href="https://www.engadget.com/2012-09-21-terry-cavanagh-goes-inside-super-hexagon.html">Terry Cavanagh in Engadget</a>, 2012. Set pieces: <a href="https://mcvuk.com/business-news/media-pr/super-hexagon-doesnt-hate-you-cavanagh-tells-mcv/">Cavanagh in MCV</a>, 2012. Single walls and the lost lane: <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=121153531">JiminP’s guide</a>, 2013. The rule of steps 4 to 8: <a href="https://github.com/TerryCavanagh/VVVVVV/blob/2a4e1c1b15576adf9c1e2944393a7842baba7be7/desktop_version/src/Entity.cpp">VVVVVV, Entity.cpp</a>, by Terry Cavanagh, <a href="https://github.com/TerryCavanagh/VVVVVV/blob/2a4e1c1b15576adf9c1e2944393a7842baba7be7/LICENSE.md">published for others to learn from</a>. The shuffled list: <a href="https://github.com/vittorioromeo/SSVOpenHexagon/blob/1e2cba71242ab149d548abdb54d3bceb92c33922/_RELEASE/Packs/cube/Scripts/Levels/pointless.lua">Open Hexagon, pointless.lua</a>, by Vittorio Romeo.
+    </p>
+    <p>No line of any program is copied here, and no pattern, picture, sound or name of a game. This demo has no connection with the makers of these games.</p>
+    <p><strong>Counted twice.</strong> A second program, written apart in another language, asks frame by frame what comes next, as the game’s own program does. For 100 evenings it gave the same 24,676 balls, the same rows and the same counts, and it worked out the odds from the two lists, here and with the game’s own patterns.</p>
+    <p>
+      The evening, the step and all choices are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance. Everything follows from the name of the evening.
+// ---------------------------------------------------------------------------
+function mix(a, b) { let h = Math.imul(a ^ Math.imul(b, 0x9e3779b1), 0x85ebca6b); h = Math.imul(h ^ h >>> 15, 0xc2b2ae35); return (h ^ h >>> 13) >>> 0; }
+function hash(text) { let h = 20260101; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return mix(h, text.length); }
+function dice(start) {      // a stream of numbers from 0 up to 1
+  let a = start | 0;
+  return () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const range = n => Array.from({ length: n }, (_, i) => i), sum = list => list.reduce((a, b) => a + b, 0);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// ---------------------------------------------------------------------------
+// The earlier game’s field and rule. Balls fly in at six heights, 0 at the top, from side 0 (left) or 1 (right).
+// Times are frames, about 30 to the second. down: how far a ball is shifted from its height. A ball flies 7 dots in a frame.
+// The eleven patterns are ours: shapes, heights and pauses. rest: frames from the last ball to the next first number
+// ---------------------------------------------------------------------------
+const FPS = 30, SPEED = 7, ROW = 20, START = 150, WIDE = 320;
+const ball = (t, h, side, down = 0) => ({ t, h, side, down });
+const column = (t, side, heights) => heights.map(h => ball(t, h, side));
+const doors = (side, gaps) => () => ({ balls: gaps.flatMap((gap, i) => column(DOOR * i, side, range(6).filter(h => h !== gap))), last: DOOR * (gaps.length - 1), rest: 27 });
+const bow = (side, heights) => () => ({ balls: heights.map((h, i) => ball(4 * i, h, side)), last: 28, rest: 23 });
+const arrow = side => () => ({ balls: [ball(0, 2, side, 10), ball(3, 1, side, 5), ball(3, 4, side, -5), ball(6, 0, side), ball(6, 5, side)], last: 6, rest: 18 });
+const DOOR = 17, BRICK = 16;
+const PATTERNS = [
+  { name: "Three doors, from the left", make: doors(0, [1, 4, 2]) },
+  { name: "Three doors, from the right", make: doors(1, [3, 0, 4]) },
+  { name: "Bricks", make: () => ({ balls: [0, 4, 2, 0, 4, 2].flatMap((h, i) => column(BRICK * i, i % 2, [h, h + 1])), last: BRICK * 5, rest: 20 }) },
+  { name: "Rainbow, from the left", make: bow(0, [5, 3, 1, 0, 0, 1, 3, 5]) },
+  { name: "Bowl, from the right", make: bow(1, [0, 2, 4, 5, 5, 4, 2, 0]) },
+  { name: "Nine trios", dice: 9, make: roll => { const rolls = range(9).map(() => Math.floor(roll() * 4)); return { rolls, balls: rolls.flatMap((h, i) => column(22 * i, i % 2, [h, h + 1, h + 2])).map(b => ({ ...b, loose: true })), last: 22 * 8, rest: 24 }; } },
+  { name: "Arrow, from the left", make: arrow(0) },
+  { name: "Arrow, from the right", make: arrow(1) },
+  { name: "Plus, from the left", make: () => ({ balls: [ball(0, 2, 0), ...column(3, 0, [1, 2, 3]), ball(6, 2, 0)], last: 6, rest: 17 }) },
+  { name: "Square, from the right", make: () => ({ balls: [...column(0, 1, [3, 4]), ...column(3, 1, [3, 4])], last: 3, rest: 15 }) },
+  { name: "Zip", make: () => ({ balls: [...column(0, 0, [0, 2, 4]), ...column(6, 1, [1, 3, 5])], last: 6, rest: 19 }) },
+];
+const HARD = [0, 1, 2, 3, 4, 5, 5, 2], SIMPLE = [6, 7, 8, 9, 10, 2];      // the two lists. Two patterns stand twice in the hard one, and one stands in both
+const LOOSE = [      // which loose row a die gives
+  { pairs: false, side: 0 }, { pairs: false, side: 1 }, { pairs: false, side: 0 }, { pairs: false, side: 1 }, { pairs: true, side: 0 }, { pairs: true, side: 1 },
+];
+const looseName = l => (l.pairs ? "three pairs" : "seven balls") + ", from the " + (l.side ? "right" : "left");
+function looseRow(kind, roll) {
+  const { pairs, side } = LOOSE[kind], n = pairs ? 3 : 7, gap = pairs ? 15 : 9, rolls = range(n).map(() => Math.floor(roll() * (pairs ? 3 : 6)));
+  const balls = rolls.flatMap((h, i) => pairs ? [ball(gap * i, h, side), ball(gap * i, 5 - h, side)] : [ball(gap * i, h, side)]).map(b => ({ ...b, loose: true }));
+  return { kind, pairs, side, rolls, balls, gap, last: gap * (n - 1) };
+}
+const LIMIT = 25;      // both numbers run from 0 to 99, and both are compared with this one
+function round(roll, t0, own = {}) {      // one turn of the rule: the first number, perhaps a loose row, the second number, a pattern, its rest
+  const first = own.first ?? Math.floor(roll() * 100), r = { t0, first, loose: null, second: null, hard: false, balls: [] }; let t = t0 + 2;
+  if (first >= LIMIT) {
+    r.loose = looseRow(own.kind ?? Math.floor(roll() * 6), roll); r.looseAt = t; r.balls.push(...r.loose.balls.map(b => ({ ...b, t: b.t + t, part: "loose" }))); t += r.loose.last + 18;
+    r.second = own.second ?? Math.floor(roll() * 100); r.hard = r.second < LIMIT;
+  }
+  const list = r.hard ? HARD : SIMPLE; r.slot = Math.floor(roll() * list.length); r.pattern = list[r.slot]; r.at = t; const p = PATTERNS[r.pattern].make(roll);
+  r.balls.push(...p.balls.map(b => ({ ...b, t: b.t + t, part: "pattern" }))); r.last = t + p.last; r.end = r.last + p.rest; return r;
+}
+function showOf(seed, tag, frames) { const roll = dice(mix(hash(seed), tag)), rounds = []; let t = 0; while (t < frames) { const r = round(roll, t); rounds.push(r); t = r.end; } return rounds; }
+const ballX = (b, f) => { const d = SPEED * (f - b.t); return b.side ? WIDE + START - d : -START + d; };      // where a ball is at frame f, 0 to 320 being the screen
+const ballY = b => 66 + ROW * b.h + b.down;
+const when = b => b.t;
+// ---- How often, worked out exactly from the lists and not by trying ----
+const ODDS = (() => {
+  const loose = 1 - LIMIT / 100, hard = loose * LIMIT / 100, p = new Array(PATTERNS.length).fill(0); for (const k of HARD) p[k] += hard / HARD.length; for (const k of SIMPLE) p[k] += (1 - hard) / SIMPLE.length;
+  const zero = () => 0, n = k => PATTERNS[k].make(zero).balls.length, perLoose = loose * sum(LOOSE.map(l => (l.pairs ? 6 : 7))) / 6;
+  const byDie = perLoose + sum(p.map((q, k) => (PATTERNS[k].dice ? q * n(k) : 0))), fixed = sum(p.map((q, k) => (PATTERNS[k].dice ? 0 : q * n(k))));
+  return { p, again: sum(p.map(q => q * q)), simple: sum([...new Set(SIMPLE)].map(k => p[k])), known: fixed / (fixed + byDie), byDie, fixed };
+})();
+// ---------------------------------------------------------------------------
+// The ring. Super Hexagon’s own walls and odds aren’t told, so the groups, the mixes and all times here are ours.
+// A wall is the list of its open lanes. Times are in seconds at full speed.
+// ---------------------------------------------------------------------------
+const BEAT = 0.62, THIN = 0.13, AHEAD = 3, TURN = 7, FIRST_WALL = 1.6;      // AHEAD: how long a wall is in sight. TURN: lanes in a second
+const GROUPS = [
+  { name: "Spiral", gap: 0.5, thick: 0.5, walls: () => range(7).map(i => [i, i + 1]) },
+  { name: "Stairs", gap: 0.85, walls: () => range(5).map(i => [i]) },
+  { name: "Zigzag", gap: 0.85, walls: () => range(5).map(i => [i % 2]) },
+  { name: "Comb", gap: 0.85, walls: n => range(4).map(i => (n === 6 ? [0, 2, 4] : [0, 2]).map(q => q + i % 2)) },
+  { name: "There and back", gap: 1.4, walls: n => range(3).map(i => [i % 2 ? Math.floor(n / 2) : 0]) },
+];
+const MIXES = { 1: [1, 1, 1, 1, 1], 2: [8, 1, 1, 1, 1] };      // how often each group stands in the list of a level
+function groupWalls(kind, n, start, mirrored) {
+  const g = GROUPS[kind]; return g.walls(n).map((open, i) => ({ t: i * g.gap * BEAT, thick: g.thick ? g.thick * BEAT : THIN, open: open.map(q => (((mirrored ? -q : q) + start) % n + n) % n), loose: false }));
+}
+function looseWalls(roll, n, count = 3) {      // loose walls: one, two or three gaps, wherever the die puts them
+  return range(count).map(i => { const gaps = 1 + Math.floor(roll() * 3), left = range(n), open = []; while (open.length < gaps) open.push(left.splice(Math.floor(roll() * left.length), 1)[0]); return { t: i * 1.3 * BEAT, thick: THIN, open, loose: true }; });
+}
+function drawGroup(roll, level) { const list = MIXES[level].flatMap((many, k) => new Array(many).fill(k)); return list[Math.floor(roll() * list.length)]; }
+function ringShow(seed, tag, seconds) {      // for this order we borrow the rule of the earlier game: in three of four cases loose walls first
+  const roll = dice(mix(hash(seed), tag)), walls = []; let t = FIRST_WALL; const put = list => { for (const w of list) walls.push({ ...w, t: w.t + t }); const z = list[list.length - 1]; t += z.t + z.thick + 1.45 * BEAT; };
+  while (t < seconds) { if (roll() >= LIMIT / 100) put(looseWalls(roll, 6)); put(groupWalls(drawGroup(roll, 1), 6, Math.floor(roll() * 6), roll() < 0.5)); }
+  return walls;
+}
+const around = (a, b, n) => { const d = ((b - a) % n + n) % n; return d > n / 2 ? d - n : d; };      // the shorter way from lane a to lane b
+function ringPath(walls, n) {      // the lane in which the flea meets each wall: the way with the least running
+  let best = null; const steps = [];
+  walls.forEach((w, i) => {
+    const before = walls[i - 1], touching = before && before.t + before.thick > w.t - 0.02, room = before ? Math.max(0.1, w.t - before.t - (touching ? 0 : before.thick)) : 1, now = new Map();
+    for (const q of w.open) {
+      if (touching && !before.open.includes(q)) continue; let low = null; if (!best) low = { cost: Math.abs(around(0, q, n)), from: null }; else for (const [p, c] of best) { const d = around(p, q, n), cost = c.cost + d * d / room; if (!low || cost < low.cost) low = { cost, from: p }; }
+      now.set(q, low);
+    }
+    steps.push(now); best = now;
+  });
+  const lanes = new Array(walls.length); let q = [...best].sort((a, b) => a[1].cost - b[1].cost)[0][0]; for (let i = walls.length - 1; i >= 0; i--) { lanes[i] = q; q = steps[i].get(q).from; }
+  let at = around(0, lanes[0], n); const out = [at]; for (let i = 1; i < lanes.length; i++) out.push(at += around(lanes[i - 1], lanes[i], n)); return out;      // counted on without a jump from the last lane to the first
+}
+const soft = t => t * t * (3 - 2 * t);
+function pathAt(walls, path, t) {      // where the watching mode has the flea at time t
+  let i = walls.findIndex(w => w.t > t); if (i < 0) return path[path.length - 1]; if (i === 0) return path[0] * soft(clamp(t / 0.7, 0, 1));
+  const a = walls[i - 1], touching = a.t + a.thick > walls[i].t - 0.02, from = touching ? a.t : a.t + a.thick + 0.04, need = Math.min(walls[i].t - from - 0.03, 0.12 + 0.17 * Math.abs(path[i] - path[i - 1])); return path[i - 1] + (path[i] - path[i - 1]) * soft(clamp((t - from) / need, 0, 1));
+}
+// ---------------------------------------------------------------------------
+// The flea of the earlier game’s stage. It hops up and down by itself, and only its place from left to right can be chosen. All of this is ours
+// ---------------------------------------------------------------------------
+const HOP = 14, FLOOR = 176, CEIL = 56, STEP = 4, LEFT = 16, SPOTS = 73, TOUCH = 13;      // HOP: frames from the floor to the ceiling. TOUCH: from this distance on a ball hits
+const fleaY = f => { const p = (((f / HOP) % 2) + 2) % 2; return p < 1 ? FLOOR - (FLOOR - CEIL) * p : CEIL + (FLOOR - CEIL) * (p - 1); };
+const near = (balls, f) => balls.filter(b => { const x = ballX(b, f); return x > -20 && x < WIDE + 20 && Math.abs(ballY(b) - fleaY(f)) < TOUCH + 8; });
+const hits = (balls, x, f) => near(balls, f).some(b => Math.hypot(ballX(b, f) - x, ballY(b) - fleaY(f)) < TOUCH);
+function stagePath(balls, from, to) {      // a way past all balls, frame by frame, with little running. If there is none, it ends at the last frame that can be reached
+  const n = to - from + 1, back = new Int8Array(n * SPOTS); let cost = new Float64Array(SPOTS).fill(1e9), last = 0; cost[(SPOTS - 1) / 2] = 0;
+  for (let i = 1; i < n; i++) {
+    const f = from + i, now = new Float64Array(SPOTS).fill(1e9), here = near(balls, f), y = fleaY(f); let any = false;
+    for (let s = 0; s < SPOTS; s++) {
+      let low = 1e9, by = 0; for (const d of [0, -1, 1]) { const p = s - d; if (p < 0 || p >= SPOTS) continue; const c = cost[p] + (d ? 1 : 0); if (c < low) { low = c; by = d; } } if (low >= 1e9) continue;
+      const x = LEFT + STEP * s; let gap = 99; for (const b of here) gap = Math.min(gap, Math.hypot(ballX(b, f) - x, ballY(b) - y)); if (gap < TOUCH) continue;
+      now[s] = low + (gap < TOUCH + 5 ? 2 : 0) + Math.abs(s - 36) * 0.004; back[i * SPOTS + s] = by; any = true;
+    }
+    if (!any) break; cost = now; last = i;
+  }
+  let s = cost.indexOf(Math.min(...cost)); const path = new Array(last + 1); for (let i = last; i >= 0; i--) { path[i] = LEFT + STEP * s; s -= back[i * SPOTS + s]; } return path;
+}
+// ---------------------------------------------------------------------------
+// Which one is next? By plain chance, or from a shuffled list as in Open Hexagon. Both take the six patterns of the simple list
+// ---------------------------------------------------------------------------
+const IN_ROW = 18;
+function twoRows(seed, k) {
+  const roll = dice(mix(mix(hash(seed), 7), k)), chance = range(IN_ROW).map(() => SIMPLE[Math.floor(roll() * SIMPLE.length)]), dealt = [];
+  while (dealt.length < IN_ROW) { const list = [...SIMPLE]; for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } dealt.push(...list); }
+  return { chance, dealt, upper: roll() < 0.5 ? "chance" : "dealt" };
+}
+const twins = row => row.flatMap((k, i) => (i && row[i - 1] === k ? [i] : []));      // the places that repeat the one before
+const TWIN_ODDS = { chance: 1 - (1 - 1 / 6) ** (IN_ROW - 1), dealt: 1 - (1 - 1 / 6) ** (IN_ROW / 6 - 1) };      // rows with at least one repeat
+// ---------------------------------------------------------------------------
+// One minute of the earlier game. kind 0: its rule. 1: only loose rows. 2: the patterns without the loose rows. The last two are ours
+// ---------------------------------------------------------------------------
+const MINUTE = 60 * FPS;
+function minuteOf(seed, k, kind) {
+  const roll = dice(mix(mix(hash(seed), 8), k)), balls = [], turns = []; let t = 0;
+  while (t < MINUTE) { const r = round(roll, t); if (kind === 0) { balls.push(...r.balls); turns.push(r); t = r.end; continue; }
+    if (kind === 1) { if (!r.loose) continue; balls.push(...r.loose.balls.map(b => ({ ...b, t: b.t + t + 2 }))); turns.push({ ...r, t0: t }); t += r.loose.last + 18; continue; }
+    balls.push(...r.balls.filter(b => b.part === "pattern").map(b => ({ ...b, t: b.t - r.at + t + 2 }))); turns.push({ ...r, t0: t, at: t + 2 }); t += r.end - r.at + 2; }
+  const inside = balls.filter(b => when(b) < MINUTE); return { balls: inside, turns: turns.filter(r => (r.loose && kind !== 2 ? r.t0 + 2 : r.at ?? r.t0) < MINUTE), known: inside.filter(b => !b.loose).length };
+}
+// ---------------------------------------------------------------------------
+// Pictures. One look for everything: pale with a coloured rim means “placed by a die”, filled means “always the same”
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view"), darkQuery = matchMedia("(prefers-color-scheme: dark)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+const isDark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : darkQuery.matches);
+const COLOURS = {
+  light: { floor: "#f6ecd6", floor2: "#efe1c3", wall: "#fcf6e9", panel: "#fffaf0", line: "#d8c6a2", ink: "#3a2b3f", muted: "#6b5f68", red: "#cf4747", redDark: "#97292c", blue: "#2c78a6", blueDark: "#184f72", gold: "#e3a433", pale: "#fff8e8", ochre: "#a9803a", cream: "#fff3dc", flea: "#75436f", fleaDark: "#4b2848", hat: "#2d2433", mark: "#2b6cb0", markSoft: "#dbe8f7", band: "#fbe6b0", shade: "rgba(80,50,30,.10)" },
+  dark: { floor: "#2a2838", floor2: "#322f43", wall: "#211f2d", panel: "#2f2d3f", line: "#4d4a62", ink: "#f0e9df", muted: "#b9b0be", red: "#ea7265", redDark: "#ffb3a5", blue: "#5fb0de", blueDark: "#b5defa", gold: "#efbb58", pale: "#34303f", ochre: "#d6b06a", cream: "#ffe9c9", flea: "#c08ab8", fleaDark: "#8c5a86", hat: "#0f0d15", mark: "#7fb4f5", markSoft: "#2c3d57", band: "#5a4a27", shade: "rgba(0,0,0,.22)" },
+};
+let c = COLOURS.light;
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', TAU = Math.PI * 2;
+const setFont = (g, size, bold) => { g.font = (bold ? "600 " : "") + size + "px " + FONT; };
+const widthOf = (g, text, size, bold) => { setFont(g, size, bold); return g.measureText(text).width; };
+function say(g, text, x, y, { size = 13, bold = false, align = "left", color = c.ink, max = 0 } = {}) {
+  let w = widthOf(g, text, size, bold); if (max && w > max) { size = Math.max(12, size * max / w); w = widthOf(g, text, size, bold); }
+  g.fillStyle = color; g.textAlign = align; g.textBaseline = "middle"; g.fillText(text, x, y); return w;
+}
+function tell(g, text, x, y, max, o = {}) {      // several lines; returns how many
+  const size = o.size || 13, lines = [""]; for (const w of text.split(" ")) { const next = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (widthOf(g, next, size, o.bold) > max && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = next; }
+  lines.forEach((l, i) => say(g, l, x, y + i * size * 1.32, { ...o, size })); return lines.length;
+}
+function box(g, x, y, w, h, fill, stroke, line = 1, r = 8) { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = line; g.stroke(); } }
+function disc(g, x, y, r, fill, stroke, line = 1) { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = line; g.stroke(); } }
+const fade = (g, a, what) => { const old = g.globalAlpha; g.globalAlpha = old * a; what(); g.globalAlpha = old; };
+function pill(g, x, y, text, { fill = c.panel, color = c.muted, stroke = c.line, size = 12, bold = false, align = "left", h = 22 } = {}) { const w = widthOf(g, text, size, bold) + 18; if (align === "center") x -= w / 2; if (align === "right") x -= w; box(g, x, y, w, h, fill, stroke, 1, h / 2); say(g, text, x + 9, y + h / 2 + 0.5, { size, bold, color }); return w; }
+function die(g, x, y, s, n, { on = false, count = 6 } = {}) {      // x, y: the middle. n from 1; 0 leaves it empty
+  box(g, x - s / 2, y - s / 2, s, s, on ? c.band : c.pale, on ? c.gold : c.ochre, on ? 2 : 1.3, s * 0.2); if (!n) return;
+  const q = s * 0.26, at = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]] }[n]; for (const [a, b] of at) disc(g, x + a * q, y + b * q, s * 0.09, c.ink);
+}
+function drawBall(g, x, y, r, side, loose) {
+  const main = side ? c.blue : c.red, deep = side ? c.blueDark : c.redDark; if (loose) { disc(g, x, y, r - Math.max(0.6, r * 0.13), c.pale, main, Math.max(1.2, r * 0.26)); return; }
+  disc(g, x, y, r, main); if (r < 5) return; g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.strokeStyle = c.cream; g.lineWidth = r * 0.42; g.beginPath(); if (side) disc(g, x, y, r * 0.4, c.cream); else { g.arc(x - r * 1.3, y, r * 1.35, -1, 1); g.stroke(); } g.restore(); disc(g, x, y, r, null, deep, Math.max(1, r * 0.1));
+}
+function flea(g, x, y, s, turn = 0, hop = 0) {      // x, y: the feet. s: about half its height. turn: 0 stands upright. hop: 0 crouched, 1 stretched
+  g.save(); g.translate(x, y); g.rotate(turn); g.scale(s / 20, s / 20); g.lineCap = g.lineJoin = "round"; const up = 20 + hop * 5;
+  g.strokeStyle = c.fleaDark; g.lineWidth = 3.4; for (const m of [-1, 1]) { g.beginPath(); g.moveTo(m * 5, -up + 6); g.lineTo(m * (15 - hop * 5), -up * 0.55 - 3); g.lineTo(m * 8, -1); g.lineTo(m * 12.5, -0.5); g.stroke(); g.beginPath(); g.moveTo(m * 9, -up - 1); g.lineTo(m * 15, -up + 2 - hop * 8); g.stroke(); }
+  g.beginPath(); g.ellipse(0, -up, 12, 13, 0, 0, TAU); g.fillStyle = c.flea; g.fill(); g.strokeStyle = c.fleaDark; g.lineWidth = 1.6; g.stroke(); g.lineWidth = 1.5; for (const q of [3, 7]) { g.beginPath(); g.arc(0, -up - 5, 8.5 + q, 0.75, Math.PI - 0.75); g.stroke(); }
+  for (const m of [-1, 1]) { disc(g, m * 4.4, -up - 5, 4, "#fff"); disc(g, m * 3.9, -up - 5.2, 1.9, "#241a2a"); } g.strokeStyle = "#241a2a"; g.lineWidth = 1.3; g.beginPath(); g.arc(0, -up - 0.8, 2.8, 0.3, Math.PI - 0.3); g.stroke();
+  g.fillStyle = c.hat; g.beginPath(); g.roundRect(-9.5, -up - 14.5, 19, 3.4, 1.7); g.fill(); g.beginPath(); g.roundRect(-6, -up - 25, 12, 12, 1.5); g.fill(); g.fillStyle = c.gold; g.fillRect(-6, -up - 17.4, 12, 3); g.restore();
+}
+function bump(g, x, y, r) { g.strokeStyle = c.gold; g.lineWidth = 3; g.lineCap = "round"; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.2; g.beginPath(); g.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); g.lineTo(x + r * 1.45 * Math.cos(a), y + r * 1.45 * Math.sin(a)); g.stroke(); } g.lineCap = "butt"; }
+function bunting(g, x0, x1, y, dip, n) { g.strokeStyle = c.line; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + dip * 2, x1, y); g.stroke(); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, h = y + dip * 4 * t * (1 - t); g.fillStyle = [c.red, c.gold, c.blue][i % 3]; g.beginPath(); g.moveTo(x - 6, h); g.lineTo(x + 6, h); g.lineTo(x, h + 12); g.fill(); } }
+// ---- The ring ----
+function laneEdges(n, gone = 0) { const w = range(6).map(i => (n === 5 ? (i < 5 ? 72 : 0) : i < 5 ? 60 + 12 * gone : 60 * (1 - gone))), out = [-90 - w[0] / 2]; for (const q of w) out.push(out[out.length - 1] + q); return out.map(a => a * Math.PI / 180); }
+function angleOf(edges, lane, n) { const whole = Math.floor(lane + 0.5), f = lane + 0.5 - whole, i = ((whole % n) + n) % n; return edges[i] + (edges[i + 1] - edges[i]) * f; }
+function runsOf(open, n) {      // the closed stretches of a wall, as [first lane, how many]
+  const shut = range(n).filter(i => !open.includes(i)), out = []; if (shut.length === n) return [[0, n]]; for (const i of shut) if (!shut.includes((i + n - 1) % n)) { let k = 1; while (shut.includes((i + k) % n)) k++; out.push([i, k]); } return out;
+}
+function drawWall(g, x, y, r, thick, wall, edges, n) {
+  const r0 = Math.max(0.5, r), r1 = r + thick, slim = thick < 5; for (const [i, k] of runsOf(wall.open, n)) {
+    const a = edges[i], span = sum(range(k).map(j => edges[(i + j) % n + 1] - edges[(i + j) % n])), cut = Math.min(0.05, 1.5 / Math.max(r0, 8)), b = a + span - cut; g.beginPath(); g.arc(x, y, r1, a + cut, b); g.arc(x, y, r0, b, a + cut, true); g.closePath();
+    g.fillStyle = wall.loose ? c.pale : c.red; g.fill(); g.strokeStyle = wall.loose ? c.ochre : c.redDark; g.lineWidth = wall.loose ? (slim ? 1.3 : 2) : slim ? 0.7 : 1.2; g.stroke();
+    if (!wall.loose && !slim) { g.strokeStyle = c.cream; g.lineWidth = 1.6; g.globalAlpha *= 0.75; g.beginPath(); g.arc(x, y, (r0 + r1) / 2, a + cut * 2.5, b - cut * 1.5); g.stroke(); g.globalAlpha /= 0.75; }
+  }
+}
+function drawRing(g, x, y, R, o = {}) {      // the floor, its lanes, the walls and the stand in the middle
+  const n = o.n || 6, edges = o.edges || laneEdges(n), r0 = o.r0 ?? R * 0.2; disc(g, x, y, R + (R > 60 ? 7 : 2.5), c.gold); disc(g, x, y, R + (R > 60 ? 4 : 1), c.panel); disc(g, x, y, R, c.floor);
+  for (let i = 0; i < 6; i++) if (edges[i + 1] - edges[i] > 0.002) { if (i % 2 && !(n === 5 && i === 5)) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, edges[i], edges[i + 1]); g.closePath(); g.fillStyle = c.floor2; g.fill(); } g.strokeStyle = c.line; g.lineWidth = R > 60 ? 1 : 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R * Math.cos(edges[i]), y + R * Math.sin(edges[i])); g.stroke(); }
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); for (const w of o.walls || []) if (w.r < R && w.r + w.thick > (o.mat || 0)) drawWall(g, x, y, w.r, w.thick, w, edges, n); if (o.over) o.over(edges); g.restore(); if (o.mat) { disc(g, x, y, o.mat, c.band, c.gold, 1.5); disc(g, x, y, o.mat - 4, null, c.gold, 0.8); }
+  disc(g, x, y, r0, c.gold, c.line, 1); disc(g, x, y, r0 * 0.8, c.blue); if (r0 > 14) { g.fillStyle = c.cream; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * TAU / 10, q = r0 * (i % 2 ? 0.24 : 0.55); g.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } g.fill(); }
+  if (o.flea !== undefined) { const a = angleOf(edges, o.flea, n), hop = o.hop || 0; flea(g, x + (r0 + 1) * Math.cos(a), y + (r0 + 1) * Math.sin(a), o.size || r0 * 0.5, a + Math.PI / 2, hop); }
+}
+const reachOf = (R, r0, size) => r0 + size * 2.45;      // a wall that comes this near meets the flea
+function wallsAt(show, t, R, near_) { const speed = (R - near_) / AHEAD; return show.map(w => ({ ...w, r: near_ + (w.t - t) * speed, thick: w.thick * speed })); }
+const groupPicture = (walls, R, r0) => { const last = walls[walls.length - 1], long = last.t + last.thick, slim = R < 60, unit = (R * 0.94 - r0 - 3) / (long + (last.thick < BEAT * 0.4 ? 0.2 : 0)); return walls.map(w => ({ ...w, r: r0 + 3 + w.t * unit, thick: Math.max(slim ? 3 : 7, w.thick * unit * (w.thick < 0.2 ? 0.8 : 1)) })); };      // all walls of a group at once, the first one inside
+// ---- The stage of the earlier game ----
+function stageOf(F, y) { const wide = !F.phone, lo = wide ? -60 : -40, hi = wide ? 380 : 360, x = 6, w = F.W - 12, k = w / (hi - lo); return { x, y, w, k, lo, hi, h: 150 * k, X: q => x + (q - lo) * k, Y: q => y + (q - 41) * k }; }
+function drawStage(g, S, { balls = [], f = 0, spot = null, trails = 0, lanes = true, hit = false } = {}) {
+  box(g, S.x, S.y, S.w, S.h, c.wall, c.line, 1, 8); g.save(); g.beginPath(); g.roundRect(S.x, S.y, S.w, S.h, 8); g.clip();
+  for (let i = 0; i < 6; i++) { const y = S.Y(66 + ROW * i); if (i % 2 === 0) { g.fillStyle = c.floor; g.globalAlpha = 0.75; g.fillRect(S.x, y - ROW * S.k / 2, S.w, ROW * S.k); g.globalAlpha = 1; } }
+  for (const side of [0, 1]) { const w = S.k * (side ? S.hi - 352 : -32 - S.lo); if (w > 4) { const x0 = side ? S.x + S.w - w : S.x; g.fillStyle = c.red; g.globalAlpha = 0.28; g.fillRect(x0, S.y, w, S.h); g.globalAlpha = 1; } }
+  for (const y of [S.Y(44), S.Y(188)]) { g.fillStyle = c.gold; g.beginPath(); g.roundRect(S.X(18), y - 3.4, S.X(302) - S.X(18), 6.8, 3.4); g.fill(); }
+  if (lanes) for (let i = 0; i < 6; i++) if (!balls.some(b => Math.abs(S.X(ballX(b, f)) - S.x - 10) < 17 && Math.abs(b.h + b.down / ROW - i) < 0.6)) say(g, String(i + 1), S.x + 10, S.Y(66 + ROW * i) + 0.5, { size: 12, color: c.ink, align: "center" });
+  const r = 7.4 * S.k; if (trails) { g.lineCap = "round"; for (const b of balls) { const x = S.X(ballX(b, f)); if (x < S.x - 60 || x > S.x + S.w + 60) continue; g.strokeStyle = b.side ? c.blue : c.red; g.globalAlpha = 0.3; g.lineWidth = r * 0.9; g.beginPath(); g.moveTo(x, S.Y(ballY(b))); g.lineTo(S.X(ballX(b, f + trails)), S.Y(ballY(b))); g.stroke(); } if (spot !== null) { g.strokeStyle = c.flea; g.beginPath(); for (let i = 0; i <= trails; i++) g.lineTo(S.X(spot), S.Y(fleaY(f + i))); g.stroke(); } g.globalAlpha = 1; }
+  for (const b of balls) { const x = S.X(ballX(b, f)); if (x > S.x - r && x < S.x + S.w + r) drawBall(g, x, S.Y(ballY(b)), r, b.side, b.loose); }
+  if (spot !== null) { const p = (((f / HOP) % 2) + 2) % 2, part = p % 1, up = p < 1, turn = (up ? 0 : Math.PI) + Math.PI * soft(clamp((part - 0.2) / 0.6, 0, 1)), y = S.Y(fleaY(f)), s = 7.6 * S.k; flea(g, S.X(spot) - Math.sin(turn) * s * -1.05, y + Math.cos(turn) * s * 1.05, s, turn, Math.sin(Math.PI * part)); if (hit) bump(g, S.X(spot), y, s * 1.7); }
+  g.restore(); box(g, S.x, S.y, S.w, S.h, null, c.line, 1, 8);
+}
+function bestFrame(balls) {      // the moment at which most of these balls can be seen, near the middle
+  let best = 0, high = -1e9; for (let f = Math.floor(Math.min(...balls.map(b => b.t))) + 20; f < Math.max(...balls.map(b => b.t)) + 72; f++) { let q = 0; const seen = balls.map(b => [ballX(b, f), b]).filter(([x]) => x > -12 && x < 332); for (const [x, b] of seen) { q += 1 - Math.abs(x - 160) / 700; if (seen.some(([y, o]) => o.side !== b.side && Math.abs(x - y) < 24 && Math.abs(ballY(b) - ballY(o)) < 14)) q -= 1; } if (q > high + 1e-9) { high = q; best = f; } } return best;
+}
+function icon(g, balls, x, y, w, h, max = 9) {      // a pattern or a loose row written down: what comes first stands on the left. The distances are not to scale
+  const times = [...new Set(balls.map(b => Math.round(when(b) * 10)))].sort((a, b) => a - b), n = times.length, r = Math.min(max, h / 13.2, w / (n * 2 + 1)), step = n > 1 ? Math.min((w - 2 * r) / (n - 1), r * 3.6) : 0, x0 = x + w / 2 - step * (n - 1) / 2, row = Math.min((h - 2 * r) / 5, r * 2.9), y0 = y + h / 2 - row * 2.5;
+  for (const b of balls) drawBall(g, x0 + step * times.indexOf(Math.round(when(b) * 10)), y0 + row * (b.h + b.down / ROW), r, b.side, b.loose);
+}
+const PICTURE = PATTERNS.map((p, k) => p.make(dice(mix(77, k))).balls);
+const LOOSE_PICTURE = LOOSE.map((l, k) => looseRow(k, dice(mix(5, k))).balls);
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Sunday Premiere";
+// k: how often the reader has asked for another one in this step. group, level, gone, pat, a, b, guess, mix: the choices of single steps. pace: "" until the reader picks one
+const DEFAULTS = { seed: HOME, k: 0, group: 0, level: 1, gone: 0, pat: 2, a: 0, b: 0, guess: 0, mix: 0, pace: "", inside: false };
+const NUMBERS = { k: [0, 9999], group: [0, GROUPS.length - 1], level: [1, 2], gone: [0, 1], pat: [0, PATTERNS.length - 1], a: [0, 2], b: [0, 2], guess: [0, 3], mix: [0, 2] }, PACES = ["slow", "full", "steps"], STEP_OWN = Object.keys(NUMBERS);
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "" };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); state.pace = PACES.includes(q.get("pace")) ? q.get("pace") : ""; state.inside = q.get("inside") === "1";
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k];
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of STEP_OWN) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.pace) q.set("pace", state.pace); if (state.inside) q.set("inside", 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What each step shows. DATA works it out from the state, SCENES draws it. o holds what moves
+// ---------------------------------------------------------------------------
+const kept = new Map(), once = (key, make) => { if (!kept.has(key)) { if (kept.size > 60) kept.clear(); kept.set(key, make()); } return kept.get(key); };
+const streamOf = (P, tag, k = P.k) => dice(mix(mix(hash(P.seed), tag), k)), hashOf = P => mix(hash(P.seed), 77);
+const DATA = [
+  P => { const walls = ringShow(P.seed, 100 + P.k, 62); return { walls, path: ringPath(walls, 6) }; },
+  P => ({ sends: range(5).map(i => { const n = P.k + i, roll = streamOf(P, 2, n); return { loose: looseWalls(roll, 6, 4).map((w, j) => ({ ...w, t: j * 0.8 * BEAT })), group: groupWalls(P.group, 6, Math.floor(roll() * 6), GROUPS[P.group].name !== "Spiral" && roll() < 0.5) }; }).reverse() }),      // the newest first
+  P => { const roll = streamOf(P, P.level === 1 ? 144 : 142), n = P.gone && P.level === 1 ? 5 : 6, list = range(12).map(() => { const kind = drawGroup(roll, P.level), start = Math.floor(roll() * 6), m = roll() < 0.5; return { kind, start: start % n, m }; }); return { n, list, spirals: list.filter(q => q.kind === 0).length, lane: Math.floor(roll() * 6) }; },
+  P => { const roll = streamOf(P, 48), kind = Math.floor(roll() * 6), row = looseRow(kind, roll); return { row, die: kind + 1, balls: row.balls, f: (WIDE / 2 + START) / SPEED + row.last / 2, before: range(4).map(i => { const r = streamOf(P, 48, P.k - 1 - i); return looseRow(Math.floor(r() * 6), r); }) }; },
+  P => { const p = PATTERNS[P.pat].make(streamOf(P, 5)); return { ...p, f: bestFrame(p.balls) }; },
+  P => {
+    const show = once("show " + P.seed, () => ({ rounds: [], roll: dice(mix(hash(P.seed), 6)), t: 0 })); while (show.rounds.length <= P.k) { const r = round(show.roll, show.t); show.rounds.push(r); show.t = r.end; }
+    let r = show.rounds[P.k]; if (P.a || P.b) { const roll = streamOf(P, 61), zone = (z, u) => (z === 1 ? Math.floor(u * LIMIT) : z === 2 ? LIMIT + Math.floor(u * (100 - LIMIT)) : undefined), u = roll(), v = roll(); r = round(roll, 0, { first: zone(P.a, u) ?? r.first, second: zone(P.b, v) ?? r.second ?? undefined }); }
+    const shown = r.balls.filter(b => b.part === "pattern"); return { show, r, balls: r.balls, f: bestFrame(shown) };
+  },
+  P => { const rows = twoRows(P.seed, P.k), upper = rows[rows.upper], lower = rows[rows.upper === "chance" ? "dealt" : "chance"], right = rows.upper === "chance" ? 1 : 2; return { rows, list: [upper, lower], right, met: twins(rows.chance).length, metDealt: twins(rows.dealt).length }; },
+  P => minuteOf(P.seed, P.k, P.guess ? P.mix : 0),
+];
+const FROM = [      // where the rule of the step comes from. It stands in the picture, so that an embedded step says it, too
+  "Super Hexagon, as players see it. The walls are ours",
+  "Super Hexagon, told by its maker. The walls are ours",
+  P => (P.level === 1 ? "Super Hexagon, noted by a player. The groups are ours" : "Super Hexagon, told by its maker. The odds are ours"),
+  "The published rule of the earlier game", ["The published rule of the earlier game. The patterns are ours", "The published rule. The patterns are ours"], ["The published rule of the earlier game. The patterns are ours", "The published rule. The patterns are ours"],
+  P => (P.guess ? ["Chance: the earlier game. List: Open Hexagon. Patterns: ours", "Rules of two games, patterns of ours"] : ["Two ways to choose, from two games. The patterns are ours", "Rules of two games, patterns of ours"]),
+  P => (P.guess && P.mix ? "Our own test, to compare" : ["The published rule of the earlier game. The patterns and the count are ours", "The published rule. Patterns and count: ours"]),
+];
+const fromOf = P => { const q = FROM[P.step], t = typeof q === "function" ? q(P) : q; return [t].flat(); };      // long, and short for a narrow picture
+function badge(g, F, P, y = 8, hint = "") { if (hint) { pill(g, 6, y, hint, { fill: c.markSoft, stroke: c.mark, color: c.ink }); return; } const list = fromOf(P); pill(g, 6, y, list.find(t => widthOf(g, t, 12) + 18 <= F.W - 12) || list[list.length - 1]); }
+const PHONE_H = [w => w + 42, w => w * 0.625 + 78, w => w * 1.22 + 52, w => w * 0.375 + 226, w => w * 0.375 + 272, w => w * 0.375 + 342, () => 346, () => 474];
+function banner(g, F, text, y) { const size = F.phone ? 15 : 18, w = Math.min(F.W - 24, widthOf(g, text, size, true) + 40); box(g, (F.W - w) / 2, y - 20, w, 40, c.panel, c.mark, 2, 20); say(g, text, F.W / 2, y + 0.5, { size, bold: true, align: "center", max: w - 24 }); }
+const SCENES = [
+  // 1. The ring, to watch and to play
+  (g, F, D, o, P) => {
+    const R = F.phone ? F.W / 2 - 10 : 199, x = F.W / 2, y = F.phone ? 36 + R : 239, r0 = R * 0.17, size = Math.max(11, R * 0.085), t = o.t ?? 0, meet = reachOf(R, r0, size); if (!F.phone) { bunting(g, -10, 200, 44, 14, 8); bunting(g, 500, 710, 44, 14, 8); for (const [a, b, s] of [[34, 440, 13], [78, 444, 11], [122, 442, 12], [582, 442, 12], [626, 444, 11], [668, 440, 13]]) flea(g, a, b, s, 0, o.t ? Math.abs(Math.sin(o.t * 5 + a)) * 0.8 : 0); }
+    drawRing(g, x, y, R, { walls: wallsAt(D.walls, t, R, meet).map(w => (P.inside ? w : { ...w, loose: false })), r0, mat: meet, flea: o.lane ?? 0, size, hop: o.hop || 0 }); if (o.hit) { const a = angleOf(laneEdges(6), o.lane, 6), q = r0 + size * 1.2; bump(g, x + q * Math.cos(a), y + q * Math.sin(a), size * 1.5); } if (P.inside) inLanes(g, x, y, R, 6); badge(g, F, P, 8, o.hint); if (o.t !== undefined && !(o.say && F.phone)) pill(g, F.W - 6, F.phone ? F.H - 27 : 8, o.t.toFixed(1) + " s", { align: "right", bold: true, color: c.ink });
+  },
+  // 2. Loose walls and a finished group, sent again and again
+  (g, F, D, o, P) => {
+    const w = F.W / 2, R = F.phone ? w / 2 - 9 : 128, y = F.phone ? 58 + R : 192, r = F.phone ? w / 8 - 3 : 33, y2 = F.phone ? y + R + 32 + r : 402, now = o.t ?? 1; badge(g, F, P);
+    for (const i of [0, 1]) { const x = w * i + w / 2, key = i ? "group" : "loose"; if (i) { g.strokeStyle = c.line; g.lineWidth = 1; g.beginPath(); g.moveTo(w, 40); g.lineTo(w, F.H - 8); g.stroke(); } say(g, i ? "A finished group" : "Loose walls", x, F.phone ? 42 : 44, { size: F.phone ? 14 : 16, bold: true, align: "center" });
+      const walls = groupPicture(D.sends[0][key], R, R * 0.2).map(q => ({ ...q, r: q.r + (1 - soft(now)) * R })); drawRing(g, x, y, R, { walls, r0: R * 0.2 }); if (P.inside) inLanes(g, x, y, R, 6); say(g, "sent before that", x, y + R + (F.phone ? 17 : 24), { size: 12, color: c.muted, align: "center" });
+      D.sends.slice(1).forEach((s, j) => drawRing(g, x + (j - 1.5) * (F.phone ? 2 * r + 5 : 78), y2, r, { walls: groupPicture(s[key], r, 5), r0: 5 })); }
+  },
+  // 3. Each level has a mix of its own, and a lane goes
+  (g, F, D, o, P) => {
+    const first = P.level === 1, R = F.phone ? F.W * 0.235 : 142, x = F.phone ? F.W * 0.28 : 164, y = F.phone ? 42 + R : 238, gone = first ? o.gone ?? P.gone : 0, edges = laneEdges(D.n === 5 && gone === 1 ? 5 : 6, gone), r0 = R * 0.2; badge(g, F, P);
+    if (first) { const open = [2, 5], shut = clamp(gone * 2.2, 0, 1), q = R * 0.62, thick = R * 0.13; drawRing(g, x, y, R, { r0, edges, n: gone === 1 ? 5 : 6, walls: gone === 1 ? [{ r: q, thick, open: [2], loose: false }] : [{ r: q, thick, open, loose: false }], over: () => { if (gone < 1) { const a = edges[5], b = edges[6]; g.fillStyle = c.mark; for (const [u, v] of [[a, a + (b - a) * shut / 2], [b - (b - a) * shut / 2, b]]) if (v > u + 0.001) { g.beginPath(); g.arc(x, y, q + thick, u, v); g.arc(x, y, q, v, u, true); g.fill(); } if (!gone) { g.strokeStyle = c.mark; g.lineWidth = 2.4; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, q + thick / 2, a + 0.05, b - 0.05); g.stroke(); g.setLineDash([]); } } } }); }
+    else drawRing(g, x, y, R, { r0, walls: groupPicture(groupWalls(0, 6, D.lane, false), R, r0) });
+    const under = first ? (gone === 1 ? ["Five lanes now"] : ["Two gaps, and the", "blue one closes"]) : ["A spiral: the gap", "moves on and on"]; if (F.phone) { const tx = x + R + 14; under.forEach((t, i) => say(g, t, tx, y - 14 + i * 18, { size: 14, bold: true, max: F.W - tx - 6 })); } else under.forEach((t, i) => say(g, t, x, y + R + 24 + i * 18, { size: 14, bold: true, align: "center" }));
+    const r = F.phone ? F.W / 8 - 9 : 40, gx = F.phone ? F.W / 4 : 92, x0 = F.phone ? F.W / 8 : 376, y0 = F.phone ? 2 * R + 82 + r : 146, gy = F.phone ? 2 * r + 9 : 92, title = first ? "The next twelve groups" : "The next twelve groups: " + D.spirals + " spirals"; say(g, title, F.phone ? 8 : 336, F.phone ? 2 * R + 64 : 80, { size: 14, bold: true, max: F.W - 16 });
+    D.list.forEach((q, i) => { const X = x0 + gx * (i % 4), Y = y0 + gy * Math.floor(i / 4), n = D.n === 5 && gone === 1 ? 5 : 6; if (!first && q.kind === 0) { const m = r + (F.phone ? 2.6 : 3.5); box(g, X - m, Y - m, 2 * m, 2 * m, c.band, c.gold, 1.5, 10); } drawRing(g, X, Y, r, { n, r0: 5.5, walls: groupPicture(groupWalls(q.kind, n, q.start, q.m), r, 5.5) }); });
+  },
+  // 4. A loose row: one die for each ball
+  (g, F, D, o, P) => {
+    const S = stageOf(F, F.phone ? 36 : 36), { row } = D, f = o.f ?? D.f, y = S.y + S.h + (F.phone ? 30 : 38), s = F.phone ? 25 : 32, rolling = o.roll ?? 1, spin = i => (rolling < 1 && rolling * (row.rolls.length + 2) < i + 2 ? 1 + Math.floor((o.tick || 0) * 1.7 + i * 5) % (row.pairs ? 3 : 6) : row.rolls[i] + 1);
+    drawStage(g, S, { balls: rolling < 1 ? [] : D.balls, f }); badge(g, F, P, 7); const xs = row.rolls.map((_, i) => S.X(ballX(row.balls[row.pairs ? 2 * i : i], D.f)));
+    if (o.f === undefined && rolling >= 1) { g.setLineDash([2, 4]); g.strokeStyle = c.ochre; g.lineWidth = 1.2; xs.forEach((x, i) => { if (x < 12 || x > F.W - 12) return; const b = row.balls[row.pairs ? 2 * i + 1 : i], low = Math.max(ballY(row.balls[row.pairs ? 2 * i : i]), ballY(b)); g.beginPath(); g.moveTo(x, S.Y(low) + 8.4 * S.k); g.lineTo(x, y - s / 2 - 3); g.stroke(); }); g.setLineDash([]); }
+    xs.forEach((x, i) => die(g, clamp(x, s / 2 + 6, F.W - s / 2 - 6), y, s, spin(i))); const y3 = y + s / 2 + (F.phone ? 15 : 20); say(g, row.pairs ? "One die for each pair, with three sides in use" : "One die for each ball: 1 is the highest place, 6 the lowest", F.W / 2, y3, { size: F.phone ? 12 : 13, color: c.muted, align: "center", max: F.W - 12 });
+    const y4 = y3 + (F.phone ? 24 : 30), h = F.H - y4 - (F.phone ? 14 : 18); say(g, F.phone ? "The rows before it" : "The four rows before it, written from left to right as they came", 8, y4 - 2, { size: 12, color: c.muted }); D.before.slice(0, F.phone ? 3 : 4).forEach((q, i, all) => { const w = (F.W - 12 - (all.length - 1) * 8) / all.length, x = 6 + i * (w + 8); box(g, x, y4 + 9, w, h, c.panel, c.line); icon(g, q.balls, x + 4, y4 + 12, w - 8, h - 6, 6); });
+  },
+  // 5. The eleven patterns
+  (g, F, D, o, P) => {
+    const S = stageOf(F, 36), top = S.y + S.h + 10, cols = F.phone ? 4 : 6, rows = Math.ceil(11 / cols), w = (F.W - 12 - (cols - 1) * 6) / cols, h = (F.H - top - 6 - (rows - 1) * 6) / rows; drawStage(g, S, { balls: D.balls, f: o.f ?? D.f }); badge(g, F, P, 7); if (!F.phone) say(g, PATTERNS[P.pat].name, F.W - 10, 18, { size: 14, bold: true, align: "right" });
+    PATTERNS.forEach((p, k) => { const x = 6 + (k % cols) * (w + 6), y = top + Math.floor(k / cols) * (h + 6), on = k === P.pat; box(g, x, y, w, h, on ? c.markSoft : c.panel, on ? c.mark : c.line, on ? 2.5 : 1); const pic = on ? D.balls : PICTURE[k]; if (p.dice) { die(g, x + w - 13, y + h - 13, 16, 5); icon(g, pic, x + 4, y + 4, w - 28, h - 8, 5.5); } else icon(g, pic, x + 6, y + 4, w - 12, h - 8, 5.5); zone(k, p.name, x, y, w, h, () => fly(k), on); }); { const x = 6 + (11 % cols) * (w + 6), y = top + (rows - 1) * (h + 6); tell(g, "What comes first stands on the left.", x + w / 2, y + h / 2 - 16, w - 8, { size: 12, color: c.muted, align: "center" }); }
+  },
+  // 6. The whole rule
+  (g, F, D, o, P) => {
+    const S = stageOf(F, 36), { r } = o.now ? { r: o.now } : D, at = o.at ?? 9, top = S.y + S.h + (F.phone ? 10 : 12); drawStage(g, S, { balls: o.balls || (at < 4 ? [] : D.balls), f: o.f ?? D.f, spot: o.spot ?? null, trails: o.trails || 0, hit: o.hit }); badge(g, F, P, 7, o.hint); if (o.clock !== undefined) pill(g, F.W - 6, F.phone ? S.y + S.h - 27 : 7, o.clock.toFixed(1) + " s", { align: "right", bold: true, color: c.ink });
+    const w = F.phone ? (F.W - 18) / 2 : (F.W - 12 - 24) / 4, h = F.phone ? (F.H - top - 12) / 2 : F.H - top - 6, spot = i => (F.phone ? [6 + (i % 2) * (w + 6), top + Math.floor(i / 2) * (h + 6)] : [6 + i * (w + 8), top]), none = at >= 1 && !r.loose, seen = i => at > i, tickNo = o.tick || 0;
+    const panel = (i, title, off) => { const [x, y] = spot(i); box(g, x, y, w, h, off ? null : c.panel, o.part === i ? c.gold : c.line, o.part === i ? 2.5 : 1); fade(g, off ? 0.6 : 1, () => say(g, title, x + 9, y + 15, { size: 13, bold: true, max: w - 16 })); return [x + 9, y + 34, w - 18]; };
+    const numberBar = (i, title, n, words, key, off) => { const [x, y, v] = panel(i, title, off), known = seen(i) && n !== null, value = known ? n : o.tick !== undefined && Math.floor(at) === i ? Math.floor(tickNo * 37 % 100) : null, cut = v * LIMIT / 100, low = known && n < LIMIT, bh = 26; if (off) { tell(g, "Not needed: without loose balls it’s always the simple list.", x, y + 8, v, { color: c.muted, size: 12.5 }); return; }
+      box(g, x, y, cut, bh, low ? c.gold : c.band, c.gold, 1, [6, 0, 0, 6]); box(g, x + cut, y, v - cut, bh, known && !low ? c.blue : c.markSoft, c.blue, 1, [0, 6, 6, 0]); if (value !== null) { const px = x + v * (value + 0.5) / 100; box(g, clamp(px - 16, x - 4, x + v - 28), y + bh / 2 - 11, 32, 22, c.panel, c.ink, 2, 11); say(g, String(value), clamp(px - 16, x - 4, x + v - 28) + 16, y + bh / 2 + 0.5, { bold: true, align: "center", size: 13 }); }
+      const y2 = y + bh + 14; say(g, "under 25", x, y2, { size: 12, color: c.muted }); say(g, "25 or more", x + v, y2, { size: 12, color: c.muted, align: "right" }); const bold = (on, t, X, align, color) => tell2(g, t, X, y2 + 18, { size: 12.5, bold: on, align, color: on ? c.ink : c.muted }); bold(low, words[0], x, "left"); bold(known && !low, words[1], x + v, "right"); if (!o.balls && at >= 9) { zone(key + 1, words[0].join(" ") + ": under 25", x - 4, y - 6, cut + 6, bh + 58, () => pick(key, 1), low); zone(key + 2, words[1].join(" ") + ": 25 or more", x + cut + 2, y - 6, v - cut + 2, bh + 58, () => pick(key, 2), known && !low); } };
+    numberBar(0, "First number", r.first, [["a pattern", "at once"], ["loose balls", "first"]], "a", false);
+    { const [x, y, v] = panel(1, "Loose balls", none), hot = seen(1) && r.loose ? r.loose.kind : o.tick !== undefined && Math.floor(at) === 1 ? Math.floor(tickNo * 1.3) % 6 : -1, cw = (v - 6) / 2, ch = Math.min(38, (h - 40 - 8) / 3 - 4); if (none) tell(g, "None this time.", x, y + 8, v, { color: c.muted, size: 12.5 }); else LOOSE.forEach((l, k) => { const X = x + (k % 2) * (cw + 6), Y = y - 6 + Math.floor(k / 2) * (ch + 5), on = k === hot; box(g, X, Y, cw, ch, on ? c.band : null, on ? c.gold : c.line, on ? 2 : 1, 6); die(g, X + ch * 0.42 + 2, Y + ch / 2, Math.min(18, ch - 8), k + 1); const color = l.side ? c.blue : c.red; const n = l.pairs ? "3×2" : "7"; say(g, l.side ? "← " + n : n + " →", X + cw - 5, Y + ch / 2 + 0.5, { size: 12, bold: true, align: "right", color, max: cw - ch * 0.42 - 16 }); }); }
+    numberBar(2, "Second number", r.second, [["hard", "list"], ["simple", "list"]], "b", none);
+    { const list = at < 3 ? null : r.hard ? HARD : SIMPLE, [x, y, v] = panel(3, !list ? "The list" : r.hard ? "Hard list: 8 places" : "Simple list: 6 places"), cols = list && list.length === 8 ? 4 : 3, rows = 2, cw = (v - (cols - 1) * 5) / cols, ch = Math.min(F.phone ? 60 : 70, (h - 40 - 6) / 2 - 2), hot = seen(3) ? r.slot : o.tick !== undefined && Math.floor(at) === 3 ? Math.floor(tickNo * 1.1) % (list || SIMPLE).length : -1; if (list) list.forEach((k, i) => { const X = x + (i % cols) * (cw + 5), Y = y - 6 + Math.floor(i / cols) * (ch + 5), on = i === hot; box(g, X, Y, cw, ch, on ? c.band : null, on ? c.gold : c.line, on ? 2.5 : 1, 6); icon(g, k === r.pattern && PATTERNS[k].dice ? r.balls.filter(b => b.part === "pattern") : PICTURE[k], X + 2, Y + 2, cw - 4, ch - 4, 4); }); }
+  },
+  // 7. Two rows: which one is plain chance?
+  (g, F, D, o, P) => {
+    const open = P.guess > 0, per = F.phone ? 9 : 18, lines = IN_ROW / per, gap = 4, w = (F.W - 20 - (per - 1) * gap) / per, h = F.phone ? 46 : 104, H_ = (F.H - 36 - 6) / 2; badge(g, F, P);
+    D.list.forEach((row, i) => {
+      const y = 36 + i * (H_ + 0), chance = (D.right === 1) === (i === 0), mine = open && P.guess === i + 1, rep = twins(row); box(g, 4, y, F.W - 8, H_ - 6, mine ? c.markSoft : c.panel, mine ? c.mark : c.line, mine ? 2.5 : 1, 10); const title = !open ? (i ? "Lower row" : "Upper row") : chance ? "Plain chance" : "Shuffled list", tw = say(g, title, 14, y + 17, { size: F.phone ? 14 : 15, bold: true });
+      if (mine) say(g, "your pick", 14 + tw + 10, y + 17.5, { size: 12, color: c.muted }); if (open) say(g, rep.length ? "the same again: " + (times(rep.length)) : "never the same again", F.W - 14, y + 17, { size: F.phone ? 12 : 14, bold: true, align: "right" });
+      const y0 = y + (F.phone ? 32 : 46); if (open && !chance) for (let q = 0; q < IN_ROW / 6; q++) { const line = Math.floor(q * 6 / per), a = q * 6 % per, spill = Math.max(0, a + 6 - per); for (const [s, n, l] of [[a, 6 - spill, line], [0, spill, line + 1]]) if (n) { const X = 10 + s * (w + gap), Y = y0 + l * (h + (F.phone ? 10 : 0)) + h + (F.phone ? 3 : 6), Z = X + n * (w + gap) - gap, u = F.phone ? 3.5 : 6; g.strokeStyle = c.ochre; g.lineWidth = 2; g.beginPath(); if (s || l === line) { g.moveTo(X + 1, Y); g.lineTo(X + 1, Y + u); } else g.moveTo(X, Y + u); g.lineTo(Z - 1, Y + u); if (l > line || !spill) g.lineTo(Z - 1, Y); g.stroke(); } }
+      row.forEach((k, j) => { const X = 10 + (j % per) * (w + gap), Y = y0 + Math.floor(j / per) * (h + (F.phone ? 10 : 0)), hit = open && (rep.includes(j) || rep.includes(j + 1)); if (!hit) box(g, X, Y, w, h, c.wall, c.line, 1, 5); else if (!rep.includes(j) || j % per === 0) { let n = 1; while (rep.includes(j + n) && (j + n) % per) n++; box(g, X - 1, Y - 1, n * (w + gap) - gap + 2, h + 2, c.band, c.gold, 2.5, 6); for (let q = 0; q < n; q++) box(g, X + q * (w + gap) + 3, Y + 3, w - 6, h - 6, c.wall, null, 1, 4); } icon(g, PICTURE[k], X + 1, Y + 2, w - 2, h - 4, F.phone ? 3.4 : 5); });
+      const foot = y0 + lines * h + 30; if (!F.phone && open) say(g, chance ? "Each one is thrown afresh. The die doesn’t know what came before." : "Each bracket holds all six patterns once. Then the list is shuffled again.", 14, foot, { size: 13, color: c.muted }); if (!open) zone(i, i ? "Lower row" : "Upper row", 4, y, F.W - 8, H_ - 6, () => guess(i + 1), false);
+    });
+  },
+  // 8. One minute, written down
+  (g, F, D, o, P) => {
+    const open = P.guess > 0 && !o.shut, lines = F.phone ? 5 : 4, per = MINUTE / lines, top = 38, bottom = open ? 62 : 24, x0 = 8, w = F.W - 16, H_ = (F.H - top - bottom) / lines, row = (H_ - 10) / 6.6, k = w / per, r = Math.min(row * 0.62, 4.5 * k * 1.02, F.phone ? 4.4 : 6); badge(g, F, P);
+    for (let i = 0; i < lines; i++) { const y = top + i * H_; box(g, x0 - 4, y, w + 8, H_ - 8, c.wall, c.line, 1, 7); }
+    const put = f => { const i = Math.min(lines - 1, Math.floor(f / per)); return [x0 + (f - i * per) * k, top + i * H_ + (H_ - 8) / 2, i]; };
+    if (open) for (const t of D.turns) { if (P.mix === 1) break; const list = D.balls.filter(b => !b.loose && when(b) >= t.at - 3 && when(b) <= t.at + PATTERNS[t.pattern].make(() => 0).last + 9); if (!list.length) continue; const lo = Math.min(...list.map(when)), hi = Math.max(...list.map(when)); for (let i = Math.floor(Math.max(0, lo) / per); i <= Math.min(lines - 1, Math.floor(hi / per)); i++) { const a = Math.max(lo, i * per), b = Math.min(hi, (i + 1) * per), y = top + i * H_ + 2, X0 = Math.max(x0 - 3, x0 + (a - i * per) * k - r - 2.5), X1 = Math.min(x0 + w + 3, x0 + (b - i * per) * k + r + 2.5); box(g, X0, y, X1 - X0, H_ - 12, c.band, null, 1, 5); } }
+    for (const b of D.balls) { const [x, y] = put(clamp(when(b), 0, MINUTE - 1)); drawBall(g, x, y + row * (b.h + b.down / ROW - 2.5), r, b.side, open && b.loose); }
+    if (!open) say(g, F.phone ? "One minute, from left to right. Each dot is a ball" : "One minute. Time runs from left to right, and each dot is a ball at its height", F.W / 2, F.H - 12, { size: F.phone ? 12 : 13, color: c.muted, align: "center", max: F.W - 12 });
+    else { const y = F.H - 50, share = D.known / D.balls.length, W = F.W - 16, cut = Math.round(W * (1 - share)), n = D.balls.length, left = n - D.known; if (cut > 0) box(g, 8, y, cut, 22, c.pale, c.ochre, 1.5, 6); if (cut < W) box(g, 8 + cut, y, W - cut, 22, c.band, c.gold, 1.5, 6); if (left) { drawBall(g, 20, y + 11, 6, 0, true); drawBall(g, 34, y + 11, 6, 1, true); } if (D.known) { drawBall(g, F.W - 34, y + 11, 6, 0, false); drawBall(g, F.W - 20, y + 11, 6, 1, false); } const size = F.phone ? 12.5 : 14; say(g, left + (F.phone ? " by a die" : " balls placed by a die"), 10, y + 36, { size, bold: true }); say(g, D.known + (F.phone ? " always the same" : " balls that are always the same"), F.W - 10, y + 36, { size, bold: true, align: "right" }); }
+  },
+];
+function tell2(g, lines, x, y, o) { lines.forEach((t, i) => say(g, t, x, y + i * 15, o)); }
+function inLanes(g, x, y, R, n) { const e = laneEdges(n); for (let i = 0; i < n; i++) { const a = (e[i] + e[i + 1]) / 2; pill(g, x + (R - 14) * Math.cos(a), y + (R - 14) * Math.sin(a) - 9, String(i + 1), { align: "center", h: 18, color: c.ink, bold: true }); } }
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const times = n => (n === 1 ? "once" : n === 2 ? "twice" : n + " times"), per100 = q => Math.round(100 * q) + " of 100";
+const STEPS = [      // the name on the button, the title, the text, and the short sentence for the embedded layout
+  { name: "Walls", title: () => "Be in the gap when the wall arrives",
+    text: () => "Walls close in on a flea in the middle of a ring. Every wall has at least one gap, and the flea has to stand in it when the wall arrives. Press “Watch” to see it done, or “Play” and turn the flea yourself. This could go on for ever, so what should come next?",
+    short: () => "Watch the flea, or turn it yourself. The walls never end, so what should come next?" },
+  { name: "Two kinds", title: () => "Loose walls are new each time, a group keeps its shape",
+    text: () => "Two kinds of walls come, the game’s maker said in interviews: loose ones that follow no pattern, and finished groups that players soon recognise. Press “Send them again” a few times: the loose walls on the left are never the same. The group on the right is " + (state.group ? "only turned or mirrored" : "only turned") + ", so it can be learned.",
+    short: () => "Send them again a few times. Only the group on the right can be learned." },
+  { name: "Levels", title: D => (state.level === 2 ? "The second level sends far more spirals" : state.gone ? "A lane is gone, and the groups come back on five" : "In the first level a lane goes after some 20 seconds"),
+    text: D => (state.level === 2 ? "Every level has a mix of its own. In the second, its maker said, far more spirals can come than in the others. Here " + D.spirals + " of the next 12 groups are spirals. How many the game itself sends, nobody has told, so the odds are ours." : "What can come depends on the level. In the first one, a player noted, a gap closes after about 20 seconds, and six lanes become five. " + (state.gone ? "These are the same twelve groups as before, but on another ring. What you know comes back a little strange." : "Press “Close the gap” and look at the twelve small rings: the groups that you know come back on a ring that you don’t.")),
+    short: D => (state.level === 2 ? "Here " + D.spirals + " of the next 12 groups are spirals. The odds are ours." : state.gone ? "The same twelve groups again, now on five lanes." : "Close the gap, and the groups you know come back on another ring.") },
+  { name: "Loose balls", title: D => (D.row.pairs ? "In the earlier game a die places each loose pair" : "In the earlier game a die places each loose ball"),
+    text: D => "How the ring picks its walls, nobody has told. But the same maker published the program of an earlier game, so from here on we can look inside. There, things fly in from the left and the right at six heights. " + (D.row.pairs ? "This loose row is three pairs (more often it’s seven balls), and a die places each pair: one ball above the middle, one as far below it." : "A loose row is seven balls, or now and then three pairs, and a die gives each ball its height."),
+    short: D => (D.row.pairs ? "Three pairs, each placed by a die." : "Seven balls, each at the height that a die gives.") + " Throw again and compare." },
+  { name: "Patterns", title: () => "Eleven patterns, and ten of them never change",
+    text: () => "The other kind is finished: every height and every pause is written into the program. In the earlier game there are only eleven, and ten of them come the same way every time. The eleven here are ours, and " + (PATTERNS[state.pat].dice ? "this one, the nine trios, is the exception: it has dice inside." : "only the one marked with a die has chance inside. Tap one to see it fly."),
+    short: () => (PATTERNS[state.pat].dice ? "This is the one exception: it has dice inside, so it’s new each time." : "Tap one to see it fly. These eleven are ours. Only the one with a die has chance inside.") },
+  { name: "The choice", title: () => "Two numbers and a die choose what comes next",
+    text: D => "This is the whole rule. The first number, from 0 to 99, says whether loose balls come first, the second which list is used, and a die takes one pattern from that list. " + (D.r.loose ? "Here it’s " + D.r.first + ", so loose balls come first, and then " + D.r.second + ", so the pattern is from the " + (D.r.hard ? "hard" : "simple") + " list." : "Here it’s " + D.r.first + ", under 25, so a pattern from the simple list comes at once.") + " Then all of it begins again, and nothing is remembered.",
+    short: D => (D.r.loose ? "First " + D.r.first + ": loose balls. Then " + D.r.second + ": the " + (D.r.hard ? "hard" : "simple") + " list." : "First " + D.r.first + ": a pattern at once, from the simple list.") + " Then it begins again." },
+  { name: "Same again?", title: () => (state.guess ? "Chance repeats itself more than people expect" : "Which of these rows is plain chance?"),
+    text: D => { const usual = Math.round(100 * TWIN_ODDS.chance) + " of 100 such rows have it at least once."; return !state.guess ? "The earlier game draws by plain chance, so the same pattern can come twice running. Open Hexagon, a game by somebody else, shuffles its list of patterns, plays it to the end and shuffles again. One of these rows was drawn by plain chance, the other comes from a shuffled list. Tap the one that you take for plain chance."
+      : (state.guess === D.right ? "Right. " : "It’s the other one. ") + (D.met ? "By plain chance the same pattern came again at once " + times(D.met) + " here, and that’s no mistake: " + usual : "Here plain chance never brought the same pattern twice running, and that’s rare: " + usual) + " Any pattern can come next, even the last one again, and that keeps the game wild. A shuffled list brings all six before it starts anew, so whoever counts along knows the last one before it comes."; },
+    short: D => (!state.guess ? "Tap the row that you take for plain chance. The other comes from a shuffled list." : (state.guess === D.right ? "Right. " : "It’s the other one. ") + Math.round(100 * TWIN_ODDS.chance) + " of 100 rows by plain chance have the same one twice running.") },
+  { name: "How wild?", title: () => (!state.guess ? "One minute: how much of it is chance?" : state.mix === 1 ? "Only loose balls: no pattern to learn" : state.mix === 2 ? "Only patterns: hardly anything new" : "About half is chance, and the rest never changes"),
+    text: D => { const n = D.balls.length, left = n - D.known; return !state.guess ? "Here is one minute by the earlier game’s rule, with our patterns, written down like music. Time runs from left to right, and every dot is a ball at its height. It looks wild. What do you think: how many of 100 balls does a die place?" : state.mix === 1 ? "Now a die places every ball. Each minute is new and yet much like the last, and there’s no pattern in it that could be learned. This is our own test, not the game." : state.mix === 2 ? "Now the loose balls are gone. " + D.known + " of " + n + " balls never change, so for whoever knows the eleven patterns little more than their order is new. This is our own test, not the game." : (state.guess === 2 ? "Right: over" : "Over") + " many minutes it’s about 50. In this one a die placed " + left + " of " + n + " balls, and the other " + D.known + " belong to patterns that never change. That’s how an endless game can feel wild and still be learned: chance sets the order and fills the gaps, and the patterns stay. Whether the ring works in the same way, its maker hasn’t told."; },
+    short: D => (!state.guess ? "Each dot is a ball. How many of 100 does a die place?" : state.mix === 1 ? "A die places every ball, and there’s no pattern in it that could be learned." : state.mix === 2 ? D.known + " of " + D.balls.length + " balls never change. Little more than the order is new." : D.balls.length - D.known + " balls by a die, " + D.known + " always the same. That’s how it can be wild and still be learned.") },
+];
+const SEEN_AS = ["A round ring from above, with a flea in a top hat in the middle and walls with gaps around it", "Two rings, one with loose walls and one with a finished group, and four small rings under each", "A large ring, and twelve small rings with the next groups", "A stage with loose balls at six heights, and a die under each of them", "A stage with the chosen pattern, and all eleven patterns as small pictures", "A stage, and under it the two numbers, the loose rows and the list with the chosen pattern", "Two rows of eighteen small pictures of patterns", "Four lines of coloured dots at six heights: the balls of one minute"];
+// ---------------------------------------------------------------------------
+// Layout. Embedded, the elements are moved and not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const KEYS = [["playCtl", "paceCtl"], ["sendCtl"], ["levelCtl", "laneCtl"], ["throwCtl"], ["flyCtl"], ["drawCtl", "playCtl"], ["rowCtl"], ["guessCtl", "mixCtl", "minuteCtl"]], ALSO = [[], [], [], [], [], ["paceCtl"], [], []], ALWAYS = ["seedCtl", "insideCtl"];
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") };
+function applyLayout() {
+  LAY.order = [...LAY.controls.children]; if (!state.embed) return; $("keys").remove(); const mk = (tag, cls, text) => el(tag, text, cls), stage = document.querySelector(".stage"), explain = document.querySelector(".explain");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i].name)); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i].name); b.title = STEPS[i].name; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  const oldNav = $("prev").parentElement, nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore"); cap.id = "ccap"; more.id = "more"; cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); foot.append(moreBtn, document.querySelector(".credit"));
+  const left = mk("div"), right = mk("div"); left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), LAY.controls); right.append($("side")); more.append(left, right); stage.after(nav, cap, key, foot, more); LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; if (run) { syncMore(); writeHash(); } else update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() { const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter"); }
+function syncMore() { if (!state.embed) return; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); fitNav(); if (state.more && shown) renderSide(shown.D); }
+function putKeys() {
+  const s = state.step; if (LAY.placed !== s) { LAY.placed = s; for (const id of KEYS[s]) LAY.key.append($(id)); for (const node of LAY.order) if (!KEYS[s].includes(node.id)) LAY.controls.append(node); }
+  for (const node of LAY.order) node.hidden = ![...KEYS[s], ...ALSO[s], ...ALWAYS].includes(node.id); if (s === 7) { $("guessCtl").hidden = state.guess > 0; $("mixCtl").hidden = $("minuteCtl").hidden = !state.guess; }
+}
+let written = "";      // the address as this page wrote it last. If it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash; $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+// ---- Places in the picture that can be pressed, and the same places as buttons for the keyboard ----
+let zones = [], quiet = false; const zone = (id, label, x, y, w, h, go, on) => { if (!quiet) zones.push({ id: String(id), label, x, y, w, h, go, on }); };
+function syncHots() {
+  const holder = $("hots"), had = document.activeElement && holder.contains(document.activeElement) ? document.activeElement.dataset.id : null, old = new Map([...holder.children].map(b => [b.dataset.id, b])); for (const [id, b] of old) if (!zones.some(z => z.id === id)) b.remove();
+  zones.forEach((z, i) => { let b = old.get(z.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = z.id; b.addEventListener("click", () => { const q = zones.find(v => v.id === b.dataset.id); if (q) q.go(); }); } b.textContent = z.label; b.setAttribute("aria-pressed", String(!!z.on)); b.style.cssText = "left:" + z.x / frame.W * 100 + "%;top:" + z.y / frame.H * 100 + "%;width:" + z.w / frame.W * 100 + "%;height:" + z.h / frame.H * 100 + "%"; if (holder.children[i] !== b) holder.insertBefore(b, holder.children[i] || null); });
+  if (had !== null && !holder.contains(document.activeElement)) { const b = [...holder.children].find(q => q.dataset.id === had); (b || $("next")).focus({ preventScroll: true }); }
+}
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+let frame = { W: 700, H: 450, phone: false }, shown = null, renderCount = 0, said = "";
+function frameOf(step) { const w = Math.round(view.closest(".board").clientWidth); if (w >= 640) return { W: 700, H: 450, phone: false }; const W = clamp(w, 300, 640); return { W, H: Math.round(PHONE_H[step](W)), phone: true }; }
+function draw(D, o = {}, P = state) {      // the whole picture, for a still and for every picture of a movement
+  const F = frame, sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (view.width !== Math.round(F.W * sharp) || view.height !== Math.round(F.H * sharp)) { view.width = Math.round(F.W * sharp); view.height = Math.round(F.H * sharp); }
+  c = COLOURS[isDark() ? "dark" : "light"]; const g = view.getContext("2d"); g.setTransform(sharp, 0, 0, sharp, 0, 0); g.globalAlpha = 1; g.lineCap = "butt"; g.setLineDash([]); g.fillStyle = c.floor; g.fillRect(0, 0, F.W, F.H); SCENES[P.step](g, F, D, o, P); if (o.say) banner(g, F, o.say, o.sayAt || F.H / 2);
+}
+const paint = (D, o) => { quiet = true; draw(D, o); quiet = false; };
+// ---------------------------------------------------------------------------
+// Movement. It only starts when the reader presses something. With “reduced motion” the result is there at once
+// ---------------------------------------------------------------------------
+let film = 0, run = null;
+function halt() { cancelAnimationFrame(film); film = 0; if (run) { run = null; view.style.touchAction = ""; view.style.cursor = ""; } }
+function play(ms, picture) { cancelAnimationFrame(film); film = 0; if (calm.matches) return; let start = 0; const go = now => { if (!start) start = now; const t = (now - start) / ms; if (t < 1) { film = requestAnimationFrame(go); picture(t, now - start); } else { film = 0; update(); } }; film = requestAnimationFrame(go); picture(0, 0); }
+const paceOf = () => state.pace || (calm.matches ? "steps" : "slow");
+const flightLength = balls => { const last = Math.max(...balls.map(b => b.t)) + 70, first = Math.min(...balls.map(b => b.t)) + 14; return [first, (last - first) / FPS * 1000]; };
+function flight(D, before = 0) { const [first, ms] = flightLength(D.balls); play(before + ms, (t, now) => (now < before ? paint(D, { roll: Math.min(0.999, now / before), tick: now / 60 }) : paint(D, { f: first + (now - before) / 1000 * FPS }))); }
+const ACT = {
+  play() { start(false); }, watch() { start(true); }, onward() { onward(); },
+  send() { again(); const D = shown.D; play(700, t => paint(D, { t })); },
+  otherGroup() { change({ group: (state.group + 1) % GROUPS.length }); const D = shown.D; play(700, t => paint(D, { t })); },
+  close() { if (state.gone) { change({ gone: 0 }); return; } const D0 = shown.D; change({ gone: 1 }); play(1500, t => paint(D0, { gone: Math.min(0.999, soft(t)) })); },
+  twelve() { again(); },
+  throwAgain() { again(); flight(shown.D, 900); },
+  flyAgain() { if (PATTERNS[state.pat].dice) again(); flight(shown.D); }, nextPattern() { fly((state.pat + 1) % PATTERNS.length); },
+  drawNext() { change({ k: state.a || state.b ? state.k : (state.k + 1) % 10000, a: 0, b: 0 }); showRound(); },
+  newRows() { change({ k: (state.k + 1) % 10000, guess: 0 }); }, upper() { guess(1); }, lower() { guess(2); },
+  minute() { again(); },
+};
+function change(what) { halt(); Object.assign(state, what); update(); }
+const again = () => change({ k: (state.k + 1) % 10000 });
+function fly(k) { change({ pat: k, k: 0 }); flight(shown.D); }
+function pick(key, z) { change({ [key]: z }); showRound(); }
+function guess(n) { change({ guess: n }); }
+function showRound() {      // first the numbers, one after the other, then what they called flies past
+  const D = shown.D, r = D.r, stops = r.loose ? [0, 1, 2, 3] : [0, 3], each = 620, numbers = stops.length * each, path = null, [first, ms] = flightLength(D.balls);
+  play(numbers + ms, (t, now) => { if (now < numbers) { const i = Math.floor(now / each), inside = now / each - i; paint(D, { at: stops[i] + (inside > 0.62 ? 1 : 0.4), tick: now / 70, balls: [], part: stops[i] }); } else { const f = first + (now - numbers) / 1000 * FPS; paint(D, { at: 9, f, balls: D.balls, part: f < r.at + 14 && r.loose ? 1 : 3 }); } });
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); for (const k of STEP_OWN) state[k] = DEFAULTS[k]; state.step = to; update(); }
+// ---------------------------------------------------------------------------
+// Playing, on the ring (step 1) and on the stage (step 6). The reader or the watching mode turns the flea
+// ---------------------------------------------------------------------------
+const held = { left: false, right: false, to: null }, HOPS = 8;      // HOPS: frames that one press lets pass, step by step
+function start(auto) {
+  if (run) { const was = run.auto; halt(); update(); if (was === auto) return; } else halt(); said = ""; update(); held.left = held.right = false; held.to = null; const D = shown.D, ring = state.step === 0, steps = paceOf() === "steps";
+  if (ring) run = { ring, auto, steps, D, t: 0, lane: 0, i: 0 };
+  else { if (state.a || state.b) { change({ a: 0, b: 0 }); return start(auto); } const r = shown.D.r, show = shown.D.show; while (show.t < r.t0 + MINUTE + 100) { const q = round(show.roll, show.t); show.rounds.push(q); show.t = q.end; } const rounds = show.rounds.filter(q => q.end > r.t0 && q.t0 < r.t0 + MINUTE + 90); run = { ring, auto, steps, D: shown.D, t: 0, from: r.t0, k: state.k, rounds, balls: rounds.flatMap(q => q.balls).filter(b => b.t >= r.t0), x: 160 }; if (auto) run.path = stagePath(run.balls, run.from, run.from + MINUTE); }
+  view.style.touchAction = "none"; syncPlay(); if (steps) { still(); $("onward").focus({ preventScroll: true }); return; } let before = 0; const pace = paceOf() === "full" ? 1 : 0.5;
+  const go = now => { if (!run) return; const dt = before ? Math.min(0.05, (now - before) / 1000) * pace : 0; before = now; if (move(dt)) { film = requestAnimationFrame(go); picture(); } }; film = requestAnimationFrame(go);
+}
+const wish = () => (held.left ? -1 : 0) + (held.right ? 1 : 0);
+function move(dt) {      // time goes on by dt seconds. false: the run is over
+  const was = run.t; run.t += dt;
+  if (run.ring) {
+    const { walls, path } = run.D; if (run.auto) run.lane = pathAt(walls, path, run.t); else { const far = held.to === null ? 0 : around(run.lane, held.to, 6), d = held.to === null ? wish() * TURN * dt : clamp(far, -TURN * dt, TURN * dt); let to = run.lane + d; const now = walls.find(w => w.t <= was && w.t + w.thick > was); if (now && !free(now, to)) to = run.lane; run.lane = to; }
+    while (run.i < walls.length && walls[run.i].t <= run.t) { if (!free(walls[run.i], run.lane)) return over(); run.i++; } if (run.t >= 60) return over(true); return true;
+  }
+  if (run.auto) { const i = Math.floor(run.t * FPS); if (i >= run.path.length - 1) return over(run.path.length > MINUTE); run.x = run.path[i] + (run.path[i + 1] - run.path[i]) * (run.t * FPS - i); }
+  else { const d = held.to === null ? wish() * STEP * FPS * dt : clamp(held.to - run.x, -STEP * FPS * dt, STEP * FPS * dt); run.x = clamp(run.x + d, LEFT, LEFT + STEP * (SPOTS - 1)); for (let u = was * FPS; u <= run.t * FPS; u += 0.5) if (hits(run.balls, run.x, run.from + u)) return over(); }
+  if (run.t >= 60) return over(true); return true;
+}
+const free = (wall, lane) => wall.open.some(q => Math.abs(around(lane, q, 6)) <= 0.5) && wall.open.length > 0;
+const roundNow = () => { const f = run.from + run.t * FPS; let r = run.rounds[0]; for (const q of run.rounds) if (q.t0 <= f) r = q; return r; };
+function options() {
+  if (run.ring) { const next = run.D.walls[run.i], moved = Math.sin(run.t * 9) * 0.5 + 0.5; return { hint: hintOf(), t: run.t, lane: run.lane, hop: run.steps ? 0 : moved * 0.5, next }; }
+  const f = run.from + run.t * FPS, r = roundNow(), at = !r.loose ? (f >= r.t0 + 1 ? 9 : 1) : f >= r.at - 2 ? 9 : f >= r.t0 + 1 ? 2 : 1; return { hint: hintOf(), clock: run.t, now: r, at, f, balls: run.balls.filter(b => Math.abs(f - b.t) < 90), spot: run.x, part: f >= r.at - 2 ? 3 : r.loose ? 1 : 0, trails: run.steps ? HOPS : 0 };
+}
+const picture = (more = {}) => paint(run.D, { ...options(), ...more });
+function over(won = false) {
+  const t = run.t, ring = run.ring; if (won) said = "A whole minute!"; else said = (ring ? "The wall came first: " : "Hit after ") + t.toFixed(1) + " seconds"; const S = stageOf(frame, 36), R = frame.phone ? frame.W / 2 - 10 : 199, cy = frame.phone ? 36 + R : 239, low = ring ? Math.cos(run.lane * Math.PI / 3) > 0 : fleaY(run.from + t * FPS) < 116, o = { ...options(), hint: "", hit: !won, say: said, sayAt: ring ? cy + (low ? 0.62 : -0.62) * R : S.Y(low ? 150 : 82) }, D = run.D; if (!ring) state.k = Math.min(9999, run.k + run.rounds.indexOf(roundNow())); if (document.activeElement === $("onward")) $(run.auto ? "watch" : "play").focus({ preventScroll: true }); halt(); update(); paint(D, o); $("status").textContent = said; return false;
+}
+function still() { picture(); $("status").textContent = run.ring ? "Next wall: gap in lane " + run.D.walls[run.i].open.map(q => q + 1).sort().join(" and ") : ""; }
+function onward() {      // step by step: until the next wall has passed, or for a third of a second
+  if (!run || !run.steps || film) return; const to = run.ring ? run.D.walls[run.i].t + 0.02 : run.t + HOPS / FPS; let left = to - run.t; if (run.ring && run.auto) { const w = run.D.walls[run.i]; run.lane = pathAt(run.D.walls, run.D.path, w.t); }
+  const finish = () => { const w = run.ring ? run.D.walls[run.i + 1] : null; if (w) run.t = Math.max(run.t, w.t - 0.16 * BEAT); still(); };
+  if (calm.matches) { while (left > 1e-6) { const d = Math.min(0.02, left); left -= d; if (!move(d)) return; } finish(); return; } let before = 0; const go = now => { if (!run) return; const dt = before ? Math.min(left, (now - before) / 1000 * (run.ring ? 0.8 : 0.6)) : 0; before = now; left -= dt; film = 0; if (!move(dt)) return; if (left > 1e-6) { film = requestAnimationFrame(go); picture(); } else finish(); }; film = requestAnimationFrame(go);
+}
+function shift(d) { if (!run.auto && run.steps) { if (run.ring) run.lane += d; else run.x = clamp(run.x + 12 * d, LEFT, LEFT + STEP * (SPOTS - 1)); picture(); } }
+function syncPlay() { $("play").textContent = run && !run.auto ? "Stop" : "Play"; $("watch").textContent = run && run.auto ? "Stop" : "Watch"; $("play").setAttribute("aria-pressed", String(!!run && !run.auto)); $("watch").setAttribute("aria-pressed", String(!!run && run.auto)); $("onward").hidden = !(run && run.steps); $("onward").textContent = state.step ? "A moment on" : "Next wall"; }
+const hintOf = () => (run.auto ? "" : run.steps ? "← → or tap, then “" + (run.ring ? "Next wall" : "A moment on") + "”" : run.t < 6 ? "Hold ← → or a finger. Esc stops" : "");
+// ---------------------------------------------------------------------------
+// The text beside the picture
+// ---------------------------------------------------------------------------
+function renderSide(D) {
+  const side = $("side"), s = state.step, p = t => side.append(el("p", t)), h = t => side.append(el("h3", t)), list = el("ul", null, "legend"); side.textContent = "";
+  const row = (text, paintIt) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 72; const g = q.getContext("2d"); g.scale(3, 3); paintIt(g); li.append(q, el("span", text)); list.append(li); };
+  h("Legend"); side.append(list); const wall = loose => g => { g.save(); g.beginPath(); g.rect(0, 0, 24, 24); g.clip(); drawWall(g, 12, 34, 20, 8, { open: [3], loose }, laneEdges(6), 6); g.restore(); }, ball2 = loose => g => { drawBall(g, 7, 12, 5.5, 0, loose); drawBall(g, 18, 12, 5.5, 1, loose); };
+  if (s < 3) { if (s < 2) row("the flea", g => flea(g, 12, 23, 9)); if (s === 0 && !state.inside) row("a wall with a gap", wall(false)); else row("a wall of a finished group", wall(false)); if (s === 1 || (s === 0 && state.inside)) row("a loose wall, placed by a die", wall(true)); if (s === 2 && state.level === 1) row("the gap that closes", g => { g.fillStyle = c.mark; g.fillRect(3, 8, 18, 8); }); }
+  else if (s === 6) { row("one pattern, written small", g => icon(g, PICTURE[6], 2, 2, 20, 20, 3)); if (state.guess) row("the same pattern again", g => box(g, 3, 3, 18, 18, c.band, c.gold, 2.5, 4)); if (state.guess) row("one round of the shuffled list", g => { g.strokeStyle = c.ochre; g.lineWidth = 2; g.beginPath(); g.moveTo(3, 8); g.lineTo(3, 15); g.lineTo(21, 15); g.lineTo(21, 8); g.stroke(); }); }
+  else { if (s === 5) row("the flea, if you watch or play. It hops by itself", g => flea(g, 12, 23, 9)); if (s === 7 && !state.guess) row("a ball from the left, a ball from the right", ball2(false)); else { if (s !== 4 || PATTERNS[state.pat].dice) row("placed by a die", ball2(true)); if (s !== 3) row("the same every time", ball2(false)); if (s !== 7) row("red comes from the left, blue from the right", g => { say(g, "→", 12, 7, { size: 14, bold: true, align: "center", color: c.red }); say(g, "←", 12, 17, { size: 14, bold: true, align: "center", color: c.blue }); }); else row("one pattern", g => box(g, 2, 3, 20, 18, c.band, null, 1, 4)); } }
+  h("Where this comes from"); p([
+    "Reviewers and players describe the ring, its six lanes and the walls with gaps. Our ring stands still. In the game the whole field turns and beats in time with the music.",
+    "The maker speaks of “regular waves that show up without patterns” and of set pieces that players learn to recognise. A player lists the single walls, with one, two or three gaps.",
+    state.level === 2 ? "“Far, far more spirals” is what the maker says of the second level. The share in our list, 8 of 12, is made up." : "The lost lane is what a player noted down. Later four lanes may be left. With five, the two ways round are no longer equally long, so the direction begins to matter.",
+    "The program of VVVVVV, in the part called Super Gravitron. Terry Cavanagh published it in 2020, for others to learn from.",
+    "The number is that of the published program: eleven patterns, one of them with chance inside. Their shapes, pauses and names are ours, and so is the flight that you see.",
+    "Both numbers, their limits and how the two lists are filled are those of the published program: which places hold the same pattern, and which pattern stands in both. The patterns, their pauses and the flea are ours.",
+    "Plain chance is how the earlier game draws. The shuffled list is how Open Hexagon does it, by Vittorio Romeo. The patterns are ours, and both rows use only the six of the simple list.",
+    state.guess && state.mix ? "The published odds and our patterns, but with one half of the rule taken out. That is our own test." : "The published rule with our eleven patterns, run for one minute of 1,800 frames. The game’s own patterns are about as large, so it comes out nearly the same there.",
+  ][s]);
+  if (!state.inside) return; h("Inside"); const code = lines => { const q = el("pre", lines.join("\n")); q.tabIndex = 0; side.append(q); }, sec = f => (f / FPS).toFixed(1).padStart(5) + " s", nums = a => a.map(q => q + 1).sort((a, b) => a - b).join(" ");
+  if (s === 0) { p("The first walls, with their open lanes:"); code(D.walls.slice(0, 14).map(w => w.t.toFixed(1).padStart(5) + " s  " + (w.loose ? "loose  " : "group  ") + nums(w.open))); p("The order follows the rule of step 6, borrowed from the earlier game."); }
+  if (s === 1) { p("Open lanes, from the first wall to the last. The newest send stands on top."); code(D.sends.map(q => "loose " + q.loose.map(w => nums(w.open).replace(/ /g, "")).join(" ") + "\ngroup " + q.group.map(w => nums(w.open).replace(/ /g, "")).join(" "))); }
+  if (s === 2) { p("Our list for this level, and what was drawn:"); code([...GROUPS.map((q, i) => String(MIXES[state.level][i]).padStart(2) + " × " + q.name), "", ...D.list.map((q, i) => String(i + 1).padStart(2) + ". " + GROUPS[q.kind].name)]); }
+  if (s === 3) { p("First a die picks one of four kinds of row: seven from the left on 1 or 3, from the right on 2 or 4, pairs on 5 and 6."); code(["die for the row: " + D.die + ", " + looseName(D.row), "heights: " + D.row.rolls.map(q => q + 1).join(" "), "from one to the next: " + D.row.gap + " frames"]); }
+  if (s === 4) { p("Launch time in frames, 30 to the second, side, and height:"); code([...D.balls.map(b => String(b.t).padStart(4) + (b.side ? "  right " : "  left  ") + (b.h + 1 + b.down / ROW)), "", "then a rest of " + D.rest + " frames"]); }
+  if (s === 5) { p("This turn in frames, counted from the first number:"); const r = D.r; code(["   0  first number " + r.first, ...(r.loose ? [String(2).padStart(4) + "  " + looseName(r.loose), String(r.at - r.t0 - 2).padStart(4) + "  second number " + r.second] : []), String(r.at - r.t0).padStart(4) + "  " + PATTERNS[r.pattern].name, String(r.end - r.t0).padStart(4) + "  next turn"]); p("How often each pattern comes, of 100:"); code(PATTERNS.map((q, k) => (100 * ODDS.p[k]).toFixed(1).padStart(5) + "  " + q.name)); }
+  if (s === 6) { p("With both lists and the loose balls, the same pattern follows itself in " + per100(ODDS.again) + " cases."); if (state.guess) code(D.rows.chance.map((k, i) => String(i + 1).padStart(2) + ". " + PATTERNS[k].name.replace(", from the ", ", ") + (i && D.rows.chance[i - 1] === k ? "  again" : ""))); }
+  if (s === 7) { p("In the long run a die places " + (100 - 100 * ODDS.known).toFixed(1) + " of 100 balls."); if (state.guess && !state.mix) p("When each turn began, its two numbers, and its pattern:"); if (state.guess && !state.mix) code(D.turns.map(r => sec(r.t0) + "  " + String(r.first).padStart(2) + (r.loose ? " " + String(r.second).padStart(2) : "  –") + "  " + PATTERNS[r.pattern].name)); }
+}
+// ---------------------------------------------------------------------------
+// One update for everything
+// ---------------------------------------------------------------------------
+function buildSteps() { STEPS.forEach((s, i) => { const b = el("button", i + 1 + ". " + s.name); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").append(b); }); }
+function update() {
+  const s = state.step; if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; $("inside").checked = state.inside; $("pace").value = paceOf();
+  document.querySelectorAll("[data-level]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.level === state.level))); document.querySelectorAll("[data-mix]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.mix === state.mix))); $("close").hidden = state.level === 2; $("close").textContent = state.gone ? "Open it again" : "Close the gap"; $("flyAgain").textContent = PATTERNS[state.pat].dice ? "Throw it again" : "Fly it again"; $("upper").hidden = $("lower").hidden = state.guess > 0; $("newRows").hidden = !state.guess;
+  putKeys(); writeHash(); const t0 = performance.now(), D = DATA[s](state); shown = { D }; frame = frameOf(s); document.body.classList.toggle("narrow", frame.phone); zones = []; draw(D); const ms = performance.now() - t0; syncHots(); syncPlay(); if (state.embed) syncMore();
+  const step = STEPS[s], title = step.title(D), stop = /[?!]$/.test(title) ? "" : ".", put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; put("stepTitle", "Step " + (s + 1) + " of " + N_STEPS + ": " + title); put("stepText", step.text(D)); put("status", said); if (!state.embed) renderSide(D);
+  if (state.embed) { const cap = $("ccap"), head = s + 1 + ". " + title + stop, all = head + " " + step.short(D); if (cap.textContent !== all) { cap.textContent = ""; cap.append(el("strong", head), " " + step.short(D)); } }
+  put("evening", "“" + state.seed + "”"); put("summary", "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop + " " + step.short(D)); said = ""; renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * frame.W / r.width, (e.clientY - r.top) * frame.H / r.height]; }, zoneAt = (x, y) => zones.find(z => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
+function point(e) {      // the flea runs to the side where the finger or the mouse is
+  const [x, y] = placeAt(e); if (!run || run.auto) return; let to; if (run.ring) { const cy = frame.phone ? 26 + frame.W / 2 : 239; to = (Math.atan2(y - cy, x - frame.W / 2) * 180 / Math.PI + 90) / 60; } else { const S = stageOf(frame, 36); to = clamp((x - S.x) / S.k + S.lo, LEFT, LEFT + STEP * (SPOTS - 1)); }
+  if (run.steps) { if (e.type === "pointerdown") { if (run.ring) run.lane += Math.round(around(run.lane, Math.round(to), 6)); else run.x = to; picture(); } } else held.to = to;
+}
+const EVENING = [["Rainy", "Velvet", "Lantern", "Pepper", "Moonlit", "Marble", "Copper", "Windy", "Cherry", "Paper"], ["Matinee", "Gala", "Encore", "Rehearsal", "Parade", "Farewell", "Premiere", "Night"]];
+function bind() {
+  $("prev").addEventListener("click", () => goTo(state.step - 1)); $("next").addEventListener("click", () => goTo(state.step + 1)); for (const k of Object.keys(ACT)) $(k).addEventListener("click", () => ACT[k]());
+  document.querySelectorAll("[data-level]").forEach(b => b.addEventListener("click", () => change({ level: +b.dataset.level, gone: 0 }))); document.querySelectorAll("[data-mix]").forEach(b => b.addEventListener("click", () => change({ mix: +b.dataset.mix }))); document.querySelectorAll("[data-guess]").forEach(b => b.addEventListener("click", () => guess(+b.dataset.guess)));
+  $("inside").addEventListener("change", e => change({ inside: e.target.checked })); $("pace").addEventListener("change", e => change({ pace: e.target.value })); const name = seed => { for (const k of STEP_OWN) if (!["level", "group", "pat", "mix"].includes(k)) state[k] = DEFAULTS[k]; change({ seed }); };
+  $("reroll").addEventListener("click", () => { const r = crypto.getRandomValues(new Uint32Array(2)); name(EVENING[0][r[0] % EVENING[0].length] + " " + EVENING[1][r[1] % EVENING[1].length]); });      // only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || HOME; if (to !== state.seed) name(to); e.target.value = state.seed; });
+  view.addEventListener("pointerdown", e => { if (run) { point(e); try { view.setPointerCapture(e.pointerId); } catch { /* gone already */ } e.preventDefault(); } }); view.addEventListener("pointermove", e => { if (run) { if (e.pointerType === "mouse" || e.buttons) point(e); } else if (e.pointerType === "mouse") view.style.cursor = zoneAt(...placeAt(e)) ? "pointer" : ""; }); for (const k of ["pointerup", "pointercancel"]) view.addEventListener(k, e => { if (e.pointerType !== "mouse") held.to = null; });
+  view.addEventListener("click", e => { if (run) return; if (film) { halt(); update(); return; } const z = zoneAt(...placeAt(e)); if (z) z.go(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => change({ theme: b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn }))); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  const side = { ArrowLeft: "left", ArrowRight: "right", a: "left", d: "right" };
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input[type=text], select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "Escape" && (run || film)) { halt(); update(); return; }
+    if (run && !run.auto && side[e.key]) { e.preventDefault(); held.to = null; if (run.steps) shift(side[e.key] === "left" ? -1 : 1); else held[side[e.key]] = true; return; } if (run && run.steps && (e.key === "Enter" || e.key === " ") && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); onward(); return; } if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  document.addEventListener("keyup", e => { if (side[e.key]) held[side[e.key]] = false; }); window.addEventListener("blur", () => { held.left = held.right = false; });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (location.hash !== written) return; const f = frameOf(state.step); if (f.W !== frame.W || f.H !== frame.H) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && (film || run)) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }
+}
+buildSteps(); readHash(); bind(); applyLayout(); update();
+</script>
+</body>
+</html>
