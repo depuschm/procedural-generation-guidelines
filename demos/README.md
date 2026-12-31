@@ -8,7 +8,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 - **How the game does it** (167 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (141 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
-- **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
+- **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
@@ -506,7 +506,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Puzzles
 
-27 demos. The guidelines: [Puzzles](../specific/puzzles/README.md).
+28 demos. The guidelines: [Puzzles](../specific/puzzles/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -518,6 +518,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Stacked on the quay](stacked-on-the-quay.html) | A puzzle built from its solution can be solved, but the building decides how often careless players win. | How the game does it | [Mahjong solitaire](../examples/mahjong-solitaire/README.md) |
 | 9 | [The bench that wears out](the-bench-that-wears-out.html) | Why a game of finding groups gets poorer during play, found by changing one thing at a time. | How the game does it | [SET](../examples/set-card-game/README.md) |
 | 9 | [The wombat gave up ten times](the-wombat-gave-up-ten-times.html) | How to get hard puzzles from a generator that can't aim: keep the ones that a player fails. | How the game does it, in outline | [Boxoban](../examples/boxoban/README.md) |
+| 9 | [A crossword fills itself](a-crossword-fills-itself.html) | How a program finds words that all fit into each other: hardest place first, with room for the neighbours. | A known method | [Crosswords by computer](../examples/crosswords/README.md) |
 | 9 | [Box puzzles that can always be solved](box-puzzles.html) | How to make box-pushing puzzles that can always be solved: start solved, pull backwards, keep the farthest position. | A known method |  |
 | 8 | [Puzzles graded by a solver that imitates players](pond-planks.html) | How a puzzle generator uses a solver that thinks like a player to measure how hard puzzles are. | How the game does it | [Linjat](../examples/linjat/README.md) |
 | 8 | [Puzzles mined where only one move works](only-move-puzzles.html) | How Lichess finds puzzles in played games: a big mistake, then only one good move each turn. | How the game does it | [Lichess puzzles](../examples/lichess-puzzles/README.md) |

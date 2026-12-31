@@ -135,7 +135,7 @@ The Lost Cities covers the land with abandoned towns. Older versions decided chu
 | Main roads | Every eighth line of chunks may be one. Each fourth of these always is, the others with a chance of 45%. So gaps are 8 to 32 chunks wide | Developer | [McJty, City generation](https://mcjty.eu/docs/mods/lost-cities/city_generation) |
 | Side streets | None, one or two in each direction, straight through a whole block of the main roads. Short dead ends branch off | Developer | [McJty, City generation](https://mcjty.eu/docs/mods/lost-cities/city_generation) |
 | Bridges | A main road may cross up to 12 chunks without a city. The chance is drawn once for the whole bridge | Developer | [McJty, City generation](https://mcjty.eu/docs/mods/lost-cities/city_generation), [McJty, Profile options](https://mcjty.eu/docs/mods/lost-cities/profile_options) |
-| Highways | One hub in each square of 128 × 128 chunks. Two hubs are joined only if each picks the other | Developer | [McJty, City generation](https://mcjty.eu/docs/mods/lost-cities/city_generation) |
+| Highways | At most one hub in each square of 128 × 128 chunks. Two hubs are joined only if each picks the other | Developer | [McJty, City generation](https://mcjty.eu/docs/mods/lost-cities/city_generation) |
 
 The rule for highways is neat. Both ends can work out the answer alone, and they always agree.
 

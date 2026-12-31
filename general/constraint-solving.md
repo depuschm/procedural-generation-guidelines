@@ -49,6 +49,16 @@ The order of the cells matters, too. Model synthesis goes through them in scan o
 
 If a generator never undoes a choice, the order decides how often a result comes at all ([`CONS-13`](#CONS-13), [demo](../demos/who-sits-down-first.html#step=5)).
 
+### Where to begin, and when to go back
+
+The order decides how often a solver gets stuck. A program that fills [crosswords](../examples/crosswords/README.md) goes to the place where the fewest words fit, counts again after every word, and takes a word that leaves its neighbours much choice. Without this order and without a look at the neighbours, all but the simplest puzzles were out of reach ([Ginsberg et al., 1990](https://cdn.aaai.org/AAAI/1990/AAAI90-032.pdf), [`CONS-13`](#CONS-13)). If nothing fits any more, it goes back, and the word at fault may lie far from the place where the trouble shows ([`CONS-6`](#CONS-6)). Step 7 of the demo lets two programs race, one of them without the first rule:
+
+<div class="demo" data-demo="a-crossword-fills-itself" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: a crossword fills itself, steps 1 to 8](../demos/a-crossword-fills-itself.html#step=3&steps=1-8)
+
+</div>
+
 ### Tiles that never get stuck
 
 Wang tiles are the simplest case: square tiles with labelled edges, placed row by row, so that each new tile has to match only the two tiles already beside it. With at least one tile for every combination of labels on those two edges, this never gets stuck. Herringbone Wang tiles use 2:1 rectangles instead, laid in a herringbone pattern that hides the grid ([Barrett, Herringbone Tiles](https://nothings.org/gamedev/herringbone/herringbone_tiles.html)):

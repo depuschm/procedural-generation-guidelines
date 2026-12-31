@@ -60,6 +60,14 @@ The steps are those of a crossword made by a person with a program, as construct
 | 9 | **Look at the result and take words out again**: too obscure, too many plurals, used in a recent puzzle | [People judge, programs propose](../../specific/game-design/README.md#DESIGN-16) | Developer | [Kosman and Picciotto, 2014](https://www.thenation.com/article/archive/introducing-our-assistants/) |
 | 10 | **Write the clues.** Kyle Mahowald, with 18 puzzles in The New York Times, calls them "kind of an afterthought" for the constructor, and an editor changes as many as needed | By hand | Developer | [Life & Letters, 2024](https://lifeandletters.la.utexas.edu/2024/09/crossword/) |
 
+In the demo you first fill four slots by hand. Then a program does steps 5 to 7 of the table in a small grid, one after another, and in step 8 you draw the black squares yourself. The words and the grids are ours:
+
+<div class="demo" data-demo="a-crossword-fills-itself" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: a crossword fills itself, steps 1 to 8](../../demos/a-crossword-fills-itself.html#step=1&steps=1-8)
+
+</div>
+
 Steps 1 and 2 matter more than they look. Brendan Emmett Quigley, who has made thousands of puzzles, says that an editor looks at the theme first, then at the fill, then at the clues, and that the first is the hardest to change ([The Magazine, 2014](https://the-magazine.org/44/off-the-grid/index.html)). For a program the same order is the order of what it can do least.
 
 ## Why a dense grid is so much harder

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A crossword fills itself</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; } .ckey .ctl output, .controls .ctl output { min-width: 1.7em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons for the keyboard and for screen readers. A finger or a mouse goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button.dot { border-radius: 50%; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 50px; } .embed.narrow .ccap { min-height: 4.4em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A crossword fills itself</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In a crossword, all the words have to fit into each other. Computers have filled such grids since the 1970s. How does a program find words that all fit, and what does it do when it’s stuck? Try it by hand first, then watch the program. <a href="../examples/crosswords/">Our page on crosswords</a> tells more. The guideline behind it is <a href="../general/constraint-solving/#CONS-13">CONS-13</a>: begin with what has the fewest places to go.</p>
+  <div class="demo-label" data-full-only data-demo-label="method" style="border: 1px solid var(--border); border-left: 4px solid #2b5c9e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2b5c9e; color: #fff; border: 1.5px solid #2b5c9e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">A known method</strong><b>From the sources:</b> Ginsberg&#x27;s group, 1990: count the words for every open slot, take the smallest number, compare ten words, leave each neighbour at least one, go back when stuck. <b>Our own:</b> the word list, the grids, the shuffles, the drawings, the puzzle by hand, your own pattern.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="498" role="img" aria-label="A small crossword and a list of words"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button">Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few"><div class="line"><button class="btn go" id="go" type="button">Next word</button><button class="btn" id="undo" type="button">Start again</button></div></div>
+    <label><span class="lx">Name of the newspaper. It decides everything that chance does here</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the newspaper, which decides everything that chance does here"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (all numbers, and the program’s diary)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> When many pieces have to fit together, place first the one that has the fewest places left. Leave the others as much choice as you can. And be ready to go back: a mistake often shows only later, and somewhere else.</p>
+    <p><strong>Whose rules these are.</strong> Matthew Ginsberg and three colleagues at Stanford described such a program in 1990. It counts the words for each open slot after every word, goes to the smallest number, and compares the first ten words that fit. Each word must leave every crossing slot at least one. If it crosses several open slots, their numbers are multiplied, and the largest product wins. That’s how it works here, too. Without beginning at the tightest slot and without looking ahead, they wrote, only the simplest puzzles could be filled.</p>
+    <p><strong>Going back.</strong> This page always rubs out the last word, as other programs do. The one of 1990 could also jump straight to the word at fault. In its hardest grid that was crucial.</p>
+    <p><strong>What is ours.</strong> The words, the grids and the order of the list. The list is shuffled until the program gets stuck early on, but is done after at most 60 words, so that steps 3 to 6 have something to show. So we also filled the grid with 1,000 other shuffles, taken as they came. After 1,000 words, the program had filled 994 of them. In reading order it was 139.</p>
+    <p><strong>What a real crossword needs besides.</strong> An idea, good words and clues. Fitting is the part that a computer does well. Real lists are far longer and mark how good each word is.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://cdn.aaai.org/AAAI/1990/AAAI90-032.pdf" target="_blank" rel="noopener">Ginsberg et al., 1990</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-crossword-fills-itself.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are told in <a href="https://cdn.aaai.org/AAAI/1990/AAAI90-032.pdf">Search Lessons Learned from Crossword Puzzles</a> by Matthew L. Ginsberg, Michael Frank, Michael P. Halpin and Mark C. Torrance, 1990 (smallest number first, ten words compared, one look ahead, going back).
+      The same main ideas are in today’s programs, such as <a href="https://crosswords-4703fe.pages.gitlab.gnome.org/devel-docs/word-solver.html">GNOME Crosswords</a> and <a href="https://github.com/rf-/ingrid_core/blob/a2a84025fa5abd298ad82a922b89690a986f3c14/src/backtracking_search.rs">Ingrid Core</a>.
+      Going back by one word is told in <a href="https://gtoal.com/scrabble/meehan/cross.pdf">Constructing Crossword Grids</a> by Gary Meehan and Peter Gray, 1997. The list of 3,078 common words was written for this page. No code, word list, grid or clue is taken from anybody.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in another language, filled the grid with the same 1,000 lists and repeated 154 other runs, the long one of step 7 among them. It wrote and rubbed out the same words. For 120 newspapers it also checked the mistake in step 6: before that word there was a way to fill the grid, and after it there was none.</p>
+    <p>
+      The name, your words and your pattern are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. See also <a href="how-many-trellises.html">How many trellises can the gardener weave?</a>, on whether a grid can be filled at all, and <a href="nobody-ordered-that-word.html">Nobody ordered that word</a>, on why some words come up so often.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const LIST = [      // our own list of common words, those of two letters first, then of three and so on up to seven. Every word follows the one before without a gap
+  "ahamanasatbebydogohehiifinisitmemynoofohonoroxsotoupuswe",
+  "aceactaddadoageagoaidaimairaleallandantanyapeaptarcarearkarmartashaskateaweaxebadbagbanbarbatbaybedbeebegbetbibbigbinbitboabogbowboxboybudbugbunbusbutbuybyecabcancapcarcatcobcodcogcotcowcoycrycubcuecupcutdabdaddamdaydendewdiddigdimdipdoedogdotdryduedugduodyeeareatebbeeleggelfelkelmemuenderaeveeweeyefanfarfaxfedfeefewfigfinfirfitfixflyfoefogforfoxfryfunfurgapgasgelgemgetgnugotgumguygymhadhamhashathayhenherhidhimhiphishithophothowhubhuehughumhuticeicyillimpinkinnionitsivyjabjamjarjawjayjetjigjobjogjoyjugkegkeykidkinkitlabladlaglaplawlayledlegletlidlieliplitloglotlowmadmanmapmatmaymenmetmixmobmommopmowmudmugnapnetnewnibnilnodnornotnownunnutoakoaroatoddoffoiloldoneoptorboreouroutowlownpadpalpanpawpaypeapegpenpepperpetpewpiepigpinpitplypodpoppotpropugpupputragramranrapratrawrayredribridrigrimriproerowrubrugrunrutryesadsagsapsatsawsayseaseesetsewsheshysipsirsitsixskiskyslysobsodsonsowsoyspaspysumsuntabtagtantaptartaxteatenthetietintiptoetontootoptowtoytrytubtugtwournusevanvatvetvowwagwaswaxwaywebwedwetwhowhywigwinwitwoewonyakyamyapyesyetyouzapzipzoo",
+  "ableacreagedairyajaralsoamidarchareaarmyatomauntauraautoawayaxisbabybackbakebaldballbandbankbarkbarnbasebathbeadbeakbeambeanbearbeatbeenbeepbellbeltbendbentbestbikebirdbiteblowblueblurboarboatbodyboilboldboltbonebookboombootborebornbossbothbowlbragbrewbrimbrowbuckbulbbulkbullbumpbunkburnbushbusybuzzcagecakecalfcallcalmcamecampcanecapecardcarecartcasecashcastcavecellchatchefchewchicchinchipchopcitycladclamclanclapclawclayclipclubcluecoalcoatcodecoilcoincoldcombcomeconecookcoolcopecopycordcorecorkcorncostcosycrabcrewcribcropcrowcubecurbcurecurlcutedaledampdaredarkdartdashdatadatedawndealdeardebtdeckdeeddeepdeerdeskdialdicedietdinedishdivedockdoesdolldomedonedoordosedovedowndozedragdrawdripdropdrumdualduckduelduetdukedullduneduskdustdutyeachearlearnearseaseeasteasyechoedgeeditelseenvyepiceveneverexamexiteyesfacefactfadefairfallfamefarmfastfatefawnfearfeedfeelfeesfeetfellfeltfernfilefillfilmfindfinefirefirmfishfiveflagflapflatflawfleaflewflipflowfoalfoamfoldfolkfondfoodfootforkformfortfourfreefrogfromfuelfullfundfusegalegamegategavegazegeargermgiftgirlgivegladglowgluegoalgoatgoldgolfgonegoodgowngrabgramgraygrewgreygridgringripgrowgulfgullgusthairhalfhallhalthandhanghardhareharmharphawkhazeheadhealheaphearheatheelheirheldhelmhelpherbherdhereherohidehighhikehillhinthirehiveholdholehomehonkhoodhoofhookhoophopehornhosehosthourhowlhugehullhunghunthurthushhymniconideaidleidolinchintoirisironisleitchitemjadejailjazzjeepjokejoltjumpjunkjustkalekeenkeepkelpkeptkickkindkingkitekiwikneeknewknitknobknotknowlacelackladylakelamblamplandlanelastlatelavalawnlazyleadleafleakleanleapleftlendlenslesslifeliftlikelilylimblimelimplinelinklionlistliveloadloafloanlockloftlonelonglookloomlooploselostloudlovelucklumplunglurelushmademaidmailmainmakemallmaltmanemanymaremarkmaskmastmatemazemealmeanmeatmeekmeetmeltmemomendmenumeremeshmessmicemildmilemilkmillmimemindminemintmissmistmodemolemonkmoodmoonmoormoremossmostmothmovemuchmulemushmustmutemythnailnamenavynearneatneckneednestnewsnextniceninenonenoonnosenotenounnumboathoatsobeyodorokayonceonlyontoopenoralovalovenoverpacepackpagepaidpailpainpairpalepalmpanepantparkpartpasspastpathpawnpeakpearpeaspeatpeekpeelpeeppeerpestpickpierpikepilepillpinepinkpintpipeplanplaypleaplotplowplugplumpluspoempoetpolepollpolopondponypoolpoorpopeporkportposepostpourpraypreyproppullpulppumppurepushquayquitquizracerackraftrageraidrailrainrakeramprangrarerateravereadrealreedreefreelrelyrentrestricerichrideringriotriperiseriskroadroamroarroberockroderolerollroofroomrootroperoserosyrubyruderuinrulerungruserushrustsacksafesagasagesaidsailsakesalesaltsamesandsangsavescarsealseamseatseedseekseemseenselfsellsendsentshedshipshoeshopshotshowshutsidesighsignsilksilosingsinksitesizeskinskipslamsledslimslipslotslowslugsnapsnowsoaksoapsoarsocksodasofasoftsoilsoldsolesomesongsoonsoresortsoulsoupsourspinspotspunspurstagstarstaystemstepstewstirstopsuchsuitsulksungsunksuresurfswanswapswayswimtailtaketaletalktalltametanktapetasktaxiteamtearteentelltendtenttermtesttextthanthatthawthemthentheythinthisthudticktidetidytiedtiletilltimetinytiretoadtoestoldtolltombtonetooktooltosstourtowntramtraptraytreetrektrimtriotriptrottruetubatubetucktuneturfturntwigtwintypeuglyundounituponurgeuseduservainvalevanevaryvasevastveilveinveryvestviewvinevisavoidvolevoltvotewadewagewaitwakewalkwallwandwantwardwarmwarnwarywashwaspwavewavyweakwearweekweldwellwentwerewestwhatwhenwhimwhipwhomwidewifewildwillwiltwindwinewingwinkwipewirewisewishwithwolfwoodwoolwordworeworkwormwornwrapwrenyardyarnyawnyearyellyogayolkyourzerozestzinczonezoom",
+  "aboutaboveactoracuteadmitadoptadultafteragainagentagileagreeaheadaislealarmalbumalertalienalignalikealivealleyallowalonealongaloudalphaalteramazeamberampleangelangerangleangryankleapartappleapplyapronarenaarguearisearmoraromaarrowasideaskedassetatlasatticaudioauntsavoidawakeawardawareawfulbaconbadgebadlybagelbakerbasicbasilbasinbatonbeachbeardbeastbeganbeginbeingbelowbenchberrybirchbirthblackbladeblameblankblastblazeblendblessblindblinkblockbloomblownbluesbluffbluntblushboardboastbonusboostboothboredboundbowlsbrainbrakebrandbrassbravebreadbreakbreedbrickbridebriefbringbriskbroadbrokebrookbroombrothbrownbrushbuildbuiltbunchbunnycabincablecacaocamelcanalcandycanoecargocarolcarrycarvecatchcausecedarcellochainchairchalkcharmchartchasecheapcheckcheekcheerchesschestchickchiefchildchilichillchimechoirchordchoseciderclaimclasscleanclearclerkclickcliffclimbcloakclockclonecloseclothcloudclowncoachcoastcobracocoacoloncolorcometcomiccoralcouchcoughcouldcountcourtcovercrackcraftcranecrashcratecrawlcrazycreamcreekcreptcrestcrispcrosscrowdcrowncrumbcrustcubiccurrycurvecycledailydairydaisydancedealtdecaydecordelaydeltadensedepthdiarydinerdirtyditchdiverdizzydoubtdoughdozendraftdraindramadrankdrawndreamdressdrieddriftdrinkdrivedrovedustydwarfeagereagleearlyeartheaseleatenebonyedgeseightelbowelderelecteliteemailemptyenemyenjoyenterentryequaleraseerroressayeventeveryexactexistextrafablefaintfairyfaithfalsefancyfavorfeastfenceferryfetchfeverfieldfieryfifthfiftyfightfinalfirstflairflameflashfleetfleshflintfloatflockfloodfloorflourflownfluidflutefocusfoggyforceforgefortyfoundframefreshfriedfrostfrownfrozefruitfudgefunnygeckogeniegenreghostgiantgivengiverglareglassgleamglideglobegloomgloryglovegoosegracegradegraingrandgrantgrapegraphgraspgrassgrategravygreatgreedgreengreetgrillgroangroomgroupgrovegrowlgrownguardguessguestguidehabithandyhappyharshhastehatchhaunthavenhazelheartheavyhedgehellohenceheronhingehippohobbyhollyhoneyhonorhorsehotelhoundhousehoverhumanhumidhumorhurryicingidealiglooimageindexinletinnerinputirateironyissueivoryjeansjellyjeweljointjokerjollyjudgejuicejuicyjumbokayakkioskkittyknackkneelkneesknifeknockknownkoalalabellaborladlelancelargelaserlatchlaterlaughlayerlearnleaseleastleaveledgelegallemonlevelleverlightlilaclinenlionsliverllamalobbylocallodgelogiclooselorryloserlotuslowerloyalluckylunarlunchlyricmagicmajormangomanormaplemarchmarrymarshmatchmaybemayormedalmelonmercymergemeritmerrymetalmetermidstmightminerminorminusmixermodelmoneymonthmoosemoralmotormottomoundmountmousemouthmoviemuddymummymusicnannynasalnavalnerveneverniecenightninthnoblenoisenorthnotchnotednovelnursenylonoasisoceanofferoftenoliveonionoperaorbitorderorganotherotteroughtounceouterownerpaintpandapanelpanicpantspaperpartypastapastepastypatchpatiopausepeacepeachpearlpedalpennyperchperilpetalphonephotopianopiecepilotpinchpixelpizzaplaceplainplaneplankplantplateplazapleadpluckplumpplushpointpolarporchpouchpoundpowerpresspriceprideprimeprintpriorprismprizeprobeproofproudproveprunepulsepunchpupilpuppypursequeenqueryquestqueuequickquietquiltquitequotaquoteradarradioraiserallyranchrangerapidravenrazorreachreactreadyrealmrebelreferrelaxrelayreplyresetrhymeriderridgerightrigidrinserisenrivalriverroastrobinrobotrockyrodeoroughroundrouteroyalrulerrumorruralsaladsalsasaltysandysaucesaunascalescarescarfscenescentscoopscopescorescoutscrapscrubsedansenseservesevenshadeshadyshakeshallshapesharesharksharpsheepsheersheetshelfshellshiftshineshinyshirtshockshoreshortshoutshownshrubsightsillysincesirensixthsixtyskateskillskirtslatesleeksleepsleetsleptsliceslideslopesmallsmartsmellsmilesmokesnacksnailsnakesneaksnowysobersolarsolidsolvesonarsorrysoundsouthspacespadesparesparkspeakspearspeedspellspendspicespicyspillspinespitesplitspoilspokespoonsportspraysquadsquidstackstaffstagestainstairstalestampstandstarestartstatesteaksteamsteelsteepsteersternstickstiffstillstingstonestoodstoolstorestorkstormstorystoutstovestrapstrawstraystripstuckstudystuffstylesugarsuitesunnysupersurgeswampswarmsweatsweepsweetswiftswingswirlswordsyruptabletangotastyteachtempotenortenththankthemetherethesethickthingthinkthirdthornthosethreethrewthrowthumbtiaratidaltigertighttimertiredtoasttodaytokentonictoothtopictorchtotaltouchtoughtoweltowertracetracktradetrailtraintraittreattrendtrialtribetricktriedtrooptrouttrucetrucktrulytrunktrusttruthtuliptunictutortweedtwicetwirltwistuncleunderunionuniteuntilupperupseturbanusageusherusualvaguevalidvaluevalvevaporvaultvenueversevideovigorvillavinylviolaviralvisitvitalvividvocalvoicevowelwaferwagonwaistwastewatchwaterwearyweavewedgeweighwhalewheatwheelwherewhichwhilewhirlwhitewholewhosewidenwidthwindywitchwittyworldworryworseworstworthwouldwoundwovenwreckwristwritewrongwroteyachtyearnyeastyieldyoungyouthzebra",
+  "accentacceptaccessacrossactingactionactiveactualadviceaffairaffordafraidagencyagendaalmondalmostalwaysamountanchoranimalannualansweranyoneappealappeararcadearcticaroundarriveartistasleepaspectassistassumeattachattackattendautumnavenuebadgerbakeryballetbamboobananabannerbarberbarelybarleybarrelbasketbattlebeaconbeaverbecamebecomebeforebehindbeliefbelongbesidebetterbeyondbishopbitterbonnetborderborrowbottlebottomboughtbouncebranchbreathbreezebridgebrightbrokenbronzebubblebucketbudgetbuffetbundleburgerbutlerbutterbuttoncactuscameracanarycandlecanyoncarboncareercarpetcarrotcastlecasualcattlecaughtcementcentercerealchancechangechapelchargecheesecherrychoicechoosechoruschosenchurchcinemacirclecircuscleverclientclovercoffeecollarcolonycolumncomedycommoncookercookiecoppercornercottoncountycouplecoursecousincoyotecradlecratercrayoncreatecreditcrisiscustomcymbaldamagedancerdangerdaringdebatedecadedecentdecidedeeperdefeatdefenddefinedegreedeletedemanddependdesertdesigndesiredetaildevicedialogdinnerdirectdividedoctordollardominodonkeydoubledragondrawerdriverduringeasilyeatingeditoreffectefforteightheitherelevenempireemployenableendingenergyengineenoughensureentireescapeestateevolveexceptexcuseexpandexpectexpertexportextendfabricfactorfairlyfalconfamilyfamousfarmerfatherfellowfiddlefigurefilterfingerfinishflightflowerflyingfolderfollowforestforgetformalformerfossilfourthfreezefridgefriendfrozenfuturegalaxygallongaragegardengarlicgathergentlegigglegingerglidergobletgoldengossipgoverngrocergroundgrowthguitarhammerhandlehappenharborhardlyheaterheighthelmetherbalhiddenhockeyhollowhonesthungerhungryicicleiguanaimpactimportincomeindeedindoorinfantinforminjuryinsectinsideinventinviteislanditselfjacketjaguarjerseyjigsawjinglejumperjunglejuniorkennelkettlekidneykittenladderlagoonlaunchlawyerleaderleaguelegendlenderlengthlessonletterlikelylinearliquidlistenlitterlittlelivelylizardlocatelockerlongerlovelyluxurymagnetmanagemannermanualmarblemarginmarinemarkermarketmastermattermeadowmediummellowmelodymembermemorymentalmethodmiddlemightyminutemirrormittenmobilemodernmodestmomentmonkeymothermotionmuffinmusclemuseummutualmyselfnapkinnarrownationnativenaturenearbynearlyneedlenephewnickelnobodynoodlenormalnoticenumberobjectobtainoccupyofficeonlineoptionorangeorchidoriginoysterpacketpaddlepalaceparadeparentparrotpatentpebblepencilpeoplepepperperiodpermitpersonphrasepicklepicnicpigeonpillowplanetplentypocketpoetrypolitepotatopotterpowderpreferprettyprinceprofitpromptproperpublicpuddlepuppetpurplepuzzlepythonquartzrabbitracketradishrandomratherrattlereaderreallyreasonrecallrecentreciperecordreducerefuseregionregretrelateremainremarkremindremoteremoverepairrepeatreportrescueresultreturnrevealreviewrewardribbonriddlerippleritualrocketrubberrunnersaddlesafarisafetysailorsalmonsamplesaucerscarceschemeschoolscreenscriptsearchseasonsecondsecretselectseniorseriessettleshadowshouldshovelshowersignalsilentsilversimplesinglesistersketchsmoothsoccersocialsocketsoftensourcespeechspherespiderspiralspiritsplashspokenspreadspringsquaresquashstablestatuesteadystreamstreetstrikestringstripestrongstudiosubmitsubtlesuddensummersummitsunsetsuppersupplyswitchsymbolsystemtablettailortalenttargetteapottempletendertennisthankstheorythirtythoughthreadthroatthronetickettimbertissuetoffeetomatotonguetowardtraveltreatytunnelturkeyturtletwelvetwentyunfairuniqueunlessunlikeupdateusefulvalleyvanishvelvetvesselvioletviolinvisionvisualvolumevoyagewafflewalnutwalruswanderwarmthwealthweeklyweightwindowwinnerwinterwisdomwithinwizardwonderwoodenworkerwriteryellowyogurtzigzagzipper",
+  "acrobataddressairportalreadyamazingancientanotherantennaanybodyapricotarchivearticleartworkathleteaverageavocadobaggagebalanceballoonbargainbatterybecausebedroombedtimebelievebetweenbicyclebiscuitblanketblossombreathebrotherbuildercabbagecabinetcampingcaptaincaravancarefulcartoonceilingcenturychaptercheetahchickenchimneycitizenclassicclimateclothescoconutcomfortcompanycompassconcertconnectcontaincontrolcookingcottagecountrycouragecrystalculturecupcakecuriouscurtaincushioncustardcyclistdeliverdesktopdessertdiagramdiamonddisplaydistantdolphindrawingeasterneclipseelasticeveningexampleexcitedexplainexploreexpresseyebrowfactoryfashionfeatherfictionfifteenfishingforeverforwardfreedomgallerygeneralgiraffeglaciergorillagranitegravityhaircuthallwayhamsterharmonyharvesthealthyhelpfulherselfhighwayhimselfhistoryholidayhorizonhundredicebergimagineimproveinstantinsteadjournaljourneyketchupkingdomkitchenlanternlaundryleatherleopardlettucelibrarylighterlobsterlullabymachinemagicalmailboxmammothmeetingmessagemillionminimummiraclemissingmissionmistakemixturemonstermorningmustardmysterynaturalneithernetworknothingnowhereoctopusofficeropeningopinionorchardostrichoutdooroutsidepackagepainterpancakepantherpartnerpassagepatternpeacockpelicanpenguinperfectperhapspicturepilgrimpioneerplasticpopcornpopularpotterypresentpretendprinterproblemprogramprojectpromiseprotectprovidepuddingpumpkinpuzzledpyramidqualityquarterquicklyrainbowreadingrealityreceiverecyclerespectreunionroostersailingsandboxsausagescholarsciencescooterseasidesectionseriousserviceseventhseveralsheltersilencesimilarsixteensnowmansocietysoldiersomeonesparklesparrowspecialspinachsqueezestadiumstationstomachstoragestrangestretchstudentsubjectsuccesssuggestsunrisesupportsurfacesweaterswimmerteachertheaterthimblethirstythoughtthundertonighttornadotouristtractortraffictrainertroubletrumpettwinkleunicornuniformunknownunusualupgradevarietyvehiclevillagevintagevolcanowalkingwarningweatherwebsiteweekendwelcomewesternwhisperwhistlewithoutwitnessworkingwritingwrittenyounger",
+].map((text, i) => text.match(new RegExp(".{" + (i + 2) + "}", "g")));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a text and a number, so the same address gives the same list ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (key, n) => stir(Math.imul(n + 1, 0x9e3779b1) ^ key) / 4294967296;      // the n-th lot: a number from 0 up to 1
+function shuffled(list, key) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(lot(key, i) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// ---------------------------------------------------------------------------
+// The word list in the order in which the program reads it. For each letter in each place it keeps a row of bits, one for each word, so "how many words fit?" is quick to answer
+// ---------------------------------------------------------------------------
+const ones = v => { v -= v >>> 1 & 0x55555555; v = (v & 0x33333333) + (v >>> 2 & 0x33333333); return Math.imul(v + (v >>> 4) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+function bookOf(key) {
+  const book = [];
+  LIST.forEach((list, i) => {
+    const n = i + 2, words = shuffled(list, hash(key + " " + n)), size = words.length + 31 >> 5, all = new Int32Array(size), at = range(n * 26).map(() => new Int32Array(size)), place = new Map();
+    words.forEach((w, k) => { place.set(w, k); all[k >> 5] |= 1 << (k & 31); for (let p = 0; p < n; p++) at[p * 26 + w.charCodeAt(p) - 97][k >> 5] |= 1 << (k & 31); });
+    book[n] = { words, size, all, at, place };
+  });
+  return book;
+}
+// ---------------------------------------------------------------------------
+// A pattern of black squares, and its slots in reading order: from the top left, across before down
+// ---------------------------------------------------------------------------
+const SIDE = 7, PATTERN = "##....#" + "...#.#." + ".#...#." + "......." + ".#...#." + ".#.#..." + "#....##";
+function gridOf(pattern, shortest = 3) {
+  const N = Math.round(Math.sqrt(pattern.length)), white = (x, y) => x >= 0 && y >= 0 && x < N && y < N && pattern[y * N + x] !== "#", slots = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (const [d, dx, dy] of [[0, 1, 0], [1, 0, 1]]) {
+    if (!white(x, y) || white(x - dx, y - dy)) continue; const squares = []; for (let i = 0; white(x + i * dx, y + i * dy); i++) squares.push((y + i * dy) * N + x + i * dx);
+    if (squares.length >= shortest) slots.push({ i: slots.length, d, x, y, squares, n: squares.length });
+  }
+  for (const s of slots) s.cross = s.squares.map(q => { for (const o of slots) if (o.d !== s.d) { const p = o.squares.indexOf(q); if (p >= 0) return { i: o.i, p }; } return null; });      // which slot crosses at each square, and at which of its letters
+  return { N, pattern, slots, white: [...pattern].filter(c => c !== "#").length };
+}
+// ---------------------------------------------------------------------------
+// The program. One call of go() is one deed: write a word, or, if none will do, rub out the last one.
+// order: "tight" takes the slot where the fewest words fit, "read" the next one in reading order
+// ---------------------------------------------------------------------------
+const LOOK = 10;      // how many words are compared before one is taken (the authors of 1990 found ten to be enough)
+class Filler {
+  constructor(grid, book, order = "tight") {
+    Object.assign(this, { grid, book, order, letters: new Int8Array(grid.N * grid.N).fill(-1), users: new Uint8Array(grid.N * grid.N), words: grid.slots.map(() => null), stack: [], again: null, written: 0, rubbed: 0, state: "going" });
+    this.free = book.map(b => b.all.slice()); this.rows = grid.slots.map(s => new Int32Array(book[s.n].size)); this.old = new Uint8Array(grid.slots.length).fill(1); this.known = new Uint8Array(grid.slots.length);      // free: words not in the grid yet. rows: the words that agree with the letters of a slot. old: rows that have to be worked out again. known: how many letters of a slot are there
+    this.near = range(grid.N * grid.N).map(q => grid.slots.filter(s => s.squares.includes(q)).map(s => s.i));
+  }
+  use(word, now) { const k = this.book[word.length].place.get(word), f = this.free[word.length]; if (now) f[k >> 5] &= ~(1 << (k & 31)); else f[k >> 5] |= 1 << (k & 31); }
+  row(i) {      // the words that agree with the letters in slot i
+    const r = this.rows[i]; if (!this.old[i]) return r; this.old[i] = 0; const s = this.grid.slots[i], b = this.book[s.n]; r.set(b.all);
+    for (let k = 0; k < s.n; k++) { const l = this.letters[s.squares[k]]; if (l >= 0) { const a = b.at[k * 26 + l]; for (let j = 0; j < b.size; j++) r[j] &= a[j]; } } return r;
+  }
+  count(i, p = -1, letter = 0) {      // how many words fit into slot i, if its square p gets this letter
+    const s = this.grid.slots[i], b = this.book[s.n], r = this.row(i), f = this.free[s.n]; let n = 0; if (p >= 0) { const a = b.at[p * 26 + letter]; for (let j = 0; j < b.size; j++) { const v = r[j] & f[j] & a[j]; if (v) n += ones(v); } } else for (let j = 0; j < b.size; j++) { const v = r[j] & f[j]; if (v) n += ones(v); } return n;
+  }
+  fits(i) { const n = this.grid.slots[i].n, r = this.row(i), f = this.free[n]; return this.book[n].words.filter((_, k) => (r[k >> 5] & f[k >> 5]) >>> (k & 31) & 1); }
+  open() { return this.grid.slots.filter(s => !this.words[s.i]).map(s => s.i); }
+  next() { let best = -1, few = Infinity; for (let i = 0; i < this.words.length; i++) if (!this.words[i]) { if (this.order === "read") return i; const n = this.count(i); if (n < few) { few = n; best = i; } } return best; }
+  leaves(i, word, all = true) {      // for each open neighbour: how many words would still fit there. A neighbour that this word completes must be a new word, too. all: also go on after a 0
+    const out = [], s = this.grid.slots[i], k = this.book[s.n].place.get(word), f = this.free[s.n]; let full = null; f[k >> 5] &= ~(1 << (k & 31));
+    for (let p = 0; p < s.n; p++) { const c = s.cross[p]; if (!c || this.words[c.i]) continue; const l = word.charCodeAt(p) - 97; let n = this.count(c.i, c.p, l); if (n && this.known[c.i] === this.grid.slots[c.i].n - 1) { const w = this.read(c.i, c.p, l); if (full && full.includes(w)) n = 0; (full = full || []).push(w); } out.push({ i: c.i, n }); if (!n && !all) break; }
+    f[k >> 5] |= 1 << (k & 31); return out;
+  }
+  read(i, p = -1, l = 0) { return this.grid.slots[i].squares.map((q, k) => String.fromCharCode(97 + (k === p ? l : this.letters[q]))).join(""); }
+  choices(i, tried = new Int32Array(40), most = LOOK) {      // the first ten words, in the order of the list, that leave every neighbour at least one, and what they leave. tried: words that are out, one bit for each
+    const out = [], n = this.grid.slots[i].n, b = this.book[n], r = this.row(i), f = this.free[n];
+    for (let j = 0; j < b.size; j++) for (let v = r[j] & f[j] & ~tried[j]; v; v &= v - 1) {
+      const bit = v & -v, word = b.words[j * 32 + 31 - Math.clz32(bit)], left = this.leaves(i, word, false); if (left.length && !left[left.length - 1].n) { tried[j] |= bit; continue; }
+      let room = 1; for (const o of left) room *= o.n; out.push({ word, left, room, j, bit }); if (out.length === most) return out;
+    } return out;
+  }
+  write(i, word) {
+    const s = this.grid.slots[i], done = [i]; this.words[i] = word; this.use(word, true); for (let p = 0; p < s.n; p++) { const q = s.squares[p]; this.users[q]++; if (this.letters[q] < 0) { this.letters[q] = word.charCodeAt(p) - 97; for (const o of this.near[q]) { this.old[o] = 1; this.known[o]++; } } }
+    for (const o of this.grid.slots) if (this.known[o.i] === o.n && !this.words[o.i]) { const w = this.read(o.i); this.words[o.i] = w; this.use(w, true); for (const q of o.squares) this.users[q]++; done.push(o.i); }      // words that came by themselves
+    return done;
+  }
+  rub(done) { for (const i of done) { this.use(this.words[i], false); this.words[i] = null; for (const q of this.grid.slots[i].squares) if (!--this.users[q]) { this.letters[q] = -1; for (const o of this.near[q]) { this.old[o] = 1; this.known[o]--; } } } }
+  go() {
+    if (this.state !== "going") return null; const f = this.again || { i: this.next(), tried: new Int32Array(40) }; this.again = null; if (f.i < 0) { this.state = "full"; return null; }
+    const list = this.choices(f.i, f.tried);
+    if (!list.length) { const last = this.stack.pop(); if (!last) { this.state = "none"; return null; } this.rub(last.done); this.rubbed++; this.again = last; return { rub: last.i, word: last.word, done: last.done, stuck: f.i }; }
+    let best = list[0]; for (const c of list) if (c.room > best.room) best = c; f.word = best.word; f.tried[best.j] |= best.bit; f.done = this.write(f.i, best.word); this.stack.push(f); this.written++; if (this.words.every(Boolean)) this.state = "full"; return { write: f.i, word: f.word, done: f.done };
+  }
+}
+// ---------------------------------------------------------------------------
+// One run for steps 2 to 7. The list is shuffled until the run is worth watching: the program gets stuck, the word at fault isn't the last one and
+// doesn't cross the slot where it is stuck, and the grid is full after at most 60 words. All of this is told in the notes
+// ---------------------------------------------------------------------------
+const kept = new Map(); function once(key, make, most = 900) { if (!kept.has(key)) { if (kept.size >= most) for (const k of [...kept.keys()].slice(0, most / 3)) kept.delete(k); kept.set(key, make()); } return kept.get(key); }      // what was worked out once isn’t worked out again
+const GRID = gridOf(PATTERN), STORY_MOST = 60;
+function replay(book, deeds, grid = GRID) { const f = new Filler(grid, book); for (const d of deeds) if (d.write !== undefined) { const done = f.write(d.write, d.word); f.stack.push({ i: d.write, word: d.word, done }); f.written++; } else { f.rub(f.stack.pop().done); f.rubbed++; } return f; }
+function apart(a, b, N = SIDE) { let m = 99; for (const p of a.squares) for (const q of b.squares) m = Math.min(m, Math.abs(p % N - q % N) + Math.abs(Math.floor(p / N) - Math.floor(q / N))); return m; }
+function tryStory(key) {
+  const book = bookOf(key), f = new Filler(GRID, book), deeds = []; let k = -1; while (f.state === "going" && f.written < STORY_MOST) { const d = f.go(); if (d) deeds.push(d); if (k < 0 && f.rubbed) { k = deeds.length - 1; if (k < 4 || k > 9) return null; } } if (f.state !== "full" || k < 0) return null;
+  const stuck = deeds[k].stuck;      // k words stand when the program is stuck for the first time
+  let high = k, low = k, until = 0; deeds.forEach((d, i) => { if (i < k) return; high += d.write === undefined ? -1 : 1; if (high < low) { low = high; until = i; } });      // the lowest it ever has to go back to: the word above that was the one at fault, because everything has been tried with it
+  const wrong = low, slot = GRID.slots[deeds[wrong].write], place = GRID.slots[stuck]; if (wrong > k - 2 || apart(slot, place) < 1) return null;
+  const at = replay(book, deeds.slice(0, k)), stop = at.fits(stuck).map(word => ({ word, left: at.leaves(stuck, word) })); if (stop.length < 2 || stop.length > 6) return null;
+  let choice = -1; for (const m of [wrong, ...range(k)]) { const b = replay(book, deeds.slice(0, m)), list = b.choices(deeds[m].write), rooms = list.map(c => c.room); if (m && list.length >= 5 && list[0].left.length === 1 && Math.max(...rooms) >= 2 * Math.min(...rooms)) { choice = m; break; } } if (choice < 0) return null;      // for step 4: a word with one open neighbour, so that there's one number to compare
+  const b = replay(book, deeds.slice(0, choice)), after = replay(book, deeds.slice(0, wrong + 1));
+  return { key, book, deeds, k, stuck, stop, wrong, until, choice, fitting: b.count(deeds[choice].write), choices: b.choices(deeds[choice].write), least: Math.min(...after.open().map(i => after.count(i))), written: f.written, rubbed: f.rubbed, words: f.words, wasted: deeds.slice(wrong + 1, until).filter(d => d.write !== undefined).length };
+}
+const storyOf = seed => once("story " + seed, () => { for (let i = 0; ; i++) { const s = tryStory(seed + " " + i); if (s) return { ...s, shuffles: i + 1 }; } });
+// ---------------------------------------------------------------------------
+// Step 1: four slots around a square, and nine words. The words are drawn until there's one way to fill the four, and its mirror image, and most beginnings end in a corner where nothing fits
+// ---------------------------------------------------------------------------
+const RING = gridOf(range(25).map(q => (q % 5 > 0 && q % 5 < 4 && q > 4 && q < 20 ? "#" : ".")).join("")), RING_ORDER = [0, 1, 2, 3];      // top, left, right, bottom
+const ringOk = (words, i, w) => { const [t, l, r] = words; return i === 0 || (i === 1 ? w[0] === t[0] : i === 2 ? w[0] === t[4] : w[0] === l[4] && w[4] === r[4]); };
+function ringWays(list) { let ways = 0, dead = 0; const starts = new Set(); for (const t of list) for (const l of list) if (l !== t && l[0] === t[0]) for (const r of list) if (r !== t && r !== l && r[0] === t[4]) { const n = list.filter(b => b !== t && b !== l && b !== r && b[0] === l[4] && b[4] === r[4]).length; if (n) ways += n; else dead++; starts.add(t); } return { ways, dead, starts: starts.size }; }
+const puzzleOf = seed => once("puzzle " + seed, () => {
+  const five = LIST[3], key = hash(seed + " by hand"); let n = 0; const draw = list => list[Math.floor(lot(key, n++) * list.length)];
+  for (;;) {
+    const t = draw(five), l = draw(five.filter(w => w[0] === t[0] && w !== t)), r = draw(five.filter(w => w[0] === t[4] && w !== t)); if (!l || !r || l === r) continue; const b = draw(five.filter(w => w[0] === l[4] && w[4] === r[4] && ![t, l, r].includes(w))); if (!b) continue;
+    const list = [t, l, r, b]; while (list.length < 9) { const w = draw(five.filter(w => [t[0], t[4], l[4]].includes(w[0]))); if (!list.includes(w)) list.push(w); }
+    const q = ringWays(list); if (q.ways === 2 && q.dead >= 12 && q.starts >= 4) return { words: shuffled(list, key), answer: [t, l, r, b], ...q };
+  }
+});
+// ---------------------------------------------------------------------------
+// Colours and small drawing tools
+// ---------------------------------------------------------------------------
+const TAU = 2 * Math.PI, darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const PALETTES = {      // the squares stay light in the dark, as a newspaper under a lamp
+  light: { paper: "#f4eddf", ink: "#2b2823", muted: "#6a6154", line: "#cdc1aa", cell: "#fffdf7", edge: "#3b3730", black: "#24262c", onBlack: "#f7f1e4", lead: "#39404e", gold: "#f3bb25", goldSoft: "#ffeeb4", goldInk: "#8a5a00", blue: "#1f5fa8", blueSoft: "#d9e9fa", blueInk: "#1f5fa8", red: "#c23a2b", redSoft: "#fbd6cf", redInk: "#a92d20", green: "#3b7d40", card: "#fffbf2", cardLine: "#d3c6ad", bar: "#cfe0f3", barBest: "#f6d271", crumb: "#d98b94" },
+  dark: { paper: "#24262d", ink: "#eee7d9", muted: "#b9af9d", line: "#4b4e58", cell: "#dcd5c5", edge: "#1a1b1f", black: "#0f1013", onBlack: "#f1eadb", lead: "#272c37", gold: "#f3bb25", goldSoft: "#f4dc92", goldInk: "#f6cb58", blue: "#1b5596", blueSoft: "#b7d1ec", blueInk: "#8fbdf2", red: "#c23a2b", redSoft: "#efb7ab", redInk: "#ff9f8d", green: "#90cf8b", card: "#31343d", cardLine: "#50545f", bar: "#44607f", barBest: "#8a6a1c", crumb: "#e3a0a8" },
+}, SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Georgia, "Times New Roman", "Liberation Serif", serif';
+const palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, hits = [], labels = null;      // shape: the layout in use, hits: what can be tapped, labels: for the check that no two texts overlap
+const fontOf = (size, bold, serif) => (bold ? "700 " : "") + size + "px " + (serif ? SERIF : SANS);
+function say(ctx, text, x, y, { size = 14, bold = false, serif = false, align = "left", color = "", max = 0, strike = false } = {}) {      // one line of text, y is its middle. It gets smaller only if it must
+  ctx.font = fontOf(size, bold, serif); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); ctx.font = fontOf(size, bold, serif); w = ctx.measureText(text).width; }
+  ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); const X = align === "center" ? x - w / 2 : align === "right" ? x - w : x; if (labels) labels.push({ s: text, size, x: X, y: y - size * 0.6, w, h: size * 1.2 });
+  if (strike) { ctx.strokeStyle = color || palette().ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(X - 1.5, y + 0.5); ctx.lineTo(X + w + 1.5, y + 0.5); ctx.stroke(); } return w;
+}
+function linesOf(ctx, text, size, max, bold) { ctx.font = fontOf(size, bold); const out = [""]; for (const word of text.split(" ")) { const t = out[out.length - 1], n = t ? t + " " + word : word; if (t && ctx.measureText(n).width > max) out.push(word); else out[out.length - 1] = n; } return out; }
+function tell(ctx, text, x, y, max, o = {}) { const size = o.size || 14, l = linesOf(ctx, text, size, max, o.bold); l.forEach((t, i) => say(ctx, t, x, y + i * size * 1.35, o)); return y + l.length * size * 1.35; }      // several lines
+function block(ctx, x, y, w, h, fill, stroke, width = 1, r = 6) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, width = 1.5) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+// ---------------------------------------------------------------------------
+// The alphabet of the pencil: each letter as strokes in a box of 100 by 100, so that it can be written, not only shown
+// ---------------------------------------------------------------------------
+const STROKES = {
+  a: "M12 100L50 0L88 100M26 64L74 64", b: "M18 0L18 100M18 0L46 0Q80 2 78 25Q76 47 46 48L18 48M46 48Q86 50 85 74Q84 100 46 100L18 100", c: "M85 18Q70 0 50 0Q13 2 13 50Q13 98 50 100Q72 100 87 80", d: "M18 0L18 100M18 0L42 0Q87 4 87 50Q87 96 42 100L18 100", e: "M80 0L20 0L20 100L82 100M20 48L70 48", f: "M82 0L22 0L22 100M22 48L70 48",
+  g: "M85 18Q70 0 50 0Q13 2 13 50Q13 98 50 100Q85 100 87 56L56 56", h: "M17 0L17 100M83 0L83 100M17 49L83 49", i: "M50 0L50 100M30 0L70 0M30 100L70 100", j: "M36 0L82 0M66 0L66 68Q64 100 40 100Q18 98 16 74", k: "M20 0L20 100M80 0L20 58M42 38L84 100", l: "M22 0L22 100L82 100",
+  m: "M10 100L16 0L50 66L84 0L90 100", n: "M17 100L17 0L83 100L83 0", o: "M50 0Q11 2 11 50Q11 98 50 100Q89 98 89 50Q89 2 50 0", p: "M20 100L20 0L50 0Q85 2 85 28Q85 54 50 56L20 56", q: "M50 0Q11 2 11 50Q11 98 50 100Q89 98 89 50Q89 2 50 0M58 70L92 106", r: "M20 100L20 0L50 0Q83 2 83 27Q83 52 50 54L20 54M50 54L86 100",
+  s: "M80 14Q66 0 48 0Q17 2 18 26Q20 46 50 50Q85 56 84 76Q80 100 48 100Q26 100 14 82", t: "M10 0L90 0M50 0L50 100", u: "M16 0L16 64Q18 100 50 100Q82 100 84 64L84 0", v: "M12 0L50 100L88 0", w: "M5 0L26 100L50 34L74 100L95 0", x: "M16 0L84 100M84 0L16 100", y: "M12 0L50 50L88 0M50 50L50 100", z: "M16 0L84 0L16 100L86 100",
+};
+const strokesOf = l => once("letter " + l, () => {
+  const all = []; let line = null, at = [0, 0]; for (const [, c, nums] of STROKES[l].matchAll(/([MLQ])([^MLQ]+)/g)) { const v = nums.split(" ").map(Number); if (c === "M") { line = [v]; all.push(line); at = v; } else if (c === "L") { line.push(v); at = v; } else { const [a, b, x, y] = v, [p, q] = at; for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t; line.push([u * u * p + 2 * u * t * a + t * t * x, u * u * q + 2 * u * t * b + t * t * y]); } at = [x, y]; } }
+  const long = all.map(s => s.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0)); return { all, long, sum: long.reduce((a, b) => a + b, 0) };
+});
+function drawLetter(ctx, l, x, y, size, color, { t = 1, key = 0, faint = 1 } = {}) {      // written up to t. It answers where the tip of the pencil is
+  const S = strokesOf(l), h = size * 0.56, w = size * 0.46, turn = (lot(key, 1) - 0.5) * 0.09, px = x + size / 2 + (lot(key, 2) - 0.5) * size * 0.05, py = y + size / 2 + (lot(key, 3) - 0.5) * size * 0.04, cos = Math.cos(turn), sin = Math.sin(turn), put = ([a, b]) => { const u = (a / 100 - 0.5) * w, v = (b / 100 - 0.5) * h; return [px + u * cos - v * sin, py + u * sin + v * cos]; }; let left = S.sum * t, tip = put(S.all[0][0]);
+  ctx.save(); ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = color; ctx.globalAlpha = 0.92 * faint; ctx.lineWidth = Math.max(1.6, size * 0.066); ctx.beginPath();
+  for (const s of S.all) { if (left <= 0) break; ctx.moveTo(...(tip = put(s[0]))); for (let i = 1; i < s.length && left > 0; i++) { const d = Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]), q = Math.min(1, left / d); tip = put([s[i - 1][0] + (s[i][0] - s[i - 1][0]) * q, s[i - 1][1] + (s[i][1] - s[i - 1][1]) * q]); ctx.lineTo(...tip); left -= d; } } ctx.stroke();
+  if (size > 30) { ctx.globalAlpha = 0.28 * faint; ctx.lineWidth *= 0.45; ctx.translate(size * 0.024, -size * 0.014); ctx.stroke(); } ctx.restore(); return tip;      // a second, thin line: pencils aren’t even
+}
+function drawPencil(ctx, x, y, angle, long = 120, flip = false) {      // the tip, or the rubber if it’s flipped, is at x, y
+  const w = long * 0.105; ctx.save(); ctx.translate(x, y); ctx.rotate(angle); if (flip) { ctx.translate(long, 0); ctx.scale(-1, 1); } const box = (a, b, color, top = -w / 2, high = w) => { ctx.fillStyle = color; ctx.fillRect(a, top, b - a, high); };
+  ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(long * 0.55, w * 0.85, long * 0.45, w * 0.35, 0, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#e9c79a"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 1.7, -w / 2); ctx.lineTo(w * 1.7, w / 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#33363f"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.6, -w * 0.18); ctx.lineTo(w * 0.6, w * 0.18); ctx.closePath(); ctx.fill();
+  box(w * 1.65, long * 0.83, "#e8a92c"); box(w * 1.65, long * 0.83, "#f4c659", -w / 2, w * 0.34); box(w * 1.65, long * 0.83, "#c98716", w * 0.2, w * 0.3); box(long * 0.83, long * 0.91, "#b9bec6"); box(long * 0.85, long * 0.865, "#8d939d"); box(long * 0.88, long * 0.895, "#8d939d"); ctx.fillStyle = "#e58d97"; ctx.beginPath(); ctx.roundRect(long * 0.91, -w / 2, long * 0.09, w, [0, w * 0.35, w * 0.35, 0]); ctx.fill(); ctx.restore();
+}
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Mitten Almanac", MOST = 100000;      // MOST: after so many words the page gives up
+const DEFAULTS = { seed: HOME, ring: "", slot: 8, put: 0, at: 0, pick: 0, tried: 0, back: 0, guess: 0, on: 0, race: 0, own: PATTERN, fill: 0, inside: false };      // ring: the words of step 1, in the order in which they were written. own: the pattern of step 8
+const NUMBERS = { slot: [0, GRID.slots.length - 1], put: [0, 6], at: [0, 9], pick: [0, LOOK], tried: [0, 6], back: [0, 1], guess: [0, 9], on: [0, 1], race: [0, 1], fill: [0, 1] }, TICKBOX = ["inside"], CHOSEN = ["ring", "slot", "put", "at", "pick", "tried", "back", "guess", "on", "race", "fill"];      // CHOSEN: what a new step forgets
+const KEYS = range(N_STEPS).map(() => ["go"]);      // the controls that stay in sight in the compact layout
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };
+// ---- A pattern as text: the upper half and the middle square, 25 squares as one number. The lower half is the same after a half turn ----
+const pack = p => parseInt([...p].slice(0, 25).map(c => (c === "#" ? 1 : 0)).join(""), 2).toString(36), unpack = t => { const n = parseInt(t, 36); if (!/^[0-9a-z]{1,6}$/.test(t) || !(n < 2 ** 25)) return null; const half = n.toString(2).padStart(25, "0").replace(/1/g, "#").replace(/0/g, "."); return half + [...half].slice(0, 24).reverse().join(""); };
+const turnSquare = (p, q) => { const a = [...p], c = a[q] === "#" ? "." : "#"; a[q] = a[48 - q] = c; return a.join(""); };
+const OPEN = [PATTERN, ".......|...#.##|.....#.|#.#.#.#|.#.....|##.#...|.......", ".......|.#.#.#.|.......|.......|.......|.#.#.#.|.......", ".".repeat(49)].map(t => t.replace(/\|/g, ""));
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  state.own = unpack(q.get("own") || "") || DEFAULTS.own; state.ring = ringOf(puzzleOf(state.seed).words, q.get("ring") || "");
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of ["ring", ...Object.keys(NUMBERS)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.own !== DEFAULTS.own) q.set("own", pack(state.own)); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+function ringOf(words, text) { let out = ""; for (const d of text.slice(0, 4)) { const i = +d; if (!(i < 9) || out.includes(d) || !ringOk([...out].map(k => words[k]), out.length, words[i])) break; out += d; } return out; }      // only what really fits
+// ---------------------------------------------------------------------------
+// The long runs of steps 7 and 8. They are worked out bit by bit, so the page never freezes
+// ---------------------------------------------------------------------------
+const doneRun = f => f.state !== "going" || f.written >= MOST;
+const raceOf = seed => once("race " + seed, () => { const b = storyOf(seed).book; return [new Filler(GRID, b), new Filler(GRID, b, "read")]; });
+const fillOf = (seed, own) => once("fill " + seed + own, () => new Filler(gridOf(own, 2), storyOf(seed).book));      // on a grid of your own, words of two letters are allowed
+const runsOf = P => (P.step === 6 && P.race ? raceOf(P.seed) : P.step === 7 && P.fill ? [fillOf(P.seed, P.own)] : []);
+function workOn(f, until, ms) { const end = performance.now() + ms; let n = 0; while (!doneRun(f) && f.written < until) { f.go(); if (!(++n & 31) && performance.now() > end) break; } }
+// ---------------------------------------------------------------------------
+// What a step has to show
+// ---------------------------------------------------------------------------
+const numbersOf = f => { const n = {}; for (const i of f.open()) n[i] = f.count(i); return n; };
+function measure(P) {
+  const s = P.step, D = { s, P, c: palette() }; if (s === 0) {
+    D.puzzle = puzzleOf(P.seed); D.ring = [...P.ring].map(Number); D.n = D.ring.length; const w = D.ring.map(i => D.puzzle.words[i]); D.letters = range(25).map(() => ""); w.forEach((t, i) => RING.slots[i].squares.forEach((q, p) => { D.letters[q] = t[p]; }));
+    D.full = D.n === 4; D.fits = D.puzzle.words.map((t, i) => !D.full && !D.ring.includes(i) && ringOk(w, D.n, t)); D.stuck = !D.full && !D.fits.some(Boolean); D.written = w; return D;
+  }
+  const S = D.story = storyOf(P.seed), at = n => replay(S.book, S.deeds.slice(0, n));
+  if (s === 1) { const f = at(0); D.before = numbersOf(f); D.slot = P.slot; D.cards = f.choices(P.slot, undefined, 6); D.put = Math.min(P.put, D.cards.length); D.hit = GRID.slots[P.slot].cross.filter(Boolean).map(c => c.i); if (D.put) f.write(P.slot, D.cards[D.put - 1].word); D.numbers = { ...D.before, ...numbersOf(f) }; D.letters = lettersOf(f); if (D.put) D.most = D.hit.reduce((a, b) => (D.numbers[b] < D.numbers[a] ? b : a)); }
+  if (s === 2) { D.at = Math.min(P.at, S.k); const f = at(D.at); D.next = f.next(); D.open = f.open(); D.numbers = numbersOf(f); D.letters = lettersOf(f); D.written = S.deeds.slice(0, D.at).map(d => d.word); D.last = D.at === S.k; }
+  if (s === 3) { const f = at(S.choice); D.slot = S.deeds[S.choice].write; D.list = S.choices; D.side = D.list[0].left[0].i; D.best = D.list.findIndex(q => q.word === S.deeds[S.choice].word); D.pick = Math.min(P.pick, D.list.length); D.numbers = numbersOf(f); D.open = f.open(); D.base = lettersOf(f); if (D.pick) f.write(D.slot, D.list[D.pick - 1].word); D.letters = lettersOf(f); D.after = D.pick ? D.list[D.pick - 1].room : D.numbers[D.side]; }
+  if (s === 4) {
+    D.stop = S.stop; D.back = P.back; D.tried = D.back ? 0 : Math.min(P.tried, S.stop.length); D.last = S.deeds[S.k - 1].word; const f = at(D.back ? S.k + 1 : S.k); D.slot = D.back ? S.deeds[S.k - 1].write : S.stuck; D.numbers = numbersOf(f); D.open = f.open(); D.base = lettersOf(f); D.zero = [];
+    if (D.back) D.other = f.fits(D.slot).filter(w => w !== D.last); if (D.tried) { const q = S.stop[D.tried - 1]; D.zero = zeroed(q.left); D.word = q.word; f.write(D.slot, q.word); D.reads = GRID.slots[D.zero[0]].squares.map(k => lettersOf(f)[k]); } D.letters = lettersOf(f);
+  }
+  if (s === 5) { D.stoodAt = S.deeds.slice(0, S.k).map(d => GRID.slots[d.write]); D.stood = S.deeds.slice(0, S.k).map(d => d.word); D.guess = Math.min(P.guess, S.k); const f = at(P.on ? S.deeds.length : S.k); D.numbers = numbersOf(f); D.open = f.open(); D.letters = lettersOf(f); D.bad = S.deeds[S.wrong].word; }
+  if (s === 6) { D.done = doneRun; D.runs = raceOf(P.seed); } if (s === 7) { D.done = doneRun; D.grid = gridOf(P.own, 2); D.blacks = 49 - D.grid.white; D.run = fillOf(P.seed, P.own); } return D;
+}
+// ---------------------------------------------------------------------------
+// The layout: the grid with a margin for its numbers, and a panel beside it, or below it on a phone
+// ---------------------------------------------------------------------------
+const FORMS = {
+  big: { W: 700, H: 498, name: [350, 21, 23], rule: 38, x: 62, y: 92, cell: 56, panel: { x: 476, y: 62, w: 208, h: 420 }, num: 15 },
+  emb: { W: 700, H: 446, name: [350, 17, 18], rule: 31, x: 62, y: 72, cell: 52, panel: { x: 450, y: 44, w: 236, h: 392 }, num: 14.5 },
+  phone: { W: 344, H: 576, name: [172, 13, 16], rule: 25, x: 42, y: 72, cell: 42, panel: { x: 8, y: 378, w: 328, h: 192 }, num: 13, phone: true },
+};
+const upper = w => w.toUpperCase(), short = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+function hit(h) { hits.push(h); }
+function paper(ctx, F, c, seed) {
+  ctx.fillStyle = c.paper; ctx.fillRect(0, 0, F.W, F.H); say(ctx, seed, F.name[0], F.name[1], { size: F.name[2], bold: true, serif: true, align: "center", max: F.W - 90 });
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, F.rule); ctx.lineTo(F.W - 14, F.rule); ctx.stroke(); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(14, F.rule + 3.5); ctx.lineTo(F.W - 14, F.rule + 3.5); ctx.stroke();
+}
+// ---- A grid. letters: one for each square, or "". tint: colour of single squares. ring: slots with a frame. fresh and gone: letters that are being written or rubbed out ----
+function paintGrid(ctx, c, G, grid, { letters = [], tint = {}, rings = [], blue = [], fresh = null, gone = null, blank = false } = {}) {
+  const { x, y, cell } = G, N = grid.N; let tip = null; ctx.save(); ctx.shadowColor = "rgba(40,30,10,0.22)"; ctx.shadowBlur = 10 * sharp; ctx.shadowOffsetY = 3 * sharp; ctx.fillStyle = c.black; ctx.fillRect(x - 2, y - 2, N * cell + 4, N * cell + 4); ctx.restore();
+  for (let q = 0; q < N * N; q++) { const X = x + q % N * cell, Y = y + Math.floor(q / N) * cell; if (grid.pattern[q] === "#") { ctx.fillStyle = c.black; ctx.fillRect(X, Y, cell, cell); if (blank) { ctx.strokeStyle = "rgba(255,255,255,0.13)"; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, cell - 1, cell - 1); } continue; } ctx.fillStyle = tint[q] || c.cell; ctx.fillRect(X, Y, cell, cell); ctx.strokeStyle = c.edge; ctx.lineWidth = cell > 30 ? 1.2 : 0.9; ctx.strokeRect(X, Y, cell, cell); }
+  for (const { slot, color, width = 3.4 } of rings) { const s = slot.squares, a = s[0], b = s[s.length - 1]; block(ctx, x + a % N * cell, y + Math.floor(a / N) * cell, (b % N - a % N + 1) * cell, (Math.floor(b / N) - Math.floor(a / N) + 1) * cell, null, color, width, 3); }
+  for (let q = 0; q < N * N; q++) { const l = letters[q]; if (!l) continue; const X = x + q % N * cell, Y = y + Math.floor(q / N) * cell, k = fresh ? fresh.squares.indexOf(q) : -1, t = k < 0 ? 1 : clamp(fresh.t * fresh.squares.length - k, 0, 1); if (!t) continue; const p = drawLetter(ctx, l, X, Y, cell, blue.includes(q) ? c.blue : c.lead, { t, key: stir(q * 77 + l.charCodeAt(0)) }); if (t < 1) tip = p; }
+  if (gone) { const n = gone.squares.length, at = gone.t * n; gone.squares.forEach((q, k) => { const X = x + q % N * cell, Y = y + Math.floor(q / N) * cell, t = clamp(at - k, 0, 1); if (t < 1) drawLetter(ctx, gone.letters[k], X, Y, cell, c.lead, { key: stir(q * 77 + gone.letters[k].charCodeAt(0)), faint: 1 - t }); if (t > 0) for (let j = 0; j < 4; j++) disc(ctx, X + cell * (0.2 + 0.6 * lot(q, j)), Y + cell * (0.55 + 0.4 * lot(q, j + 9)), 1.2, c.crumb); if (t > 0 && t < 1) tip = [X + cell * (0.5 + 0.28 * Math.sin(t * 19)), Y + cell * (0.25 + 0.5 * t), true]; }); }
+  return tip;
+}
+const pencilAt = (ctx, F, tip) => { if (tip) drawPencil(ctx, tip[0], tip[1], tip[2] ? -0.7 : -0.95, F.phone ? 92 : 122, tip[2]); };
+// ---- The number beside a slot, with an arrow that points into it. It stands in the margin or on the black square before the slot ----
+function badge(ctx, c, F, G, grid, slot, n, { was = null, kind = "" } = {}) {
+  const { x, y, cell } = G, s = grid.slots[slot], bx = s.d ? s.x : s.x - 1, by = s.d ? s.y - 1 : s.y, out = s.d ? by < 0 : bx < 0, size = F.num, X = x + bx * cell, Y = y + by * cell, color = kind === "shine" ? "#3a2a00" : kind === "zero" ? "#ffffff" : out ? (kind === "drop" ? c.blueInk : c.ink) : kind === "drop" ? "#9cc6f5" : c.onBlack, back = kind === "shine" ? c.gold : kind === "zero" ? c.red : null, bold = !!kind; ctx.font = fontOf(size, bold); const w = ctx.measureText(short(n)).width, a = 5; let cx, cy, tx, ty;
+  if (s.d) { cx = X + cell / 2; tx = cx; ty = Y + cell - a - 1; cy = ty - a - size * 0.62; } else { tx = X + cell - a - 2; ty = Y + cell / 2; cx = tx - a - 2 - w / 2; cy = ty; }
+  if (back) { if (s.d) block(ctx, cx - Math.max(w / 2 + 7, 12), cy - size * 0.68, Math.max(w + 14, 24), size * 1.36, back, null, 0, size * 0.6); else block(ctx, cx - Math.max(w / 2 + 5, 10), cy - size * 0.68, Math.max(w + 10, 20), size * 1.36, back, null, 0, size * 0.6); }
+  say(ctx, short(n), cx, cy, { size, bold, align: "center", color }); const tone = back || color; ctx.fillStyle = tone; ctx.beginPath(); if (s.d) { ctx.moveTo(tx - a, ty - a * 0.7); ctx.lineTo(tx + a, ty - a * 0.7); ctx.lineTo(tx, ty + a * 0.8); } else { ctx.moveTo(tx - a * 0.7, ty - a); ctx.lineTo(tx - a * 0.7, ty + a); ctx.lineTo(tx + a * 0.8, ty); } ctx.closePath(); ctx.fill();
+  if (was !== null && was !== n) say(ctx, short(was), cx, cy - size * 1.18, { size: 12, align: "center", color: out ? c.muted : "#a9a598", strike: true });
+  return s.d ? { x: X + cell / 2 - Math.max(20, cell * 0.45), y: ty - 32, w: Math.max(40, cell * 0.9), h: 38 } : { x: out ? Math.max(0, x - 42) : X, y: Y + 3, w: out ? Math.min(42, x) : cell, h: cell - 6 };
+}
+// ---- The panel: a heading and cards ----
+function heading(ctx, F, text, y = 0) { const p = F.panel; say(ctx, text, p.x, p.y + 9 + y, { size: F.phone ? 14 : 15, bold: true, serif: true, max: p.w }); return p.y + 26 + y; }
+function cardRects(F, n, { cols = 1, high = 34, gap = 6, top = 26, x = F.panel.x, w = F.panel.w } = {}) { const cw = (w - gap * (cols - 1)) / cols; return range(n).map(i => ({ x: x + i % cols * (cw + gap), y: F.panel.y + top + Math.floor(i / cols) * (high + gap), w: cw, h: high })); }
+function card(ctx, c, r, text, { pale = false, on = false, mark = "", note = "", noteColor = "", fill = "", bar = -1, best = false, no = 0, cross = false, flat = false, size = 15.5 } = {}) {
+  ctx.save(); if (pale) ctx.globalAlpha = 0.42; if (!flat) { ctx.save(); ctx.shadowColor = "rgba(40,30,10,0.2)"; ctx.shadowBlur = 4 * sharp; ctx.shadowOffsetY = 1.5 * sharp; block(ctx, r.x, r.y, r.w, r.h, fill || c.card, null, 0, 5); ctx.restore(); } else block(ctx, r.x, r.y, r.w, r.h, fill || c.card, null, 0, 5);
+  block(ctx, r.x, r.y, r.w, r.h, null, on ? c.blueInk : mark || c.cardLine, on ? 2.6 : mark ? 2.2 : 1, 5); let X = r.x + 10; const y = r.y + r.h / 2; if (no) { say(ctx, String(no), r.x + 9, y, { size: 13, color: c.muted }); X = r.x + 25; }
+  const right = r.x + r.w - 10; ctx.font = fontOf(size, true); const room = bar >= 0 ? Math.min(82, r.w * 0.5) : r.w - 20 - (no ? 15 : 0), wide = Math.min(room, ctx.measureText(upper(text)).width);
+  if (bar >= 0) { const from = r.x + 14 + Math.max(room * 0.62, 52), to = right - 32; ctx.globalAlpha *= 0.95; block(ctx, from, y - 6, Math.max(3, (to - from) * bar), 12, best ? c.barBest : c.bar, null, 0, 3); }
+  say(ctx, upper(text), X, y, { size, bold: true, max: room, strike: cross, color: cross ? c.muted : "" }); if (note) say(ctx, note, right, y, { size: 13.5, bold: true, align: "right", color: noteColor || c.muted, max: Math.max(12, right - X - wide - 6) }); ctx.restore();
+}
+function restPencil(ctx, F, y) { if (F.phone) { if (y < F.H - 48) drawPencil(ctx, 96, F.H - 18, -0.06, 150); } else if (y < F.H - 60) drawPencil(ctx, F.panel.x + 26, F.H - 34, -0.16, 160); }
+// ---------------------------------------------------------------------------
+// The steps, drawn
+// ---------------------------------------------------------------------------
+const zeroed = left => left.filter(o => !o.n).map(o => o.i);
+const tintOf = (list) => { const t = {}; for (const [slot, color] of list) for (const q of slot.squares) t[q] = color; return t; };
+function slotHits(F, G, grid, places, go, say_) { for (const [i, r] of places) hit({ id: "slot " + i, label: say_(i), ...r, go: () => go(i) }); hit({ id: "", area: true, x: G.x, y: G.y, w: grid.N * G.cell, h: grid.N * G.cell, go: null, at: (x, y) => Math.floor((y - G.y) / G.cell) * grid.N + Math.floor((x - G.x) / G.cell) }); }
+const SCENES = [
+  function (ctx, F, D, o) {      // 1. by hand
+    const c = D.c, cell = F.phone ? 58 : F.H < 460 ? 68 : 74, G = { x: F.phone ? (F.W - 5 * cell) / 2 : 40, y: F.phone ? 46 : F.H < 460 ? 66 : 84, cell }, shine = !D.full && !o.fresh ? RING.slots[D.n] : null;
+    const tip = paintGrid(ctx, c, G, RING, { letters: D.letters, tint: shine ? tintOf([[shine, D.stuck ? c.redSoft : c.goldSoft]]) : {}, rings: shine ? [{ slot: shine, color: D.stuck ? c.red : c.gold }] : [], fresh: o.fresh, gone: o.gone });
+    heading(ctx, F, D.full ? "All four are in" : D.stuck ? "None of these fits" : "Nine words"); const list = cardRects(F, 9, F.phone ? { cols: 3, high: 40, gap: 7 } : { cols: 1, high: F.H < 460 ? 33 : 35 });
+    D.puzzle.words.forEach((w, i) => { const used = D.ring.includes(i), no = used || D.full || !D.fits[i]; card(ctx, c, list[i], w, { pale: no, cross: used }); if (!no) hit({ id: "word " + i, label: upper(w), ...list[i], go: () => act(() => { state.ring += i; }) }); else if (!used && !D.full) hit({ id: "word " + i, label: upper(w) + ", doesn’t fit", ...list[i], go: () => hush(upper(w) + " doesn’t fit here") }); }); pencilAt(ctx, F, tip);
+  },
+  function (ctx, F, D, o) {      // 2. numbers
+    const c = D.c, G = F, s = GRID.slots[D.P.slot], places = [], drop = D.put && !o.fresh;
+    const tip = paintGrid(ctx, c, G, GRID, { letters: D.letters, tint: tintOf([...(drop ? D.hit.map(i => [GRID.slots[i], c.blueSoft]) : []), [s, c.goldSoft]]), rings: [{ slot: s, color: c.gold }], fresh: o.fresh, gone: o.gone });
+    for (const sl of GRID.slots) { if (D.put && sl.i === s.i) continue; const n = o.numbers ? o.numbers(sl.i) : D.numbers[sl.i], was = drop && D.hit.includes(sl.i) ? D.before[sl.i] : null; places.push([sl.i, badge(ctx, c, F, G, GRID, sl.i, n, { was, kind: was !== null ? "drop" : sl.i === s.i ? "shine" : "" })]); } slotHits(F, G, GRID, places, i => act(() => { state.slot = i; state.put = 0; }), i => slotName(i) + ": " + D.numbers[i] + " words fit");
+    const top = heading(ctx, F, D.put ? "Try another word" : "Some words that fit"), list = cardRects(F, D.cards.length, F.phone ? { cols: 3, high: 40, gap: 7 } : { cols: 1, high: 38, gap: 8 }); D.cards.forEach((q, i) => { card(ctx, c, list[i], q.word, { on: D.put === i + 1 }); hit({ id: "word " + i, label: upper(q.word), on: D.put === i + 1, ...list[i], go: () => act(() => { state.put = i + 1; }) }); }); if (!tip) restPencil(ctx, F, list[list.length - 1].y + 40); pencilAt(ctx, F, tip); return top;
+  },
+  function (ctx, F, D, o) {      // 3. the smallest number first
+    const c = D.c, G = F, s = GRID.slots[D.next], places = [], busy = o.fresh || o.gone, tip = paintGrid(ctx, c, G, GRID, { letters: D.letters, tint: busy ? {} : tintOf([[s, c.goldSoft]]), rings: busy ? [] : [{ slot: s, color: c.gold }], fresh: o.fresh, gone: o.gone });
+    for (const i of D.open) places.push([i, badge(ctx, c, F, G, GRID, i, o.numbers ? o.numbers(i) : D.numbers[i], { kind: !busy && i === D.next ? "shine" : "" })]); slotHits(F, G, GRID, places, i => (i !== D.next ? hush(D.numbers[i] === D.numbers[D.next] ? "Equal numbers: the first one goes" : "The program goes where only " + D.numbers[D.next] + " fit") : D.last ? hush("How it goes on: see the next steps") : act(() => { state.at++; })), i => slotName(i) + ": " + D.numbers[i] + " words fit" + (i === D.next ? ", the smallest number" : ""));
+    heading(ctx, F, D.written.length ? "Written so far" : "Nothing is written yet"); const list = cardRects(F, D.written.length, F.phone ? { cols: 3, high: 34, gap: 6 } : { cols: 1, high: 33, gap: 6 }); D.written.forEach((w, i) => card(ctx, c, list[i], w, { no: i + 1, flat: true, size: 15 })); if (!tip) restPencil(ctx, F, list.length ? list[list.length - 1].y + 34 : F.panel.y + 30); pencilAt(ctx, F, tip);
+  },
+  function (ctx, F, D, o) {      // 4. which word
+    const c = D.c, G = F, s = GRID.slots[D.slot], side = GRID.slots[D.side], pick = D.pick, tip = paintGrid(ctx, c, G, GRID, { letters: D.letters, blue: pick ? s.squares.filter(q => !D.base[q]) : [], tint: tintOf([...(pick && !o.fresh ? [[side, c.blueSoft]] : []), [s, c.goldSoft]]), rings: [{ slot: s, color: c.gold }], fresh: o.fresh, gone: o.gone });
+    if (D.P.inside) for (const i of D.open) if (i !== D.slot && i !== D.side) badge(ctx, c, F, G, GRID, i, D.numbers[i]); if (!pick) badge(ctx, c, F, G, GRID, D.slot, D.numbers[D.slot], { kind: "shine" }); badge(ctx, c, F, G, GRID, D.side, o.numbers ? o.numbers(D.side) : D.after, pick && !o.fresh ? { was: D.numbers[D.side], kind: "drop" } : {});
+    heading(ctx, F, pick ? "Words left for the neighbour" : D.list.length < D.numbers[D.slot] ? "Ten of the words that fit" : "The words that fit"); const max = Math.max(...D.list.map(q => q.room)), tri = F.phone && D.list.every(q => q.word.length < 6), list = cardRects(F, D.list.length, F.phone ? (tri ? { cols: 3, high: 36, gap: 6 } : { cols: 2, high: 28, gap: 5 }) : { cols: 1, high: F.H < 460 ? 31 : 34, gap: 5 });
+    D.list.forEach((q, i) => { const best = i === D.best; card(ctx, c, list[i], q.word, pick ? { on: pick === i + 1, bar: tri ? -1 : q.room / max, best, note: String(q.room), noteColor: best ? c.goldInk : c.ink, mark: best ? c.gold : "", size: F.phone ? 14 : 15.5 } : { size: F.phone ? 14.5 : 15.5 }); hit({ id: "word " + i, label: upper(q.word) + (pick ? ", leaves " + q.room : ""), on: pick === i + 1, ...list[i], go: () => act(() => { state.pick = i + 1; }) }); }); pencilAt(ctx, F, tip);
+  },
+  function (ctx, F, D, o) {      // 5. stuck
+    const c = D.c, G = F, s = GRID.slots[D.slot], zero = o.fresh ? [] : D.zero, tip = paintGrid(ctx, c, G, GRID, { letters: D.letters, blue: D.tried ? s.squares.filter(q => !D.base[q]) : [], tint: tintOf([[s, c.goldSoft], ...zero.map(i => [GRID.slots[i], c.redSoft])]), rings: [{ slot: s, color: c.gold }, ...zero.map(i => ({ slot: GRID.slots[i], color: c.red }))], fresh: o.fresh, gone: o.gone });
+    if (D.P.inside) for (const i of D.open) if (i !== D.slot && !zero.includes(i)) badge(ctx, c, F, G, GRID, i, D.numbers[i]); if (!D.tried) badge(ctx, c, F, G, GRID, D.slot, D.numbers[D.slot], { kind: "shine" }); for (const i of zero) badge(ctx, c, F, G, GRID, i, 0, { kind: "zero" });
+    let bottom; if (D.back) { heading(ctx, F, "What else fits there?"); const list = cardRects(F, D.other.length + 1, F.phone ? { cols: 3, high: 36, gap: 7 } : { cols: 1, high: 36, gap: 7 }).slice(0, F.phone ? 12 : 8); [D.last, ...D.other].slice(0, list.length).forEach((w, i) => card(ctx, c, list[i], w, { cross: !i, pale: !i, flat: true })); bottom = list[list.length - 1].y + 36; }
+    else { heading(ctx, F, D.stop.length === 1 ? "The only word that fits" : "All the words that fit"); const list = cardRects(F, D.stop.length, F.phone ? { cols: 2, high: 40, gap: 7 } : { cols: 1, high: 38, gap: 8 }); D.stop.forEach((q, i) => { card(ctx, c, list[i], q.word, { on: D.tried === i + 1, note: "leaves 0", noteColor: c.redInk }); hit({ id: "word " + i, label: upper(q.word) + ", leaves a slot with 0", on: D.tried === i + 1, ...list[i], go: () => act(() => { state.tried = i + 1; }) }); }); bottom = list[list.length - 1].y + 40; }
+    if (!tip) restPencil(ctx, F, bottom); pencilAt(ctx, F, tip);
+  },
+  function (ctx, F, D, o) {      // 6. the mistake
+    const c = D.c, G = F, live = o.live, letters = live ? live.letters : D.letters, S = D.story, s = GRID.slots[S.stuck], bad = GRID.slots[S.deeds[S.wrong].write], told = D.guess && !D.P.on, tip = paintGrid(ctx, c, G, GRID, { letters, tint: D.P.on ? {} : tintOf([[s, c.goldSoft], ...(told ? [[bad, c.redSoft]] : [])]), rings: D.P.on ? [] : [{ slot: s, color: c.gold }, ...(told ? [{ slot: bad, color: c.red }] : [])], fresh: live && live.fresh, gone: live && live.gone });
+    if (!D.P.on) { if (D.P.inside) for (const i of D.open) if (i !== S.stuck) badge(ctx, c, F, G, GRID, i, D.numbers[i]); badge(ctx, c, F, G, GRID, S.stuck, D.numbers[S.stuck], { kind: "shine" }); }
+    if (D.P.on) { const p = F.panel, w = live ? live.written : S.written, r = live ? live.rubbed : S.rubbed, mid = F.phone ? [p.x + p.w * 0.25, p.x + p.w * 0.75] : [p.x + p.w / 2, p.x + p.w / 2], y = F.phone ? [p.y + 58, p.y + 58] : [p.y + 74, p.y + 178]; heading(ctx, F, live ? "The program goes on" : "The grid is full"); [[w, "words written"], [r, "rubbed out again"]].forEach(([n, t], i) => { say(ctx, String(n), mid[i], y[i] + 8, { size: 46, bold: true, serif: true, align: "center", color: i ? c.redInk : c.ink }); say(ctx, t, mid[i], y[i] + 44, { size: 14.5, align: "center", color: c.muted }); }); if (!tip) restPencil(ctx, F, y[1] + 60); pencilAt(ctx, F, tip); return; }
+    heading(ctx, F, D.guess ? "One of them had to go" : "Which one is the mistake?"); const list = cardRects(F, D.stood.length, F.phone ? { cols: 2, high: 30, gap: 5 } : { cols: 1, high: F.H < 460 ? 34 : 37, gap: 6 });
+    D.stood.forEach((w, i) => { const it = told && i === S.wrong; card(ctx, c, list[i], w, { no: i + 1, on: D.guess === i + 1, fill: it ? (themeName() === "dark" ? "#5b2a25" : c.redSoft) : "", mark: it ? c.red : "", note: it ? (F.phone ? "mistake" : "the mistake") : "", noteColor: c.redInk, size: 15 }); hit({ id: "word " + i, label: "Word " + (i + 1) + ", " + upper(w), on: D.guess === i + 1, ...list[i], go: () => act(() => { state.guess = i + 1; }) }); });
+    for (const [i, slot] of D.stoodAt.entries()) hit({ id: "", area: true, x: G.x + slot.x * G.cell, y: G.y + slot.y * G.cell, w: (slot.d ? 1 : slot.n) * G.cell, h: (slot.d ? slot.n : 1) * G.cell, tap: () => act(() => { state.guess = i + 1; }) });
+  },
+  function (ctx, F, D, o) {      // 7. the same without the rule
+    const c = D.c, cell = F.phone ? 31 : F.H < 460 ? 38 : 42, wide = 7 * cell, at = F.phone ? [{ x: 14, y: 44 }, { x: 14, y: 312 }] : [{ x: 28, y: F.H < 460 ? 72 : 82 }, { x: F.W - 28 - wide, y: F.H < 460 ? 72 : 82 }];
+    D.runs.forEach((f, i) => {
+      const G = { ...at[i], cell }, tip = paintGrid(ctx, c, G, GRID, { letters: D.P.race ? lettersOf(f) : [] }), n = D.P.race ? f.written : 0, full = n > 0 && f.state === "full", name = ["Smallest number first", "In reading order"][i], color = full ? c.green : c.redInk, word = !n ? "" : full ? "Full!" : f.state === "none" ? "Nothing fits" : D.done(f) ? "Still not full" : ""; void tip;
+      if (F.phone) { const x = G.x + wide + 12, w = F.W - x - 6; let y = tell(ctx, name, x, G.y + 10, w, { size: 14.5, bold: true, serif: false }); { say(ctx, short(n), x, y + 22, { size: 25, bold: true, serif: true, max: w }); say(ctx, n === 1 ? "word" : "words", x, y + 44, { size: 13.5, color: c.muted }); say(ctx, "written", x, y + 60, { size: 13.5, color: c.muted }); if (word) tell(ctx, word, x, y + 88, w, { size: 15, bold: true, color }); } }
+      else { const m = G.x + wide / 2, y = G.y + wide; say(ctx, name, m, G.y - 17, { size: 16, bold: true, serif: true, align: "center" }); { say(ctx, short(n), m, y + 32, { size: 36, bold: true, serif: true, align: "center" }); say(ctx, "words written", m, y + 61, { size: 14, align: "center", color: c.muted }); if (word) say(ctx, word, m, y + 85, { size: 17, bold: true, align: "center", color }); } }
+    });
+  },
+  function (ctx, F, D, o) {      // 8. your own pattern
+    const c = D.c, cell = F.phone ? 43 : F.H < 460 ? 54 : 58, G = { x: F.phone ? (F.W - 7 * cell) / 2 : 30, y: F.phone ? 40 : F.H < 460 ? 52 : 66, cell }, f = D.run, on = D.P.fill || o.live; paintGrid(ctx, c, G, D.grid, { letters: on ? lettersOf(f) : [], blank: true });
+    range(49).forEach(q => hit({ id: "square " + q, label: "Row " + (Math.floor(q / 7) + 1) + ", square " + (q % 7 + 1) + ": " + (D.grid.pattern[q] === "#" ? "black" : "white"), x: G.x + q % 7 * cell, y: G.y + Math.floor(q / 7) * cell, w: cell, h: cell, go: () => act(() => { state.own = turnSquare(D.grid.pattern, q); state.fill = 0; }) }));
+    const p = { ...F.panel }; if (F.phone) p.y = G.y + 7 * cell + 14; const FF = { ...F, panel: p }, n = OPEN.length, size = F.phone ? 62 : 72, gap = F.phone ? (p.w - n * size) / (n - 1) : 0;
+    heading(ctx, FF, F.phone ? "Patterns to begin with" : "Patterns to begin with"); OPEN.forEach((pat, i) => { const x = F.phone ? p.x + i * (size + gap) : p.x + 14 + i % 2 * (size + 30), y = p.y + 28 + (F.phone ? 0 : Math.floor(i / 2) * (size + 16)), now = pat === D.grid.pattern; ctx.fillStyle = c.edge; ctx.fillRect(x, y, size, size); for (let q = 0; q < 49; q++) { ctx.fillStyle = pat[q] === "#" ? c.black : c.cell; const u = (size - 2) / 7; ctx.fillRect(x + 1 + q % 7 * u, y + 1 + Math.floor(q / 7) * u, u - 0.8, u - 0.8); } block(ctx, x - 3, y - 3, size + 6, size + 6, null, now ? c.gold : c.cardLine, now ? 3 : 1, 5); hit({ id: "pattern " + i, label: "Pattern with " + [...pat].filter(q => q === "#").length + " black squares", on: now, x: x - 3, y: y - 3, w: size + 6, h: size + 6, go: () => act(() => { state.own = pat; state.fill = 0; }) }); });
+    const y = p.y + (F.phone ? 28 + size + 26 : 28 + 2 * size + 50), blacks = 49 - D.grid.white; if (!on) { say(ctx, blacks + " black square" + (blacks === 1 ? "" : "s"), p.x, y, { size: 15, bold: true }); say(ctx, D.grid.slots.length + " slot" + (D.grid.slots.length === 1 ? "" : "s") + " to fill", p.x, y + 21, { size: 14, color: c.muted }); return; }
+    const full = f.state === "full", word = full ? "Full!" : f.state === "none" ? "No way to fill it" : D.done(f) ? "Still not full" : "Filling …", color = full ? c.green : D.done(f) ? c.redInk : c.muted; if (F.phone) { say(ctx, word, p.x, y, { size: 16, bold: true, color }); say(ctx, short(f.written) + " word" + (f.written === 1 ? "" : "s") + " written", p.x, y + 22, { size: 14 }); } else { say(ctx, short(f.written), p.x, y + 12, { size: 36, bold: true, serif: true }); say(ctx, f.written === 1 ? "word written" : "words written", p.x, y + 40, { size: 14, color: c.muted }); say(ctx, word, p.x, y + 65, { size: 17, bold: true, color }); }
+  },
+];
+const lettersOf = f => Array.from(f.letters, l => (l < 0 ? "" : String.fromCharCode(97 + l)));
+const slotName = i => { const s = GRID.slots[i]; return (s.d ? "Down" : "Across") + " from row " + (s.y + 1) + ", square " + (s.x + 1); };
+function draw(cv, P, over = {}, D = null) {
+  const from = performance.now(), F = FORMS[P.form]; D = D || measure(P); D.c = palette(); shape = F; hits = []; sharp = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); const w = Math.round(F.W * sharp), h = Math.round(F.H * sharp); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.shadowColor = "transparent"; paper(ctx, F, D.c, P.seed); SCENES[D.s](ctx, F, D, over);
+  if (over.said) { ctx.font = fontOf(14.5, true); const wide = Math.min(F.W - 24, ctx.measureText(over.said).width + 28), x = F.phone ? F.W / 2 : F.x + 3.5 * F.cell, y = F.phone ? 344 : F.H - 40, keep = labels; labels = null; const X = clamp(x - wide / 2, 8, F.W - wide - 8); block(ctx, X, y - 17, wide, 34, "rgba(20,22,28,0.93)", null, 0, 17); say(ctx, over.said, X + wide / 2, y, { size: 14.5, bold: true, align: "center", color: "#fff", max: wide - 24 }); labels = keep; }
+  return { D, ms: performance.now() - from };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word_ = n => NUM[n] || short(n), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), cap = t => t[0].toUpperCase() + t.slice(1), many = (n, one, more = one + "s") => (n === 1 ? one : more);
+const ALL = LIST.slice(1).reduce((n, l) => n + l.length, 0);      // the words of three to seven letters
+const laterOf = S => word_(S.k - 1 - S.wrong) + " " + many(S.k - 1 - S.wrong, "word") + " later", quick = D => D.runs[1].state === "full" && D.runs[1].written < 2 * D.runs[0].written, over_ = D => D.runs.every(doneRun);
+const STEPS = [
+  ["By hand", D => (D.full ? "You did it: all four words fit" : D.stuck ? "You’re stuck: nothing fits here any more" : D.n ? cap(word_(D.n)) + many(D.n, " word is", " words are") + " in. What fits next?" : "Can you make four words fit?"),
+    D => (D.full ? "It can be done! Did you try things out, or did you look ahead? The next steps show how a program does it, with a bigger grid and about 3,000 words." : D.stuck ? "Every word went in without trouble, and now you’re stuck all the same. So one of the words before was the wrong one, but which? Take words back and try others. There is a way to fill all four." : D.n ? "Where two words cross, they share a letter. The pale words don’t fit into the yellow slot, because they’d need another letter there. Tap one of the others." : "A row of empty squares that wants a word is called a slot. Here are four slots and nine words. Tap a word, and the pencil writes it into the yellow slot. Where two words cross, they share a letter."),
+    D => (D.full ? "It can be done. The next steps show how a program does it." : D.stuck ? "One of the words before was wrong. Take words back and try others." : D.n ? "Pale words don’t fit into the yellow slot. Tap one of the others." : "Tap a word, and the pencil writes it into the yellow slot.")],
+  ["Numbers", D => (D.put ? "One word is in, and the numbers around it drop" : "How many words fit into each slot?"),
+    D => (D.put ? upper(D.cards[D.put - 1].word) + " crosses " + word_(D.hit.length) + " other " + many(D.hit.length, "slot") + ", the blue ones. Each of them has one letter now, and only words with this letter in this place still fit. In one of them it was " + D.before[D.most] + " words, and now it’s " + (D.numbers[D.most] === 1 ? "a single one" : "only " + D.numbers[D.most]) + ". Try other words: which one makes the numbers drop the most?" : "Now a program takes over. It has a list of " + short(ALL) + " words. Beside each empty slot stands how many of them fit there, and an arrow points to the slot. Tap a word to write it into the yellow slot, and watch the numbers."),
+    D => (D.put ? "Only words with the letters that are already there still fit." : "Beside each slot stands how many words fit. Tap a word and watch the numbers.")],
+  ["Smallest first", D => (D.last ? "Now only " + word_(D.numbers[D.next]) + " " + many(D.numbers[D.next], "word") + " fit into the tightest slot" : D.at ? "Next: the slot where only " + D.numbers[D.next] + " " + many(D.numbers[D.next], "word fits", "words fit") : "The program goes where the fewest words fit"),
+    D => (D.last ? cap(word_(D.at)) + " words are in, and it’s getting tight. Two hard questions are left, and the next steps look at them. Which of the words that fit is the best? And what if none of them will do?" : D.at ? "After each word, the program counts all numbers again and goes to the smallest one. So it jumps around in the grid. Tap the yellow slot to go on, or press “Next word”." : "The program doesn’t begin at the top left. It looks for the smallest number, because where little fits, it could soon be nothing at all. That number shines. Tap its yellow slot, and the program writes a word there."),
+    D => (D.last ? "It’s getting tight. The next steps show how the program decides." : D.at ? "After each word, all numbers are counted again. Tap the yellow slot." : "The smallest number shines. Tap its yellow slot, and the program writes a word.")],
+  ["Which word", D => { const p = D.pick && D.list[D.pick - 1]; return !p ? cap(word_(D.numbers[D.slot])) + " words fit here. Which one would you take?" : p.room === D.list[D.best].room ? upper(p.word) + " leaves the neighbour the most words: " + p.room : upper(p.word) + " leaves the neighbour only " + p.room + " " + many(p.room, "word"); },
+    D => { const p = D.pick && D.list[D.pick - 1], b = D.list[D.best]; return !p ? (D.list.length < D.numbers[D.slot] ? "All of them fit into the yellow slot, and the program looks at the first ten. " : "All of these fit into the yellow slot. ") + "Tap the one that you like best. Then you’ll see which one the program takes, and why." : p.room === b.room ? "You chose like the program! It doesn’t ask which word is the nicest, but how many words are left for its neighbour, the blue slot that it crosses. " + upper(b.word) + " leaves " + b.room + ", more than any other here. Try the others, and watch the blue number." : "It doesn’t matter to the program which word is the nicest. It asks how many words are left for its neighbour, the blue slot that it crosses. " + upper(p.word) + " leaves " + p.room + ", but " + upper(b.word) + " leaves " + b.room + ". So the program takes " + upper(b.word) + "."; },
+    D => (D.pick ? "The program takes " + upper(D.list[D.best].word) + ", because it leaves the blue slot the most words." : "Tap the word that you like best. Then you’ll see what the program takes.")],
+  ["Stuck", D => (D.back ? "So the last word is rubbed out again" : D.tried ? "With " + upper(D.word) + ", nothing fits into the red slot any more" : D.stop.length === 1 ? "One word still fits here, and it won’t do either" : cap(word_(D.stop.length)) + " words still fit here, and none of them will do"),
+    D => (D.back ? "The program takes back " + upper(D.last) + ", the word that it wrote last. " + (D.other.length ? "Next it tries another word there. If no other word helps, it takes back one more, and so on." : "No other word fits there, so it takes back one more, and so on.") + " It doesn’t know which word was the mistake, so it has to try." : D.tried ? (D.reads.every(Boolean) ? "The red slot would read " + upper(D.reads.join("")) + ", and that’s no word in the list. A 0" : "The red slot would need a word with these letters in these places, and there’s none in the list. A 0") + " beside an empty slot means that the grid can never be full. Try the others: they all leave a 0 somewhere. When you’ve seen enough, press “Go back”." : "Some steps later, only " + (D.stop.length === 1 ? "one word fits" : word_(D.stop.length) + " words fit") + " into the yellow slot. But before the program writes a word, it looks at the neighbours that the word would cross. Each time, at least one of them would be left with 0 words, so it’s stuck. Tap the words and see for yourself."),
+    D => (D.back ? "It takes back the last word and tries another one there." : D.tried ? "The red slot has no word left. Try the others, or press “Go back”." : "Each of them would leave another slot with 0 words. Tap them and see.")],
+  ["The mistake", D => (D.P.on ? (moving ? "The program goes on" : "The grid is full, and all the words fit") : !D.guess ? "One of these " + word_(D.stood.length) + " words is the mistake. Which one?" : D.guess === D.story.wrong + 1 ? "Right, " + upper(D.bad) + " was the mistake" : "Not " + upper(D.stood[D.guess - 1]) + ": the mistake was " + upper(D.bad)),
+    D => { const S = D.story, at = S.deeds[S.wrong].write; return D.P.on && moving ? "Watch how often the pencil turns round and rubs a word out again. Will " + upper(D.bad) + " have to go?" : D.P.on ? upper(S.words[at]) + " stands where " + upper(D.bad) + " was. The program wrote " + S.written + " words and rubbed out " + S.rubbed + " of them again. Now all twelve slots are full, and wherever two words cross, they agree." : !D.guess ? "The program is stuck at the yellow slot, and one of the words that it has written must be to blame. Which one do you suspect? Tap it." : "As soon as " + upper(D.bad) + " was written, there was no way left to fill the grid. But the numbers didn’t show it: at least " + S.least + " " + many(S.least, "word") + " still fitted into every open slot. The trouble showed " + laterOf(S) + ", in a slot that " + upper(D.bad) + " doesn’t even cross. The program wrote " + S.wasted + " more " + many(S.wasted, "word") + " before it rubbed " + upper(D.bad) + " out."; },
+    D => (D.P.on && moving ? "Watch how often it rubs a word out again." : D.P.on ? "The program wrote " + D.story.written + " words and rubbed out " + D.story.rubbed + " of them again." : !D.guess ? "The program is stuck at the yellow slot. Tap the word that you suspect." : "The mistake showed only " + laterOf(D.story) + ", and somewhere else.")],
+  ["The race", D => (!D.P.race ? "What if it didn’t look for the smallest number?" : !over_(D) ? "Which one is full first?" : short(D.runs[0].written) + " words against " + short(D.runs[1].written) + (D.runs[1].state === "full" ? "" : ", and still not full")),
+    D => (!D.P.race ? "Here are two programs with the same grid and the same list. The first one is the one that you know. The second one has one rule less: it takes the slots in reading order, row by row from the top left. Press “Start both”." : !over_(D) ? "Both write equally fast. When the first one is done, the second one gets faster and faster, so that you needn’t wait too long." : quick(D) ? "This time, reading order was lucky. Mostly it isn’t: with 1,000 other lists, it had filled only 139 grids after 1,000 words, and the smallest number first 994. Try the race with another newspaper." : "In reading order, the long row in the middle comes only after eight other slots. By then, five of its seven letters are fixed, and hardly any word fits. So the program goes back and tries again, over and over. The smallest number first means: do the hard part while there’s still a choice."),
+    D => (!D.P.race ? "The second program takes the slots in reading order. Press “Start both”." : !over_(D) ? "The second one gets faster and faster, so that you needn’t wait long." : quick(D) ? "This time, reading order was lucky. Try another newspaper." : "In reading order, the hard slot in the middle comes too late.")],
+  ["Your grid", D => { const f = D.run; return !D.P.fill ? "Now you draw the black squares" : !doneRun(f) ? "The program fills your grid" : f.state === "full" ? (D.grid.slots.length ? "Your grid is full after " + short(f.written) + " " + many(f.written, "word") : "There’s no slot left to fill") : f.state === "none" ? "There’s no way to fill this grid" : "Still not full after " + short(MOST) + " words"; },
+    D => { const f = D.run; return !D.P.fill ? "Tap squares to turn them black or white, or begin with one of the small patterns. The opposite square turns, too, as in many newspapers. Then press “Fill it”. What happens with fewer and fewer black squares?" : !doneRun(f) ? "It works as before: smallest number first, a look at the neighbours, and back when it’s stuck. It gets faster and faster, so that you needn’t wait too long." : f.state === "full" ? (D.grid.slots.length ? "With " + D.blacks + " black " + many(D.blacks, "square") + " it worked. Now take some of them away and fill it again. In more and more squares two words will cross, and they have to agree each time. How far can you go?" : "Everything is black or alone, so there’s nothing to write. Turn some squares white.") : f.state === "none" ? "The program has tried everything, and with this list there’s no way. Nearly every square belongs to two words here, and they’d have to agree in each. So black squares aren’t only there for looks: they give the words room." : "The program gives up here. Perhaps there is a way, but it’s hard to find: in too many squares two words cross, and they have to agree each time. A few more black squares would help."; },
+    D => { const f = D.run; return !D.P.fill ? "Tap squares to turn them black or white, then press “Fill it”." : !doneRun(f) ? "Smallest number first, and back when it’s stuck." : f.state === "full" ? "Take some black squares away and try again. How far can you go?" : f.state === "none" ? "The program has tried everything. Black squares give the words room." : "In too many squares two words cross. A few more black ones would help."; }],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---- The two buttons: what they say, whether they can be pressed, and what they do ----
+const BUTTONS = [
+  D => [null, ["Take a word back", D.n > 0, () => act(() => { state.ring = state.ring.slice(0, -1); })]],
+  D => [null, ["Rub it out", D.put > 0, () => act(() => { state.put = 0; })]],
+  D => [["Next word", !D.last, () => act(() => { state.at = shown.D.at + 1; })], ["Start again", D.at > 0, () => set("at", 0)]],
+  D => [["The program’s choice", D.pick !== D.best + 1, () => act(() => { state.pick = shown.D.best + 1; })], ["Hide numbers", D.pick > 0, () => set("pick", 0)]],
+  D => [["Go back", !D.back, () => act(() => { state.tried = 0; state.back = 1; })], ["Undo that", D.back > 0 || D.tried > 0, () => { state.back = 0; set("tried", 0); }]],
+  D => [["Let it go on", !D.P.on, goOn], ["Guess again", D.guess > 0 || D.P.on, () => { state.on = 0; set("guess", 0); }]],
+  D => [["Start both", !D.P.race || over_(D), () => race([...raceOf(state.seed)], "race")], ["Clear both", D.P.race > 0, () => set("race", 0)]],
+  D => [["Fill it", D.grid.slots.length > 0 && (!D.P.fill || doneRun(D.run)), () => race([fillOf(state.seed, state.own)], "fill")], ["Rub it out", D.P.fill > 0, () => set("fill", 0)]],
+];
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "No word may be used twice. That’s so in all the steps.", () => "The list is our own: common English words of three to seven letters.", () => "If two slots have the same number, the first one in reading order goes.", () => "If a word crosses several open slots, the program multiplies their numbers and takes the largest result.",
+  () => "Looking at the neighbours first saves work: a word that leaves a 0 is never written.", D => (D.P.on ? "A slot whose letters all come from other words is full by itself." : "The number before each word says when it was written."), () => "Both look ahead, compare ten words and go back when they’re stuck. Only the order of the slots is different. This is no single case: with 1,000 other lists, the first program had filled 994 grids after 1,000 words, and the second one 139.", () => "On your grid, words of two letters are allowed. A white square with no white neighbour stays empty.",
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P, c } = D, p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; const keep = labels; labels = null; const lg = el("ul", null, "legend"), row = (draw_, t) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = c.paper; ctx.fillRect(0, 0, 28, 28); draw_(ctx); li.append(q, el("span", t)); lg.append(li); };
+  const square = (fill, line) => ctx => { block(ctx, 3, 3, 22, 22, fill, line || c.edge, line ? 2.6 : 1.2, 2); }, tag = (n, back, ink) => ctx => { if (back) block(ctx, 2, 6, 24, 16, back, null, 0, 8); say(ctx, n, 14, 14, { size: 12, bold: true, align: "center", color: ink }); }; h3("Legend");
+  if (s < 6) row(square(c.goldSoft, c.gold), s === 1 ? "the slot that you write into. Tap another one to change it" : s === 5 ? "here the program is stuck" : "the slot that comes next"); if (s > 0 && s < 5) row(tag("88", null, c.ink), "so many words fit there"); if (s === 2) row(tag("20", c.gold, "#3a2a00"), "the smallest number"); if (s === 1 || s === 3) row(square(c.blueSoft), "this slot got a letter, so fewer words fit"); if (s === 0) row(square(c.redSoft, c.red), "nothing fits here any more"); if (s === 4) row(square(c.redSoft, c.red), "a slot with no word left"); if (s === 5) row(square(c.redSoft, c.red), "the word that was the mistake"); if (s > 5) { row(square(c.black), "a black square: here a word ends"); row(ctx => { square(c.cell)(ctx); drawLetter(ctx, "a", 3, 3, 22, c.lead); }, "a letter"); } box_.append(lg); labels = keep;
+  h3("Good to know"); p(GOOD[s](D)); if (!P.inside) return; h3("The inside"); const list = (rows, name) => { const w = el("div", null, "long"), pre = el("pre"); pre.textContent = rows.join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", name); w.append(pre); box_.append(w); }, S = D.story, deed = (d, i) => String(i + 1).padStart(3) + (d.write !== undefined ? "  write " : "  rub out ") + upper(d.word);
+  if (s === 0) { p("With these nine words, " + D.puzzle.dead + " beginnings of three words end in a corner where nothing fits. The four slots can be filled in one way, and its mirror image."); }
+  if (s === 1) { p("All the words that fit into the yellow slot, in the order of the list:"); list([replay(S.book, []).fits(P.slot).map(upper).join(" ").replace(/(.{1,30})(\s|$)/g, "$1\n").trim()], "Words that fit"); }
+  if (s === 2) { p("The open slots, sorted by their numbers:"); list(D.open.map(i => [D.numbers[i], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([n, i]) => String(n).padStart(4) + "  " + slotName(i)), "Open slots"); }
+  if (s === 3) p("This is word " + (S.choice + 1) + " of the run. It crosses one open slot, so there’s only one number to compare. The first word of the run crosses " + word_(GRID.slots[S.deeds[0].write].cross.filter(Boolean).length) + " slots, and their numbers are multiplied.");
+  if (s === 4) { p("What each word would leave the open slots that it crosses:"); list(S.stop.map(q => upper(q.word) + ": " + q.left.map(o => o.n).join(", ")), "What each word leaves"); }
+  if (s === 5) { p("The program’s diary, from the first word to the last:"); list(S.deeds.map(deed), "Diary"); }
+  if (s === 6) { p("The first program rubbed out " + short(D.runs[0].rubbed) + " words so far, and the second one " + short(D.runs[1].rubbed) + ". After " + short(MOST) + " words, the page gives up."); p("The list of this newspaper was shuffled " + S.shuffles + " " + many(S.shuffles, "time") + " until the run was worth watching (see the notes)."); }
+  if (s === 7) { p("White squares: " + D.grid.white + ". In " + D.grid.slots.reduce((n, q) => n + q.cross.filter(Boolean).length, 0) / 2 + " of them two words cross."); if (P.fill) p("Rubbed out: " + short(D.run.rubbed) + " words. After " + short(MOST) + " written words, the page gives up."); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, wide = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (wide()) nav.classList.add("tight"); if (wide()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); for (const k of CHOSEN) state[k] = DEFAULTS[k]; state.step = to; update(); }
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---------------------------------------------------------------------------
+// Writing and rubbing out. Nothing moves by itself, and nothing moves at all if the reader’s system asks for calm
+// ---------------------------------------------------------------------------
+let film = 0, wait = 0, moving = false, said = "", renderCount = 0, shown = null;
+function halt() { moving = false; cancelAnimationFrame(film); film = 0; clearTimeout(wait); wait = 0; }
+const soft = t => t * t * (3 - 2 * t);
+function play(ms, frame, done) { if (calm.matches || !ms) { done(); return; } let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else { film = 0; done(); } }; film = requestAnimationFrame(go); }
+function hush(text) { said = text; update(); said = ""; }
+function newLetters(A, B, order) { const on = B.map((l, q) => q).filter(q => B[q] && B[q] !== A[q]), off = A.map((l, q) => q).filter(q => A[q] && A[q] !== B[q]), by = (a, b) => order.indexOf(a) - order.indexOf(b); return { fresh: on.sort(by), gone: off.sort(by), old: A }; }
+function act(change) {      // a change of the reader’s: the old letters go, the new ones are written, and then the numbers drop
+  halt(); const A = shown.D; change(); update(); const B = shown.D; if (calm.matches || A.s !== B.s || !A.letters || !B.letters) return; const { fresh, gone, old } = newLetters(A.letters, B.letters, range(49)); if (!fresh.length && !gone.length) return;
+  const P = { ...state }, during = B.letters.map((l, q) => (gone.includes(q) ? "" : l)), before = A.numbers || {}, numbers = i => before[i] ?? B.numbers[i], D1 = { ...B, letters: during.map((l, q) => (fresh.includes(q) ? "" : l)) }, wipe = gone.length ? 90 * Math.min(gone.length, 6) : 0, pen = 105 * fresh.length;
+  play(wipe, t => draw(view, P, { gone: { squares: gone, letters: gone.map(q => old[q]), t }, fresh: { squares: [], t: 0 }, numbers }, D1), () => play(pen, t => draw(view, P, { fresh: { squares: fresh, t }, numbers }, { ...B, letters: B.letters }), () => play(B.numbers ? 420 : 0, t => draw(view, P, { numbers: i => Math.round((before[i] ?? B.numbers[i]) + (B.numbers[i] - (before[i] ?? B.numbers[i])) * soft(t)) }, B), () => update())));
+}
+function goOn() {      // step 6: the rest of the run, deed by deed
+  halt(); state.guess = 0; state.on = 1; moving = !calm.matches; update(); const S = shown.D.story, B = shown.D, P = { ...state }; if (calm.matches) return; const f = replay(S.book, S.deeds.slice(0, S.k)), shots = []; let last = lettersOf(f), time = 0;
+  for (const d of S.deeds.slice(S.k)) { if (d.write !== undefined) { f.stack.push({ i: d.write, word: d.word, done: f.write(d.write, d.word) }); f.written++; } else { f.rub(f.stack.pop().done); f.rubbed++; } const now = lettersOf(f), q = newLetters(last, now, GRID.slots[d.write ?? d.rub].squares), ms = 100 + 42 * (q.fresh.length + q.gone.length * 0.5); shots.push({ from: time, ms, letters: now, ...q, written: S.deeds.slice(0, S.k + shots.length + 1).filter(e => e.write !== undefined).length, rubbed: f.rubbed }); time += ms; last = now; }
+  play(time, t => { const at = t * time, i = shots.findIndex(q => at < q.from + q.ms), q = shots[i < 0 ? shots.length - 1 : i], u = clamp((at - q.from) / q.ms * 1.25, 0, 1); draw(view, P, { live: { letters: q.letters, fresh: q.fresh.length ? { squares: q.fresh, t: u } : null, gone: q.gone.length ? { squares: q.gone, letters: q.gone.map(k => q.old[k]), t: u } : null, written: q.written, rubbed: q.rubbed } }, B); }, () => { moving = false; update(); });
+}
+function race(list, key) {      // steps 7 and 8: seven words a second at first, then twice as many every half second
+  halt(); const again = list.every(doneRun), P0 = state; if (again) { kept.delete("race " + state.seed); kept.delete("fill " + state.seed + state.own); } state[key] = 1; const D = measure(P0), runs = key === "race" ? D.runs : [D.run]; if (calm.matches) { update(); return; } update(true); const B = shown.D; let start = 0, free = key === "race" ? 0 : 2000;
+  const go = now => { if (!start) start = now; const t = now - start, slow = u => Math.floor(u * 0.007) + 1; if (!free && doneRun(runs[0])) free = t; const most = !free || t < free ? slow(t) : slow(free) * 2 ** ((t - free) / 450); runs.forEach(f => workOn(f, Math.min(MOST, most), 12)); draw(view, { ...state }, { live: true }, B); if (runs.every(doneRun)) { film = 0; update(); } else film = requestAnimationFrame(go); }; film = requestAnimationFrame(go);
+}
+const NAME_A = ["Teapot", "Acorn", "Button", "Lantern", "Pickle", "Puffin", "Badger", "Hedgehog", "Umbrella", "Marmalade", "Kettle", "Snail", "Magpie", "Biscuit", "Mitten", "Pancake", "Walnut", "Pebble", "Sparrow", "Turnip"], NAME_B = ["Gazette", "Courier", "Herald", "Bulletin", "Almanac", "Messenger"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["Four slots around a square, and nine words", "A crossword with twelve slots, a number beside each", "A crossword with twelve slots, a number beside each open one, and the words written so far", "A crossword with one slot that comes next, and the words that fit", "A crossword with one slot that comes next, and the words that fit", "A crossword and the words in the order in which they were written", "Two equal crosswords, filled by two programs", "A crossword whose black squares you can change, and four small patterns"];
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const holder_ = $("hots"), W = [shape.W, shape.H], want = hits.filter(h => h.label && h.go), old = new Map([...holder_.children].map(b => [b.dataset.id, b])), had = document.activeElement && holder_.contains(document.activeElement), to = had ? document.activeElement.dataset.id : ""; for (const [id, b] of old) if (!want.some(h => h.id === id)) b.remove();
+  want.forEach((h, i) => { let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => press(h.id)); } b.textContent = h.label; b.setAttribute("aria-label", h.label); if (h.on === undefined) b.removeAttribute("aria-pressed"); else b.setAttribute("aria-pressed", String(h.on)); b.style.cssText = "left:" + h.x / W[0] * 100 + "%;top:" + h.y / W[1] * 100 + "%;width:" + h.w / W[0] * 100 + "%;height:" + h.h / W[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null); });
+  if (had) { const b = [...holder_.children].find(q => q.dataset.id === to) || holder_.children[0]; if (b && b !== document.activeElement) b.focus({ preventScroll: true }); }
+}
+function press(id) { const h = hits.find(q => q.id === id && q.go); if (h) h.go(); }
+function update(running = false) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); writeHash();
+  const { D, ms } = draw(view, state, { said }), title_ = titleOf(D); shown = { D }; const [a, b] = BUTTONS[s](D); for (const [id, q] of [["go", a], ["undo", b]]) { const e = $(id); e.hidden = !q; if (q) { if (e.textContent !== q[0]) e.textContent = q[0]; e.disabled = !q[1]; e.onclick = q[2]; } }
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = s ? "The words of the " + state.seed : "The puzzle of the " + state.seed; view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  const work = running === true ? [] : runsOf(state).filter(f => !doneRun(f)); if (work.length) { clearTimeout(wait); wait = setTimeout(() => { work.forEach(f => workOn(f, MOST, 40)); if (work.every(doneRun)) { wait = 0; update(); } else { draw(view, state, { live: true }, shown.D); wait = setTimeout(update, 0); } }, 0); return; }      // a copied link: the long run is worked out again before the picture counts as finished
+  if (running !== true) { renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; }
+}
+// ---- Tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.H / r.height]; };
+const inside_ = (h, x, y) => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h;
+function under_(x, y) {      // what lies under the finger. In a grid, a square may belong to two slots: then the one that comes next wins, or the other one if it’s chosen already
+  const h = hits.find(q => q.go && inside_(q, x, y)); if (h) return h; const area = hits.filter(q => q.area && inside_(q, x, y)); if (!area.length) return null; if (area[0].tap) return { go: area[0].tap }; const q = area[0].at(x, y), D = shown.D, on = GRID.slots.filter(s => s.squares.includes(q)); if (!on.length) return null;
+  const s = D.s === 2 ? on.find(t => t.i === D.next) || on.find(t => D.open.includes(t.i)) : on.find(t => t.i !== D.P.slot) || on[0]; return s && hits.find(t => t.id === "slot " + s.i) || null;
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = seed => { for (const k of CHOSEN) state[k] = DEFAULTS[k]; set("seed", seed); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(2)); fresh(NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under_(...placeAt(e)) ? "pointer" : ""; });
+  view.addEventListener("click", e => { if (film) { halt(); update(); if (shown.D.s > 4) return; }      // a tap ends the movement
+     const h = under_(...placeAt(e)); if (h) h.go(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
