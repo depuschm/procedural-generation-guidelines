@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A cave that lets you dig</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- Text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- Buttons and places in the picture ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; } .ckey .ctl output, .controls .ctl output { min-width: 1.7em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons for the keyboard and for screen readers. A finger or a mouse goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button.dot { border-radius: 50%; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 4.4em; }
+  /* ---- This demo ---- */
+  .ends { flex-direction: row !important; align-items: center; gap: 8px !important; } .ends input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto !important; margin: 0 !important; } .nm2 { flex: none; color: var(--fg); font-size: .88rem; } .ends output { min-width: 3.1em; text-align: right; }
+  .ckey label.ends { flex: 1 1 230px; max-width: 420px; } .controls label.ends, .controls .ctl { justify-content: center; min-height: 38px; } .ckey .ctl.few { gap: 8px; } .controls .ctl.few.tog { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+  .steps { margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A cave that lets you dig</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In Deep Rock Galactic: Survivor, hundreds of giant bugs chase one player through a small cave, and the player can dig through nearly all of its rock. How does a program make a cave like that, so that nobody is ever cut off? And how do hundreds find the way when walls disappear? Here a mole with a cheese and 200 mice show it, pass by pass, as the game’s director tells it. <a href="../examples/deep-rock-galactic-survivor/">Our page on the game</a> has the whole story. The guideline behind it is <a href="../specific/caves/#CAVE-6">CAVE-6</a>, on ground that hangs together.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> the game&#x27;s director: noise for ground and rock, borders pulled down, islands and tiny holes mended, worn rock, veins, distances, spare items; on phones one flow field. <b>Our own:</b> the mole and the mice, every number, patches of five by five, how veins grow, where rock is worn.</div>
+  <!--LABEL-->
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="500" role="img" aria-label="A plateau of ground over an abyss, seen from above"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label class="ends"><span class="nm2">Pattern</span><input type="range" id="seam" min="0" max="100" aria-label="How much of the picture shows the pattern, and how much the ground"><span class="nm2">Ground</span></label>
+    <label class="ends"><span class="nm2">Slide along</span><input type="range" id="slide" min="-60" max="60" aria-label="Slide along the endless pattern"></label>
+    <label class="ends"><span class="nm2">Pull at the rim</span><input type="range" id="pull" min="0" max="100" aria-label="How hard the rim is pulled down"><output id="pullOut"></output></label>
+    <div class="ctl few"><div class="line"><button class="btn go" id="all" type="button">Mend all</button></div></div>
+    <label class="ends"><span class="nm2">Rock</span><input type="range" id="much" min="0" max="8" aria-label="How much rock there is"><output id="muchOut"></output></label>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="old1" data-old="1" type="button">Worn places</button><button class="btn" data-old="0" type="button">All rock whole</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="mend1" data-mend="1" type="button">Repaired</button><button class="btn" data-mend="0" type="button">Not repaired</button><button class="btn go" id="bare" type="button">Take all rock away</button></div></div>
+    <div class="ctl"><div class="line"><button class="btn go" id="playT" type="button">Play</button><input type="range" id="t" min="0" max="100" aria-label="Time"><output id="tOut"></output></div></div>
+    <div class="ctl few tog"><span class="nm2">Mice</span><div class="line"><button class="btn" id="crowd1" data-crowd="1" type="button">1</button><button class="btn" data-crowd="20" type="button">20</button><button class="btn" data-crowd="200" type="button">200</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="again" type="button">Start again</button></div></div>
+    <label><span class="lx">Name of the cave. It decides everything that chance does here</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the cave, which decides everything that chance does here"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> The program makes one promise about ways: all the ground hangs together. It makes none about the rock. With our numbers, rock shuts in at least one place in 987 of 1,000 caves, and not one of them has to be thrown away, because digging puts that right.</p>
+    <p><strong>What is the game’s.</strong> Perlin noise at a random place, pulled down towards the borders. Islands that are cut off go, tiny holes are filled. A second noise for the rock, a pass that wears some of it, veins through the rock and stones on open ground. Important things keep away from the abyss and from each other, and there are more to collect than one needs. All this is told by Søren Lauge Boll, the game’s director, who also says that digging is why the maps are small. The makers mention no test for a way through the rock. And the island of step 6 is a real case: in the game’s demo of September 2023 a player landed on one and couldn’t reach the pod home.</p>
+    <p><strong>What is ours.</strong> Every number, the patches of five by five squares, how veins grow, and where rock is worn (a third pattern). Boll doesn’t say when minerals and important things are set down, or how often the arrows are renewed, only “regularly”. Here it’s after each step of the mole. For each name the page looks for a place on the pattern that has something to show in every step, such as a large island and a thin wall. An island of any size turned up on 843 of 1,000 places.</p>
+    <p><strong>In more detail.</strong> The wave (Dijkstra’s algorithm) visits the squares in order of distance: 10 for a step to the side, 14 over a corner, and never past the corner of a block. Its cost grows with the area, not with the crowd. On phones the game renews the field only inside a box that holds the player and all enemies. The price: the crowd moves a bit stiffly, as if tied to a grid. That’s why the versions for PC, Xbox and PlayStation don’t use it. There each bug searches its own way.</p>
+    <p><strong>What it can’t do.</strong> One field serves one goal. Whoever flies or breaks through rock needs other rules, and the game has a few such bugs. How the PC version learns that a block has gone, no source tells.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://80.lv/articles/how-deep-rock-galactic-survivor-s-levels-were-designed-around-mining" target="_blank" rel="noopener">Boll, 80.lv, 2026</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-cave-that-lets-you-dig.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The passes are told in <a href="https://80.lv/articles/how-deep-rock-galactic-survivor-s-levels-were-designed-around-mining">How Deep Rock Galactic: Survivor’s Levels Were Designed Around Mining</a>, David Jagneaux’s interview with Søren Lauge Boll, 80.lv, December 2026. The flow field is told in <a href="https://unity.com/blog/optimizing-deep-rock-galactic-survivor-for-mobile">Optimizing Deep Rock Galactic Survivor for mobile</a>, with Marcus Ekelund and Fredrik Åkerblom, Unity, September 2026. The case in step 6 comes from <a href="https://steamcommunity.com/app/2321470/discussions/0/3882722797157759064/">a player’s report</a>, September 2023. No file of the game was used or looked at, nothing in the pictures is taken from it, and this demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in another language and with other methods, made the caves of 200 names and played steps 4 to 8 on them. It found the same places, counts and tunnels, and every mouse ended on the same square. It also got the same counts for the 1,000 random places.</p>
+    <p>
+      The name, your taps and all settings are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. See also <a href="a-bucket-of-oats-and-a-shovel.html">A bucket of oats and a shovel</a>, which counts how often rock shuts a way, and <a href="a-harvest-fair-with-six-stalls.html">A harvest fair with six stalls</a>, on when one wave is cheaper than many searches.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---- Chance: every lot follows from a text and a number, so the same address gives the same cave ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (key, n) => stir(Math.imul(n + 1, 0x9e3779b1) ^ key) / 4294967296;      // the n-th lot: a number from 0 up to 1
+// ---------------------------------------------------------------------------
+// The map: W by H squares. A square is a number, x + W * y
+// ---------------------------------------------------------------------------
+const W = 40, H = 28, N = W * H, X = i => i % W, Y = i => (i - i % W) / W, at = (x, y) => x + W * y, inMap = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+const DX = [1, 0, -1, 0, 1, -1, -1, 1], DY = [0, 1, 0, -1, 1, 1, -1, -1];      // first the four sides, then the four corners
+const cells = f => { const out = []; for (let i = 0; i < N; i++) if (f(i)) out.push(i); return out; };
+const apart = (a, b) => Math.max(Math.abs(X(a) - X(b)), Math.abs(Y(a) - Y(b)));
+// ---- A smooth random pattern (Perlin noise): each corner of a coarse net gets a slope by lot, and in between the slopes are blended ----
+const ease = t => t * t * t * (t * (t * 6 - 15) + 10), mixed = (a, b, t) => a + (b - a) * t, LAYER = ["ground", "ground, finer", "rock", "worn"].map(hash);
+const COS = [], SIN = []; for (let a = 0; a < 256; a++) { COS.push(Math.cos(2 * Math.PI * a / 256)); SIN.push(Math.sin(2 * Math.PI * a / 256)); }
+function noise(layer, ox, oy, size) {      // the pattern on every square of the map, if the map lies at (ox, oy) on the endless pattern. size: squares between two corners of the net
+  const out = new Float64Array(N), a0 = Math.floor(ox / size), b0 = Math.floor(oy / size), wide = Math.floor((ox + W - 1) / size) + 2 - a0, high = Math.floor((oy + H - 1) / size) + 2 - b0, turn = new Uint8Array(wide * high); for (let b = 0; b < high; b++) for (let a = 0; a < wide; a++) turn[a + wide * b] = stir(Math.imul(a0 + a, 0x9e3779b1) ^ Math.imul(b0 + b, 0x85ebca6b) ^ LAYER[layer]) >>> 24;
+  for (let my = 0; my < H; my++) { const y = (oy + my) / size, b = Math.floor(y), v = y - b, t = ease(v); for (let mx = 0; mx < W; mx++) { const x = (ox + mx) / size, a = Math.floor(x), u = x - a, s = ease(u), k = a - a0 + wide * (b - b0), p = turn[k], q = turn[k + 1], P = turn[k + wide], Q = turn[k + wide + 1];
+    out[mx + W * my] = mixed(mixed(COS[p] * u + SIN[p] * v, COS[q] * (u - 1) + SIN[q] * v, s), mixed(COS[P] * u + SIN[P] * (v - 1), COS[Q] * (u - 1) + SIN[Q] * (v - 1), s), t); } }
+  return out;
+}
+const WIDE = 8, FINE = 3, ROCKY = 4, WORNY = 6;      // how many squares lie between two corners of the net
+function groundAt(ox, oy) { const a = noise(0, ox, oy, WIDE), b = noise(1, ox, oy, FINE); return a.map((v, i) => v + 0.6 * b[i]); }
+const rim = (x, y) => { const r = Math.max(Math.abs(2 * x / (W - 1) - 1), Math.abs(2 * y / (H - 1) - 1)), q = Math.max(0, (r - 0.65) / 0.35); return q * q; };      // 0 in the middle, 1 at the outermost squares
+const GROUND = -0.18, PULL = 1.2, TINY = 6, ROCKS = [0.9, 0.36, 0.27, 0.19, 0.12, 0.05, -0.02, -0.1, -0.18], ROCK = 4, WORN = 0.02;
+// ---- Pieces: squares that hang together, over sides only or over corners as well ----
+function pieces(set, corners) { const no = new Uint8Array(N), out = []; for (let i = 0; i < N; i++) { if (!set[i] || no[i]) continue; const list = [i]; no[i] = 1; for (let k = 0; k < list.length; k++) { const x = X(list[k]), y = Y(list[k]); for (let d = 0; d < (corners ? 8 : 4); d++) { const a = x + DX[d], b = y + DY[d], j = a + W * b; if (a >= 0 && b >= 0 && a < W && b < H && set[j] && !no[j]) { no[j] = 1; list.push(j); } } } out.push(list); } return out; }
+const touchesEdge = list => list.some(i => X(i) === 0 || Y(i) === 0 || X(i) === W - 1 || Y(i) === H - 1);
+function draft(ox, oy, pull = 1) {      // the first draft of the ground, and what has to be mended
+  const value = groundAt(ox, oy), raw = new Uint8Array(N); for (let i = 0; i < N; i++) { value[i] -= PULL * pull * rim(X(i), Y(i)); raw[i] = value[i] > GROUND ? 1 : 0; }
+  const lands = pieces(raw, false).sort((a, b) => b.length - a.length || a[0] - b[0]), none = raw.map(v => 1 - v), holes = pieces(none, true).filter(l => !touchesEdge(l));
+  return { ox, oy, value, raw, main: lands[0] || [], islands: lands.slice(1), tiny: holes.filter(l => l.length <= TINY), holes };
+}
+function mended(D) { const g = Uint8Array.from(D.raw); for (const l of D.islands) for (const i of l) g[i] = 0; for (const l of pieces(g.map(v => 1 - v), true)) if (!touchesEdge(l) && l.length <= TINY) for (const i of l) g[i] = 1; return g; }
+function rimFar(g) { const far = new Int16Array(N); for (let i = 0; i < N; i++) if (g[i]) { let r = 1; while (r < 9) { let ok = true; for (let y = Y(i) - r; y <= Y(i) + r && ok; y++) for (let x = X(i) - r; x <= X(i) + r; x++) if (!inMap(x, y) || !g[at(x, y)]) { ok = false; break; } if (!ok) break; r++; } far[i] = r; } return far; }      // how many squares it is to the nearest place without ground
+// ---------------------------------------------------------------------------
+// Rock, worn places, veins and the important things. rock: 0 none, 1 whole, 2 worn
+// ---------------------------------------------------------------------------
+const DIG = [0, 3, 1], NEAR = 5, FROM_RIM = 3, JARS = 4, NEED = 3, VEINS = 5, LOOSE = 6, CREW = 200, ROOM = 4, BEFORE = 4;      // BEFORE: for how many beats the mice have already been running when the last step begins
+function layRock(ox, oy, g, much, worn) { const a = noise(2, ox, oy, ROCKY), b = noise(3, ox, oy, WORNY); return Uint8Array.from(g, (v, i) => (v && a[i] > ROCKS[much] ? (worn && b[i] > WORN ? 2 : 1) : 0)); }
+const clearing = (rock, i, r) => { for (let y = Y(i) - r; y <= Y(i) + r; y++) for (let x = X(i) - r; x <= X(i) + r; x++) if (inMap(x, y)) rock[at(x, y)] = 0; };
+function shuffled(list, key) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(lot(key, i) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function setDown(g, rock, key) {      // the landing place, the basket and the jars: away from the rim, and away from each other. The mole lands on the largest piece of open ground
+  const wide = pieces(g.map((v, i) => (v && !rock[i] ? 1 : 0)), false).reduce((a, b) => (b.length > a.length ? b : a), []), far = rimFar(g), free = shuffled(cells(i => far[i] >= FROM_RIM), key), out = []; for (const i of free) if (out.every(j => apart(i, j) >= NEAR)) out.push(i); const land = out.find(i => wide.includes(i)); return out.length < JARS + 2 || land === undefined ? null : (() => { const rest = out.filter(i => i !== land), basket = rest.reduce((a, b) => (apart(land, b) > apart(land, a) ? b : a)); return { land, basket, jars: rest.filter(i => i !== basket).slice(0, JARS) }; })();
+}
+function growVeins(rock, key) {      // a vein begins deep in the rock and grows from block to block. Kinds 1 and 2
+  const ore = new Uint8Array(N), side = i => [0, 1, 2, 3].map(d => [X(i) + DX[d], Y(i) + DY[d]]).filter(([x, y]) => inMap(x, y)).map(([x, y]) => at(x, y)), deep = shuffled(cells(i => rock[i] && side(i).every(j => rock[j])), key); let n = 0, k = 1000;
+  for (const s of deep) { if (n === VEINS) break; if (cells(i => ore[i]).some(j => apart(s, j) < 4)) continue; const kind = 1 + n % 2, list = [s], long = 4 + Math.floor(lot(key, k++) * 4); ore[s] = kind; while (list.length < long) { const next = side(list[list.length - 1]).filter(j => rock[j] && !ore[j]); if (!next.length) break; const j = next[Math.floor(lot(key, k++) * next.length)]; ore[j] = kind; list.push(j); } n++; }
+  return ore;
+}
+function strewStones(g, rock, far, no, key) { const out = new Uint8Array(N), list = shuffled(cells(i => g[i] && !rock[i] && far[i] >= 2 && !no.includes(i)), key); list.slice(0, LOOSE).forEach((i, n) => { out[i] = 1 + n % 2; }); return out; }
+// ---------------------------------------------------------------------------
+// One wave. It starts at the goal and spreads over open ground. A step to the side counts 10, over a corner 14, and nobody cuts a corner
+// ---------------------------------------------------------------------------
+const PRICE = d => (d < 4 ? 10 : 14);
+function* around(open, i) { const x = X(i), y = Y(i); for (let d = 0; d < 8; d++) { const a = x + DX[d], b = y + DY[d]; if (!inMap(a, b) || !open(at(a, b))) continue; if (d > 3 && (!open(at(a, y)) || !open(at(x, b)))) continue; yield [at(a, b), d]; } }
+function wave(open, goal) {
+  const far = new Int32Array(N).fill(-1), to = new Int8Array(N).fill(-1), rings = [[goal]], best = new Int32Array(N).fill(1e9); best[goal] = 0;
+  for (let q = 0; q < rings.length; q++) for (const i of rings[q] || []) { if (far[i] >= 0) continue; far[i] = q; for (const [j, d] of around(open, i)) { const f = q + PRICE(d); if (f < best[j]) { best[j] = f; (rings[f] = rings[f] || []).push(j); } } }
+  for (let i = 0; i < N; i++) if (far[i] > 0) { let f = 1e9; for (const [j, d] of around(open, i)) if (far[j] >= 0 && far[j] + PRICE(d) < f) { f = far[j] + PRICE(d); to[i] = d; } } return { far, to };
+}
+const next = (F, i) => at(X(i) + DX[F.to[i]], Y(i) + DY[F.to[i]]);
+function goThrough(F, i, set) { while (F.to[i] >= 0) { if (set.has(i)) return true; i = next(F, i); } return false; }
+const step_ = (rock, i, j, d) => (d > 3 && (rock[j] || rock[at(X(j), Y(i))] || rock[at(X(i), Y(j))]) ? 0 : PRICE(d) + 10 * DIG[rock[j]]);      // what it costs the mole to go from i to its neighbour j, 0 if it can’t: over a corner only where all is open
+function reach(g, rock, from) {      // how long the mole takes to every square of ground: a step takes 1 beat, a block 3 more, a worn one 1 more
+  const time = new Int32Array(N).fill(1e9), rings = [[from]], done = new Uint8Array(N); time[from] = 0;
+  for (let q = 0; q < rings.length; q++) for (const i of rings[q] || []) { if (done[i]) continue; done[i] = 1; for (const [j, d] of around(k => g[k], i)) { const c = step_(rock, i, j, d), f = q + c; if (c && f < time[j]) { time[j] = f; (rings[f] = rings[f] || []).push(j); } } } return time;
+}
+function route(g, rock, from, to) {      // the quickest way there, or as near to it as one can get
+  const time = reach(g, rock, from); let end = to; if (time[to] === 1e9) { let b = 1e9; for (let i = 0; i < N; i++) if (time[i] < 1e9) { const s = (X(i) - X(to)) ** 2 + (Y(i) - Y(to)) ** 2; if (s < b || s === b && time[i] < time[end]) { b = s; end = i; } } }
+  const way = []; for (let i = end; i !== from;) { way.unshift(i); let back = -1; for (const [j, d] of around(k => g[k], i)) { const c = step_(rock, j, i, d); if (back < 0 && c && time[j] + c === time[i]) back = j; } i = back; } return { way, ok: end === to };
+}
+// ---------------------------------------------------------------------------
+// The cave of a name: the first place on the endless pattern that has something to show in every step
+// ---------------------------------------------------------------------------
+function hideout(g, rock, no) {      // where the mole sits behind a wall one block thick, and most of the ground lies on the long way round
+  const open = i => g[i] && !rock[i], fields = new Map(), field = i => { if (!fields.has(i)) fields.set(i, wave(open, i)); return fields.get(i); }, rf = rimFar(g); let best = null;
+  for (let u = 0; u < N; u++) { if (!open(u) || rf[u] < 2 || no.some(j => apart(u, j) < 3)) continue; for (let d = 0; d < 4; d++) { const bx = X(u) + DX[d], by = Y(u) + DY[d], vx = bx + DX[d], vy = by + DY[d]; if (!inMap(vx, vy)) continue; const b = at(bx, by), v = at(vx, vy); if (!rock[b] || !open(v)) continue; const A = field(u).far; if (A[v] < 120) continue; const B = field(v).far; let win = 0, all = 0; for (let i = 0; i < N; i++) if (A[i] >= 80) { all++; if (B[i] + 20 + 40 <= A[i]) win++; } const score = win * win / Math.max(1, all); if (all >= 100 && (!best || score > best.score)) best = { u, b, v, win, all, score, long: A[v] }; } } return best;
+}
+function gapOf(D) { let best = null; for (const a of D.islands[0]) for (const b of D.main) { const d = apart(a, b), e = (X(a) - X(b)) ** 2 + (Y(a) - Y(b)) ** 2; if (!best || e < best.e || e === best.e && d - 1 < best.d) best = { a, b, d: d - 1, e }; } return best; }      // where the largest island comes closest to the rest
+function caveAt(ox, oy, key) {
+  key >>>= 0;
+  const D = draft(ox, oy); if (!D.main.length || D.main.length < 400 || D.main.length > 640 || !D.tiny.length || !D.islands.length || D.islands[0].length < 8 || D.islands.length + D.tiny.length > 9 || gapOf(D).d < 2) return null;
+  const g = mended(D), one = Uint8Array.from(D.raw); for (const l of D.islands) for (const i of l) one[i] = 0; for (const l of D.tiny) for (const i of l) one[i] = 1; if (g.some((v, i) => v !== one[i])) return null; const far = rimFar(g), rock = layRock(ox, oy, g, ROCK, true), things = setDown(g, rock, key + 1); if (!things) return null; const all = [things.land, things.basket, ...things.jars]; if (all.some(i => !D.raw[i])) return null; clearing(rock, things.land, 1); clearing(rock, things.basket, 1); for (const j of things.jars) rock[j] = 0;
+  { const r = layRock(ox, oy, g, ROCK, false); clearing(r, things.land, 1); if (pieces(g.map((v, i) => (v && !r[i] ? 1 : 0)), false).filter(l => l.length > 2 && !l.includes(things.land)).length < 2) return null; } const hide = hideout(g, rock, all); if (!hide || hide.win < 0.4 * hide.all) return null; const ore = growVeins(rock, key + 2), loose = strewStones(g, rock, far, [...all, hide.u], key + 3), C = { ...D, g, far, things, rock, ore, loose, hide, key }, S = world(C, { mole: hide.u, mice: CREW }); if (S.mice.length < CREW) return null; for (let k = 0; k < BEFORE; k++) beat(S); act(S, hide.b, DIG[rock[hide.b]]); return S.turned > 0.55 * CREW ? C : null;
+}
+function caveOf(seed) { const key = hash(seed); for (let n = 0; ; n++) { const c = caveAt(Math.floor(lot(key, 2 * n) * 100000), Math.floor(lot(key, 2 * n + 1) * 100000), key + 7 * n); if (c) return { ...c, n }; } }
+// ---------------------------------------------------------------------------
+// Time runs in beats. The mole walks or digs, then one new wave is made if anything has changed, then each mouse reads the arrow under its feet
+// ---------------------------------------------------------------------------
+function crew(C, rock, goal, count) {      // mice begin on open ground that the wave reaches, eight squares or more from the mole, but not at the rim, the basket or a jar
+  const F = wave(i => C.g[i] && !rock[i], goal), no = [C.things.basket, ...C.things.jars], spots = cells(i => F.far[i] >= 80 && C.far[i] >= 2 && no.every(j => apart(i, j) > 1)).flatMap(i => [0, 1, 2, 3].map(q => 4 * i + q)); return spots.length < CREW ? null : shuffled(spots, C.key + 4).slice(0, count);
+}
+function world(C, o = {}) {      // g: the ground, rock: the rock, mole: where the mole stands, mice: how many
+  const S = { g: o.g || C.g, rock: Uint8Array.from(o.rock || C.rock), mole: o.mole ?? C.things.land, way: [], work: 0, beat: 0, waves: 0, dug: new Set(), last: -1, turned: 0, found: [0, 0, 0], jars: new Set(), home: false, moved: 0, C, ore: o.ore ? Uint8Array.from(C.ore) : null, loose: o.ore ? Uint8Array.from(C.loose) : null, goods: !!o.goods, track: [] };
+  S.mice = o.mice ? crew(C, S.rock, S.mole, o.mice) || [] : []; S.was = S.mice.slice(); S.from = S.mole; S.track.push(S.mole); renew(S); return S;
+}
+function renew(S) { S.F = wave(i => S.g[i] && !S.rock[i], S.mole); S.waves++; }
+function send(S, to) { const r = route(S.g, S.rock, S.mole, to), end = r.way.length ? r.way[r.way.length - 1] : S.mole; S.way = r.way; S.only = S.rock[end] ? end : -1; S.ok = r.ok; S.work = 0; S.goal = to; }      // a block that was tapped is dug out, but the mole stays in front of it
+function beat(S) {
+  let fresh = false; S.beat++; S.from = S.mole; S.was = S.mice.slice();
+  if (S.way.length) { const j = S.way[0]; if (S.rock[j]) { if (++S.work >= DIG[S.rock[j]]) { S.rock[j] = 0; S.work = 0; S.dug.add(j); S.last = j; fresh = true; if (S.ore && S.ore[j]) { S.found[S.ore[j]]++; S.ore[j] = 0; } if (S.only === j) S.way = []; } } else { S.mole = j; S.track.push(j); S.way.shift(); fresh = true; if (S.loose && S.loose[j]) { S.found[S.loose[j]]++; S.loose[j] = 0; } if (S.goods) { if (S.C.things.jars.includes(j)) S.jars.add(j); if (j === S.C.things.basket && !S.way.length) S.home = true; } } }
+  if (fresh) { renew(S); if (S.last >= 0 && !S.rock[S.last] && S.mice.length) S.turned = S.mice.filter(m => goThrough(S.F, m >> 2, new Set([S.last]))).length; }
+  S.moved = 0; const full = new Uint8Array(N), taken = new Uint8Array(4 * N), { far } = S.F; for (const m of S.mice) { full[m >> 2]++; taken[m] = 1; }
+  for (const k of S.mice.map((m, k) => k).sort((a, b) => far[S.mice[a] >> 2] - far[S.mice[b] >> 2] || a - b)) { const m = S.mice[k], i = m >> 2; if (far[i] < 15) continue; const j = next(S.F, i); if (j === S.mole || full[j] >= ROOM) continue; let q = m & 3; while (taken[4 * j + q]) q = (q + 1) & 3; taken[m] = 0; full[i]--; taken[4 * j + q] = 1; full[j]++; S.mice[k] = 4 * j + q; S.moved++; }
+}
+const LONGEST = 240, resting = S => !S.way.length && !S.moved;
+function act(S, to, n) { send(S, to); let k = 0; do { beat(S); k++; } while (k < (n || LONGEST) && (n || !resting(S))); return k; }
+// ---------------------------------------------------------------------------
+// Drawing tools
+// ---------------------------------------------------------------------------
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const PALETTES = {
+  light: { sky: ["#5b5980", "#423f63", "#2c2a47"], mist: "rgba(214,206,255,0.10)", deep: "rgba(20,16,40,0.40)", low: [58, 55, 86], high: [246, 236, 206], ground: "#5d7a66", ground2: "#567260", tuft: "#7f9f7c", rim: "#a5c08e", cliff: [[139, 113, 90], [62, 58, 90]], rock: "#eddcb6", rock2: "#e6d3aa", side: "#a98b5e", seam: "rgba(120,88,44,0.30)", shine: "rgba(255,255,255,0.55)", worn: "#cfc3ae", wornSide: "#94836a", crack: "#7a6242", floor: "rgba(226,200,150,0.42)", print: "rgba(255,246,222,0.9)", shade: "rgba(20,34,28,0.30)", ink: "#22303a", sign: "rgba(24,34,48,0.88)", accent: "#ffcf3f", bad: "#ff8a5c", good: "#8fe08a", arrow: "rgba(255,255,255,0.80)", night: 0 },
+  dark: { sky: ["#2c2a44", "#1e1c31", "#131121"], mist: "rgba(190,180,250,0.055)", deep: "rgba(0,0,0,0.35)", low: [30, 28, 48], high: [205, 194, 160], ground: "#3a4f45", ground2: "#35483f", tuft: "#577159", rim: "#7c9571", cliff: [[98, 80, 66], [34, 31, 54]], rock: "#c4b189", rock2: "#bba77e", side: "#7a6443", seam: "rgba(60,40,14,0.38)", shine: "rgba(255,255,255,0.26)", worn: "#a0968a", wornSide: "#665b4c", crack: "#4a3b28", floor: "rgba(190,165,120,0.34)", print: "rgba(255,240,205,0.8)", shade: "rgba(0,0,0,0.36)", ink: "#e9eef2", sign: "rgba(8,12,18,0.88)", accent: "#ffcf3f", bad: "#ff8a5c", good: "#8fe08a", arrow: "rgba(255,255,255,0.72)", night: 1 },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', ORE = ["", "#f2a31b", "#3fa2ea"], ORE2 = ["", "#ffd98a", "#b5e0ff"], ORE3 = ["", "#a86400", "#1c5f97"];
+const palette = () => PALETTES[themeName()], blend = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join() + ")";
+let shape = null, sharp = 1, hits = [], labels = null;      // shape: the layout in use, hits: what can be tapped, labels: for the check that no two texts overlap
+const kept = new Map(); function once(key, make, most = 260) { if (!kept.has(key)) { if (kept.size >= most) for (const k of [...kept.keys()].slice(0, most / 3)) kept.delete(k); kept.set(key, make()); } return kept.get(key); }      // what was worked out once isn’t worked out again
+const big = new Map(); function layer(key, make) { let c = big.get(key); if (c) big.delete(key); else c = make(); big.set(key, c); if (big.size > 12) big.delete(big.keys().next().value); return c; }      // whole pictures are large, so only the last twelve are kept
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 13, bold = false, align = "left", color = "" } = {}) { setFont(ctx, size, bold); const w = ctx.measureText(text).width; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w; }
+function block(ctx, x, y, w, h, fill, stroke, width = 1, r = 8) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, width = 1.5) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function oval(ctx, x, y, a, b, fill, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
+function line(ctx, points, colour, width = 1.4) { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+function sign(ctx, F, text, x, y, { size = 13, color = "#fff", bold = true, point = 0 } = {}) {      // a label that stays inside the picture. point: a small tip towards (x, point)
+  setFont(ctx, size, bold); const w = ctx.measureText(text).width + 18, h = size + 11, X = clamp(x - w / 2, 5, F.W - w - 5), Yy = clamp(y - h / 2, 5, F.H - h - 5), fill = palette().sign; if (point) { const up = point < Yy; ctx.beginPath(); ctx.moveTo(x - 6, up ? Yy + 1 : Yy + h - 1); ctx.lineTo(x + 6, up ? Yy + 1 : Yy + h - 1); ctx.lineTo(x, point); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); } block(ctx, X, Yy, w, h, fill, null, 0, h / 2); say(ctx, text, X + w / 2, Yy + h / 2, { size, bold, align: "center", color });
+}
+const canvasOf = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * sharp)); c.height = Math.max(1, Math.round(h * sharp)); const ctx = c.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); return [c, ctx]; };
+// ---- Where a square lies in the picture. On a phone the map is turned over its corner, so that it stands upright ----
+const HIGH = 0.3, FORMS = { big: { W: 700, H: 500, cell: 17, x: 10, y: 9 }, emb: { W: 700, H: 450, cell: 16, x: 30, y: 0 }, phone: { W: 374, H: 528, cell: 13, x: 5, y: 3, flip: true } };
+const sx = (F, i) => (F.flip ? Y(i) : X(i)), sy = (F, i) => (F.flip ? X(i) : Y(i)), px = (F, i) => F.x + (sx(F, i) + 0.5) * F.cell, py = (F, i) => F.y + (sy(F, i) + 0.5) * F.cell;
+const cellAt = (F, a, b) => (F.flip ? at(b, a) : at(a, b)), wideOf = F => (F.flip ? H : W), highOf = F => (F.flip ? W : H);
+function under(F, x, y) { const a = Math.floor((x - F.x) / F.cell), b = Math.floor((y - F.y) / F.cell); return a < 0 || b < 0 || a >= wideOf(F) || b >= highOf(F) ? -1 : cellAt(F, a, b); }
+// ---- The outline of a set of squares, with round corners. bleed: the squares at the edge go on beyond the picture ----
+function outline(F, set, bleed, round = 0.46) {
+  const w = wideOf(F), h = highOf(F), pad = 3, has = (a, b) => { if (a < 0 || b < 0 || a >= w || b >= h) { if (!bleed || a < -pad || b < -pad || a >= w + pad || b >= h + pad) return false; a = clamp(a, 0, w - 1); b = clamp(b, 0, h - 1); } return !!set[cellAt(F, a, b)]; };
+  const from = new Map(), key = (a, b) => (a + 9) * 200 + b + 9, add = (a, b, c, d) => { const k = key(a, b); if (!from.has(k)) from.set(k, []); from.get(k).push([a, b, c, d]); };
+  for (let b = -pad; b < h + pad; b++) for (let a = -pad; a < w + pad; a++) if (has(a, b)) { if (!has(a, b - 1)) add(a, b, a + 1, b); if (!has(a + 1, b)) add(a + 1, b, a + 1, b + 1); if (!has(a, b + 1)) add(a + 1, b + 1, a, b + 1); if (!has(a - 1, b)) add(a, b + 1, a, b); }
+  const path = new Path2D(), c = F.cell, P = (a, b) => [F.x + a * c, F.y + b * c]; for (const list of from.values()) while (list.length) {
+    const loop = []; let e = list.pop(); const start = e; do { loop.push(e); const l = from.get(key(e[2], e[3])); if (!l || !l.length) break; const dx = e[2] - e[0], dy = e[3] - e[1]; let k = l.findIndex(q => q[2] - q[0] === -dy && q[3] - q[1] === dx); if (k < 0) k = 0; e = l.splice(k, 1)[0]; } while (e !== start && loop.length < 5000);
+    const turns = loop.filter((q, i) => { const p = loop[(i + loop.length - 1) % loop.length]; return p[2] - p[0] !== q[2] - q[0] || p[3] - p[1] !== q[3] - q[1]; }); if (turns.length < 3) continue; const n = turns.length, mid = i => { const [a, b] = P(turns[i][0], turns[i][1]), [d, e_] = P(turns[(i + 1) % n][0], turns[(i + 1) % n][1]); return [(a + d) / 2, (b + e_) / 2]; };
+    path.moveTo(...mid(n - 1)); for (let i = 0; i < n; i++) path.arcTo(...P(turns[i][0], turns[i][1]), ...mid(i), c * round); path.closePath();
+  } return path;
+}
+// ---------------------------------------------------------------------------
+// The abyss, the ground and the rock
+// ---------------------------------------------------------------------------
+function abyss(F) {
+  return layer(["abyss", F.form, sharp, themeName()].join(), () => { const [c, ctx] = canvasOf(F.W, F.H), p = palette(), g = ctx.createLinearGradient(0, 0, 0, F.H); p.sky.forEach((q, i) => g.addColorStop(i / 2, q)); ctx.fillStyle = g; ctx.fillRect(0, 0, F.W, F.H); const key = hash("deep down"), L = n => lot(key, n);
+    for (let i = 0; i < 9; i++) { const x = L(i * 7) * F.W, y = L(i * 7 + 1) * F.H, s = 5 + 11 * L(i * 7 + 2); ctx.globalAlpha = 0.45; oval(ctx, x, y + s * 0.35, s * 1.05, s * 0.6, p.deep); oval(ctx, x, y, s, s * 0.45, p.night ? "#37344f" : "#66628a"); ctx.globalAlpha = 1; }      // small rocks, far below
+    for (let i = 0; i < 26; i++) { const x = L(100 + i * 5) * F.W, y = L(101 + i * 5) * F.H, s = 40 + 95 * L(102 + i * 5), q = ctx.createRadialGradient(0, 0, 0, 0, 0, s); q.addColorStop(0, p.mist); q.addColorStop(1, "rgba(255,255,255,0)"); ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 0.42); ctx.fillStyle = q; ctx.fillRect(-s, -s, 2 * s, 2 * s); ctx.restore(); } return c; });
+}
+const bits = set => { let h = 7; for (let i = 0; i < N; i++) h = Math.imul(h ^ (set[i] + 1), 16777619) + i | 0; return h; };
+function groundLayer(F, set, bleed) {
+  return layer(["ground", F.form, sharp, themeName(), bits(set), bleed ? 1 : 0].join(), () => { const [c, ctx] = canvasOf(F.W, F.H), p = palette(), path = outline(F, set, bleed), deep = Math.round(F.cell * 1.05), w = wideOf(F), h = highOf(F), ice = hash("underside");
+    for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (set[cellAt(F, a, b)] && !(b + 1 < h && set[cellAt(F, a, b + 1)]) && !(bleed && b === h - 1)) { const x = F.x + a * F.cell, y = F.y + (b + 1) * F.cell, long = F.cell * (1.15 + 1.25 * lot(ice, a + 90 * b)), g = ctx.createLinearGradient(0, y, 0, y + long); g.addColorStop(0, blend(p.cliff[0], p.cliff[1], 0.55)); g.addColorStop(1, blend(p.cliff[0], p.cliff[1], 1)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 3, y - 6); ctx.lineTo(x + F.cell + 3, y - 6); ctx.lineTo(x + F.cell * (0.3 + 0.4 * lot(ice, 7e3 + a + 90 * b)), y + long); ctx.closePath(); ctx.fill(); }      // what hangs below the ground
+   
+    for (let k = deep; k > 0; k--) { ctx.save(); ctx.translate(0, k); ctx.fillStyle = blend(p.cliff[0], p.cliff[1], (k / deep) ** 1.3); ctx.fill(path); ctx.restore(); }
+    ctx.fillStyle = p.ground; ctx.fill(path); ctx.save(); ctx.clip(path); const key = hash("moss"), at_ = F.cell / 17; for (let b = -2; b < highOf(F) + 2; b++) for (let a = -2; a < wideOf(F) + 2; a++) { const n = (b + 3) * 60 + a + 3, x = F.x + a * F.cell, y = F.y + b * F.cell; if (lot(key, n) < 0.28) oval(ctx, x + F.cell * lot(key, n + 5e3), y + F.cell * lot(key, n + 6e3), 9 * at_, 5.5 * at_, p.ground2); if (lot(key, n + 7e3) < 0.13) { const u = x + 4 + 8 * lot(key, n + 8e3), v = y + 6 + 6 * lot(key, n + 9e3); line(ctx, [[u - 2.2, v - 3], [u, v], [u + 2.2, v - 3.4]], p.tuft, 1.2); } else if (lot(key, n + 7e3) > 0.93) oval(ctx, x + 8, y + 8, 1.9, 1.4, p.tuft); }
+    ctx.lineWidth = 6 * at_; ctx.strokeStyle = p.rim; ctx.lineJoin = "round"; ctx.stroke(path); ctx.restore(); return c; });
+}
+function rockLayer(F, rock, ore) {
+  return layer(["rock", F.form, sharp, themeName(), bits(rock), ore ? bits(ore) : 0].join(), () => { const [c, ctx] = canvasOf(F.W, F.H), p = palette(), s = F.cell, up = Math.round(s * HIGH), path = outline(F, rock, false, 0.34); ctx.save(); ctx.translate(s * 0.2, s * 0.16); ctx.fillStyle = p.shade; ctx.fill(path); ctx.restore();
+    for (let k = 0; k < up; k++) { ctx.save(); ctx.translate(0, -k); ctx.fillStyle = p.side; ctx.fill(path); ctx.restore(); } ctx.save(); ctx.translate(0, -up); ctx.fillStyle = p.rock; ctx.fill(path); ctx.save(); ctx.clip(path); const key = hash("grain");
+    for (let i = 0; i < N; i++) if (rock[i]) { const x = px(F, i) - s / 2, y = py(F, i) - s / 2, L = n => lot(key, i * 9 + n); if (rock[i] === 2) { ctx.fillStyle = p.worn; ctx.fillRect(x, y, s, s); } else if (L(0) < 0.5) { ctx.fillStyle = p.rock2; ctx.fillRect(x, y, s, s); }
+      ctx.strokeStyle = p.seam; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1); ctx.fillStyle = p.shine; ctx.fillRect(x + 2, y + 1.6, s - 5, 1.2);
+      if (rock[i] === 2) { const m = x + s * (0.35 + 0.3 * L(1)), q = y + s * (0.4 + 0.2 * L(2)); line(ctx, [[x + s * 0.12, y + s * (0.2 + 0.4 * L(3))], [m, q], [x + s * (0.5 + 0.3 * L(4)), y + s * 0.95]], p.crack, 1.3); line(ctx, [[m, q], [x + s * 0.9, y + s * (0.15 + 0.4 * L(5))]], p.crack, 1.3); }
+      if (ore && ore[i]) { const m = x + s / 2, q = y + s / 2, r = s * 0.36, k = ore[i]; ctx.beginPath(); [[-1, 0], [-0.4, -0.95], [0.5, -0.9], [1, 0.05], [0.35, 0.95], [-0.5, 0.85]].forEach(([a, b], n) => (n ? ctx.lineTo(m + a * r, q + b * r) : ctx.moveTo(m + a * r, q + b * r))); ctx.closePath(); ctx.fillStyle = ORE[k]; ctx.fill(); ctx.strokeStyle = ORE3[k]; ctx.lineWidth = 1.2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(m - 0.7 * r, q); ctx.lineTo(m - 0.25 * r, q - 0.7 * r); ctx.lineTo(m + 0.2 * r, q - 0.1 * r); ctx.closePath(); ctx.fillStyle = ORE2[k]; ctx.fill(); } } ctx.restore(); ctx.restore(); return c; });
+}
+function rocks(ctx, F, S) { ctx.drawImage(rockLayer(F, S.rock, S.ore), 0, 0, F.W, F.H); }
+const drawGround = (ctx, F, set, bleed) => { ctx.drawImage(abyss(F), 0, 0, F.W, F.H); ctx.drawImage(groundLayer(F, set, bleed), 0, 0, F.W, F.H); };
+// ---------------------------------------------------------------------------
+// The mole, the mice, the basket, the jars and loose stones
+// ---------------------------------------------------------------------------
+function mole(ctx, x, y, s, { cheese = true, sad = false } = {}) {      // s: how wide
+  ctx.save(); ctx.translate(x, y); ctx.scale(s / 30, s / 30); oval(ctx, 2, 12.5, 13, 4, "rgba(10,18,14,0.35)");
+  if (cheese) { disc(ctx, 9.5, -5, 8.4, "#f3bf2c", "#a8760c", 1.4); for (const [a, b, r] of [[7, -9, 1.6], [13, -6, 1.9], [12, -10.6, 1.1], [14, -1.5, 1.2]]) disc(ctx, a, b, r, "#d79c12"); }
+  oval(ctx, -1, 2, 11.5, 12.5, "#3b3542"); oval(ctx, -1, 1, 10.4, 11.4, "#5d5468"); oval(ctx, -1, 7.4, 6.6, 5, "#756a81"); for (const q of [-1, 1]) { oval(ctx, -1 + q * 10, 6.6, 4.2, 3.2, "#f3a8a2", q * 0.5); for (const k of [-1.8, 0, 1.8]) line(ctx, [[-1 + q * 12.4 + k * 0.3, 6.6 + k * 1.1], [-1 + q * 15, 7.2 + k * 1.5]], "#fff3ea", 1.2); }
+  oval(ctx, -1, 3.4, 5.4, 3.6, "#8a7d96"); oval(ctx, -1, 2.2, 2.5, 1.9, "#f0817e"); if (sad) { line(ctx, [[-6.4, -0.6], [-4, -1.8]], "#1f1a26", 1.5); line(ctx, [[4.4, -0.6], [2, -1.8]], "#1f1a26", 1.5); } else { disc(ctx, -5.2, -1.2, 1.3, "#17131d"); disc(ctx, 3.2, -1.2, 1.3, "#17131d"); }
+  ctx.beginPath(); ctx.arc(-1, -3.4, 10.2, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "#d8463a"; ctx.fill(); ctx.strokeStyle = "#8e2319"; ctx.lineWidth = 1.2; ctx.stroke(); block(ctx, -13, -5, 24, 3.2, "#b9342a", null, 0, 1.6); disc(ctx, -1, -8.4, 3, "#fff2a8", "#8e2319", 1.1); ctx.restore();
+}
+const FUR = [["#ece7e0", "#8d867d"], ["#c99a70", "#7c5735"], ["#b9bdc6", "#6b707b"]];
+function mouseArt(kind, turn, s) { return once(["mouse", kind, turn, s, sharp].join(), () => { const [c, ctx] = canvasOf(s * 2, s * 2), [a, b] = FUR[kind]; ctx.translate(s, s); ctx.rotate(turn * TAU / 8); ctx.scale(s / 10, s / 10);
+  ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-7, 2, -9, 0); ctx.strokeStyle = b; ctx.lineWidth = 1.1; ctx.lineCap = "round"; ctx.stroke(); ctx.beginPath(); const body = () => { ctx.beginPath(); ctx.moveTo(6.8, 0); ctx.bezierCurveTo(4.6, -3.2, 1.4, -4, -1.4, -3.7); ctx.bezierCurveTo(-6, -3.2, -6, 3.2, -1.4, 3.7); ctx.bezierCurveTo(1.4, 4, 4.6, 3.2, 6.8, 0); ctx.closePath(); }; body(); ctx.fillStyle = a; ctx.fill(); ctx.strokeStyle = b; ctx.lineWidth = 1; ctx.stroke(); oval(ctx, 1.9, -2.6, 1.7, 1.3, b); oval(ctx, 1.9, 2.6, 1.7, 1.3, b); return c; }); }
+const SCREENTURN = [[0, 2], [2, 0], [4, 6], [6, 4], [1, 1], [3, 7], [5, 5], [7, 3]];      // the eight directions of the map as eighths of a turn: upright, and on a phone
+function drawMice(ctx, F, S, f) {
+  const s = F.cell * 0.64, off = F.cell * 0.24, up = F.cell * 0.1; const spot = m => { const i = m >> 2, q = m & 3; return [px(F, i) + (q & 1 ? off : -off), py(F, i) - up + (q & 2 ? off : -off)]; };
+  S.mice.forEach((m, k) => { const w = S.was[k], [a, b] = spot(w), [c, d] = spot(m), i = w >> 2, j = m >> 2; let turn = 2 * (k % 4); const go = S.F.to[j]; if (go >= 0) turn = SCREENTURN[go][F.flip ? 1 : 0]; if (i !== j && f < 1) { for (let q = 0; q < 8; q++) if (X(i) + DX[q] === X(j) && Y(i) + DY[q] === Y(j)) turn = SCREENTURN[q][F.flip ? 1 : 0]; } const wob = i !== j && f < 1 ? Math.sin(f * Math.PI) * 1.1 : 0; ctx.drawImage(mouseArt(k % 5 < 2 ? 0 : k % 5 < 4 ? 2 : 1, turn, s), a + (c - a) * f - s + (lot(5, k) - 0.5) * 2, b + (d - b) * f - s - wob + (lot(6, k) - 0.5) * 2, 2 * s, 2 * s); });
+}
+function basket(ctx, x, y, s, { up = 0, rider = null } = {}) {      // a basket on a rope. up: how far it has been pulled up
+  ctx.save(); ctx.translate(x, y); ctx.scale(s / 30, s / 30); oval(ctx, 1, 9, 14, 5, "rgba(10,18,14,0.35)"); ctx.translate(0, -up); const top = -66, g = ctx.createLinearGradient(0, top, 0, -14); g.addColorStop(0, "rgba(255,246,220,0)"); g.addColorStop(0.45, "#f0e2bd"); g.addColorStop(1, "#d9c594"); ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(0, -20); ctx.stroke(); line(ctx, [[-12, -2], [0, -20], [12, -2]], "#e7d6a8", 1.6);
+  if (rider) rider(); ctx.beginPath(); ctx.moveTo(-14, -3); ctx.lineTo(14, -3); ctx.lineTo(10.5, 10); ctx.quadraticCurveTo(0, 13, -10.5, 10); ctx.closePath(); ctx.fillStyle = "#c98f4a"; ctx.fill(); ctx.strokeStyle = "#734416"; ctx.lineWidth = 1.4; ctx.stroke(); for (const v of [0.6, 4, 7.4]) line(ctx, [[-12.6 + v * 0.3, v], [12.6 - v * 0.3, v]], "#9a6327", 1); for (const u of [-8, -4, 0, 4, 8]) line(ctx, [[u, -2], [u * 0.82, 10]], "#9a6327", 1); block(ctx, -15, -5.4, 30, 4, "#e0ab63", "#734416", 1.2, 2); ctx.restore();
+}
+function jar(ctx, x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s / 20, s / 20); oval(ctx, 1, 8, 8, 2.8, "rgba(10,18,14,0.35)"); block(ctx, -6.5, -6, 13, 14.5, "#c3263f", "#5c0f1f", 1.3, 3.5); block(ctx, -4.6, -3.4, 2.6, 8, "rgba(255,255,255,0.5)", null, 0, 1.3); block(ctx, -7.6, -10, 15.2, 5, "#fff6e6", "#8d6b52", 1.2, 2); for (const u of [-4, 0, 4]) disc(ctx, u, -7.5, 1, "#e06a6a"); ctx.restore(); }
+function gem(ctx, x, y, s, k) { ctx.save(); ctx.translate(x, y); ctx.scale(s / 12, s / 12); oval(ctx, 0.6, 3.4, 5, 2, "rgba(10,18,14,0.35)"); ctx.beginPath(); [[-4.6, 1.6], [-2.6, -3.6], [2, -4], [4.8, 0.6], [2, 3.6], [-2.6, 3.4]].forEach(([a, b], n) => (n ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.fillStyle = ORE[k]; ctx.fill(); ctx.strokeStyle = ORE3[k]; ctx.lineWidth = 1; ctx.stroke(); ctx.beginPath(); ctx.moveTo(-2.8, 0.6); ctx.lineTo(-1.6, -2.4); ctx.lineTo(0.8, -0.4); ctx.closePath(); ctx.fillStyle = ORE2[k]; ctx.fill(); ctx.restore(); }
+function arrow(ctx, F, i, d, colour, width) { const [a, b] = F.flip ? [DY[d], DX[d]] : [DX[d], DY[d]], n = Math.hypot(a, b), u = a / n, v = b / n, x = px(F, i), y = py(F, i), r = F.cell * 0.31; line(ctx, [[x - u * r, y - v * r], [x + u * r, y + v * r]], colour, width); line(ctx, [[x + u * r - (u * 0.8 - v * 0.75) * r * 0.75, y + v * r - (v * 0.8 + u * 0.75) * r * 0.75], [x + u * r, y + v * r], [x + u * r - (u * 0.8 + v * 0.75) * r * 0.75, y + v * r - (v * 0.8 - u * 0.75) * r * 0.75]], colour, width); }
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Echo Hollow", WAVE = 24;      // WAVE: how many parts of the film in step 7 belong to the wave
+const DEFAULTS = { seed: HOME, seam: 42, slide: 0, rise: 0, pull: 100, fix: 0, much: 4, old: 1, mend: 1, bare: 0, crowd: CREW, t: 13, inside: false };
+const NUMBERS = { seam: [0, 100], slide: [-60, 60], rise: [-60, 60], pull: [0, 100], fix: [0, 1023], much: [0, 8], old: [0, 1], mend: [0, 1], bare: [0, 1], crowd: [1, CREW], t: [0, 400] }, TICKBOX = ["inside"], CROWDS = [1, 20, CREW];
+const SHOWN = { seam: [0], slide: [0], pull: [1], all: [2], much: [3], old1: [4], mend1: [5], crowd1: [6], t: [6], again: [3, 4, 5, 7], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["seam", "slide"], ["pull"], ["all"], ["much", "again"], ["old1", "again"], ["mend1", "again"], ["t", "crowd1"], ["again"]];      // those that stand right under the picture
+const state = { ...DEFAULTS, acts: [], step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };      // acts: where the reader has sent the mole, each as [square, beats until the next tap, or 0 for all]
+const pack = acts => acts.map(([i, n]) => i.toString(36) + (n ? "." + n.toString(36) : "")).join("-");
+const unpack = text => text.split("-").slice(0, 80).map(q => q.split(".").map(v => parseInt(v, 36))).filter(([i, n]) => i >= 0 && i < N && (n === undefined || n > 0 && n <= LONGEST)).map(([i, n]) => [i, n || 0]);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; if (!CROWDS.includes(state.crowd)) state.crowd = CREW; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  state.acts = q.has("go") ? unpack(q.get("go")) : [];
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.acts.length) q.set("go", pack(state.acts)); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What a step has to show
+// ---------------------------------------------------------------------------
+const cave = seed => once("cave " + seed, () => caveOf(seed), 260), share = (a, b) => Math.round(100 * a / Math.max(1, b)), count = set => { let n = 0; for (const v of set) if (v) n++; return n; };
+function begin(P, C) {      // the world of steps 4, 5, 6 and 8 before the first tap
+  if (P.step === 3) { const rock = layRock(C.ox, C.oy, C.g, P.much, false); clearing(rock, C.things.land, 1); return world(C, { rock }); }
+  if (P.step === 4) return world(C, { rock: P.old ? C.rock : C.rock.map(v => (v ? 1 : 0)), ore: true });
+  if (P.step === 5) { if (P.mend) return world(C, { rock: P.bare ? new Uint8Array(N) : C.rock, goods: true }); const g = C.raw, land = C.islands[0].slice().sort((a, b) => a - b).reduce((a, b) => (roomy(g, b) > roomy(g, a) ? b : a)), rock = layRock(C.ox, C.oy, g, ROCK, true); clearing(rock, land, 1); clearing(rock, C.things.basket, 1); for (const j of C.things.jars) rock[j] = 0; if (P.bare) rock.fill(0); return world(C, { g, rock, mole: land, goods: true }); }
+  const S = world(C, { mole: C.hide.u, mice: CREW, goods: true }); for (let k = 0; k < BEFORE; k++) beat(S); return S;
+}
+const roomy = (g, i) => { let n = 0; for (let d = 0; d < 8; d++) { const x = X(i) + DX[d], y = Y(i) + DY[d]; if (inMap(x, y) && g[at(x, y)]) n += d < 4 ? 2 : 1; } return n; };
+function played(P, C) { const S = begin(P, C); S.spent = 0; for (const [i, n] of P.acts) if (S.g[i] && !S.home) S.spent += act(S, i, n); S.was = S.mice.slice(); S.from = S.mole; return S; }
+const closedIn = S => pieces(S.g.map((v, i) => (v && !S.rock[i] ? 1 : 0)), false).filter(l => l.length > 2 && S.F.far[l[0]] < 0);
+function worthIt(C) { const a = reach(C.g, C.rock, C.things.land), b = reach(C.g, C.rock.map(v => (v ? 1 : 0)), C.things.land); let best = -1, top = -1; for (let i = 0; i < N; i++) if (C.ore[i] && 1000 * (b[i] - a[i]) + a[i] > top) { top = 1000 * (b[i] - a[i]) + a[i]; best = i; } return best; }      // the vein for which the worn places save most time
+function measure(P) {
+  const s = P.step, C = cave(P.seed), D = { s, P, C, c: palette() };
+  if (s === 0) D.now = draft(C.ox + P.slide, C.oy + P.rise, 0); if (s === 1) D.now = draft(C.ox, C.oy, P.pull / 100);
+  if (s === 2) { D.list = [...C.islands.map(l => ({ l, isle: true })), ...C.tiny.map(l => ({ l }))].map((q, i) => ({ ...q, i, done: !!(P.fix >> i & 1) })); D.left = D.list.filter(q => !q.done); const g = Uint8Array.from(C.raw); for (const q of D.list) if (q.done) for (const i of q.l) g[i] = q.isle ? 0 : 1; D.g = g; }
+  if (s > 2 && s !== 6) { D.S = played(P, C); D.start = begin(P, C); }
+  if (s === 3) { D.closed = closedIn(D.S); D.before = closedIn(D.start).length; D.rocky = share(count(D.start.rock), count(C.g)); }
+  if (s === 4) { D.mark = worthIt(C); D.oldies = share(cells(i => C.rock[i] === 2).length, count(C.rock)); if (P.acts.length) { const Q = played({ ...P, old: 1 - P.old }, C); D.other = Q.spent; } }
+  if (s === 5 && !P.mend) D.gap = gapOf(C);
+  if (s === 6) { const S = D.S = world(C, { mole: C.hide.u, mice: P.crowd }); D.end = WAVE + LONGEST; { let k = 0; const Q = world(C, { mole: C.hide.u, mice: P.crowd }); do { beat(Q); k++; } while (!resting(Q) && k < LONGEST); D.end = WAVE + k; } D.t = Math.min(P.t, D.end); D.farthest = Math.max(...S.F.far); D.front = D.t >= WAVE ? 1e9 : D.farthest * D.t / WAVE; for (let k = WAVE; k < D.t; k++) beat(S); if (!P.film) { S.was = S.mice.slice(); } D.open = cells(i => S.F.far[i] > 0).length; D.got = cells(i => S.F.far[i] > 0 && S.F.far[i] <= D.front).length; }
+  if (s === 7) { const F = D.start.F; D.long = []; const [vx, vy] = [2 * X(C.hide.b) - X(C.hide.u), 2 * Y(C.hide.b) - Y(C.hide.u)]; for (let i = at(vx, vy); F.to[i] >= 0; i = next(F, i)) D.long.push(i); D.long.push(C.hide.u); }
+  return D;
+}
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const boxOf = (F, l) => { const xs = l.map(i => px(F, i)), ys = l.map(i => py(F, i)), h = F.cell / 2; return { x: Math.min(...xs) - h, y: Math.min(...ys) - h, w: Math.max(...xs) - Math.min(...xs) + 2 * h, h: Math.max(...ys) - Math.min(...ys) + 2 * h }; };
+const setOf = l => { const s = new Uint8Array(N); for (const i of l) s[i] = 1; return s; };
+function digits(ctx, F, text, rock) {      // one number on each square: white on the ground, dark on rock
+  const keep = labels; labels = null; for (const on of [0, 1]) { ctx.save(); if (!on) { ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 2 * sharp; } for (let i = 0; i < N; i++) { if ((rock && rock[i] ? 1 : 0) !== on) continue; const t = text(i); if (t === "" || t == null || String(t).length > 1 && F.cell < 15 && (X(i) + Y(i)) % 2) continue; say(ctx, String(t), px(F, i), py(F, i) - on * F.cell * HIGH, { size: 12, bold: !!on, align: "center", color: on ? "#3b2a10" : "#fff" }); } ctx.restore(); } labels = keep;
+}
+function stripes(ctx, F, list, colour) { const path = outline(F, setOf(list), false, 0.34), b = boxOf(F, list); ctx.save(); ctx.clip(path); ctx.globalAlpha = 0.6; for (let x = b.x - b.h; x < b.x + b.w; x += 8) line(ctx, [[x, b.y + b.h], [x + b.h, b.y]], colour, 3); ctx.restore(); ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.stroke(path); }
+function patternArt(F, value) { const w = wideOf(F) + 4, h = highOf(F) + 4, small = document.createElement("canvas"); small.width = w; small.height = h; const g = small.getContext("2d"), im = g.createImageData(w, h), p = palette(); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const i = cellAt(F, clamp(a - 2, 0, w - 5), clamp(b - 2, 0, h - 5)), t = clamp((value[i] + 0.75) / 1.5, 0, 1), k = 4 * (b * w + a); for (let c = 0; c < 3; c++) im.data[k + c] = p.low[c] + (p.high[c] - p.low[c]) * t; im.data[k + 3] = 255; } g.putImageData(im, 0, 0); return small; }
+function scenePattern(ctx, D, F) {
+  const { P, now } = D, c = D.c, x = Math.round(F.W * P.seam / 100); drawGround(ctx, F, now.raw, true); if (P.inside) digits(ctx, F, i => clamp(Math.floor((now.value[i] - GROUND) * 6 + 5), 0, 9));
+  if (x > 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x, F.H); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(patternArt(F, now.value), F.x - 2 * F.cell, F.y - 2 * F.cell, (wideOf(F) + 4) * F.cell, (highOf(F) + 4) * F.cell); ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(20,34,50,0.75)"; ctx.lineWidth = 1.6; ctx.stroke(outline(F, now.raw, true)); ctx.setLineDash([]); if (P.inside) digits(ctx, F, i => clamp(Math.floor((now.value[i] - GROUND) * 6 + 5), 0, 9)); ctx.restore(); }
+  const y = F.H * 0.55; ctx.fillStyle = "#fff"; ctx.fillRect(x - 1.5, 0, 3, F.H); disc(ctx, x, y, 14, "#fff", "rgba(20,34,50,0.55)", 1.5); for (const q of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + q * 9, y); ctx.lineTo(x + q * 3.5, y - 5); ctx.lineTo(x + q * 3.5, y + 5); ctx.closePath(); ctx.fillStyle = "#33475e"; ctx.fill(); }
+  hits.push({ id: "seam", x, y, r: 26, drag: "seam" }); if (x > 110) sign(ctx, F, "the pattern", x / 2, 22); if (F.W - x > 110) sign(ctx, F, "the ground", (x + F.W) / 2, 22);
+}
+function sceneRim(ctx, D, F) {
+  const { P, now, c } = D; drawGround(ctx, F, now.raw, true); if (P.inside) digits(ctx, F, i => clamp(Math.floor((now.value[i] - GROUND) * 6 + 5), 0, 9)); ctx.setLineDash([8, 7]); block(ctx, F.x + F.cell * 0.4, F.y + F.cell * 0.4, (wideOf(F) - 0.8) * F.cell, (highOf(F) - 0.8) * F.cell, null, "rgba(255,255,255,0.55)", 1.6, 10); ctx.setLineDash([]);
+}
+function sceneMend(ctx, D, F, o) {
+  const { C, c } = D, f = o.falls; drawGround(ctx, F, D.g, false);
+  if (f) for (const isle of [true, false]) { const l = f.filter(q => !!q.isle === isle).flatMap(q => q.l), q = o.ft * o.ft; if (!l.length) continue; ctx.save(); ctx.globalAlpha = isle ? 1 - q : o.ft; ctx.translate(0, isle ? 46 * q : -14 * (1 - o.ft)); ctx.drawImage(groundLayer(F, setOf(l), false), 0, 0, F.W, F.H); ctx.restore(); }
+  for (const q of D.list) { const b = boxOf(F, q.l), m = { x: b.x + b.w / 2, y: b.y + b.h / 2 }, path = outline(F, setOf(q.l), false); if (q.done) { ctx.setLineDash([3, 4]); ctx.strokeStyle = q.isle ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.4)"; ctx.lineWidth = 1.4; ctx.stroke(path); ctx.setLineDash([]); continue; }
+    const col = q.isle ? c.bad : c.accent; if (q.isle) stripes(ctx, F, q.l, col); else { ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.stroke(path); } const mid = q.l.reduce((a, i) => (Math.hypot(px(F, i) - m.x, py(F, i) - m.y) < Math.hypot(px(F, a) - m.x, py(F, a) - m.y) ? i : a)), x = px(F, mid), y = py(F, mid); disc(ctx, x, y, 9, c.sign, col, 2); line(ctx, q.isle ? [[x - 3, y - 3], [x + 3, y + 3]] : [[x - 4, y], [x + 4, y]], "#fff", 2); line(ctx, q.isle ? [[x + 3, y - 3], [x - 3, y + 3]] : [[x, y - 4], [x, y + 4]], "#fff", 2);
+    hits.push({ id: "piece " + q.i, x, y, r: Math.max(20, Math.min(b.w, b.h) / 2 + 8), label: (q.isle ? "Take away the island of " : "Fill the hole of ") + q.l.length + " squares", go: () => mend([q]), piece: q }); }
+  if (D.P.inside) for (const q of D.list) { const b = boxOf(F, q.l); sign(ctx, F, q.l.length + (q.l.length === 1 ? " square" : " squares"), b.x + b.w / 2, b.y + b.h + 16, { size: 12, bold: false }); }
+}
+function moleAt(ctx, F, S, f, sad) { const a = S.from, b = S.mole, x = px(F, a) + (px(F, b) - px(F, a)) * f, y = py(F, a) + (py(F, b) - py(F, a)) * f; let dx = 0, dy = 0; if (S.work && S.way.length) { const j = S.way[0], k = 0.22 * Math.abs(Math.sin(f * Math.PI)); dx = (px(F, j) - x) * k; dy = (py(F, j) - y) * k; } const hop = a !== b && f < 1 ? 2.4 * Math.sin(f * Math.PI) : 0; mole(ctx, x + dx, y + dy - 3 - hop, Math.max(24, F.cell * 1.62), { sad }); }
+function ring(ctx, x, y, r, c) { disc(ctx, x, y, r, null, "rgba(0,0,0,0.45)", 5); disc(ctx, x, y, r, null, c, 2.8); }
+function trail(ctx, F, S) {      // where a block has been, and where the mole has walked
+  const k = F.cell, c = palette(), way = S.track.map(i => [px(F, i), py(F, i) + k * 0.12]); if (S.dug.size) { ctx.fillStyle = c.floor; ctx.fill(outline(F, setOf([...S.dug].filter(i => !S.rock[i])), false, 0.3)); } for (const i of S.dug) if (!S.rock[i]) for (const [a, b, r] of [[-0.28, 0.14, 0.1], [0.2, -0.22, 0.08], [0.28, 0.26, 0.12], [-0.1, 0.32, 0.07]]) oval(ctx, px(F, i) + a * k, py(F, i) + b * k, r * k * 1.2, r * k, c.side);
+  if (way.length > 1 && !S.mice.length) { ctx.save(); ctx.setLineDash([0.1, k * 0.5]); line(ctx, way, c.print, k * 0.17); ctx.restore(); }
+}
+function sceneRock(ctx, D, F, o) {
+  const S = o.S || D.S, f = o.f ?? 1, c = D.c; drawGround(ctx, F, S.g, false); if (!o.S) for (const l of D.closed) stripes(ctx, F, l, c.bad); else for (const l of closedIn(S)) stripes(ctx, F, l, c.bad); trail(ctx, F, S); rocks(ctx, F, S); if (D.P.inside && !o.S) { const v = noise(2, D.C.ox, D.C.oy, ROCKY), lim = ROCKS[D.P.much]; digits(ctx, F, i => (S.g[i] ? clamp(Math.floor((v[i] - lim) * 8 + 5), 0, 9) : ""), S.rock); } moleAt(ctx, F, S, f);
+  if (!o.S) for (const l of D.closed) { const b = boxOf(F, l), i = l[l.length >> 1]; hits.push({ id: "place " + i, ...b, label: "Send the mole to a place that is shut in, " + l.length + " squares", go: () => sendTo(i), soft: true }); }
+}
+function sceneVeins(ctx, D, F, o) {
+  const S = o.S || D.S, f = o.f ?? 1, c = D.c; drawGround(ctx, F, S.g, false); trail(ctx, F, S); for (let i = 0; i < N; i++) if (S.loose[i]) gem(ctx, px(F, i), py(F, i), F.cell * 0.72, S.loose[i]); rocks(ctx, F, S); if (D.P.inside && !o.S) digits(ctx, F, i => (S.rock[i] ? DIG[S.rock[i]] : ""), S.rock); moleAt(ctx, F, S, f);
+  if (!o.S && S.ore[D.mark] && !D.P.acts.length) { const x = px(F, D.mark), y = py(F, D.mark) - F.cell * HIGH; ring(ctx, x, y, F.cell * 0.95, c.accent); }
+  if (!o.S) { const seen = pieces(S.ore.map(v => (v ? 1 : 0)), true); for (const l of seen) { const i = l.includes(D.mark) ? D.mark : l[l.length >> 1]; hits.push({ id: "vein " + i, ...boxOf(F, l), label: "Send the mole to a vein of " + ["", "amber", "blue stone"][S.ore[i]] + ", " + l.length + " blocks", go: () => sendTo(i), soft: true }); } }
+}
+function goodsOf(ctx, F, S, D) { const k = Math.max(17, F.cell * 1.15); for (const j of D.C.things.jars) if (!S.jars.has(j)) jar(ctx, px(F, j), py(F, j) - 2, k); }
+function basketAt(ctx, F, S, lift = 0) { const i = S.C.things.basket, s = Math.max(27, F.cell * 1.75); basket(ctx, px(F, i), py(F, i) - 2, s, { up: S.home ? 22 * lift : 0, rider: S.home ? () => mole(ctx, 0, -13, 27) : null }); }
+function sceneThings(ctx, D, F, o) {
+  const S = o.S || D.S, f = o.f ?? 1, { C, P, c } = D, T = C.things, k = F.cell; drawGround(ctx, F, S.g, false); const spots = P.mend ? [T.land, T.basket, ...T.jars] : [T.basket, ...T.jars];
+  for (const i of spots) { const x = px(F, i) - 2.5 * k, y = py(F, i) - 2.5 * k; block(ctx, x + 1, y + 1, 5 * k - 2, 5 * k - 2, "rgba(255,255,255,0.13)", null, 0, 9); } trail(ctx, F, S); rocks(ctx, F, S); for (const i of spots) { const x = px(F, i) - 2.5 * k, y = py(F, i) - 2.5 * k; ctx.setLineDash([5, 5]); block(ctx, x + 1, y + 1, 5 * k - 2, 5 * k - 2, null, "rgba(255,255,255,0.8)", 1.6, 9); ctx.setLineDash([]); }
+  if (P.inside && P.mend && !o.S) digits(ctx, F, i => (S.g[i] ? C.far[i] : ""), S.rock); goodsOf(ctx, F, S, D); if (!P.mend) { ctx.strokeStyle = c.bad; ctx.lineWidth = 2.6; ctx.stroke(outline(F, setOf(C.islands[0]), false)); } basketAt(ctx, F, S, o.S ? o.lift || 0 : 1); if (!S.home) moleAt(ctx, F, S, f, !o.S && P.acts.length && !S.ok); if (o.S) return;
+  const tag = (i, t, dy) => { const y = py(F, i) + dy; sign(ctx, F, t, px(F, i), y, { size: 12.5 }); }; if (!S.home) tag(T.basket, "the basket", 24); if (!P.acts.length && P.mend) { tag(T.land, "the mole lands", 27); const j = T.jars.find(i => [T.land, T.basket].every(q => apart(q, i) > 7)) ?? T.jars[0]; tag(j, "jam", 23); }
+  if (D.gap) {      // the label goes to the first place beside the gap where it covers neither the basket nor the mole
+    const { a, b } = D.gap, dx = px(F, b) - px(F, a), dy = py(F, b) - py(F, a), x = px(F, a) + dx / 2, y = py(F, a) + dy / 2, t = D.gap.d + " squares of nothing"; line(ctx, [[px(F, a), py(F, a)], [px(F, b), py(F, b)]], c.bad, 3); setFont(ctx, 12.5, true); const w = ctx.measureText(t).width / 2 + 9, h = 12, side = [[x + w + 15, y], [x - w - 15, y]], over = [[x, y + 32], [x, y - 32]], K = [T.basket, S.mole].map(i => [px(F, i), py(F, i)]);
+    if (x > F.W / 2) side.reverse(); if (y > F.H / 2) over.reverse(); const spots = [...(Math.abs(dy) > Math.abs(dx) ? [...side, ...over] : [...over, ...side]), [x, y + 64], [x, y - 64]].map(([u, v]) => [clamp(u, w + 5, F.W - w - 5), clamp(v, h + 5, F.H - h - 5)]), clear = ([u, v]) => K.every(([p, q], n) => Math.abs(u - p) > w + (n ? 18 : 48) || v - q > h + (n ? 18 : 40) || q - v > h + 24) && (Math.abs(u - x) > w || Math.abs(v - y) > h), [u, v] = spots.find(clear) || spots[0]; sign(ctx, F, t, u, v, { size: 12.5, color: "#ffd9c8" });
+  }
+  for (const i of [T.basket, ...T.jars.filter(j => !S.jars.has(j))]) if (!(S.home && i === T.basket)) hits.push({ id: "thing " + i, x: px(F, i), y: py(F, i), r: 1.6 * k, label: "Send the mole to " + (i === T.basket ? "the basket" : "a jar of jam"), go: () => sendTo(i) });
+}
+function arrows(ctx, F, S, front, colour, width) { for (let i = 0; i < N; i++) if (S.F.to[i] >= 0 && S.F.far[i] <= front) arrow(ctx, F, i, S.F.to[i], colour, width); }
+function sceneWave(ctx, D, F, o) {
+  const S = o.S || D.S, f = o.f ?? 1, front = o.front ?? D.front, { c, P } = D, k = F.cell; drawGround(ctx, F, S.g, false); const past = Math.min(front, D.farthest);
+  for (let i = 0; i < N; i++) { const q = S.F.far[i]; if (q >= 0 && q <= front) { const near = front < 1e8 ? clamp(1 - (past - q) / 45, 0, 1) : 0; ctx.fillStyle = "rgba(255,207,63," + (0.34 - 0.24 * q / D.farthest + 0.4 * near).toFixed(3) + ")"; ctx.fillRect(px(F, i) - k / 2, py(F, i) - k / 2, k, k); } }
+  if (P.inside) digits(ctx, F, i => (S.F.far[i] > 0 && S.F.far[i] <= front ? Math.round(S.F.far[i] / 10) : "")); else arrows(ctx, F, S, front, c.arrow, k > 14 ? 1.7 : 1.4); drawMice(ctx, F, S, f); rocks(ctx, F, S); moleAt(ctx, F, S, 1); if (!P.inside && P.crowd === 1) { const i = S.mice[0] >> 2; ring(ctx, px(F, i), py(F, i), k * 0.95, c.accent); }
+}
+function sceneCrowd(ctx, D, F, o) {
+  const S = o.S || D.S, f = o.f ?? 1, { c, C, P } = D, k = F.cell, fresh = !P.acts.length && !o.S; drawGround(ctx, F, S.g, false);
+  if (fresh) { const way = D.long.map(i => [px(F, i), py(F, i)]); ctx.save(); ctx.globalAlpha = 0.5; line(ctx, way, c.accent, k * 0.7); ctx.restore(); } trail(ctx, F, S); if (P.inside && !o.S) arrows(ctx, F, S, 1e9, c.arrow, 1.6); drawMice(ctx, F, S, f); rocks(ctx, F, S); goodsOf(ctx, F, S, D); basketAt(ctx, F, S, o.S ? o.lift || 0 : 1); if (!S.home) moleAt(ctx, F, S, f); if (o.S) return;
+  if (S.rock[C.hide.b] && !S.home) { const x = px(F, C.hide.b), y = py(F, C.hide.b) - k * HIGH; block(ctx, x - k / 2 - 2, y - k / 2 - 2, k + 4, k + 4, null, "rgba(0,0,0,0.55)", 6, 5); block(ctx, x - k / 2 - 2, y - k / 2 - 2, k + 4, k + 4, null, c.accent, 3.2, 5); if (fresh) { const up = py(F, C.hide.b) > 70; sign(ctx, F, "tap this block", x, up ? y - 40 : y + 44, { point: up ? y - 14 : y + 16 }); } hits.push({ id: "block", x, y, r: Math.max(18, k), label: "Dig out the marked block", go: () => sendTo(C.hide.b) }); }
+  if (!S.home) hits.push({ id: "basket", x: px(F, C.things.basket), y: py(F, C.things.basket), r: 1.6 * k, label: "Send the mole to the basket", go: () => sendTo(C.things.basket) }); if (P.acts.length && !S.home) { const b = C.things.basket; sign(ctx, F, "the basket", px(F, b), py(F, b) + 25, { size: 12.5 }); }
+}
+const SCENES = [scenePattern, sceneRim, sceneMend, sceneRock, sceneVeins, sceneThings, sceneWave, sceneCrowd];
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), D = o.D || measure(P), F = { ...FORMS[P.form], form: P.form }; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(F.W * sharp) || canvas.height !== Math.round(F.H * sharp)) { canvas.width = Math.round(F.W * sharp); canvas.height = Math.round(F.H * sharp); } const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, F.W, F.H); if (!o.S) hits = []; shape = F; SCENES[D.s](ctx, D, F, o); if (o.said) sign(ctx, F, o.said, F.W / 2, F.H - 22); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four sentences), caption
+// ---------------------------------------------------------------------------
+const stop_ = t => (/[.?!]$/.test(t) ? "" : "."), many = (n, a, b = a + "s") => n + " " + (n === 1 ? a : b), beats_ = n => many(n, "beat");
+const scraps = D => { const a = D.left.filter(q => q.isle).length, b = D.left.length - a; return [a && many(a, "island"), b && many(b, "tiny hole")].filter(Boolean).join(" and "); };
+const STEPS = [
+  ["Pattern", () => "A smooth pattern decides where there is ground",
+    () => "On the left you see a smooth random pattern, on the right what comes of it: where the pattern is bright there is ground, and where it’s dark there is nothing, only the abyss. This kind of pattern is called Perlin noise; it has hills and hollows instead of speckles. It never ends, and the name of the cave only decides at which place the program looks. Drag the picture to slide along the pattern.",
+    () => "Bright parts become ground, dark parts the abyss. Drag the picture."],
+  ["Rim", D => (D.P.pull > 70 ? "Pulled down at the rim, it becomes a plateau" : D.P.pull > 20 ? "The rim begins to sink" : "Without help the ground runs out of the picture"),
+    () => "Left to itself, the ground would go on beyond the picture. So the program pulls the pattern down, and the closer to the rim, the harder it pulls. What remains is a small plateau that floats over the abyss. Move the slider and watch the rim.",
+    D => (D.P.pull > 70 ? "What remains is a small plateau over the abyss. Move the slider." : "Pull the rim down with the slider.")],
+  ["Repair", D => (D.left.length ? (D.P.fix ? "Still to mend: " + scraps(D) : "Chance leaves " + scraps(D) + " to mend") : "Now all the ground hangs together"),
+    D => (D.left.length ? "Chance doesn’t care whether one can walk from one place to another. So the program mends the ground: it takes away each island that is cut off, and it fills tiny holes, so that the abyss has a clear shape. Tap the marks, or mend all at once." : "No island is left, and the abyss has a clear shape. One can now walk from every square of ground to every other. Remember this promise: it’s the only one that this program makes about ways."),
+    D => (D.left.length ? "Islands go, tiny holes are filled. Tap the marks." : "One can walk from every square of ground to every other.")],
+  ["Rock", D => (!D.before ? "So little rock shuts nothing in" : !D.closed.length ? "Nothing is shut in any more" : D.S.dug.size ? "After " + many(D.S.dug.size, "block") + ", " + (D.closed.length === 1 ? "one place is" : D.closed.length + " places are") + " still shut in" : "Rock shuts in " + many(D.before, "place") + ", and that’s allowed"),
+    D => "A second smooth pattern lays rock on the ground: blocks on a grid, and each can be dug away. The program doesn’t check whether a way is left" + (D.before ? ", so " + (D.before === 1 ? "one place was" : D.before + " places were") + " shut in from the start (striped)" : "") + ". That’s no mistake, because this mole can dig: tap a " + (D.closed.length ? "striped " : "") + "place, and it goes there, straight through the rock.",
+    D => (D.closed.length ? "Tap a striped place: the mole digs its way there." : "Tap a place: the mole goes there, through the rock.")],
+  ["Worn rock", D => (D.P.acts.length && D.S.dug.size && D.other !== D.S.spent ? (D.P.old ? "The way took " + beats_(D.S.spent) + ". Through whole rock it takes " + D.other : "The way took " + beats_(D.S.spent) + ". With worn places it takes " + D.other) : D.P.old ? "Worn rock and veins invite the mole to dig" : "The same rock, but none of it is worn"),
+    D => "Why dig at all? Minerals run through the rock as veins. And before anybody comes, some places are already worn (grey, with cracks), so that a block gives way after one beat instead of three. The mole takes the quickest way, so it likes to begin there: tap the ringed vein, then make all rock whole and compare the two ways.",
+    D => (D.P.acts.length ? "Switch between worn and whole rock and compare the two ways." : "Tap the ringed vein, then compare with whole rock.")],
+  ["Basket", D => (D.S.home ? "From here the mole can always get home" : D.P.mend ? "Each important thing gets a patch of its own" : D.P.bare ? "All the rock is gone, and there’s still no way" : D.P.acts.length ? "The mole can’t get to the basket" : "Without the repair, the mole can land on an island"),
+    D => (D.P.mend ? "In the end a basket on a rope takes the mole home, and until then it needs " + ["", "one", "two", "three"][NEED] + " jars of jam. The program puts down " + ["", "", "", "three", "four"][JARS] + ", so that nobody has to search for the last one. Each thing gets a patch of firm ground, away from the abyss and from the others. Now switch the repair of step 3 off." : "The same cave, but nobody took the islands away, and the mole has come down on one of them, as happened to a player in an early version of the game. Tap the basket, then take all the rock away: there’s still no way. Digging can take rock away, but it can’t make ground. That’s why rock may stand anywhere, while the ground has to hang together."),
+    D => (D.P.mend ? "Each patch is firm ground, and no two overlap. Now switch the repair off." : D.P.bare ? "Digging takes rock away, but it can’t make ground." : "Tap the basket, then take all the rock away.")],
+  ["Wave", D => (D.t < WAVE ? "One wave starts at the mole and leaves arrows" : D.t === WAVE ? "Every open square has its arrow" : D.t < D.end ? "Each mouse reads the arrow under its feet" : many(D.P.crowd, "mouse", "mice") + ", and one wave was enough"),
+    D => "The mole carries a cheese, and " + (D.P.crowd === 1 ? "a mouse has" : D.P.crowd + " mice have") + " smelled it. One wave starts at the mole and spreads over the open ground, and each square that it reaches gets an arrow back to where the wave came from. This is called a flow field, and on phones the game leads its bugs like this. A mouse only reads the arrow under its feet, so the same " + D.open + " arrows do for one mouse or for " + CREW + ": press Play.",
+    D => (D.t < WAVE ? "The arrows point back to where the wave came from. Press Play." : "The same " + D.open + " arrows do for one mouse or for " + CREW + ".")],
+  ["One block", D => (D.S.home ? "Home: " + many(D.S.dug.size, "block") + " dug, and " + many(D.S.waves, "wave") + " for " + CREW + " mice" : !D.P.acts.length ? "The mice have to take the long way round" : D.S.dug.size === 1 && D.S.last === D.C.hide.b && D.P.acts.length === 1 ? "One block less, and " + D.S.turned + " of " + CREW + " mice take the new way" : D.S.dug.size && D.S.turned ? "When the last block went, " + many(D.S.turned, "mouse", "mice") + " took the way through it" : "The mole moves, and all the mice follow"),
+    D => (D.S.home ? "When the cave was made, nobody looked for a way through the rock. The ground hangs together, so the mole can dig through to every place. The mice don’t search, either: whenever the mole moves or a block goes, one new wave turns the arrows for the whole crowd. So the mole may dig wherever it likes." : !D.P.acts.length ? "The mole has hidden behind a wall, and the mice run all the way round it (yellow). The wall is only one block thick. Tap the marked block: the mole digs it out, and at once a new wave starts." : !D.S.dug.size || !D.S.turned ? "With every step of the mole a new wave is made, and the arrows turn with it. So the mice always run to where the mole is now, not to where it was. Tap the marked block, or tap the basket: whatever stands in the way, the mole digs through, and the mice come after it." : "Nobody told the mice about the hole. The new wave ran through it, so the arrows turned, and the mice simply went on reading them. Digging opens a way for the mole, and for everybody else. Now tap the basket: the mole gets there from any place."),
+    D => (D.S.home ? "Firm ground, a mole that digs and a new wave each time: that’s enough." : !D.P.acts.length ? "Tap the marked block and watch the crowd." : D.S.dug.size && D.S.turned ? "The new wave ran through the hole. Now tap the basket." : "Each step makes a new wave. Now tap the marked block or the basket.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "The white line can be dragged, too. From step 2 on, the program goes back to the place that the name has chosen.", () => "The dashed frame is the edge of the map, " + W + " by " + H + " squares.", D => "The largest piece of ground stays, all others go. A hole of up to " + TINY + " squares counts as tiny.", D => "Rock covers " + D.rocky + "% of the ground here. A place counts as shut in if the mole can’t walk there, and if it has three squares or more.",
+  D => "A beat is the time for one step. Digging takes " + DIG[1] + " beats, or " + DIG[2] + " where the rock is worn. " + D.oldies + "% of the blocks are worn." + (D.S.found[1] + D.S.found[2] ? " Found so far: " + D.S.found[1] + " amber, " + D.S.found[2] + " blue." : ""), () => "A patch is five by five squares. Where a thing is set down, the rock is cleared away.", D => "The mouse always goes to the next square, and at most " + ROOM + " fit on one. The mice begin at least eight squares away.", D => "Tap any place you like: the mole goes there and digs through whatever stands in its way. It takes the quickest way.",
+];
+const INSIDE = [
+  () => ["The digits show the height of the pattern on each square, from 0 to 9. From 5 on there is ground."], () => ["The digits show the height after the pull, from 0 to 9. From 5 on there is ground. In the middle of the map nothing is pulled."], D => ["The largest piece has " + D.C.main.length + " squares. The labels show how large the others are."],
+  () => ["The digits show the second pattern on each square of ground. From 5 on there is rock, except where the mole lands. The slider only moves this limit."], () => ["The digits show how many beats each block takes. Our program lays a third smooth pattern over the rock, and where it’s high, the rock is worn."],
+  D => (D.P.mend ? ["The digits show how far it is to the abyss. A thing may only be set down on 3 or more, and at least " + NEAR + " squares from every other."] : ["Between the island and the rest " + (D.gap.d === 1 ? "is one square" : "are " + D.gap.d + " squares") + " without ground, measured where they are closest."]),
+  D => ["The digits show how far the wave has come, in squares. A step over a corner counts 1.4.", "A search for each mouse would look at up to " + D.open + " squares " + D.P.crowd + " time" + (D.P.crowd === 1 ? "" : "s") + ". The wave looks at them once."], D => ["The arrows of the last wave. So far " + many(D.S.waves, "wave") + (D.S.waves === 1 ? " was" : " were") + " made: one at the start, and one each time the mole moved or a block went.", D.P.acts.length && D.S.last >= 0 ? "When the last block went, the way of " + D.S.turned + " of " + CREW + " mice led through it." : "The way from the other side of the wall is " + D.long.length + " squares long."],
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P, c } = D, p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend"); const lg = el("ul", null, "legend"), keep = labels; labels = null;
+  const row = (draw_, t, back = c.ground) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = back; ctx.fillRect(0, 0, 28, 28); draw_(ctx); li.append(q, el("span", t)); lg.append(li); };
+  const cube = (top, side, more) => ctx => { block(ctx, 5, 9, 18, 16, side, null, 0, 4); block(ctx, 5, 4, 18, 16, top, null, 0, 4); if (more) more(ctx); }, cracks = ctx => { line(ctx, [[7, 8], [13, 12], [16, 19]], c.crack, 1.3); line(ctx, [[13, 12], [21, 7]], c.crack, 1.3); };
+  if (s === 0) row(() => {}, "the pattern: the brighter, the higher", "linear-gradient"); row(() => {}, "ground"); row(() => {}, "the abyss: nothing to stand on", c.sky[1]);
+  if (s === 2 && D.left.some(q => q.isle)) row(ctx => { for (let x = -28; x < 28; x += 8) line(ctx, [[x, 28], [x + 28, 0]], c.bad, 3); }, "an island that is cut off: it goes"); if (s === 2 && D.left.some(q => !q.isle)) row(ctx => disc(ctx, 14, 14, 9, null, c.accent, 2.6), "a tiny hole: it’s filled", c.sky[1]);
+  if (s > 2) row(cube(c.rock, c.side), "rock, which can be dug away"); if (s > 3) row(cube(c.worn, c.wornSide, cracks), "worn rock, which gives way sooner"); if (s === 4) { row(cube(c.rock, c.side, ctx => gem(ctx, 14, 12, 14, 1)), "a vein of amber"); row(cube(c.rock, c.side, ctx => gem(ctx, 14, 12, 14, 2)), "a vein of blue stone"); }
+  if (s === 3) row(ctx => { for (let x = -28; x < 28; x += 8) line(ctx, [[x, 28], [x + 28, 0]], c.bad, 3); }, "open ground that is shut in"); if (s > 2) row(ctx => mole(ctx, 14, 15, 23), "the mole, with a cheese"); if (s === 5 || s === 7) { row(ctx => basket(ctx, 14, 18, 22), "the basket that takes it home"); row(ctx => jar(ctx, 14, 15, 18), "a jar of jam"); } if (s === 5) row(ctx => { ctx.setLineDash([4, 3]); block(ctx, 3, 3, 22, 22, "rgba(255,255,255,0.13)", "#fff", 1.6, 5); ctx.setLineDash([]); }, "a patch for one thing");
+  if (s > 5) row(ctx => { const keep_ = sharp; sharp = 2; ctx.drawImage(mouseArt(0, 0, 11), 3, 3, 22, 22); sharp = keep_; }, "a mouse, which can’t dig"); if (s === 6) row(ctx => arrow(ctx, { x: 0, y: 0, cell: 28 }, 0, 0, c.arrow, 2), "the next step towards the mole"); box_.append(lg); labels = keep; if (s === 0) { const q = lg.querySelector("canvas").getContext("2d"), g = q.createLinearGradient(0, 0, 28, 0), rgb = v => "rgb(" + v.join() + ")"; g.addColorStop(0, rgb(c.low)); g.addColorStop(1, rgb(c.high)); q.fillStyle = g; q.fillRect(0, 0, 28, 28); }
+  h3("Good to know"); p(GOOD[s](D)); if (P.inside) { h3("The inside"); for (const t of INSIDE[s](D)) p(t); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a caption and the step’s key controls; everything else moves behind “More”
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk("div", "cnav"), key_ = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore"); key_.id = "ckey"; cap.id = "ccap"; more.id = "more"; cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk("div"), right = mk("div"); left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls); right.append($("side")); more.append(left, right); stage.after(nav, cap, key_, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap.dataset.now === now) return; cap.dataset.now = now; cap.textContent = ""; cap.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash; $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); const { seed, inside } = state; Object.assign(state, DEFAULTS, { seed, inside, acts: [], step: to }); update(); }
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v, keep) { halt(); state[k] = v; if (!keep) state.acts = []; update(); }
+// ---------------------------------------------------------------------------
+// The films. Nothing moves unless the reader starts it
+// ---------------------------------------------------------------------------
+const PACE = 125; let film = 0, reel = null, renderCount = 0, shown = null, said = "";      // PACE: how long a beat takes, in thousandths of a second
+function halt() { cancelAnimationFrame(film); film = 0; reel = null; }
+function hush(text) { said = text; update(); said = ""; }
+function play(ms, frame, done) { if (calm.matches) { done(); return; } let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else { film = 0; done(); } }; film = requestAnimationFrame(go); }
+function mend(list) { halt(); const todo = list.filter(q => !(state.fix >> q.i & 1)); if (!todo.length) return; for (const q of todo) state.fix |= 1 << q.i; const D = measure(state); play(620, t => draw(view, state, { D, falls: todo, ft: t }), () => update()); syncHots(); }
+function sendTo(i) {      // the mole goes there, or digs that block out. A tap in the middle of the film cuts it short, and the address remembers when
+  const { D } = shown; if (!D.S || state.step === 6) return; const S0 = reel ? reel.S : D.S; if (S0.home) { hush("The mole is home. Press “Start again”"); return; } if (!S0.g[i]) { if (!reel) hush("Nothing to stand on there"); return; } if (state.acts.length > 70) { hush("Press “Start again”"); return; }
+  if (reel) state.acts[state.acts.length - 1][1] = Math.max(1, reel.k); const before = state.acts.slice(); halt(); const S = played({ ...state, acts: before }, D.C); state.acts = [...before, [i, 0]]; if (calm.matches) { update(); return; }
+  send(S, i); const me = reel = { S, k: 0 }; let start = 0, home = -1; const step = () => { beat(S); me.k++; if (S.home && home < 0) home = me.k; }; step();
+  const go = now => { if (reel !== me) return; if (!start) start = now; let f = (now - start) / PACE; if (f > 6) { start = now - PACE; f = 1; } while (f >= 1) { if (resting(S) && (home < 0 || me.k >= home + 7) || me.k >= LONGEST + 8) { halt(); update(); return; } f -= 1; start += PACE; if (resting(S)) { me.k++; S.was = S.mice.slice(); S.from = S.mole; } else step(); } draw(view, state, { D, S, f, lift: home < 0 ? 0 : clamp((me.k - home + f) / 7, 0, 1) }); film = requestAnimationFrame(go); }; film = requestAnimationFrame(go);
+}
+function playWave() {
+  if (reel) { halt(); update(); return; } const { D } = shown; let t = D.t >= D.end ? 0 : D.t; if (calm.matches) { set("t", D.t < WAVE ? WAVE : D.t < D.end ? D.end : 0); return; } const S = world(D.C, { mole: D.C.hide.u, mice: state.crowd }); for (let k = WAVE; k < t; k++) beat(S); S.was = S.mice.slice(); let done = Math.max(t, WAVE), last = 0; const me = reel = { S }; $("playT").textContent = "Stop";
+  const go = now => { if (reel !== me) return; if (last) t += (now - last) / PACE; last = now; state.t = Math.min(D.end, Math.floor(t)); if (t >= D.end) { state.t = D.end; halt(); update(); return; } while (t > done && t > WAVE) { beat(S); done++; } $("t").value = state.t; $("tOut").textContent = share(state.t, D.end) + "%"; draw(view, state, { D, S, f: t > WAVE ? 1 - (done - t) : 1, front: t >= WAVE ? 1e9 : D.farthest * t / WAVE }); film = requestAnimationFrame(go); }; film = requestAnimationFrame(go);
+}
+const NAME_A = ["Moss", "Fern", "Amber", "Owl", "Badger", "Copper", "Pebble", "Echo", "Lantern", "Bramble", "Misty", "Thimble"], NAME_B = ["Hollow", "Ledge", "Loft", "Shelf", "Den", "Vault", "Steps", "Cellar"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);
+const SEEN_AS = ["A map seen from above. On the left a smooth pattern of light and dark, on the right the ground that comes of it", "A plateau of ground over the abyss, seen from above", "The plateau with marks on islands and tiny holes", "The plateau with blocks of rock on it, and a mole", "The plateau with whole and worn rock, veins and loose stones, and a mole", "The plateau with a mole, a basket on a rope and jars of jam", "The cave with a mole, mice, and arrows on the open ground", "The cave with a mole behind a wall, and a crowd of mice"];
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const holder_ = $("hots"), size = [shape.W, shape.H], want = hits.filter(h => h.label && h.go), old = new Map([...holder_.children].map(b => [b.dataset.id, b])), had = document.activeElement && holder_.contains(document.activeElement), to = had ? document.activeElement.dataset.id : ""; for (const [id, b] of old) if (!want.some(h => h.id === id)) b.remove();
+  want.forEach((h, i) => { let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => { const now = hits.find(q => q.id === b.dataset.id); if (now) now.go(); }); } const r = h.r ? { x: h.x - 15, y: h.y - 15, w: 30, h: 30 } : h; b.className = h.r ? "dot" : ""; b.textContent = h.label; b.setAttribute("aria-label", h.label); b.style.cssText = "left:" + r.x / size[0] * 100 + "%;top:" + r.y / size[1] * 100 + "%;width:" + r.w / size[0] * 100 + "%;height:" + r.h / size[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null); });
+  if (had) { const b = [...holder_.children].find(q => q.dataset.id === to) || holder_.children[0]; if (b && b !== document.activeElement) b.focus({ preventScroll: true }); }
+}
+const along = () => (FORMS[state.form].flip ? "rise" : "slide");      // which way the slider slides: to the side, on every screen
+function update(light) {      // light: in the middle of a drag, when the address waits
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  if (!light) { [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); writeHash(); }
+  const { D, ms } = draw(view, state, { said }), title = titleOf(D); shown = { D };
+  $("seam").value = state.seam; $("slide").value = state[along()]; $("pull").value = state.pull; $("pullOut").textContent = state.pull + "%"; $("much").value = state.much; $("muchOut").textContent = D.rocky === undefined ? "" : D.rocky + "%"; for (const k of ["old", "mend", "crowd"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[k] === state[k])));
+  $("bare").hidden = !!state.mend; $("bare").textContent = state.bare ? "Put the rock back" : "Take all rock away"; $("bare").setAttribute("aria-pressed", String(!!state.bare)); $("again").disabled = !state.acts.length; if (s === 2) $("all").textContent = D.left.length ? "Mend all" : "Undo the repair"; if (s === 6) { $("t").max = D.end; $("t").value = D.t; $("tOut").textContent = share(D.t, D.end) + "%"; $("playT").textContent = "Play"; }
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "The cave of " + state.seed; view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop_(title) + " " + captionOf(D)); view.style.touchAction = s === 0 ? "pan-y" : "manipulation"; view.style.cursor = s === 0 ? "grab" : "";
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- Tap, drag, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.H / r.height]; };
+function hitAt(x, y) { let best = null, far = 1e9; for (const h of hits) if (h.r && !h.soft) { const d = Math.hypot(x - h.x, y - h.y); if (d < h.r && d < far) { far = d; best = h; } } return best; }
+function squareAt(x, y) { const S = shown.D.S, F = shape, low = under(F, x, y + F.cell * HIGH), here = under(F, x, y); return low >= 0 && S && S.rock[low] ? low : here; }      // the top of a block lies a little higher than its square
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("again", () => { halt(); state.acts = []; update(); }); on("bare", () => set("bare", 1 - state.bare, true)); on("playT", playWave);
+  on("all", () => { const { D } = shown; if (D.left.length) mend(D.list); else set("fix", 0); }); for (const k of ["old", "mend", "crowd"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => { if (k === "mend") state.bare = 0; set(k, +b.dataset[k], k === "old"); }));
+  for (const id of ["seam", "slide", "pull", "much", "t"]) { const to = () => { halt(); state[id === "slide" ? along() : id] = +$(id).value; if (id === "much") state.acts = []; }; $(id).addEventListener("input", () => { to(); update(true); }); $(id).addEventListener("change", () => { to(); update(); }); } for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked, true));
+  const fresh = seed => { const { step, inside } = state; Object.assign(state, DEFAULTS, { step, inside, seed }); set("seed", seed); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(2)); fresh(NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  let grip = null; view.addEventListener("pointerdown", e => { if (state.step !== 0 || e.button) return; const [x, y] = placeAt(e); grip = { seam: Math.abs(x - shape.W * state.seam / 100) < 24, x, y, slide: state.slide, rise: state.rise, touch: e.pointerType === "touch" }; view.setPointerCapture(e.pointerId); view.style.cursor = grip.seam ? "ew-resize" : "grabbing"; });
+  view.addEventListener("pointermove", e => {
+    const [x, y] = placeAt(e); if (!grip) { if (e.pointerType === "mouse" && !reel) { if (state.step === 0) view.style.cursor = Math.abs(x - shape.W * state.seam / 100) < 24 ? "ew-resize" : "grab"; else { const i = squareAt(x, y), S = shown.D.S; view.style.cursor = hitAt(x, y) || S && state.step !== 6 && i >= 0 && S.g[i] ? "pointer" : ""; } } return; }
+    if (grip.seam) state.seam = clamp(Math.round(100 * x / shape.W), 0, 100); else { const a = Math.round((grip.x - x) / shape.cell), b = grip.touch ? 0 : Math.round((grip.y - y) / shape.cell), [p, q] = shape.flip ? [b, a] : [a, b]; const lim = v => clamp(v, -60, 60); if (lim(grip.slide + p) === state.slide && lim(grip.rise + q) === state.rise) return; state.slide = lim(grip.slide + p); state.rise = lim(grip.rise + q); } update(true); if (grip) view.style.cursor = grip.seam ? "ew-resize" : "grabbing";
+  }); for (const n of ["pointerup", "pointercancel"]) view.addEventListener(n, () => { if (grip) { grip = null; update(); } });
+  view.addEventListener("click", e => { if (state.step === 0) return; const [x, y] = placeAt(e), h = hitAt(x, y); if (h && h.go) { h.go(); return; } const i = squareAt(x, y); if (state.step > 2 && state.step !== 6 && i >= 0) sendTo(i); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

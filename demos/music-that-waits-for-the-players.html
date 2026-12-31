@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the music of a card game waits for its players</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo ---- */
+  canvas#view { cursor: ew-resize; }
+  .ctl .btn { min-height: 30px; } #play, #playm, #playz { min-width: 5.2em; touch-action: manipulation; } #playz { min-width: 6em; }
+  .ckey .ctl .btn { padding: 3px 9px; font-size: .82rem; } .ckey label output, .ckey .ctl output { min-width: 3.6em; } .ckey #wallOut { min-width: 4.6em; }
+  .ckey label:has(input[type="range"]) { max-width: 300px; } .ckey .ctl:has(input[type="range"]) { max-width: 380px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .side p + h3 { margin-top: 12px; } .hint { font-size: .85rem; color: var(--muted); margin: 14px 0 0; }
+  body:not(.embed) .ckey { padding: 8px 2px 0; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  #play { min-width: 5.4em; } .ckey #hogOut { min-width: 5.6em; } .controls .ctl #hogOut { min-width: 5.6em; } .ckey #pieceOut { min-width: 1.6em; }
+  .ckey .lx { display: none; } .ckey .ctl.few { flex: 0 1 auto; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 530px; } }
+  .meta { min-height: 1.5em; } #summary { color: var(--fg); font-weight: 600; }
+  .side .legend { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; } .legend .sw { width: 28px; height: 28px; border: 0; } .embed .side .legend { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  canvas#view { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .btn { min-height: 34px; } .ckey input[type="range"] { min-height: 30px; }
+  .set { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; } .set[hidden] { display: none; } .ctl output { min-width: 5em; } #cardsOut { min-width: 1.4em; } .ckey .ctl #cardsOut { min-width: 1.4em; } .ckey .ctl #bellOut, .controls .ctl #bellOut { min-width: 5.2em; } .ckey .ctl #leadOut, .controls .ctl #leadOut { min-width: 4.8em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How the music of a card game waits for its players</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In a card game nobody knows how long a turn will last, how many cards will fight or who will lead. The music has to fit all the same. Becky Allen, who composed for <a href="../examples/plants-vs-zombies/">Plants vs. Zombies Heroes</a> of 2016, has told which rules make that work. This page runs those rules with music, a walrus and a gull of its own. Nothing plays until you press Play, and you can follow everything without sound.</p>
+  <div class="demo-label" data-full-only data-demo-label="game" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2f6f3e; color: #fff; border: 1.5px solid #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it</strong><b>From the sources:</b> Becky Allen&#x27;s talk: one tempo and key, changes at a mark, at once or on the beat, three cards, leads of 5 and 10, a recorded fight. <b>Our own:</b> all music, where the marks stand, the walrus and the gull, how long a fight takes, all rounds.</div>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" tabindex="0" aria-label="A walrus and a gull at a table with cards, and a band of music"></canvas>
+      <div class="meta">
+        <span id="summary" role="status"></span>
+        <span id="budgetLine"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="What is in the picture, what is told, what is ours, and the inside"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the round in step 8 (another name, another round)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the round in step 8. Another name gives another round"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl"><div class="line"><button class="btn go" id="play" type="button" aria-pressed="false">▶ Play</button><button class="btn go" id="ring" type="button">Ring the bell</button><span class="set" id="bellSet"><span>Bell</span><input type="range" id="bell" aria-label="When the bell rings"><output id="bellOut"></output></span><span class="set" id="cardsSet"><span>Cards</span><input type="range" id="cards" aria-label="How many cards fight"><output id="cardsOut"></output></span><span class="set" id="leadSet"><span>Lead</span><input type="range" id="lead" aria-label="How many points the gull is ahead or behind"><output id="leadOut"></output></span></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-piece="0" type="button">Walruses</button><button class="btn" data-piece="1" type="button">Gulls</button><button class="btn" data-piece="2" type="button">Trick</button><button class="btn" data-piece="3" type="button">Fight</button><button class="btn" data-piece="4" type="button">Breather</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-rule="0" type="button">Three rules</button><button class="btn" data-rule="1" type="button">At once</button><button class="btn" data-rule="2" type="button">Next bar</button><button class="btn" data-rule="3" type="button">Next mark</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-long="0" type="button">Count the cards</button><button class="btn" data-long="1" type="button">Long phrase for all</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-ear="0" type="button">Hear the gull</button><button class="btn" data-ear="1" type="button">Hear the walrus</button><button class="btn go" id="again" type="button">Another round</button></div></div>
+    <label class="check"><input type="checkbox" id="mute"> <span class="lx">Play without sound</span><span class="ls">Without sound</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <p class="hint" data-full-only>Keys: Space plays and stops, B rings the bell in step 1, ← and → go to another step.</p>
+  <div class="note" data-full-only>
+    <p><strong>In more detail.</strong> The composer sets the marks by hand in the sound program Wwise. The three rules here are those of the first round. In later rounds they differ slightly, and the marks get a little more complicated. A mark costs patience: in our walrus tune, the longest wait is 3.8 seconds.</p>
+    <p><strong>Why not simply the next bar?</strong> Allen only says that it didn’t feel right. The reason in our tune is that every phrase starts one beat before the bar. The bar line comes just after a new phrase has begun.</p>
+    <p><strong>What the method costs.</strong> Everything must fit before anybody plays. Tempo and keys are fixed, and all pieces are written by hand. Allen needed about a week for one set of eight rounds. And recordings don’t follow the notes when they move up. In the fight Allen found that fine. Short brass calls clashed, so the game plays them a little faster, which raises them.</p>
+    <p><strong>What we left out.</strong> The music also grows from round to round, from light hand drums to a full drum kit, and the keys change with it. When a player is down to the last five points, a repeated figure for cello warns them. Voices tell who is playing: woodwinds for one side, low brass for the other. Our two tunes only hint at that.</p>
+    <p><strong>What isn’t told.</strong> Where the marks stand, where a new piece starts, and how the music leaves the fight. In the talk, exactly three cards are counted on both sides. We play the short phrase for them.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.youtube.com/watch?v=T6tmq5DTe9M" target="_blank" rel="noopener">Becky Allen, GDC 2017</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="music-that-waits-for-the-players.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are from Becky Allen, audio director and composer at PopCap Games: <a href="https://www.youtube.com/watch?v=T6tmq5DTe9M">Always Be Composing: The Flexible Music System of Plants vs. Zombies Heroes</a>, a talk at the Game Developers Conference of 2017, read in its automatic captions. That the first side plays, then the second, then come the tricks and the fight is also told by <a href="https://www.pocketgamer.biz/how-popcap-entered-the-ccg-genre/">PocketGamer.biz</a>, 2016. More is on <a href="../examples/plants-vs-zombies/">our page about the series</a>.
+    </p>
+    <p>
+      Our own: all music and its sounds, the walrus, the gull, the bell, the table, how long a fight takes, and every number that isn’t named as the game’s. Nothing here is taken from the game, and this demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written apart in Python, got only the rules, the marks and what chance had drawn for 400 names. It found the same moment for every change, the same numbers of broken moments in step 5, and the same height of the notes in step 8.
+    </p>
+    <p>
+      The name, the settings and the moments at which you rang are in the page’s address, so a copied link brings back the same picture. See also <a href="music-hooks.html">Music that waits for the right bar</a>, on marks in general, and <a href="loud-soft-or-silent.html">Loud, soft or silent?</a>, where a recorded tune follows a player.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+// ---------------------------------------------------------------------------
+// Chance: everything that chance decides here follows from the name
+// ---------------------------------------------------------------------------
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), range = n => Array.from({ length: n }, (_, i) => i);
+function dice(text) {      // a stream of numbers from 0 to 1 that belongs to this text
+  let h = 2166136261; for (const c of text) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } let a = h || 1;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// ---------------------------------------------------------------------------
+// The five pieces of one round. Written by hand for this page, all in G minor and in one tempo. Times are in beats
+// ---------------------------------------------------------------------------
+const TEMPO = 125, BEAT = 60 / TEMPO, PART = 8;      // a moment is an eighth of a beat, 0.06 seconds
+const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, midiOf = s => 12 * (+s.slice(-1) + 1) + SEMI[s[0]] + (s[1] === "b" ? -1 : 0);
+const CHORDS = { Gm: ["G4", "Bb4", "D5"], Cm: ["G4", "C5", "Eb5"], Eb: ["G4", "Bb4", "Eb5"], Dm: ["F4", "A4", "D5"], Bb: ["F4", "Bb4", "D5"], F: ["F4", "A4", "C5"] }, DEEP = { Gm: ["G2", "D3"], Cm: ["C3", "G2"], Eb: ["Eb3", "Bb2"], Dm: ["D3", "A2"], Bb: ["Bb2", "F2"], F: ["F2", "C3"] };
+function line_(v, vel, t, text) { const out = []; for (const w of text.trim().split(/\s+/)) { const [n, d] = w.split(":"), len = +d; if (n !== "-") for (const m of n.split("+")) out.push({ t, d: len * (v === "bass" ? 0.9 : v === "brass" ? 0.8 : 0.94), m: midiOf(m), v, vel }); t += len; } return out; }
+function hits(v, vel, times) { return times.map(t => ({ t, d: 0.2, m: 0, v, vel })); }
+function piece(name, o) {      // len: how long until it begins again. bar0: where its first full bar begins. ends: where a phrase ends, which is where the composer’s marks are
+  const notes = [...o.notes], bars = range(o.len / 4), wrap = t => ((t % o.len) + o.len) % o.len, starts = [0, ...o.ends.slice(0, -1)];
+  bars.forEach(b => { const c = o.chords[b], at = o.bar0 + 4 * b; if (o.mallets) [0, 2, 1, 2].forEach((k, i) => notes.push({ t: wrap(at + i + 0.5), d: 0.4, m: midiOf(CHORDS[c][k]), v: "mallet", vel: 0.5 })); if (o.hands) notes.push(...hits("shaker", 0.55, [0.5, 1.5, 2.5, 3.5].map(x => wrap(at + x))), ...hits("shaker", 0.3, [0, 1, 2, 3].map(x => wrap(at + x))), ...hits("hand", 0.8, [0, 2.5].map(x => wrap(at + x)))); });
+  const deep = []; bars.forEach(b => [[0, 0, 0.4], [1.5, 0, 0.4], [2, 1, 0.4], [3, 0, 0.7]].forEach(([x, k, d]) => deep.push({ t: wrap(o.bar0 + 4 * b + x), d, m: midiOf(DEEP[o.chords[b]][k]), v: "deep", vel: 0.9 })));
+  const by = (a, b) => a.t - b.t || a.m - b.m; return { name, len: o.len, bar0: o.bar0, ends: o.ends, phrases: o.ends.map((e, i) => [starts[i], e]), notes: notes.sort(by), deep: o.recorded ? [] : deep.sort(by), recorded: !!o.recorded };
+}
+const KIT = (bars, from = 0) => [...hits("kick", 0.9, range(bars).flatMap(b => [0, 1.5, 2].map(x => from + 4 * b + x))), ...hits("snare", 0.7, range(bars).flatMap(b => [1, 3].map(x => from + 4 * b + x))), ...hits("hat", 0.5, range(bars * 8).map(i => from + i / 2))];
+const LAST_BAR = t => [...line_("brass", 0.8, t, "G3+Bb3+D4:0.5 -:1 G3+Bb3+D4:0.5 Bb3:0.5 D4:0.5 G3+Bb3+D4+G4:1"), ...line_("bass", 0.9, t, "G2:1 D3:1 Bb2:1 G2:1")];
+const PIECES = {
+  walrus: piece("walrus", { len: 32, bar0: 1, ends: [8, 12, 16, 24, 32], chords: ["Gm", "Gm", "Eb", "Dm", "Gm", "Cm", "Dm", "Gm"], mallets: true, hands: true, notes: [
+    ...line_("low", 0.9, 0, "D3:0.5 D3:0.5 G3:1 Bb3:0.5 A3:0.5 G3:1 D3:1 G3:1 Bb3:0.5 C4:0.5 D4:1  D4:0.5 C4:0.5 Bb3:1 C4:0.5 Bb3:0.5 G3:1  G3:0.5 Bb3:0.5 A3:1 F3:1 D3:1  D3:0.5 D3:0.5 G3:1 Bb3:0.5 A3:0.5 G3:1 D3:1 Eb4:1 D4:0.5 C4:0.5 G3:1  C4:0.5 Eb4:0.5 D4:1 C4:0.5 A3:0.5 F3:1 A3:1 Bb3:0.5 A3:0.5 G3:1.6 -:0.4"),
+    ...line_("bass", 0.9, 0, "D3:1  G2:1 D3:1 Bb2:1 D3:1  G2:1 D3:1 Bb2:1 D3:1  Eb3:1 Bb2:1 G2:1 Bb2:1  D3:1 A2:1 F2:1 A2:1  G2:1 D3:1 Bb2:1 D3:1  C3:1 G2:1 Eb3:1 C3:1  D3:1 A2:1 D3:1 A2:1  G2:1 D3:1 G2:1")] }),
+  gull: piece("gull", { len: 32, bar0: 1, ends: [8, 16, 20, 24, 32], chords: ["Gm", "Cm", "Bb", "Dm", "Gm", "Cm", "F", "Gm"], mallets: true, hands: true, notes: [
+    ...line_("high", 0.9, 0, "D5:0.5 F5:0.5 G5:1.5 F5:0.5 D5:1 Bb4:1 C5:0.5 D5:0.5 Eb5:1 C5:1  C5:0.5 Eb5:0.5 D5:1 F5:0.5 D5:0.5 Bb5:1 F5:1 A5:0.5 F5:0.5 D5:2  D5:0.5 F5:0.5 G5:1 D5:1 Bb4:1  Bb4:0.5 D5:0.5 Eb5:1 G5:1 C5:1  C5:0.5 Eb5:0.5 F5:1.5 Eb5:0.5 C5:1 A4:1 Bb4:0.5 A4:0.5 G4:1.6 -:0.4"),
+    ...line_("bass", 0.9, 0, "D3:1  G2:1 D3:1 Bb2:1 D3:1  C3:1 G2:1 Eb3:1 C3:1  Bb2:1 D3:1 F3:1 D3:1  D3:1 A2:1 F3:1 D3:1  G2:1 D3:1 Bb2:1 D3:1  C3:1 G2:1 Eb3:1 C3:1  F3:1 C3:1 A2:1 C3:1  G2:1 D3:1 G2:1")] }),
+  trick: piece("trick", { len: 16, bar0: 0, ends: [8, 16], chords: ["Gm", "Eb", "Gm", "Gm"], notes: [
+    ...line_("low", 0.65, 0, "D3:3.5 -:0.5 Eb3:3.5 -:0.5 D3:3.5 -:0.5 F3:1.5 -:0.5 D3:1.5 -:0.5"), ...range(4).flatMap(b => line_("bass", 0.9, 4 * b, "G2:1 G2:0.5 G2:0.5 -:0.5 Bb2:0.5 G2:1")), ...range(4).flatMap(b => line_("mallet", 0.8, 4 * b, b === 1 ? "Eb5:0.5 Bb4:0.5 G4:0.5 -:0.5 Eb5:0.5 Bb4:0.5 G4:1" : "D5:0.5 Bb4:0.5 G4:0.5 -:0.5 D5:0.5 Bb4:0.5 G4:1")),
+    ...hits("hand", 1, range(16)), ...hits("shaker", 0.4, range(32).map(i => i / 2)), ...hits("thump", 1, [0])] }),
+  long: piece("long", { len: 16, bar0: 0, ends: [16], chords: ["Gm", "Cm", "Eb", "Gm"], recorded: true, notes: [
+    ...line_("brass", 0.8, 0, "G3+Bb3+D4:0.5 -:1 G3+Bb3+D4:0.5 D4:0.5 F4:0.5 G4:1  G3+C4+Eb4:0.5 -:1 G3+C4+Eb4:0.5 Eb4:0.5 D4:0.5 C4:1  G3+Bb3+Eb4:0.5 -:1 G3+Bb3+Eb4:0.5 F4:0.5 Eb4:0.5 C4:0.5 A3:0.5"), ...line_("bass", 0.9, 0, "G2:1 Bb2:1 D3:1 Bb2:1  C3:1 Eb3:1 G2:1 C3:1  Eb3:1 Bb2:1 F3:1 C3:1"), ...LAST_BAR(12), ...KIT(4)] }),
+  short: piece("short", { len: 4, bar0: 0, ends: [4], chords: ["Gm"], recorded: true, notes: [...LAST_BAR(0), ...KIT(1)] }),      // cut from the long one: its last bar
+  after: piece("after", { len: 8, bar0: 0, ends: [8], chords: ["Eb", "Gm"], notes: [
+    ...line_("mallet", 1.35, 0, "G4:1 Bb4:1 Eb5:1.5 D5:0.5 Bb4:1 D5:1 G4:2"), ...line_("bass", 0.8, 0, "Eb3:2 Bb2:2 G2:2 D3:1 G2:1"), ...hits("shaker", 0.35, [1, 3, 5])] }),
+};
+// ---------------------------------------------------------------------------
+// When may the music change? u: how many beats the piece has been playing when the bell rings
+// ---------------------------------------------------------------------------
+const OWN = 0, ONCE = 1, BAR = 2, MARK = 3, NEXT = 4, TOLD = { walrus: MARK, gull: ONCE, trick: NEXT };      // the three rules that the composer chose
+function changeAt(rule, name, u) {
+  const p = PIECES[name]; if (rule === ONCE) return u; if (rule === NEXT) return Math.ceil(u); if (rule === BAR) return p.bar0 + 4 * Math.max(0, Math.ceil((u - p.bar0) / 4));
+  const turn = Math.floor(u / p.len) * p.len; for (const e of [0, ...p.ends]) if (turn + e >= u && (turn + e > 0)) return turn + e; return turn + p.len;
+}
+const phraseWhole = (name, c) => [0, ...PIECES[name].ends].includes(c % PIECES[name].len);      // does a phrase end exactly here?
+const FEW = 3, PLACES = 4, MOST = 8, fightBeats = cards => 4 * Math.min(cards, PLACES), fightPiece = (cards, always) => (cards > FEW || always ? "long" : "short");
+// A plan is a list of pieces with their beginnings and ends. The last one may be open: it goes on until a bell rings
+const NEXT_ONE = { walrus: "gull", gull: "trick", trick: "fight" };
+function openPlan(first = "walrus") { return [{ p: first, t0: 0, end: null, bell: null }]; }
+function ring(plan, at, o) {      // the bell rings at this beat. Gives back the new plan
+  const last = plan[plan.length - 1]; if (last.end != null) return plan; const u = at - last.t0, rule = o.rule ? o.rule : TOLD[last.p], c = last.t0 + changeAt(rule, last.p, u), out = plan.slice(0, -1); out.push({ ...last, bell: at, end: c });
+  if (NEXT_ONE[last.p] !== "fight") out.push({ p: NEXT_ONE[last.p], t0: c, end: null, bell: null }); else { const e = c + fightBeats(o.cards); out.push({ p: fightPiece(o.cards, o.always), t0: c, end: e, bell: e, fight: true }, { p: "after", t0: e, end: e + 8, bell: null }); } return out;
+}
+function planOf(bells, o) { let plan = openPlan(o.first); for (const u of bells) plan = ring(plan, plan[plan.length - 1].t0 + u, o); return plan; }
+const endOf = plan => plan[plan.length - 1].end;
+// ---------------------------------------------------------------------------
+// Who is ahead? The lead in points, seen by the player who listens
+// ---------------------------------------------------------------------------
+const liftOf = lead => (lead >= 10 ? 4 : lead >= 5 ? 2 : 0), deepOf = lead => lead <= -10, POINTS = 20;
+const soundOf = lead => (deepOf(lead) ? "deep" : liftOf(lead));      // what somebody with this lead can hear
+function roundOf(seed) {      // how two players play one round: chance, from the name
+  for (let k = 0; ; k++) {      // draw again until the fight changes what can be heard
+    const r = dice(seed + "/round/" + k), some = (a, b) => a + Math.floor(r() * (b - a + 1)), bells = [some(16, 96) / PART, some(16, 96) / PART, some(12, 48) / PART], cards = some(1, MOST), before = some(-12, 12), after = some(-14, 14), hears = l => soundOf(l) + "/" + soundOf(-l);
+    if (Math.abs(after - before) > 15 || Math.abs(after - before) < 3 || hears(before) === hears(after)) continue; return { bells, cards, before, after, plan: planOf(bells, { cards }), draws: k + 1 };
+  }
+}
+// The notes that begin between two moments of a plan. leadAt: the listener’s lead during a piece
+function notesOf(plan, from, to, leadAt) {
+  const out = []; plan.forEach((s, i) => {
+    const p = PIECES[s.p], end = s.end == null ? Infinity : s.end, a = Math.max(from, s.t0), b = Math.min(to, end); if (a >= b) return; const lead = leadAt ? leadAt(s) : 0, lift = p.recorded ? 0 : liftOf(lead), all = deepOf(lead) ? p.notes.concat(p.deep) : p.notes;
+    for (let k = Math.floor((a - s.t0) / p.len); s.t0 + k * p.len < b; k++) for (const n of all) { const t = s.t0 + k * p.len + n.t; if (t >= a && t < b) out.push({ ...n, t, m: n.m ? n.m + lift : 0, lift: n.m ? lift : 0, seg: i, end }); }
+  }); return out.sort((x, y) => x.t - y.t);
+}
+// ---------------------------------------------------------------------------
+// The sound of one note, calculated here. All tones are soft: sums of a few sine waves
+// ---------------------------------------------------------------------------
+const RATE = 32000, VOICES = {      // parts: how loud each overtone is. up, off: how fast the tone comes and goes. fade: a struck or plucked tone dies away by itself
+  low: { parts: [1, 0.62, 0.4, 0.2, 0.1, 0.05], up: 0.04, off: 0.09, gain: 0.17 }, high: { parts: [1, 0.24, 0.07, 0.02], up: 0.05, off: 0.1, gain: 0.17, sway: 1 }, mallet: { parts: [1, 0, 0, 0.22], up: 0.004, off: 0.25, gain: 0.13, fade: 0.26 }, bass: { parts: [1, 0.55, 0.3, 0.14, 0.06], up: 0.008, off: 0.12, gain: 0.23, fade: 0.42 }, deep: { parts: [1, 0.05, 0.5, 0.04, 0.26, 0.02, 0.1], up: 0.015, off: 0.05, gain: 0.115 }, brass: { parts: [1, 0.72, 0.52, 0.36, 0.22, 0.13, 0.07], up: 0.022, off: 0.07, gain: 0.1 },
+};
+const DRUMS = { shaker: { len: 0.07, gain: 0.07 }, hat: { len: 0.05, gain: 0.05 }, snare: { len: 0.16, gain: 0.1 }, hand: { len: 0.24, gain: 0.17, from: 210, to: 135 }, kick: { len: 0.22, gain: 0.26, from: 130, to: 58 }, thump: { len: 0.5, gain: 0.2, from: 150, to: 72 } };
+function waveOf(v, m, secs) {      // the samples of one note, without its loudness
+  const d = DRUMS[v]; if (d) {
+    const N = Math.round(d.len * RATE), w = new Float32Array(N); let turn = 0, a = 7919, low = 0; for (let i = 0; i < N; i++) { const x = i / N, up = Math.min(1, i / 60), down = (1 - x) * Math.exp(-4 * x); a = (a * 48271) % 2147483647; const hiss = a / 1073741823.5 - 1; low += 0.35 * (hiss - low); if (d.from) { turn += TAU * (d.to + (d.from - d.to) * Math.exp(-9 * x)) / RATE; w[i] = d.gain * up * down * Math.sin(turn); } else w[i] = d.gain * up * down * (v === "snare" ? 0.8 * low * 1.6 + 0.35 * Math.sin(TAU * 185 * i / RATE) : hiss - low); } return w;
+  }
+  const o = VOICES[v], hold = Math.max(secs, 0.06), len = hold + o.off * (o.fade ? 2 : 1), N = Math.round(len * RATE), w = new Float32Array(N), f = 440 * 2 ** ((m - 69) / 12);
+  for (let k = 0; k < o.parts.length; k++) { if (!o.parts[k] || f * (k + 1) > RATE * 0.45) continue; const amp = o.gain * o.parts[k], step = TAU * f * (k + 1) / RATE; let turn = 0; for (let i = 0; i < N; i++) { const t = i / RATE; turn += o.sway ? step * (1 + 0.0035 * Math.min(1, Math.max(0, (t - 0.18) * 4)) * Math.sin(TAU * 5 * t)) : step; const dying = o.fade ? Math.exp(-t / (o.fade / (1 + (v === "mallet" ? 0.9 : 0.45) * k))) : 0.82 + 0.18 * Math.exp(-t * 5); w[i] += amp * dying * Math.sin(turn); } }
+  for (let i = 0; i < N; i++) { const t = i / RATE; w[i] *= Math.min(1, t / o.up) * (t > hold ? 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (t - hold) / (len - hold))) : 1); } return w;
+}
+const fadeAfter = (plan, s) => (plan[s].end == null ? 0 : plan[s].p === "after" ? 1.2 : phraseWhole(plan[s].p, plan[s].end - plan[s].t0) ? 0.3 : 0.06);      // seconds in which a note that still sounds is taken away when its piece ends
+// ---------------------------------------------------------------------------
+// Drawing: colours and small helpers
+// ---------------------------------------------------------------------------
+const WIDE = [700, 450], PHONE = [372, 480], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {      // ink: strong colour of a piece, paper: the strip it is written on, text: the same colour, readable as text
+  light: { bg: "#f6f3ec", ink: "#22262e", muted: "#565b66", rule: "#d5cfc0", halo: "#f6f3ec", bell: "#a87408", bellFill: "#f2b92e", bad: "#b3261e", good: "#1f7040", card: "#ffffff", ghost: "rgba(34,38,46,.55)", deep: "#3d2b63",
+    walrus: { ink: "#bb4f2a", paper: "#fbe9e0", text: "#9c3d1c", fill: "#b04823" }, gull: { ink: "#2468ab", paper: "#e2edf8", text: "#1d5a96", fill: "#2468ab" }, trick: { ink: "#86439f", paper: "#f1e5f6", text: "#743788", fill: "#7d3c96" }, fight: { ink: "#ffd98a", paper: "#4a3b22", text: "#6b5410", fill: "#6b5317" }, after: { ink: "#2f7a72", paper: "#e0f0ed", text: "#23665f", fill: "#2b736b" },
+    sky: ["#bfe0ee", "#e9f3ee", "#fdeed6"], sea: ["#6fb0c6", "#4d92ad"], ice: ["#f7fcfe", "#cfe6ee", "#a5ccd9"], star: 0, sun: "#fff3cf", wood: ["#c08a55", "#9a6a3c", "#6f4a28"], line: "#33404a" },
+  dark: { bg: "#171a21", ink: "#eceae4", muted: "#b3b6bf", rule: "#3a3f4b", halo: "#171a21", bell: "#ffcb4d", bellFill: "#ffcb4d", bad: "#ff8a7c", good: "#7fd39c", card: "#242934", ghost: "rgba(236,234,228,.55)", deep: "#c9b4ff",
+    walrus: { ink: "#f0845c", paper: "#3d261e", text: "#ff9f7d", fill: "#b04e2b" }, gull: { ink: "#74b2f0", paper: "#1c2f45", text: "#8fc3f5", fill: "#2f6ca9" }, trick: { ink: "#cd90e6", paper: "#36233f", text: "#d9a6ee", fill: "#83459b" }, fight: { ink: "#ffd98a", paper: "#4a3c22", text: "#f0ca72", fill: "#77601f" }, after: { ink: "#72c8bd", paper: "#1b3734", text: "#83d3c9", fill: "#2d756d" },
+    sky: ["#141c36", "#1f3150", "#35506a"], sea: ["#21485f", "#17364a"], ice: ["#b9d3df", "#86a9b9", "#5d8294"], star: 1, sun: "#f3ead0", wood: ["#8c6440", "#6d4a2c", "#4a311d"], line: "#0f151c" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, phone = false, sharp = 1;      // labels: filled only while a test looks for labels that touch each other
+const NB = " ", f1 = v => v.toFixed(1), plural = (n, w) => n + NB + w + (n === 1 ? "" : "s"), secsOf = beats => { const v = f1(beats * BEAT); return v + NB + (v === "1.0" ? "second" : "seconds"); }, stop_ = t => (/[.?!]$/.test(t) ? "" : ".");
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+const least = () => (phone ? 13.1 : 12.4);
+function widthOf(ctx, s, size = 13, bold = false) { setFont(ctx, Math.max(size, least()), bold); return ctx.measureText(s).width; }
+function say(ctx, s, x, y, o = {}) {      // one line of text. o.keep: [left, right], the text is moved so that it stays between them
+  const size = Math.max(o.size || 13, least()); setFont(ctx, size, o.bold); const w = ctx.measureText(s).width; let left = o.align === "center" ? x - w / 2 : o.align === "right" ? x - w : x; if (o.keep) left = Math.max(o.keep[0], Math.min(o.keep[1] - w, left));
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(s, left, y); } ctx.fillStyle = o.color; ctx.fillText(s, left, y); if (labels) labels.push({ s, x: left, y: y - size * 0.5, w, h: size, size }); return left + w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function line(ctx, p, c, w = 1, dash) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function disc(ctx, x, y, rx, ry, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function shape(ctx, path, fill, stroke, w = 1) { const p = new Path2D(path); if (fill) { ctx.fillStyle = fill; ctx.fill(p); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(p); } }
+function at(ctx, x, y, s, turn, paint) { ctx.save(); ctx.translate(x, y); if (turn) ctx.rotate(turn); ctx.scale(...(Array.isArray(s) ? s : [s, s])); paint(); ctx.restore(); }
+function pill(ctx, s, x, y, fill, color, o = {}) { const size = o.size || 13, w = widthOf(ctx, s, size, true) + (o.pad || 9) * 2, h = o.h || 22; let left = o.align === "center" ? x - w / 2 : o.align === "right" ? x - w : x; if (o.keep) left = Math.max(o.keep[0], Math.min(o.keep[1] - w, left)); box(ctx, left, y - h / 2, w, h, fill, o.stroke, 1.5, h / 2); say(ctx, s, left + (o.pad || 9), y + 0.5, { size, bold: true, color }); return left + w; }
+// ---------------------------------------------------------------------------
+// The two players and their things. Each is drawn around its own zero point and moved to its place
+// ---------------------------------------------------------------------------
+const OUT = "#3a2a26";
+function walrusHead(ctx, look = 0) {      // about 70 wide, centre at zero, looks to the right
+  disc(ctx, 0, 0, 33, 31, "#b57a63", OUT, 1.6); shape(ctx, "M-30 -8 Q-24 -30 2 -32 Q28 -30 31 -7 Q2 -17 -30 -8 Z", "#2f5d73", OUT, 1.6); shape(ctx, "M-32 -5 Q1 -17 33 -4 Q34 -10 31 -13 Q1 -25 -30 -14 Q-34 -11 -32 -5 Z", "#f3e7c9", OUT, 1.4); disc(ctx, 0, -34, 7, 6.5, "#f3e7c9", OUT, 1.4);
+  shape(ctx, "M0 16 Q-1 36 5 42 Q10 35 10 16 Z", "#fff8e6", OUT, 1.3); shape(ctx, "M22 16 Q23 35 28 40 Q32 33 31 15 Z", "#fff8e6", OUT, 1.3); disc(ctx, 6, 13, 14, 10.5, "#e2b49d", OUT, 1.4); disc(ctx, 25, 12.5, 12, 10, "#e2b49d", OUT, 1.4); disc(ctx, 17, 4, 7, 4.6, "#4b3430");
+  for (const [x, y] of [[-1, 12], [4, 16], [8, 11], [21, 15], [26, 11], [31, 15]]) disc(ctx, x, y, 1.1, 1.1, "#7a5142"); for (const x of [-2, 27]) { disc(ctx, x + look, -5, 3, 3.6, "#2a1d1b"); disc(ctx, x + look + 1, -6.2, 1.1, 1.1, "#fff"); }
+}
+function gullHead(ctx, look = 0) {      // about 50 wide, centre at zero, looks to the left
+  disc(ctx, 0, 0, 23, 22, "#fdfdfb", "#33404a", 1.6); shape(ctx, "M-19 0 Q-40 1 -45 8 Q-44 13 -39 12 Q-28 11 -17 12 Z", "#f3a72c", "#7a4a10", 1.4); line(ctx, [[-40, 8], [-20, 6.5]], "#7a4a10", 1.2); disc(ctx, -36, 10, 2.2, 1.6, "#d1422c");
+  shape(ctx, "M-19 -12 Q0 -23 20 -11 L21 -17 Q14 -33 -2 -33 Q-18 -31 -20 -18 Z", "#f7f5ef", "#33404a", 1.5); shape(ctx, "M-21 -11 Q0 -22 22 -10 L22 -15 Q0 -27 -21 -17 Z", "#2468ab", "#33404a", 1.2); disc(ctx, -9 + look, -3, 3, 3.6, "#20262c"); disc(ctx, -10 + look, -4.3, 1.1, 1.1, "#fff"); disc(ctx, 3, 5, 4, 2.6, "#f6c9b8");
+}
+const FACES = [["fish", "#c9563a"], ["anchor", "#3c6f8c"], ["crab", "#c9563a"], ["shell", "#a06a9c"]];
+function cardFace(ctx, side, k, w = 26, h = 36) {      // one playing card, its top left corner at zero
+  const c = side === "trick" ? ["#86439f", "#f3e4f9"] : side === "walrus" ? ["#bb4f2a", "#fdeee6"] : ["#2468ab", "#e8f1fa"]; box(ctx, 0, 0, w, h, c[1], c[0], 2, 4); ctx.save(); ctx.translate(w / 2, h / 2);
+  if (side === "trick") { shape(ctx, "M0 -10 L2.6 -3.4 L9.6 -3 L4.2 1.5 L6 8.4 L0 4.5 L-6 8.4 L-4.2 1.5 L-9.6 -3 L-2.6 -3.4 Z", c[0]); }
+  else if (side === "walrus") { if (k % 3 === 0) { disc(ctx, -1, 0, 6.5, 4, c[0]); shape(ctx, "M4 0 L10 -4 L10 4 Z", c[0]); disc(ctx, -4, -1, 0.9, 0.9, "#fff"); } else if (k % 3 === 1) { line(ctx, [[0, -9], [0, 8]], c[0], 2.4); line(ctx, [[-4, -4], [4, -4]], c[0], 2.4); shape(ctx, "M-7 2 Q-6 9 0 9 Q6 9 7 2", null, c[0], 2.4); } else { box(ctx, -7, -8, 14, 16, c[0], null, 1, 4); line(ctx, [[-7, -3], [7, -3]], c[1], 1.6); line(ctx, [[-7, 3], [7, 3]], c[1], 1.6); } }
+  else if (k % 3 === 0) { shape(ctx, "M-5 9 Q-7 -4 5 -10 Q8 2 -3 6 Z", c[0]); line(ctx, [[-6, 11], [3, -6]], c[1], 1.2); } else if (k % 3 === 1) { shape(ctx, "M0 -10 L7 -2 L0 7 L-7 -2 Z", c[0]); line(ctx, [[0, 7], [-3, 11]], c[0], 1.6); line(ctx, [[-7, -2], [7, -2]], c[1], 1.2); line(ctx, [[0, -10], [0, 7]], c[1], 1.2); } else { shape(ctx, "M-9 1 Q-5 -6 0 0 Q5 -6 9 1", null, c[0], 2.4); shape(ctx, "M-6 8 Q-3 3 0 7 Q3 3 6 8", null, c[0], 2); }
+  ctx.restore();
+}
+function fan(ctx, side, n) { for (let i = 0; i < n; i++) at(ctx, (i - (n - 1) / 2) * 8, 0, 0.72, (i - (n - 1) / 2) * 0.24, () => { ctx.translate(-13, -34); cardFace(ctx, side, i); }); }
+function walrus(ctx, o = {}) {      // sits on zero, looks to the right. o.up: how much it rises
+  const up = (o.up || 0) * 8; shape(ctx, "M-50 0 Q-86 -2 -92 -18 Q-78 -20 -68 -12 Q-70 -26 -60 -30 Q-52 -18 -44 -8 Z", "#8d5a48", OUT, 1.6); shape(ctx, `M-56 0 C-66 -36 -44 ${-84 - up} 4 ${-86 - up} C46 ${-84 - up} 62 -34 52 0 Z`, "#a66c57", OUT, 1.8); shape(ctx, `M-4 0 C-14 -28 0 ${-60 - up} 22 ${-60 - up} C44 -56 52 -26 46 0 Z`, "#d3a18b"); shape(ctx, "M-44 0 Q-40 -9 -26 -8 Q-14 -7 -14 0 Z", "#8d5a48", OUT, 1.4);
+  at(ctx, 14, -92 - up, 0.98, 0, () => walrusHead(ctx, o.look || 0)); if (o.cards) at(ctx, 66, -32 - up, 1, 0.12, () => fan(ctx, "walrus", o.cards)); at(ctx, 38, -42 - up, 1, o.arm || 0, () => shape(ctx, "M-6 -6 Q14 -8 32 4 Q34 13 24 14 Q6 14 -8 8 Z", "#8d5a48", OUT, 1.6));
+}
+function gull(ctx, o = {}) {      // stands on zero, looks to the left
+  const up = (o.up || 0) * 8; for (const x of [-6, 9]) { line(ctx, [[x, -16], [x, -1]], "#d98a1d", 3); line(ctx, [[x - 7, 0], [x, -4], [x + 5, 0]], "#d98a1d", 2.6); } shape(ctx, `M-24 -34 C-26 -62 -10 ${-78 - up} 8 ${-76 - up} C24 -70 40 -42 56 -20 C40 -16 20 -10 2 -12 C-14 -14 -23 -22 -24 -34 Z`, "#fdfdfb", "#33404a", 1.7);
+  at(ctx, -4, -86 - up, 1, 0, () => gullHead(ctx, o.look || 0)); if (o.cards) at(ctx, -36, -26 - up, 1, -0.12, () => fan(ctx, "gull", o.cards)); at(ctx, 6, -50 - up, 1, o.arm || 0, () => shape(ctx, "M-6 -8 C14 -14 38 6 60 30 C40 34 10 30 -2 16 C-10 8 -12 -2 -6 -8 Z", "#9fb0bd", "#33404a", 1.6)); at(ctx, 6, -50 - up, 1, o.arm || 0, () => shape(ctx, "M36 14 C46 20 54 25 60 30 C50 33 40 33 32 31 Z", "#4b5a66"));
+}
+function bell(ctx, pal, swing = 0) {      // hangs from zero, about 22 tall
+  ctx.save(); ctx.rotate(swing); disc(ctx, 0, 19.5, 3, 3, pal.bell); shape(ctx, "M-10 17 Q-7 13 -6.6 7 Q-6 0 0 0 Q6 0 6.6 7 Q7 13 10 17 Z", pal.bellFill, pal.bell, 1.6); disc(ctx, 0, -1, 2, 2, null, pal.bell, 1.6); ctx.restore();
+}
+function icon(ctx, p, x, y, s = 1) {      // a small sign for each piece, about 22 wide
+  const f = PIECES[p].recorded ? "fight" : p; at(ctx, x, y, s, 0, () => { if (f === "walrus") at(ctx, -1.5, 0, 0.31, 0, () => walrusHead(ctx)); else if (f === "gull") at(ctx, 3, 3, 0.4, 0, () => gullHead(ctx)); else if (f === "trick") at(ctx, -8, -11, 0.62, 0, () => cardFace(ctx, "trick")); else if (f === "fight") { at(ctx, -9, -9, 0.5, -0.22, () => cardFace(ctx, "walrus", 0)); at(ctx, -2, -11, 0.5, 0.22, () => cardFace(ctx, "gull", 0)); } else { shape(ctx, "M-8 -3 H6 V4 Q6 9 -1 9 Q-8 9 -8 4 Z", "#fffdf6", "#33404a", 1.4); shape(ctx, "M6 -1 Q11 -1 10 3 Q9 6 5.6 6", null, "#33404a", 1.4); line(ctx, [[-3, -6], [-2, -9]], "#8fa3ad", 1.4); line(ctx, [[2, -6], [3, -9]], "#8fa3ad", 1.4); } });
+}
+// ---------------------------------------------------------------------------
+// The ice floe: two players, a table with cards, and the bell that ends a turn
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, S_ = { PLAY: 0, SAME: 1, MARK: 2, ONCE: 3, RULES: 4, CARDS: 5, LEAD: 6, BOTH: 7 }, SPOTS = [[0, "walrus"], [1, "gull"], [2, "walrus"], [3, "gull"], [0, "gull"], [1, "walrus"], [2, "gull"], [3, "walrus"]];      // where each new card goes: first to an empty place, then opposite a card of the other side
+const CALLED = { walrus: ["walruses’ turn", "walruses"], gull: ["gulls’ turn", "gulls"], trick: ["the trick", "trick"], fight: ["the fight", "fight"], after: ["the breather", "breather"] }, kindOf = p => (PIECES[p].recorded ? "fight" : p), hueOf = (pal, p) => pal[kindOf(p)];
+function backdrop(ctx, pal, W, H, floe) {
+  const g = ctx.createLinearGradient(0, 0, 0, H * 0.64); pal.sky.forEach((c, i) => g.addColorStop(i / 2, c)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); if (pal.star) { const r = dice("stars"); for (let i = 0; i < 46; i++) disc(ctx, r() * W, r() * H * 0.5, 0.6 + r() * 0.8, 0.6 + r() * 0.8, "rgba(255,255,255," + (0.35 + r() * 0.5).toFixed(2) + ")"); }
+  disc(ctx, W * 0.66, H * 0.3, 15, 15, pal.sun); if (pal.star) disc(ctx, W * 0.66 + 6, H * 0.3 - 3, 12.5, 12.5, pal.sky[1]); const sea = H * 0.6; ctx.fillStyle = pal.sea[0]; ctx.fillRect(0, sea, W, H - sea); for (const [x, w, h] of [[0.07, 70, 12], [0.36, 54, 18], [0.58, 90, 9], [0.93, 66, 16]]) shape(ctx, `M${W * x - w / 2} ${sea + 1} L${W * x - w * 0.3} ${sea - h} L${W * x + w * 0.05} ${sea - h * 0.75} L${W * x + w * 0.2} ${sea - h * 1.05} L${W * x + w / 2} ${sea + 1} Z`, pal.ice[1]);
+  for (const [x, y, w] of [[0.12, 0.66, 40], [0.3, 0.69, 26], [0.47, 0.655, 34], [0.72, 0.68, 44], [0.9, 0.655, 24]]) line(ctx, [[W * x, H * y], [W * x + w, H * y]], pal.star ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.5)", 1.6); ctx.fillStyle = pal.sea[1]; ctx.fillRect(0, H * 0.9, W, H * 0.1 + 1);
+  if (!floe) return; const y = H * 0.76; shape(ctx, `M${W * 0.02} ${y + 8} L${W * 0.02 + 14} ${H - 6} L${W * 0.3} ${H} L${W * 0.7} ${H - 3} L${W * 0.96} ${H - 8} L${W * 0.985} ${y + 6} Z`, pal.ice[2]); shape(ctx, `M${W * 0.02} ${y + 8} L${W * 0.1} ${y - 6} L${W * 0.4} ${y - 9} L${W * 0.74} ${y - 6} L${W * 0.93} ${y - 9} L${W * 0.985} ${y + 6} L${W * 0.9} ${H - 14} L${W * 0.45} ${H - 9} L${W * 0.08} ${H - 13} Z`, pal.ice[0]);
+}
+function sceneOf(ctx, D, H, st) {      // st: p, the piece whose turn it is; cards on the table; trick; swing of the bell; hit: { place, u }
+  const { W, pal } = D, k = phone ? 0.7 : 1, cx = W / 2, ty = H - (phone ? 34 : 38), pw = phone ? 40 : 58, deck = pw * PLACES + 18; backdrop(ctx, pal, W, H, true);
+  const busy = p => (st.p === p || p === "walrus" && st.p === "trick" ? 1 : 0), bob = side => (st.bob && busy(side) ? 0.5 + 0.5 * Math.sin(st.bob * Math.PI) : 0);
+  at(ctx, cx - deck / 2 + 26 * k, ty, k, 0, () => { box(ctx, -15, 0, 30, 30, pal.wood[1], pal.wood[2], 1.5, 6); line(ctx, [[-15, 9], [15, 9]], pal.wood[2], 2); line(ctx, [[-15, 22], [15, 22]], pal.wood[2], 2); }); at(ctx, cx + deck / 2 - 26 * k, ty, k, 0, () => { box(ctx, -15, 0, 30, 30, pal.wood[1], pal.wood[2], 1.5, 6); line(ctx, [[-15, 9], [15, 9]], pal.wood[2], 2); line(ctx, [[-15, 22], [15, 22]], pal.wood[2], 2); });
+  const by = phone ? 42 : 46; line(ctx, [[cx, ty - 4], [cx, by - 7], [cx + 17, by - 7]], pal.wood[2], 4); line(ctx, [[cx, ty - 4], [cx, by - 7], [cx + 17, by - 7]], pal.wood[0], 2); at(ctx, cx + 15, by - 5, phone ? 0.95 : 1.1, 0, () => bell(ctx, pal, st.swing || 0)); if (st.swing) for (const s of [-1, 1]) for (const r of [17, 22]) { ctx.beginPath(); ctx.arc(cx + 15, by + 7, r, s < 0 ? Math.PI - 0.5 : -0.5, s < 0 ? Math.PI + 0.5 : 0.5); ctx.strokeStyle = pal.star ? "#ffe3a0" : "#8a5f06"; ctx.lineWidth = 1.6; ctx.stroke(); }
+  box(ctx, cx - deck / 2, ty - 5, deck, 9, pal.wood[0], pal.wood[2], 1.5, 3); const spot = (i, side) => cx - (pw * PLACES) / 2 + pw * i + (side === "walrus" ? 0 : pw / 2) + (phone ? 0.5 : 2);
+  for (let i = 0; i < PLACES; i++) box(ctx, spot(i, "walrus") - 1, ty - 3.4, pw - (phone ? 4 : 5), 3, "rgba(255,255,255,.35)", null, 1, 1.5);
+  SPOTS.slice(0, st.cards).forEach(([place, side], i) => { const on = st.hit && st.hit.place === place, u = on ? st.hit.u : 0, lunge = on ? Math.max(0, 1 - Math.abs(u - 0.06) / 0.09, 1 - Math.abs(u - 0.44) / 0.09) : 0, s = side === "walrus" ? 1 : -1; at(ctx, spot(place, side) + s * lunge * 5, ty - 5 - (phone ? 26 : 37) - (on ? 5 : 0), phone ? 0.68 : 0.98, s * lunge * 0.16, () => cardFace(ctx, side, i)); });
+  if (st.hit && st.hit.place < PLACES) { const u = st.hit.u, l = Math.max(0, 1 - Math.abs(u - 0.06) / 0.12, 1 - Math.abs(u - 0.44) / 0.12), x = spot(st.hit.place, "gull") - 2, y = ty - (phone ? 38 : 52); if (l > 0.05) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; line(ctx, [[x + Math.cos(a) * 5 * l, y + Math.sin(a) * 5 * l], [x + Math.cos(a) * 12 * l, y + Math.sin(a) * 12 * l]], pal.star ? "#ffd98a" : "#c47a00", 2.2); } }
+  const wx = phone ? 50 : 104, gx = W - (phone ? 46 : 96), fy = H - (phone ? 14 : 16); at(ctx, wx, fy, k, 0, () => walrus(ctx, { cards: st.p === "trick" ? 2 : 3, up: bob("walrus"), look: st.p === "gull" ? 0 : 1.5 })); at(ctx, gx, fy - 26 * k, k, 0, () => { box(ctx, -34, 0, 76, 27, pal.wood[0], pal.wood[2], 1.6, 2); line(ctx, [[-34, 13.5], [42, 13.5]], pal.wood[2], 1.4); gull(ctx, { cards: 3, up: bob("gull"), look: st.p === "walrus" ? 0 : -1 }); });
+  if (st.trick) at(ctx, wx + (phone ? 46 : 74), fy - (phone ? 78 : 118), k * 1.05, 0.14, () => { cardFace(ctx, "trick"); for (const [x, y] of [[-6, -4], [31, -3], [33, 20]]) line(ctx, [[x - 3, y], [x + 3, y]], "#d99be9", 2), line(ctx, [[x, y - 3], [x, y + 3]], "#d99be9", 2); });
+  const c = hueOf(pal, st.p); if (st.sign) pill(ctx, st.sign, phone ? 8 : 14, phone ? 15 : 18, c.fill, "#ffffff", { size: 13.5, h: 24 });
+}
+// ---------------------------------------------------------------------------
+// The band of music. Notes are bars: the further to the right, the later, and the higher up, the higher they sound
+// ---------------------------------------------------------------------------
+const LOW = 40, waveAt = (notes, t) => { let a = 0; for (const n of notes) if (n.t <= t && t - n.t < 2) a += n.vel * (n.v === "hat" ? 0.12 : n.v === "bass" ? 0.3 : 0.42) * Math.exp(-(t - n.t) * BEAT / (n.v === "brass" ? 0.17 : 0.08)); return Math.min(1, a / 1.7); };
+function band(ctx, D, o) {      // o: x, y, w, h, t0, beats, plan, leadAt, names, arcs, flags, sore, ghosts, now, ahead, high
+  const { pal } = D, k = o.w / o.beats, X = t => o.x + (t - o.t0) * k, T1 = o.t0 + o.beats, top = o.arcs ? 24 : 6, high = o.high || 83, Y = m => o.y + top + (high - m) * (o.h - top - 16) / (high - LOW), thick = Math.max(2.6, Math.min(5.4, (o.h - top - 16) / (high - LOW) * 1.75)), all = notesOf(o.plan, o.t0 - 4, T1, o.leadAt), end = endOf(o.plan);
+  const ww = end == null ? o.w : Math.min(o.w, (end - o.t0) * k); box(ctx, o.x, o.y, ww, o.h, null, pal.rule, 1.2, 5); ctx.save(); ctx.beginPath(); ctx.roundRect(o.x, o.y, ww, o.h, 5); ctx.clip();
+  o.plan.forEach((s, i) => {
+    const e = s.end == null ? T1 : Math.min(s.end, T1); if (e <= o.t0 || s.t0 >= T1) return; const p = PIECES[s.p], c = hueOf(pal, s.p), xa = X(Math.max(s.t0, o.t0)), xb = X(e), stop = s.end == null ? Infinity : s.end; ctx.save(); ctx.beginPath(); ctx.rect(xa, o.y, xb - xa, o.h); ctx.clip(); ctx.fillStyle = c.paper; ctx.fillRect(xa, o.y, xb - xa, o.h);
+    if (k > 7) for (let b = Math.max(0, Math.ceil(o.t0 - s.t0)); s.t0 + b < e; b++) { const bar = (((b - p.bar0) % 4) + 4) % 4 === 0; if (k < 9 && !bar) continue; disc(ctx, X(s.t0 + b) + 2.5, o.y + o.h - 7, bar ? 2.6 : 1.4, bar ? 2.6 : 1.4, c.ink); }
+    if (p.recorded) { const mine = all.filter(n => n.seg === i), mid = o.y + top + (o.h - top - 16) / 2, half = (o.h - top - 20) / 2; for (let x = Math.ceil(xa / 3) * 3 + 1.5; x < xb; x += 3) { const a = Math.max(1.2, half * waveAt(mine, o.t0 + (x - o.x) / k)); box(ctx, x - 1, mid - a, 2, 2 * a, c.ink, null, 1, 1); } }
+    else for (const n of all) { if (n.seg !== i || !n.m) continue; const x = X(n.t), w = Math.max(2.2, Math.min(n.d, stop - n.t) * k - (k > 12 ? 1.6 : 0.6)), t = n.v === "mallet" && s.p !== "after" ? thick * 0.72 : thick, lead = ["low", "high"].includes(n.v) || s.p === "after"; ctx.globalAlpha = n.v === "deep" ? 1 : lead ? 1 : n.v === "bass" ? 0.62 : 0.42; if (o.ghosts && n.lift) { ctx.globalAlpha *= 0.8; box(ctx, x + 0.5, Y(n.m - n.lift) - t / 2, w - 1, t, null, pal.ghost, 1, 1.5); ctx.globalAlpha = lead ? 1 : n.v === "bass" ? 0.7 : 0.5; } box(ctx, x, Y(n.m) - t / 2, w, t, n.v === "deep" ? pal.deep : c.ink, null, 1, 1.5); ctx.globalAlpha = 1; }
+    if (o.arcs) for (let r = Math.max(0, Math.floor((o.t0 - s.t0) / p.len)); s.t0 + r * p.len < e; r++) for (const [a, b] of p.phrases) {
+      const A = s.t0 + r * p.len + a, B = s.t0 + r * p.len + b; if (A >= e || B <= o.t0) continue; const cut = B > stop + 1e-6, ya = o.y + 19, xe = X(B); ctx.beginPath(); ctx.moveTo(X(A) + 3, ya); ctx.quadraticCurveTo((X(A) + xe) / 2, o.y - 3, xe - 4, ya); ctx.strokeStyle = cut && o.sore ? pal.bad : c.ink; ctx.lineWidth = 2.2; ctx.setLineDash(cut ? [5, 4] : []); ctx.stroke(); ctx.setLineDash([]);
+      if (!cut && o.flags && xe <= xb + 1) { const used = B === stop, h = 19; line(ctx, [[xe - 2, o.y + 3], [xe - 2, o.y + 3 + h]], c.ink, 2); shape(ctx, `M${xe - 2} ${o.y + 3} L${xe - 14} ${o.y + 8} L${xe - 2} ${o.y + 13} Z`, used ? c.ink : c.paper, c.ink, 1.6); }
+    }
+    ctx.restore(); if (s.end != null && s.end < T1 && i < o.plan.length - 1) { const clean = phraseWhole(s.p, s.end - s.t0); if (clean) line(ctx, [[xb, o.y], [xb, o.y + o.h]], pal.bg, 3); else { const pts = []; for (let y = o.y - 2, j = 0; y < o.y + o.h + 6; y += 7, j++) pts.push([xb + (j % 2 ? 2.6 : -2.6), y]); line(ctx, pts, pal.bg, 4); } }
+  });
+  if (o.ahead && o.now != null) { ctx.globalAlpha = 0.42; ctx.fillStyle = pal.bg; ctx.fillRect(X(o.now), o.y, X(T1) - X(o.now) + 2, o.h); ctx.globalAlpha = 1; }
+  ctx.restore(); if (o.names) o.plan.forEach(s => { const e = s.end == null ? T1 : Math.min(s.end, T1), a = Math.max(s.t0, o.t0); if (e <= o.t0 || a >= T1 - 0.2) return; const room = X(e) - X(a) - 4, c = hueOf(pal, s.p), names = CALLED[kindOf(s.p)], fits = names.find(q => widthOf(ctx, q, 13, true) + 18 <= room); if (fits) pill(ctx, fits, X(a) + 1, o.y - 15, c.fill, "#ffffff", { size: 13, h: 21 }); else if (room > 17) icon(ctx, s.p, X(a) + Math.min(12, room / 2 + 2), o.y - 15, 0.92); });
+  if (o.now != null && o.now >= o.t0 && o.now <= T1) { const x = X(o.now); line(ctx, [[x, o.y - 1], [x, o.y + o.h + 2]], pal.bg, 5.4); line(ctx, [[x, o.y - 3], [x, o.y + o.h + 3]], pal.ink, 2.4); shape(ctx, `M${x - 6} ${o.y - 5} L${x + 6} ${o.y - 5} L${x} ${o.y + 4} Z`, pal.ink); }
+  return { X, Y, k };
+}
+function bellLine(ctx, D, o, X, from, to, y, words) {      // the bell under the band, the moment of the change, and the time between them
+  const { pal } = D, a = X(from), b = X(to); if (a < o.x - 1 || a > o.x + o.w) return; if (to > from) { ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = pal.bellFill; ctx.fillRect(a, o.y, b - a, o.h); ctx.restore(); } line(ctx, [[a, o.y + 1], [a, y - 1]], pal.bell, 2, [4, 4]); at(ctx, a, y, 1, 0.24, () => bell(ctx, pal));
+  if (b - a > 14) { line(ctx, [[a + 13, y + 9], [b - 1, y + 9]], pal.bell, 2); line(ctx, [[b - 8, y + 4], [b - 1, y + 9], [b - 8, y + 14]], pal.bell, 2); } line(ctx, [[b, o.y + o.h], [b, y + 15]], pal.bell, 2); if (words) say(ctx, words, Math.max(a, b) + 9, y + 9, { size: 13, bold: true, color: pal.ink, keep: [o.x, o.x + o.w] });
+}
+function yes(ctx, x, y, c) { line(ctx, [[x, y], [x + 4, y + 5], [x + 12, y - 6]], c, 2.6); }
+function no(ctx, x, y, c) { line(ctx, [[x + 1, y - 5], [x + 11, y + 5]], c, 2.6); line(ctx, [[x + 11, y - 5], [x + 1, y + 5]], c, 2.6); }
+// ---------------------------------------------------------------------------
+// What each step shows
+// ---------------------------------------------------------------------------
+const SHOWN_BEATS = 30, TURN_MOST = 23, RULES_BEATS = 24, ruleOf = (own, name) => own || TOLD[name];
+function verdictOf(name, rule, u) {      // what happens at this change, in words
+  const c = changeAt(rule, name, u), late = c - u; if (name === "walrus") { const p = PIECES.walrus, ok = phraseWhole("walrus", c); return { c, late, ok, words: ok ? ["The phrase", "is finished."] : p.ends.includes(c - 1) ? ["The next phrase is", "cut off as it begins."] : ["The phrase is cut", "off in the middle."] }; }
+  if (name === "gull") return { c, late, ok: late === 0, words: late === 0 ? ["The trick is heard", "at once."] : ["The trick is heard", secsOf(late) + " late."] }; const on = Number.isInteger(c); return { c, late, ok: on && late < 1, words: !on ? ["The fight begins", "between two beats."] : late < 1 ? ["The fight begins", "on the beat."] : ["The fight is heard", secsOf(late) + " late."] };
+}
+const leadWords = (l, short) => (l === 0 ? "level" : Math.abs(l) + (l > 0 ? " ahead" : " behind")) + ": " + (deepOf(l) ? (short ? "deep pattern" : "as written, and a deep pattern") : liftOf(l) === 4 ? (short ? "2 steps up" : "two whole steps higher") : liftOf(l) ? (short ? "1 step up" : "a whole step higher") : "as written");
+const ROWS_2 = ["walrus", "gull", "trick", "long", "after"], TOLD_AS = { walrus: "low, for the walruses", gull: "high, for the gulls", trick: "tense and low", long: "a band with drums", after: "a few calm notes" };
+function prepare(P) {
+  const D = { P, s: P.step, pal: palette(), live: P.live || null }, s = D.s, L = D.live;
+  if (s === S_.PLAY) { D.plan = L ? L.plan : planOf(bellsOf(P), { cards: PLACES }); D.end = endOf(D.plan); D.now = L ? L.now : P.at < 0 ? 0 : P.at / PART; D.done = !L && D.end != null && P.at < 0; }
+  if (s === S_.SAME) { D.now = L ? L.now : null; D.plan = L ? L.plan : null; }
+  if (s === S_.MARK || s === S_.ONCE) { const first = s === S_.MARK ? "walrus" : "gull"; D.bell = bellAt(P); D.first = first; D.plan = ring(openPlan(first), D.bell, { rule: TOLD[first], cards: PLACES }); D.now = L ? L.now : null; }
+  if (s === S_.RULES) { D.bell = bellAt(P); D.now = L ? L.now : null; D.row = L ? L.row : -1; D.rows = ["walrus", "gull", "trick"].map(name => { const rule = ruleOf(P.rule, name); return { name, rule, v: verdictOf(name, rule, D.bell), plan: ring(openPlan(name), D.bell, { rule, cards: PLACES }).slice(0, 2).map((q, i) => (i ? { ...q, end: null } : q)) }; }); }
+  if (s === S_.CARDS) { const e = fightBeats(P.cards), p = fightPiece(P.cards, P.long); D.fightEnd = e; D.plan = [{ p, t0: 0, end: e, fight: true }, { p: "after", t0: e, end: e + 8 }]; D.whole = phraseWhole(p, e); D.now = L ? L.now : null; }
+  if (s === S_.LEAD) { D.plan = LEAD_PLAN; D.now = L ? L.now : null; } if (s === S_.BOTH) { D.R = roundOf(P.seed); D.plan = D.R.plan; D.now = L ? L.now : null; } return D;
+}
+const LEAD_PLAN = [{ p: "walrus", t0: 0, end: 8 }, { p: "gull", t0: 8, end: 16 }, { p: "trick", t0: 16, end: 20 }, { p: "short", t0: 20, end: 24 }, { p: "after", t0: 24, end: 32 }];
+const segAt = (plan, t) => { let i = 0; while (i < plan.length - 1 && t >= plan[i + 1].t0) i++; return i; };
+const turnWords = (p, t) => ({ walrus: "The walruses’ turn", gull: "The gulls’ turn", trick: "The walruses’ trick", fight: "The cards fight", after: "A breather" })[kindOf(p)];
+function stageOf(D) {      // what the players are doing at the moment that the picture shows
+  const s = D.s, live = D.now != null && D.live; if (s === S_.PLAY) { const t = D.done ? D.end : D.now, i = segAt(D.plan, t), g = D.plan[i], bells = D.plan.filter(q => q.bell != null && !q.fight).map(q => q.bell), rung = bells.filter(b => b <= t), last = rung[rung.length - 1], turn = i < 3 && g.bell != null && t >= g.bell && i < 2 ? D.plan[i + 1].p : g.p; return { p: turn, cards: 2 + Math.min(2, rung.length), trick: turn === "trick", swing: live && last != null && t - last < 1.6 ? 0.4 * Math.cos((t - last) * 7) * (1 - (t - last) / 1.6) + 0.02 : 0, hit: g.fight ? { place: Math.floor((t - g.t0) / 4), u: ((t - g.t0) % 4) / 4 } : null, bob: live ? t : 0, sign: turnWords(turn) }; }
+  if (s === S_.CARDS) { const t = D.now ?? 0.24, on = t < D.fightEnd; return { p: on ? "long" : "after", cards: D.P.cards, hit: on ? { place: Math.floor(t / 4), u: (t % 4) / 4 } : null, sign: on ? plural(D.P.cards, "card") + " on the table" : "A breather" }; }
+  const t = D.now ?? D.bell, next = NEXT_ONE[D.first], p = t >= D.bell ? next : D.first; return { p, cards: D.first === "walrus" ? 3 : 4, trick: p === "trick", swing: !live || t >= D.bell && t - D.bell < 1.6 ? 0.36 : 0, bob: live ? t : 0, sign: live ? turnWords(p) : "The turn is over" };
+}
+function paintPlay(ctx, D) {
+  const { W, pal } = D, SH = phone ? 158 : 204; sceneOf(ctx, D, SH, stageOf(D)); const wide = phone ? 20 : SHOWN_BEATS, t0 = D.done ? 0 : Math.max(0, D.now - wide * 0.42), beats = D.done ? D.end : wide, o = { x: 14, y: SH + 32, w: W - 28, h: phone ? 200 : 138, t0, beats, plan: D.plan, names: true, now: D.done ? null : D.now, ahead: !D.done }, { X } = band(ctx, D, o); D.zones = { band: [o.x, o.y, o.w, o.h] };
+  D.plan.forEach((s, i) => { if (s.bell == null || s.fight) return; const wait = s.end - s.bell, after = D.plan[i + 1], room = (after && after.bell != null && !after.fight ? X(after.bell) : W - 14) - X(s.end) - 24, words = [wait ? secsOf(wait) + " later" : "at once", wait ? f1(wait * BEAT) + NB + "s" : ""].find(q => widthOf(ctx, q, 13, true) < room) || ""; bellLine(ctx, D, o, X, s.bell, s.end, o.y + o.h + 5, words); });
+  const y = o.y + o.h + (phone ? 52 : 50); if (D.done) say(ctx, "Your round: " + Math.round(D.end * BEAT) + " seconds of music, and nobody planned it.", W / 2, y, { align: "center", color: pal.muted, keep: [10, W - 10] }); else if (D.plan.length === 1 && !D.live) say(ctx, phone ? "It goes on until somebody rings the bell." : "The walruses’ piece goes on until somebody rings the bell.", W / 2, y - (phone ? 14 : 22), { align: "center", color: pal.muted });
+}
+function paintSame(ctx, D) {
+  const { W, pal, P } = D, lx = phone ? 86 : 196, w = W - 14 - lx, pitch = phone ? 68 : 64, h = phone ? 54 : 50, top = 12; D.zones = { rows: [] }; const cur = D.plan ? D.plan[segAt(D.plan, D.now)] : null, on = cur ? ROWS_2.indexOf(cur.p) : P.piece, k = w / 16;
+  ROWS_2.forEach((name, i) => {
+    const y = top + i * pitch, c = hueOf(pal, name), p = PIECES[name]; let t0 = p.bar0; if (cur && cur.p === name) t0 = p.bar0 + 16 * Math.max(0, Math.floor((D.now - cur.t0 - p.bar0) / 16)); if (i === on) box(ctx, 7, y - 6, W - 14, h + 12, pal.card, c.fill, 2.4, 9); icon(ctx, name, phone ? 24 : 32, y + (phone ? 18 : h / 2), phone ? 1 : 1.35);
+    if (phone) say(ctx, CALLED[kindOf(name)][1], 14, y + 42, { bold: true, color: c.text }); else { say(ctx, CALLED[kindOf(name)][0], 58, y + 16, { bold: true, size: 13.5, color: c.text }); say(ctx, TOLD_AS[name], 58, y + 34, { color: pal.muted, size: 12.4 }); }
+    const now = cur && cur.p === name ? Math.max(t0, D.now - cur.t0) : null; band(ctx, D, { x: lx, y, w, h, t0, beats: 16, plan: [{ p: name, t0: 0, end: null }], now }); D.zones.rows.push([7, y - 6, W - 14, h + 12, i]);
+  });
+  const y1 = top + 4 * pitch + h; for (let b = 1; b < 16; b++) line(ctx, [[lx + b * k, top - 3], [lx + b * k, y1 + 3]], pal.star ? "rgba(255,255,255,.13)" : "rgba(30,40,60,.13)", b % 4 ? 0.8 : 1.6);
+  const ky = y1 + 21, kh = phone ? 72 : 78, keys = ["G", "A", "B", "C", "D", "E", "F", "G"], kw = Math.min(46, w / 8), pcs = [7, 9, 11, 0, 2, 4, 5, 7], used = new Set([7, 9, 10, 0, 2, 3, 5]), sounding = new Set(); if (cur) for (const n of notesOf(D.plan, D.now - 2, D.now + 0.01)) if (n.m && n.t + n.d > D.now) sounding.add(n.m % 12); const x0 = lx;
+  keys.forEach((q, i) => { const x = x0 + i * kw, pc = pcs[i], ok = used.has(pc), lit = sounding.has(pc); box(ctx, x, ky, kw, kh, lit ? "#ffd772" : ok ? "#fffdf7" : "#d9d5cb", "#5b5f68", 1.2, 3); if (ok) say(ctx, q, x + kw / 2, ky + kh - 13, { align: "center", bold: true, size: 13, color: "#22262e" }); }); [[1, 8], [2, 10], [4, 1], [5, 3], [7, 6]].forEach(([i, pc]) => { const ok = used.has(pc), lit = sounding.has(pc), x = x0 + i * kw; box(ctx, x - kw * 0.31, ky, kw * 0.62, kh * 0.6, lit ? "#ffd772" : ok ? "#22262e" : "#a9a69e", "#5b5f68", 1.2, 3); if (ok) say(ctx, pc === 10 ? "B♭" : "E♭", x, ky + kh * 0.6 - 11, { align: "center", bold: true, size: 12.4, color: lit ? "#22262e" : "#ffffff" }); });
+  if (phone) { say(ctx, "Seven", 14, ky + 16, { bold: true, color: pal.ink }); say(ctx, "notes", 14, ky + 32, { bold: true, color: pal.ink }); say(ctx, "for all", 14, ky + 48, { color: pal.muted }); } else { say(ctx, "Seven notes for all", 20, ky + 24, { bold: true, size: 13.5, color: pal.ink }); say(ctx, "Grey keys are never used.", 20, ky + 44, { size: 12.4, color: pal.muted }); }
+}
+function paintChange(ctx, D) {
+  const { W, pal } = D, SH = phone ? 158 : 204, mark = D.s === S_.MARK; sceneOf(ctx, D, SH, stageOf(D)); const o = { x: 14, y: SH + 34, w: W - 28, h: phone ? 204 : 146, t0: 0, beats: SHOWN_BEATS, plan: D.plan, names: true, arcs: true, flags: mark, now: D.now }, { X } = band(ctx, D, o); D.zones = { bell: [o.x, o.y - 6, o.w, o.h + 40], unit: o.w / SHOWN_BEATS };
+  const c = D.plan[0].end, wait = c - D.bell; bellLine(ctx, D, o, X, D.bell, c, o.y + o.h + 6, wait ? secsOf(wait) + " of waiting" : "no waiting"); say(ctx, mark ? "Flags: marks that the composer has set" : phone ? "Dashed: a phrase that breaks off" : "Dashed: a phrase that breaks off in the middle", W / 2, o.y + o.h + (phone ? 50 : 48), { align: "center", color: pal.muted, size: 12.6 });
+}
+function paintRules(ctx, D) {
+  const { W, pal } = D, pitch = phone ? 157 : 147, h = phone ? 72 : 76, w = phone ? W - 28 : 520; D.zones = { rows: [], bell: [14, 0, w, pitch * 3], unit: w / RULES_BEATS };
+  D.rows.forEach((r, i) => { const y = 30 + i * pitch, o = { x: 14, y, w, h, t0: 0, beats: RULES_BEATS, plan: r.plan, names: true, arcs: r.name !== "trick", flags: r.name === "walrus", sore: r.name === "walrus", now: D.row === i ? D.now : null }, { X } = band(ctx, D, o); bellLine(ctx, D, o, X, D.bell, r.v.c, y + h + 4, ""); const c = r.v.ok ? pal.good : pal.bad, vx = phone ? 14 : w + 32, vy = phone ? y + h + 38 : y + 22; (r.v.ok ? yes : no)(ctx, vx, vy, c);
+    if (phone) say(ctx, r.v.words.join(" "), vx + 20, vy, { bold: true, color: c }); else r.v.words.forEach((q, j) => say(ctx, q, vx + (j ? 0 : 20), vy + j * 18, { bold: true, color: c })); D.zones.rows.push([0, y - 26, W, pitch, i]); if (i) line(ctx, [[14, y - 32], [W - 14, y - 32]], pal.rule, 1); });
+}
+function paintCards(ctx, D) {
+  const { W, pal, P } = D, SH = phone ? 158 : 204; sceneOf(ctx, D, SH, stageOf(D)); const o = { x: 14, y: SH + 34, w: W - 28, h: phone ? 194 : 138, t0: 0, beats: 24, plan: D.plan, names: true, arcs: true, sore: true, now: D.now }, { X } = band(ctx, D, o), y = o.y + o.h, xe = X(D.fightEnd);
+  for (let i = 0; i < D.fightEnd / 4; i++) { const xa = X(4 * i), n = SPOTS.slice(0, P.cards).filter(q => q[0] === i); n.forEach(([, side], j) => at(ctx, xa + (X(4) - X(0)) / 2 + (n.length > 1 ? (j ? 2 : -20) : -9), y + 7, 0.7, 0, () => cardFace(ctx, side, SPOTS.findIndex(q => q[0] === i && q[1] === side)))); if (i) line(ctx, [[xa, y + 6], [xa, y + 32]], pal.rule, 1.4); } line(ctx, [[xe, y], [xe, y + 34]], pal.ink, 2.2); say(ctx, "The fight is over.", xe + 8, y + 20, { color: pal.muted, keep: [16, W - 14] });
+  const ty = y + (phone ? 54 : 52); (D.whole ? yes : no)(ctx, 16, ty, D.whole ? pal.good : pal.bad); say(ctx, D.whole ? (P.cards > FEW ? "The long phrase is heard to its end." : D.fightEnd > 4 ? "The short phrase fits, and comes " + (P.cards === 2 ? "twice." : "three times.") : "The short phrase fits.") : phone ? "The long phrase breaks off in the middle." : "The long phrase breaks off: only " + D.fightEnd / 4 + " of its 4 bars are heard.", 36, ty, { bold: true, color: D.whole ? pal.good : pal.bad });
+}
+function paintLead(ctx, D) {      // stairs of ice: each stair is a height of the music
+  const { W, pal, P } = D, SH = phone ? 186 : 208, unit = (W - 24) / 25, X7 = l => W / 2 + l * unit, lv = phone ? [132, 100, 68] : [158, 122, 86], sea = phone ? 146 : 172, l = P.lead; backdrop(ctx, pal, W, SH, false); const edge = [[-9.5, sea + 30], [-9.5, lv[0]], [4.5, lv[0]], [4.5, lv[1]], [9.5, lv[1]], [9.5, lv[2]], [14, lv[2]], [14, SH], [-9, SH]].map(([a, y]) => [X7(a), y]);
+  shape(ctx, "M" + edge.map(q => q.join(" ")).join(" L") + " Z", pal.ice[1], pal.ice[2], 1.6); for (const [a, b, y] of [[-9.5, 4.5, lv[0]], [4.5, 9.5, lv[1]], [9.5, 14, lv[2]]]) box(ctx, X7(a), y - 2, X7(b) - X7(a), 9, pal.ice[0], null, 1, 3); ctx.fillStyle = pal.sea[1]; ctx.fillRect(0, SH - 21, W, 21); const deep = deepOf(l), lift = liftOf(l), gy = deep ? sea + 14 : lv[lift / 2];
+  const ink = "#1c3a4a", put = (words, a, y) => words.forEach((q, i) => say(ctx, q, X7(a), y + i * 15, { align: "center", size: 12.6, bold: true, color: ink })); put(["as written"], phone ? -2.5 : -2.5, lv[0] + (phone ? 17 : 20)); put(phone ? ["1 step up"] : ["a whole step higher"], 7, lv[1] + 22); put(phone ? ["2 up"] : ["two whole", "steps higher"], 11.2, lv[2] + 22); 
+  const dy = phone ? 52 : 58, dc = pal.star ? "#e8f3f8" : ink; say(ctx, "a deep pattern", 8, dy, { bold: true, size: 12.6, color: dc }); say(ctx, "joins in", 8, dy + 15, { bold: true, size: 12.6, color: dc }); line(ctx, [[14, dy + 26], [14, dy + (phone ? 38 : 44)]], dc, 1.8); line(ctx, [[10, dy + (phone ? 33 : 39)], [14, dy + (phone ? 38 : 44)], [18, dy + (phone ? 33 : 39)]], dc, 1.8);
+  ctx.save(); if (deep) { ctx.beginPath(); ctx.rect(0, 0, W, sea + 2); ctx.clip(); } at(ctx, X7(l) - (deep ? -4 : 0), gy, phone ? 0.52 : 0.62, 0, () => gull(ctx, { up: 0 })); ctx.restore(); if (deep) for (const q of [0, 6]) line(ctx, [[X7(l) - 20 + q, sea + 3 + q / 2], [X7(l) + 26 - q, sea + 3 + q / 2]], "rgba(255,255,255,.75)", 1.8);
+  for (const a of [-10, -5, 0, 5, 10]) { line(ctx, [[X7(a), SH - 21], [X7(a), SH - 16]], "#ffffff", 1.6); say(ctx, a === 0 ? "level" : Math.abs(a) + "", X7(a), SH - 8, { align: "center", bold: true, size: 12.4, color: "#ffffff" }); } if (!phone) { say(ctx, "points behind", X7(-7.5), SH - 8, { align: "center", size: 12.4, color: "#ffffff" }); say(ctx, "points ahead", X7(7.5), SH - 8, { align: "center", size: 12.4, color: "#ffffff" }); }
+  const pts = [17 + Math.min(0, l), 17 - Math.max(0, l)], px = phone ? 8 : 14; let x = px; for (const [p, n] of [["gull", pts[0]], ["walrus", pts[1]]]) { box(ctx, x, 8, phone ? 98 : 104, 28, pal.card, pal[p].fill, 1.8, 14); icon(ctx, p, x + 19, 22, 0.95); say(ctx, n + " points", x + 35, 22.5, { bold: true, size: phone ? 13.1 : 13.4, color: pal.ink }); x += phone ? 104 : 112; }
+  const o = { x: 14, y: SH + 32, w: W - 28, h: phone ? 206 : 166, t0: 0, beats: 32, plan: D.plan, names: true, now: D.now, leadAt: () => l, ghosts: true, high: 87 }; band(ctx, D, o); D.zones = { lead: [0, 40, W, SH - 40], unit, mid: W / 2 }; const y = o.y + o.h + 20; say(ctx, lift ? "Outlines: the notes as they were written" : deep ? "At the bottom: the deep pattern" : "Every note as it was written", W / 2, y, { align: "center", bold: deep, color: deep ? pal.deep : pal.muted });
+}
+const lead8 = (R, who) => s => (who ? -1 : 1) * (s.p === "after" ? R.after : R.before);
+function paintBoth(ctx, D) {
+  const { W, pal, P, R } = D, end = endOf(D.plan), lx = phone ? 14 : 92, w = W - 14 - lx, h = phone ? 126 : 118, y0 = phone ? 60 : 34, gap = phone ? 92 : 84, beats = phone ? end : Math.max(end, 52); D.zones = { rows: [] };
+  [0, 1].forEach(who => { const y = y0 + who * (h + gap), at_ = lead8(R, who), side = who ? "walrus" : "gull", c = pal[side], on = P.ear === who; if (!phone) { if (on) box(ctx, 7, y - 5, lx - 14, h + 10, pal.card, c.fill, 2.4, 10); at(ctx, who ? 44 : 50, y + 48, 0.9, 0, () => (who ? walrusHead(ctx) : gullHead(ctx))); say(ctx, who ? "walrus" : "gull", 46, y + h - 12, { align: "center", bold: true, color: c.text }); }
+    else { const ny = y - 44 + (who ? 6 : 0); if (!who || true) { icon(ctx, side, 26, ny + (who ? 0 : 0), 1); say(ctx, who ? "What the walrus hears" : "What the gull hears", 44, ny, { bold: true, color: c.text }); } }
+    const o = { x: lx, y, w, h, t0: 0, beats, plan: D.plan, names: !who || phone, leadAt: at_, ghosts: true, high: 87, now: D.now }, { X } = band(ctx, D, o), fight = D.plan[3], b = at_({ p: "gull" }), a = at_({ p: "after" }), ly = y + h + 15, strong = l => (soundOf(l) ? pal.ink : pal.muted); 
+    if (!who) { const yb = y + h + (phone ? 24 : 27); D.plan.forEach(s => { if (s.bell == null || s.fight) return; line(ctx, [[X(s.bell), y + 1], [X(s.bell), yb]], pal.bell, 1.6, [3, 4]); at(ctx, X(s.bell), yb, 0.82, 0.2, () => bell(ctx, pal)); }); } else D.plan.forEach(s => { if (s.bell != null && !s.fight) line(ctx, [[X(s.bell), y - (phone ? 0 : 30)], [X(s.bell), y + h - 1]], pal.bell, 1.6, [3, 4]); }); say(ctx, leadWords(b, phone || lx + 14 + widthOf(ctx, leadWords(b), 13, true) > X(fight.end)), lx + 2, ly, { bold: !!soundOf(b), color: strong(b), halo: pal.bg }); say(ctx, leadWords(a, phone), X(fight.end) + 2, ly, { bold: !!soundOf(a), color: strong(a), keep: [lx, W - 12], halo: pal.bg }); const first = PIECES.after.notes.find(n => n.v === "mallet"), top = 6, ny = o.y + top + (87 - first.m - liftOf(a)) * (h - top - 16) / (87 - LOW); disc(ctx, X(fight.end + first.d / 2), ny, X(first.d) - X(0) > 9 ? (X(first.d) - X(0)) * 0.72 : 7, 7.5, null, pal.ink, 1.8); D.zones.rows.push([0, y - 20, W, h + 40, who]); });
+  const yb = y0 + 2 * h + gap + (phone ? 40 : 46); say(ctx, phone ? "Seconds: " + Math.round(end * BEAT) + ". Outlines: as written" : "The round lasts " + Math.round(end * BEAT) + " seconds, and " + plural(R.cards, "card") + (R.cards === 1 ? " fights" : " fight") + ". Outlines show the notes as they were written.", W / 2, yb, { align: "center", color: pal.muted });
+}
+let zones = {};
+function draw(canvas, P) {
+  phone = P.narrow; const [W, H] = phone ? PHONE : WIDE, ratio = Math.max(1, Math.min(3, Math.ceil((window.devicePixelRatio || 1) * 2) / 2)); sharp = Math.max(2, ratio); if (canvas.width !== W * sharp || canvas.height !== H * sharp) { canvas.width = W * sharp; canvas.height = H * sharp; } const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); const D = prepare(P); D.W = W; D.H = H; D.zones = {}; ctx.fillStyle = D.pal.bg; ctx.fillRect(0, 0, W, H);
+  [paintPlay, paintSame, paintChange, paintChange, paintRules, paintCards, paintLead, paintBoth][D.s](ctx, D); zones = D.zones; return D;
+}
+// ---------------------------------------------------------------------------
+// The address holds everything: name, step, when the bell rang, and the settings
+// ---------------------------------------------------------------------------
+const DEFAULTS = { seed: "Salt Lighthouse", rings: "", at: -1, piece: 0, bell: -1, rule: 0, cards: 2, long: 0, lead: 6, ear: 0, inside: false, mute: false }, NUMBERS = { at: [-1, 4000], piece: [0, 4], bell: [-1, TURN_MOST * PART], rule: [0, 3], cards: [1, MOST], long: [0, 1], lead: [-12, 12], ear: [0, 1] }, TICKBOX = ["inside", "mute"], RINGS = /^\d{1,4}(\.\d{1,4}){0,2}$/;
+const BELL_FIRST = { [S_.MARK]: 35, [S_.ONCE]: 45, [S_.RULES]: 45 }, SHOWN = { piece0: [S_.SAME], rule0: [S_.RULES], long0: [S_.CARDS], ear0: [S_.BOTH] }, KEYS = [["play", "mute"], ["play", "piece0"], ["play", "mute"], ["play", "mute"], ["play", "rule0"], ["play", "long0"], ["play", "mute"], ["play", "ear0"]];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+const bellsOf = P => (RINGS.test(P.rings) ? P.rings.split(".").map(v => Math.min(3000, +v) / PART) : []), bellMost = s => (s === S_.RULES ? 16 : TURN_MOST) * PART, bellAt = P => Math.min(P.bell < 0 ? BELL_FIRST[P.step] : P.bell, bellMost(P.step)) / PART;
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1"; state.rings = RINGS.test(q.get("rings") || "") ? q.get("rings") : "";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.rings) q.set("rings", state.rings); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// One rule for all three changes: at how many moments does something break?
+// ---------------------------------------------------------------------------
+const TRIED = 16 * PART, brokenBy = {}, changesOf = rule => ["walrus", "gull", "trick"].map(name => range(TRIED).map(i => verdictOf(name, ruleOf(rule, name), (i + 1) / PART)));
+function broken(rule) { if (brokenBy[rule] == null) { const rows = changesOf(rule); brokenBy[rule] = range(TRIED).filter(i => rows.some(r => !r[i].ok)).length; } return brokenBy[rule]; }
+const RULE_WORDS = ["With the three rules", "At once for all", "At the next bar for all", "At the next mark for all"];
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption, what the source tells, what is ours
+// ---------------------------------------------------------------------------
+const pointsOf = l => (l === 0 ? "level" : plural(Math.abs(l), "point") + (l > 0 ? " ahead" : " behind"));
+const STEPS = [
+  ["Ring", D => "The bell can ring at any moment",
+    D => "A walrus and a gull play cards, and each turn has music of its own. Nobody knows how long a turn lasts, because it ends when somebody rings the bell. Press Play, then ring whenever you like. The music goes on as if it had known, although it was written long before. How?",
+    D => "Press Play, then ring the bell whenever you like. The music always goes on as if it had known.",
+    "Every round has the same parts, and the music switches with them: one side’s turn, the other side’s turn, a trick, the fight, and the moment after it. A turn can end at any time.",
+    "The players, all five pieces and the bell. In our fight, each of the four places on the table takes one bar."],
+  ["One key", D => "One tempo and one key for all five pieces",
+    D => "A round has five parts, each with a piece of its own. All five run at 125 beats a minute and use the same seven notes, so they share one tempo and one key. That’s why a jump from any piece to any other brings no new speed and no strange note. Press Play, then choose another piece.",
+    D => "All five pieces share one tempo and the same seven notes. Press Play and jump between them.",
+    "One tempo of 125 beats a minute for the whole game. In each round, both sides have the same key centre, G minor in the first three.",
+    "That all pieces keep strictly to the seven notes of G minor. In this step a jump waits for the next beat."],
+  ["Wait", D => "The first change waits for a mark",
+    D => "The bell rings, and the walruses’ turn is over. But their tune is in the middle of a phrase, which is to music what a sentence is to speech. So it plays on to the next flag, a mark that the composer has set where a phrase ends, and only then do the gulls begin. Drag the bell and see where the music changes.",
+    D => "The bell rings, but the tune first finishes its phrase. Drag the bell.",
+    "From the first side to the second, the music changes at the next mark that the composer has set in the piece. This was the hardest of the changes. The composer tried it at once, at the next bar and in other ways, and nothing else felt right.",
+    "The tune, and where its five marks stand. The new piece always starts at its beginning. The talk doesn’t say where it starts in the game."],
+  ["Don’t wait", D => "The second change doesn’t wait at all",
+    D => "Now the gulls’ turn is over, and the walruses may play a trick. This time the music changes at once, even if that tears a phrase apart. The composer, Becky Allen, had tried it later, too: that was better as music, but the game seemed slow to answer. Drag the bell, and the trick is there wherever it rings.",
+    D => "This time the music changes at once, even if it tears a phrase apart. Drag the bell.",
+    "This change comes at once. “If you tried to do it later, though it sounds better musically, it didn’t feel responsive enough.”",
+    "Both pieces. The trick begins with a soft thump, so that you notice it."],
+  ["One rule?", D => "Could one rule do for all three?",
+    D => "The third change, into the fight, has its own rule again: it comes on the next beat. " + ["In all three rows the bell rings at the same moment, and with a rule for each nothing breaks. Now give them one rule for all and drag the bell.", "At once for all: the first tune is usually cut off, and the fight often begins between two beats.", "The next bar for all: the first tune is cut off, because its phrases don’t end there, and the trick comes late.", "The next mark for all: the first tune is saved, but the trick and the fight come late."][D.P.rule] + (D.P.rule ? " Of " + TRIED + " moments at which the bell could ring, something breaks at " + (broken(D.P.rule) === TRIED ? "every one" : broken(D.P.rule)) + "." : ""),
+    D => ["Each change has its own rule. Try one rule for all three.", "At once for all: the first tune is cut off.", "The next bar for all: a tune is cut off, and the trick comes late.", "The next mark for all: the trick and the fight come late."][D.P.rule],
+    "Into the fight, the music changes on the next beat. One might expect “at once” here too, but the next beat felt “just a touch better”.",
+    "What the coloured words count as broken. Our walrus tune starts each phrase one beat before the bar, as “Happy Birthday” does. So the bar line comes one beat too late."],
+  ["Count", D => "The fight counts its cards",
+    D => "Nobody knows how long the fight will last, either, because that depends on the cards. At first its phrase was always long, and when few cards fought, it broke off in the middle. So now the game counts: up to three cards get a short phrase, cut from the long one, and more cards get the long one. Change the number, and try the long phrase for all.",
+    D => "Few cards, short phrase. Many cards, long phrase. Try the long one for all.",
+    "The composer found the cut in fights with few cards odd, and edited shorter phrases from the long ones. With about three cards or fewer, the short one plays.",
+    "In our fight, each place with a card takes one bar. The long phrase has four bars, the short one has one and is repeated."],
+  ["Who leads?", D => "The notes climb with the lead",
+    D => "Now the points: you are the gull, so drag it along the stairs. Five points ahead, every note moves up by a whole step, ten points ahead by two, so that the leader feels lifted. Ten points behind, a deep pattern joins in. Only the fight never moves: it was recorded with a band, while the other pieces are lists of notes, and a list can be shifted.",
+    D => "Drag the gull. From five points ahead, all notes move up. Only the recorded fight stays.",
+    "Up by five points: all music stored as notes goes up a whole step. Up by ten: two whole steps. Down by ten: an extra pattern in a deep voice. The recorded fight music isn’t moved.",
+    "The stairs, the points in the picture, and the notes of the deep pattern. Our fight is calculated like the rest, but we treat it as a recording."],
+  ["Both", D => "Both hear the same round, but not the same notes",
+    D => "Here is a whole round, as each of the two hears it. The pieces change at the same moments, but whoever is five points ahead hears the notes higher. Only the fight sounds the same for both and keeps the secret. Here the gull goes into it " + pointsOf(D.R.before) + " and comes out " + pointsOf(D.R.after) + ", and the news comes with the first note after the fight, ringed in the picture.",
+    D => "Whoever is five points ahead hears the notes higher. Only the fight keeps it secret.",
+    "The game compares the health of both heroes and moves the notes up for a player with a clear lead. The fight music stays where it is.",
+    "That the two hear different things follows from the rule. The talk doesn’t show both sides. All turns, cards and points of this round are drawn by chance, from the name, and only rounds in which the fight changes the sound are shown."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: what is in it, what is told, what is ours, and the inside
+// ---------------------------------------------------------------------------
+function legend(side, D) {
+  const ul = el("ul", null, "legend"), pal = palette(), s = D.s, item = (paint, words) => { const li = el("li"), c = el("canvas", null, "sw"); c.width = c.height = 84; const x = c.getContext("2d"); x.scale(3, 3); paint(x); li.append(c, words); ul.append(li); };
+  const strip = (x, p) => box(x, 1, 3, 26, 22, pal[p].paper, pal.rule, 1, 3), bar = (x, a, b, w, c, al = 1) => { x.globalAlpha = al; box(x, a, b, w, 3.4, c, null, 1, 1); x.globalAlpha = 1; };
+  if (s !== S_.SAME && s !== S_.CARDS) item(x => at(x, 14, 3, 1, 0.15, () => bell(x, pal)), s === S_.BOTH ? "The bell ends a turn" : "The bell: the turn is over"); item(x => { strip(x, "walrus"); bar(x, 4, 7, 8, pal.walrus.ink); bar(x, 13, 11, 10, pal.walrus.ink); bar(x, 4, 19, 6, pal.walrus.ink, 0.62); bar(x, 14, 17, 6, pal.walrus.ink, 0.62); }, "Notes: right is later, up is higher");
+  item(x => { strip(x, "fight"); [3, 8, 6, 3, 2, 7, 5, 2].forEach((a, i) => box(x, 3 + i * 3, 14 - a, 2, 2 * a, pal.fight.ink)); }, "The fight, a recording"); if ([S_.MARK, S_.RULES].includes(s)) item(x => { line(x, [[17, 3], [17, 25]], pal.walrus.ink, 2); shape(x, "M17 4 L4 9 L17 14 Z", pal.walrus.ink, pal.walrus.ink, 1.4); }, "A mark: here a phrase ends");
+  if ([S_.MARK, S_.ONCE, S_.RULES, S_.CARDS].includes(s)) item(x => { x.beginPath(); x.moveTo(3, 18); x.quadraticCurveTo(14, 2, 25, 18); x.strokeStyle = pal.gull.ink; x.lineWidth = 2.2; x.stroke(); }, "One phrase (dashed: it breaks off)"); if ([S_.LEAD, S_.BOTH].includes(s)) { item(x => { bar(x, 4, 6, 20, pal.gull.ink); box(x, 4, 16, 20, 3.4, null, pal.ghost, 1, 1); }, "A note that moved up, and where it was written"); item(x => { strip(x, "gull"); bar(x, 4, 18, 5, pal.deep); bar(x, 12, 18, 5, pal.deep); bar(x, 19, 15, 5, pal.deep); }, "The deep pattern for whoever is far behind"); } side.append(ul);
+}
+function renderSide(D) {
+  const side = $("side"), { s, P } = D, p = x => side.append(el("p", x)), h3 = t => side.append(el("h3", t)); side.textContent = ""; h3("In the picture"); legend(side, D); h3("From the source"); p(STEPS[s][4]); h3("Our own"); p(STEPS[s][5]); if (!P.inside) return; h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(q => q.map(String)), wd = hd.map((_, i) => Math.max(...all.map(q => q[i].length))); pre.textContent = all.map(q => q.map((c, i) => (i ? c.padStart(wd[i]) : c.padEnd(wd[i]))).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); side.append(w); }, s2 = b => (b * BEAT).toFixed(2), nm = q => CALLED[kindOf(q)][1], list = plan => table(["piece", "from", "bell", "to"], plan.map(q => [nm(q.p), s2(q.t0), q.bell == null || q.fight ? "-" : s2(q.bell), q.end == null ? "open" : s2(q.end)]));
+  if (s === S_.PLAY) { p("All times in seconds:"); list(D.plan); } if (s === S_.SAME) { p("In beats: when each piece begins again, and where its phrases end:"); table(["piece", "again", "phrases end at"], ROWS_2.map(q => [nm(q), PIECES[q].len, PIECES[q].ends.join(" ")])); }
+  if (s === S_.MARK || s === S_.ONCE) { p("If the bell rings at this beat, how many seconds does the music wait?"); table(["bell at beat", "wait"], range(17).map(u => [u, s2(changeAt(TOLD[D.first], D.first, u) - u)])); }
+  if (s === S_.RULES) { p("The longest wait in seconds, and at how many of " + TRIED + " moments something breaks:"); table(["change", "wait", "breaks"], changesOf(P.rule).map((r, i) => [["1 to gulls", "2 to trick", "3 to fight"][i], s2(Math.max(...r.map(v => v.late))), r.filter(v => !v.ok).length])); }
+  if (s === S_.CARDS) { p("Bars that the fight takes, the phrase that plays, and whether the long one would fit:"); table(["cards", "bars", "phrase", "long fits"], range(MOST).map(i => [i + 1, fightBeats(i + 1) / 4, fightPiece(i + 1), phraseWhole("long", fightBeats(i + 1)) ? "yes" : "no"])); }
+  if (s === S_.LEAD) table(["lead", "notes", "extra"], [["10 or more", "+4 semitones", "-"], ["5 to 9", "+2 semitones", "-"], ["-9 to 4", "as written", "-"], ["-10 or less", "as written", "deep"]]); if (s === S_.BOTH) { p("All times in seconds. Cards: " + D.R.cards + ". The gull’s lead: " + D.R.before + " before the fight, " + D.R.after + " after it."); list(D.plan); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  LAY.controls = document.querySelector(".controls"); LAY.order = [...LAY.controls.children]; if (!state.embed) { LAY.key = el("div", null, "ckey"); view.after(LAY.key); return; }      // on the full page the key controls stand right under the picture, too
+  const mk = (tag, cls, text) => el(tag, text || null, cls), stage = document.querySelector(".stage"), explain = $("explain"), oldNav = $("prev").parentElement;
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  const arrow = (id, words, before) => { const a = mk("span", "", before ? "←" : "→"), t = mk("span", "nm", before ? " " + words : words + " "); a.setAttribute("aria-hidden", "true"); $(id).replaceChildren(...(before ? [a, t] : [t, a])); $(id).setAttribute("aria-label", words + " step"); $(id).title = "The ← → keys also change the step"; }; arrow("prev", "Previous", true); arrow("next", "Next", false);
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore"), left = mk("div"), right = mk("div"), btn = mk("button", "morebtn"); key.id = "ckey"; cap.id = "ccap"; more.id = "more"; btn.id = "moreBtn"; btn.type = "button"; btn.setAttribute("data-more-toggle", ""); btn.setAttribute("aria-controls", "more"); cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove(); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.replaceChildren(mk("span", "aft", "After "), first, " · ", open); foot.append(btn, credit);
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), LAY.controls); right.append($("side")); more.append(left, right); stage.after(nav, cap, key, foot, more); LAY.key = key; LAY.nav = nav; btn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap = $("ccap"), t = state.step + 1 + ". " + titleOf(D) + stop_(titleOf(D)), c = captionOf(D); if (cap.dataset.now === t + c) return; cap.dataset.now = t + c; cap.replaceChildren(el("strong", t), " " + c); }
+function syncLayout() {
+  if (state.embed) { view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the sources, the name of the round and every setting"; fitNav(); }
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() {
+  const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; for (const k of ["rings", ...Object.keys(NUMBERS)]) state[k] = DEFAULTS[k]; update(); }
+const GROUPS = { piece: 0, rule: 0, long: 0, ear: 0 }, SLIDES = { bell: [S_.MARK, S_.ONCE, S_.RULES], cards: [S_.CARDS], lead: [S_.LEAD] };
+function buildControls() { STEPS.forEach(([short], i) => { const b = el("button", i + 1 + ". " + short); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").append(b); }); for (const k of Object.keys(GROUPS)) document.querySelector("[data-" + k + "='0']").id = k + "0"; $("cards").min = 1; $("cards").max = MOST; $("lead").min = -12; $("lead").max = 12; $("bell").min = 0; }
+function set(k, v) {
+  if (playing && state.step === S_.SAME && k === "piece") { state.piece = v; jump(ROWS_2[v]); update("run"); syncGroups(); return; } if (playing && k === "ear") { state.ear = v; update("run"); syncGroups(); return; } halt(); state[k] = v; update();
+}
+function slide(k, v) { v = clamp(v, NUMBERS[k][0], k === "bell" ? bellMost(state.step) : NUMBERS[k][1]); if (k === "bell") v = Math.max(1, v); if (state[k] === v) return; if (playing && k !== "lead") halt(); state[k] = v; update(playing ? "run" : null); }      // the lead may change while the music plays: the next notes follow it
+// ---------------------------------------------------------------------------
+// Sound: only after a press on Play. Each note is started a moment ahead, exactly in time
+// ---------------------------------------------------------------------------
+const AHEAD = 0.16, LOUD = 0.8, OPEN_MOST = 250; let ear = null; const waves = new Map();
+function waveFor(ctx, n) { const secs = DRUMS[n.v] ? 0 : Math.round(n.d * BEAT * 100) / 100, key = n.v + n.m + "/" + secs; let buf = waves.get(key); if (!buf) { const w = waveOf(n.v, n.m, secs); buf = ctx.createBuffer(1, w.length, RATE); buf.copyToChannel(w, 0); waves.set(key, buf); } return buf; }
+function strike(me, clip, n) {
+  const g = ear.createGain(), src = ear.createBufferSource(), when = Math.max(ear.currentTime, me.zero + clip.at + (n.t - clip.from) * BEAT); src.buffer = waveFor(ear, n); src.connect(g); g.connect(me.out); g.gain.setValueAtTime(n.vel, when); src.start(when); const v = { g, src, when, vel: n.vel, seg: n.seg, t: n.t, clip, over: when + src.buffer.duration }; me.voices.push(v); if (n.end !== Infinity) cutAt(me, v, n.end); if (me.voices.length > 90) me.voices = me.voices.filter(q => q.over > ear.currentTime - 0.1);
+}
+function cutAt(me, v, beat) { const e = me.zero + v.clip.at + (beat - v.clip.from) * BEAT; if (v.t >= beat) { try { v.src.stop(); } catch { /* it has ended */ } return; } if (e >= v.over) return; const f = fadeAfter(v.clip.plan, v.seg); v.g.gain.setValueAtTime(v.vel, Math.max(e, v.when)); v.g.gain.linearRampToValueAtTime(0, Math.max(e, v.when) + f); v.src.stop(Math.max(e, v.when) + f + 0.02); }
+// ---------------------------------------------------------------------------
+// Playing: one or more stretches of a plan, one after another
+// ---------------------------------------------------------------------------
+let frame_ = 0, timer = 0, playing = null, shown = null, renderCount = 0;
+function clipsOf(P) {
+  const s = P.step, D = prepare({ ...P, live: null }), near = (plan, bell, before, after) => { const c = plan[0].end, p = PIECES[plan[0].p], starts = p.phrases.flatMap(([a]) => [a, a + p.len]).filter(a => a <= bell - before); return { plan, from: starts.length ? Math.max(starts[starts.length - 1], bell - 9) : 0, to: c + after }; };
+  if (s === S_.PLAY) return [{ plan: openPlan(), from: 0, to: Infinity }]; if (s === S_.SAME) return [{ plan: openPlan(ROWS_2[P.piece]), from: 0, to: Infinity }]; if (s === S_.MARK || s === S_.ONCE) return [near(D.plan, D.bell, 2, 8)];
+  if (s === S_.RULES) return D.rows.map((r, row) => { const c = near(r.plan, D.bell, 1.5, 4); c.from = Math.max(c.from, Math.ceil(D.bell - 5)); return { ...c, row }; }); return [{ plan: D.plan, from: 0, to: endOf(D.plan) }];
+}
+const leadNow = () => (state.step === S_.LEAD ? () => state.lead : state.step === S_.BOTH ? lead8(roundOf(state.seed), state.ear) : null);
+function start() {
+  if (playing) { halt(); update(); return; } if (state.step === S_.PLAY) { state.rings = ""; state.at = -1; } const me = playing = { clips: clipsOf(state), i: 0, voices: [], clock: null, t0: 0 }; let t = 0; for (const c of me.clips) { c.at = t; t += (c.to - c.from) * BEAT + 0.7; } me.next = 0; me.cursor = me.clips[0].from;
+  if (!state.mute) try { const AC = window.AudioContext || window.webkitAudioContext; ear = ear || new AC(); if (ear.state === "suspended") ear.resume(); me.out = ear.createGain(); me.out.gain.value = LOUD; me.out.connect(ear.destination); const c = me.clips[0]; for (const n of notesOf(c.plan, c.from, c.from + 4, leadNow())) waveFor(ear, n); me.zero = ear.currentTime + 0.1; me.clock = () => ear.currentTime - me.zero; me.woken = performance.now(); } catch { me.clock = null; }
+  follow(0); update("run"); update(); pump(); timer = setInterval(pump, 40); frame_ = requestAnimationFrame(goOn);
+}
+const timeOf = me => (me.clock ? me.clock() : me.t0 ? (performance.now() - me.t0) / 1000 : 0), beatOf = (c, t) => c.from + Math.max(0, t - c.at) / BEAT;
+function pump() {      // start every note of the next moment
+  const me = playing; if (!me || !me.clock) return; const until = me.clock() + AHEAD, lead = leadNow(); while (me.next < me.clips.length) { const c = me.clips[me.next]; if (until < c.at) return; const b = Math.min(c.to, beatOf(c, until)); if (b > me.cursor) { for (const n of notesOf(c.plan, me.cursor, b, lead)) strike(me, c, n); me.cursor = b; } if (b < c.to) return; me.next++; if (me.next < me.clips.length) me.cursor = me.clips[me.next].from; }
+}
+function follow(t) { const me = playing; let i = 0; while (i + 1 < me.clips.length && t >= me.clips[i + 1].at - 0.02) i++; const c = me.clips[i]; me.i = i; state.live = { plan: c.plan, row: c.row ?? 0, now: Math.min(c.to, beatOf(c, t)) }; }
+function change(plan, seg, beat) { const me = playing, c = me.clips[0]; c.plan = plan; if (me.clock) { for (const v of me.voices) if (v.seg === seg) cutAt(me, v, beat); me.cursor = Math.min(me.cursor, beat); } const e = endOf(plan); if (e != null) c.to = e; pump(); }
+const canRing = () => { const me = playing; if (!me || state.step !== S_.PLAY) return false; const p = me.clips[0].plan, last = p[p.length - 1]; return last.end == null && state.live.now >= last.t0; };
+function ringNow() {      // the reader ends a turn
+  if (!canRing()) return; const me = playing, c = me.clips[0], old = c.plan, seg = old.length - 1, bell = Math.max(old[seg].t0 + 1 / PART, Math.ceil((beatOf(c, timeOf(me)) + 0.03 / BEAT) * PART) / PART), plan = ring(old, bell, { cards: PLACES }); state.rings = plan.filter(q => q.bell != null && !q.fight).map(q => Math.round((q.bell - q.t0) * PART)).join("."); change(plan, seg, plan[seg].end); update("run");
+}
+function jump(name) { const c = playing.clips[0], old = c.plan, seg = old.length - 1, last = old[seg]; if (last.p === name) return; const now = beatOf(c, timeOf(playing)), at_ = Math.max(last.t0 + 1, Math.ceil(now + 0.1)), plan = [...old.slice(0, -1), { ...last, end: at_ }, { p: name, t0: at_, end: null }]; change(plan, seg, at_); }
+function halt() {
+  if (!playing) return; const me = playing; cancelAnimationFrame(frame_); clearInterval(timer); if (me.clock) { const g = me.out, t = ear.currentTime; g.gain.setValueAtTime(LOUD, t); g.gain.linearRampToValueAtTime(0, t + 0.12); setTimeout(() => { for (const v of me.voices) try { v.src.stop(); } catch { /* it has ended */ } g.disconnect(); }, 260); }
+  if (state.step === S_.PLAY) { const e = endOf(me.clips[0].plan); state.at = e != null && state.live.now >= e - 0.01 ? -1 : Math.max(0, Math.round(state.live.now * PART)); if (state.at === 0 && !state.rings) state.at = -1; } if (state.step === S_.SAME) state.piece = ROWS_2.indexOf(me.clips[0].plan[segAt(me.clips[0].plan, state.live.now)].p); playing = null; delete state.live;
+}
+function goOn(now) {
+  const me = playing; if (!me) return; if (!me.t0) me.t0 = now; if (me.clock && ear.state !== "running" && now - me.woken > 900) { me.clock = null; me.t0 = now - 1000 * Math.max(0, beatOf(me.clips[me.i], 0) * 0); }      // no sound here: the picture goes on alone
+  const t = timeOf(me) - (me.clock ? ear.outputLatency || 0 : 0), last = me.clips[me.clips.length - 1], before = JSON.stringify([segAt(state.live.plan, state.live.now), me.i, canRing()]); follow(t); if (last.to !== Infinity ? t > last.at + (last.to - last.from) * BEAT + 0.5 : state.live.now > OPEN_MOST) { halt(); update(); return; }
+  if (!calm.matches || before !== JSON.stringify([segAt(state.live.plan, state.live.now), me.i, canRing()]) || now - (me.drawn || 0) > 480) { me.drawn = now; update("run"); } frame_ = requestAnimationFrame(goOn);
+}
+// ---------------------------------------------------------------------------
+// The page around the picture
+// ---------------------------------------------------------------------------
+function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
+const isNarrow = () => view.parentElement.clientWidth < 520;      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A walrus and a gull at a table with cards on an ice floe, a bell between them, and below them a band of music that runs under a marker", "Five bands of music below each other, one for each part of a round, with the same beats, and a keyboard with the seven notes that all of them use", "The ice floe, and below it a band of music. A bell marks the end of the turn, and the music changes at the next flag", "The ice floe, and below it a band of music that breaks off where the bell rings", "Three bands of music for the three changes. The bell rings at the same moment in each, and beside each stands what happens", "The table with its cards, and below it the music of the fight with the length of its phrases", "A gull on stairs of ice that lead up with its points, and below it the notes of a round at that height", "One round as two bands of music, one as the gull hears it and one as the walrus hears it"];
+function hint(D) {      // one line under the picture
+  const s = state.step, L = state.live; if (s === S_.PLAY && playing) { const p = D.plan, i = segAt(p, L.now), g = p[i]; if (g.fight) return "The fight goes by itself"; if (g.p === "after") return "A short breather"; if (g.bell != null && L.now >= g.bell) return "The bell has rung. " + { gull: "The gulls begin", trick: "The trick begins", fight: "The fight begins" }[NEXT_ONE[g.p]] + " in a moment"; if (i && L.now - g.t0 < 6 && p[i - 1].bell != null) { const w = p[i - 1].end - p[i - 1].bell; return w ? "The music changed " + secsOf(w) + " after the bell" : "The music changed with the bell"; } return "Ring the bell whenever you like"; }
+  if (s === S_.RULES) return RULE_WORDS[state.rule] + ", something breaks at " + (broken(state.rule) ? broken(state.rule) + " of " + TRIED : "none of " + TRIED) + " moments"; if (s === S_.BOTH) return "You hear what the " + (state.ear ? "walrus" : "gull") + " hears"; return "";
+}
+function syncGroups() { for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === (k === "piece" && shown && shown.s === S_.SAME && playing ? ROWS_2.indexOf(shown.plan[segAt(shown.plan, shown.now)].p) : state[k])))); }
+function update(run) {      // run: while something plays, only the picture follows; the address waits
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; const s = state.step;
+  if (!run) {
+    document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto")))); state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k]; for (const [k, on] of Object.entries(SLIDES)) $(k + "Set").hidden = !on.includes(s); $("ring").hidden = s !== S_.PLAY; holder("play").classList.toggle("few", !Object.values(SLIDES).some(q => q.includes(s)));
+    [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); if (!playing) writeHash();
+  }
+  put("play", playing ? "■ Stop" : "▶ Play"); $("play").setAttribute("aria-pressed", String(!!playing)); $("ring").disabled = !canRing(); if (SLIDES.bell.includes(s)) { $("bell").max = bellMost(s); const v = Math.round(bellAt(state) * PART); if (+$("bell").value !== v) $("bell").value = v; put("bellOut", "after " + f1(v / PART * BEAT) + NB + "s"); $("bell").setAttribute("aria-valuetext", "after " + secsOf(v / PART)); }
+  if (s === S_.CARDS) { $("cards").value = state.cards; put("cardsOut", String(state.cards)); } if (s === S_.LEAD) { if (+$("lead").value !== state.lead) $("lead").value = state.lead; put("leadOut", state.lead ? Math.abs(state.lead) + (state.lead > 0 ? " ahead" : " behind") : "level"); $("lead").setAttribute("aria-valuetext", pointsOf(state.lead)); }
+  const t0 = performance.now(), D = draw(view, state); shown = D; const ms = performance.now() - t0; renderCount++; if (!run || s === S_.SAME) syncGroups();
+  if (!run) { const title = titleOf(D); put("stepTitle", "Step " + (s + 1) + " of " + N_STEPS + ": " + title); put("stepText", textOf(D)); if (!state.embed || state.more) renderSide(D); syncCaption(D); put("budgetLine", s === S_.BOTH ? "Round: “" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”" : ""); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop_(title) + " " + captionOf(D)); }
+  put("summary", hint(D)); window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- By hand: the bell, the rows, the gull, and the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, inside = (z, x, y) => z && x >= z[0] && x <= z[0] + z[2] && y >= z[1] && y <= z[1] + z[3]; let grip = "";
+function drag(x) { if (grip === "bell") slide("bell", Math.round((x - zones.bell[0]) / zones.unit * PART)); if (grip === "lead") slide("lead", Math.round((x - zones.mid) / zones.unit)); }
+function down(e) {
+  if (e.button) return; const [x, y] = placeAt(e); if (state.step === S_.PLAY && playing) { ringNow(); return; } const g = inside(zones.bell, x, y) ? "bell" : inside(zones.lead, x, y) ? "lead" : ""; if (g) { grip = g; drag(x); try { view.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ } return; } const r = (zones.rows || []).find(z => inside(z, x, y)); if (r) set(state.step === S_.SAME ? "piece" : "ear", r[4]);
+}
+function moved(e) { const [x, y] = placeAt(e); if (grip) { drag(x); return; } if (e.pointerType !== "mouse") return; view.style.cursor = inside(zones.bell, x, y) || inside(zones.lead, x, y) ? "ew-resize" : (zones.rows || []).some(z => inside(z, x, y)) || playing && state.step === S_.PLAY ? "pointer" : "default"; }
+const newName = () => { const a = ["Low", "High", "Grey", "Still", "Salt", "Slow", "Cold", "North", "Silver", "Quiet", "Drift", "Foggy", "Early", "Late"], b = ["Tide", "Harbour", "Pebble", "Anchor", "Herring", "Lantern", "Biscuit", "Mitten", "Kettle", "Button", "Rope", "Lighthouse", "Barrel", "Whistle"], r = crypto.getRandomValues(new Uint32Array(3)); return a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99); };      // a new name. Only this choice doesn’t follow from the seed
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("play", start); on("ring", ringNow); for (const id of ["reroll", "again"]) on(id, () => set("seed", newName()));
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); for (const k of Object.keys(SLIDES)) $(k).addEventListener("input", e => slide(k, +e.target.value)); $("lead").addEventListener("change", () => { if (!playing) writeHash(); });
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointerdown", down); view.addEventListener("pointermove", moved); for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) view.addEventListener(t, () => { grip = ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { const field = e.target.closest && e.target.closest("input:not([type=checkbox]), textarea, select"); if (e.altKey || e.ctrlKey || e.metaKey) return; const key = e.key.toLowerCase(); if (key === "escape" && playing) { halt(); update(); return; } if (key === "b" && canRing() && !field) { ringNow(); return; } if (field) return; if (key === "arrowright") go(1); if (key === "arrowleft") go(-1); if (e.key === " " && !(e.target.closest && e.target.closest("button, a, input"))) { e.preventDefault(); if (!e.repeat) $("play").click(); } });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); for (const q of [darkQuery, calm]) q.addEventListener("change", () => { halt(); update(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } }); window.addEventListener("pagehide", halt);      // no sound from a page that nobody is looking at
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

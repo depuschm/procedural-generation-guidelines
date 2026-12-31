@@ -6,8 +6,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (160 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it** (169 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it, in outline** (162 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -153,10 +153,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Sound and music
 
-26 demos. The guidelines: [Sound and music](../specific/sound-and-music/README.md).
+27 demos. The guidelines: [Sound and music](../specific/sound-and-music/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [Music that waits for the players](music-that-waits-for-the-players.html) | Written music follows a game nobody can plan: each change has its own rule, and a lead lifts notes. | How the game does it | [Plants vs. Zombies](../examples/plants-vs-zombies/README.md) |
 | 9 | [How a road is drawn from music](how-a-road-is-drawn-from-music.html) | How a program finds the beats in any music: it compares the sound just now with a moment ago. | How the game does it, in outline | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
 | 8 | [A dance from a table and two dice](a-dance-from-a-table.html) | How dice can write a dance: every bar that may land in a place fits the same chord. | How the game does it | [Musical dice games](../examples/musical-dice-games/README.md) |
 | 8 | [How a song becomes a fight while it plays](the-song-fills-the-tanks.html) | One live signal that fills tanks of different sizes gives small, middling and big events, without any plan. | How the game does it, in outline | [Beat Hazard](../examples/beat-hazard/README.md) |
@@ -243,11 +244,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Caves
 
-6 demos. The guidelines: [Caves](../specific/caves/README.md).
+7 demos. The guidelines: [Caves](../specific/caves/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [Tunnels that cross chunk borders](caves-across-chunks.html) | How tunnels cross separately made map squares: each square repeats all nearby walks and digs its own part. | How the game does it | [Vintage Story](../examples/vintage-story/README.md) |
+| 9 | [A cave that lets you dig](a-cave-that-lets-you-dig.html) | If players can dig, only the ground must hang together, and one wave of arrows leads a whole crowd. | How the game does it, in outline | [Deep Rock Galactic](../examples/deep-rock-galactic-survivor/README.md) |
 | 8 | [Caves from noises with one job each](karst-caves.html) | How Starbound's layered caves come from several noises that each decide one thing, such as the ceiling. | How the game does it, in outline | [Starbound](../examples/starbound/README.md) |
 | 7 | [The passage first, the rock second](passage-first.html) | How a level starts from a way wide enough for the player's vehicle; the rock comes afterwards. | How the game does it | [Barotrauma](../examples/barotrauma/README.md) |
 | 7 | [Caves from templates of spheres](drg-caves.html) | How Deep Rock Galactic carves caves from hand-made clusters of spheres and then roughens the walls with noise. | How the game does it, in outline | [Deep Rock Galactic](../examples/deep-rock-galactic/README.md) |
@@ -343,11 +345,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Cities, roads and buildings
 
-24 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
+25 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [How a city at night is built from nine pictures of windows](a-city-from-nine-windows.html) | How a few rules, black boxes and nine pictures of windows make a whole city at night. | How the game does it | [Pixel City](../examples/pixel-city/README.md) |
+| 9 | [A city made again from four lines](a-city-made-again-from-four-lines.html) | How programs in a row build a city from four lines, and where in the row a change belongs. | How the game does it, in outline | [City Sample](../examples/city-sample/README.md) |
 | 9 | [An organic grid of quads](townscaper-grid.html) | How to make a crooked grid whose cells all have four sides: merge triangles, split, then even out. | A known method | [Townscaper](../examples/townscaper/README.md) |
 | 9 | [How a town builds itself](a-town-that-nobody-planned.html) | How a town grows without a planner: draws propose, land and need decide, and an occasional step back helps. | A known method | [Transport Fever](../examples/transport-fever/README.md) |
 | 8 | [A street with half its data](half-known-street.html) | How to fill in missing building heights: draw from a table by type, then ask the neighbours. | How the game does it | [Arnis](../examples/arnis/README.md) |

@@ -70,6 +70,14 @@ These are the rules for step 7. Allen found them by trying each one in the game.
 
 [Peggle 2](../peggle/README.md), also by PopCap, usually waits for a boundary every two to four bars ([Whitmore, 2014](https://www.audiogang.org/peggle-2-storytelling-through-adaptive-music/)). Heroes uses three different rules, each chosen by how the change felt in play.
 
+In the demo a walrus and a gull play cards on an ice floe, and a bell ends each turn. Steps 3 to 5 set the three rules side by side. In our music, one rule for all three changes breaks something nearly wherever the bell rings. Step 6 counts the cards in the fight, and steps 7 and 8 lift the notes of the one who leads. You can follow everything without sound. All music is ours, and so are the places of the marks, which Allen doesn't tell ([Allen, GDC 2017](https://www.youtube.com/watch?v=T6tmq5DTe9M)).
+
+<div class="demo" data-demo="music-that-waits-for-the-players" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: Music that waits for the players, steps 1 to 8](../../demos/music-that-waits-for-the-players.html#step=5&steps=1-8)
+
+</div>
+
 ### Written, chosen or left to chance?
 
 | Part | Made by people | Decided while the game runs | Source |

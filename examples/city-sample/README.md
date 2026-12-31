@@ -160,6 +160,14 @@ A city that can be thrown away has no domino effect. When a street moves, all th
 
 **Late changes went to the end of the chain.** When memory became short, houses of a certain height had to be lower. The makers didn't touch the zones, from which everything else follows. They put a step just before the houses are covered with pieces, which changes only the volumes that need it. Osborne calls it a "surgical strike" that avoids a "butterfly effect" further down ([Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I)). The same step placed fire escapes and mended single houses ([Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I)).
 
+On the demo's small island four lines make a city, in six programs one after the other. Move a line, and the row at the top shows which programs work again. Step 8 asks where a late wish should go. At the start of the row it cuts new lots and takes other houses with it. Near the end it changes only what is too tall. In 300 cities of ours, 18 houses went away in the first case and none in the second. Formulas and numbers are ours, except the 53 runs.
+
+<div class="demo" data-demo="a-city-made-again-from-four-lines" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: A city made again from four lines, steps 1 to 8](../../demos/a-city-made-again-from-four-lines.html#step=7&steps=1-8)
+
+</div>
+
 **Finding faults in 7,000 houses.** "We literally could not see the buildings for the city in some situations", says Osborne ([Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I)). Three things helped:
 
 - **An address that both programs understand.** The engine can write down a place and a direction of view as a line of text. A small tool reads it in Houdini and jumps to the same house, and back ([Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I)).

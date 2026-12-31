@@ -36,13 +36,7 @@ sfxr makes a sound from about twenty numbers, such as a waveform, the length of 
 
 Brian Eno contrasted classical music, which specifies a piece in advance, with generative music, which specifies rules and lets them make the piece ([Eno, Generative Music](https://inmotionmagazine.com/eno1.html)). One such rule keeps all notes in a scale ([`AUDIO-9`](#AUDIO-9)). [This demo](../../demos/sound-effects.html#step=6) moves random notes into a scale, makes a tune of them and changes the key with the mood of the game.
 
-Chords can follow a rule as well. When [Mini Motorways](../../examples/mini-motorways/README.md) asks for a new chord, it draws scales at random from a pool the composer chose, until one shares the requested number of notes with the scale that is playing. That number falls as the city gets busier, and never below one ([Vreeland, Postmortem: Mini Motorways](https://disasterpeace.com/blog/mini-motorways.postmortem), [`AUDIO-19`](#AUDIO-19)). Step 3 shows the search, and in step 5 you choose the number:
-
-<div class="demo" data-demo="common-tone-chords" data-step="5" data-steps="2-7" markdown>
-
-[Interactive demo: chords chosen by the notes they share, steps 2 to 7](../../demos/common-tone-chords.html#step=5&steps=2-7)
-
-</div>
+Chords can follow a rule as well. When [Mini Motorways](../../examples/mini-motorways/README.md) asks for a new chord, it draws scales at random from a pool the composer chose, until one shares the requested number of notes with the scale that is playing. That number falls as the city gets busier, and never below one ([Vreeland, Postmortem: Mini Motorways](https://disasterpeace.com/blog/mini-motorways.postmortem), [`AUDIO-19`](#AUDIO-19)). Step 3 of [a demo](../../demos/common-tone-chords.html#step=3) shows the search, and in step 5 you choose the number.
 
 For a rhythm, strokes can be spread as evenly as possible. Bjorklund's algorithm, written for the timing systems of neutron accelerators, does it with the same subtractions as Euclid's algorithm for the greatest common divisor. Many rhythms played around the world come out of it. Three strokes in eight steps are the Cuban tresillo, and the Bossa-Nova has five in sixteen, usually started on the third of them ([Toussaint, 2005](https://archive.bridgesmathart.org/2005/bridges2005-47.pdf)):
 
@@ -87,6 +81,14 @@ In a game, the music also has to follow the play. It can change in time, from on
 A drum pattern can be thinned out when things are calm. Every place in the bar has a weight, from a formula by Clarence Barlow, and at a lower energy the lightest notes go first, so that the metre stays ([Sioros and Guedes, 2011](https://archive.bridgesmathart.org/2011/bridges2011-233.pdf), [`AUDIO-25`](#AUDIO-25)). The percussion of [Rise of the Tomb Raider](../../examples/rise-of-the-tomb-raider/README.md) also has an energy for each layer, but how it picks its notes isn't published ([Dall'Avanzi, 2016](https://igordallavanzi.wixsite.com/gamenoise/single-post/2016/11/15/Procedural-Music-in-AAA-Rise-of-the-Tomb-Raider-and-the-Dynamic-Percussion-System)). Its developers compose the way from one tempo to another beat by beat ([Grillo and Lamperski, 2015](https://tombraider.tumblr.com/post/131986215580/dev-blog-scoring-dynamic-combat-with-procedural), [`AUDIO-35`](#AUDIO-35)). The [demo](../../demos/percussion-states.html#step=3) turns the energy down in step 3, fades between two tempos in step 8, and composes the change in step 9.
 
 Not every moment suits a change. In a patent by Land and McConnell, the composer marks the places that do. The game sets a value, and at the next mark that matches it the music jumps, brings a part in or changes key ([US patent 5,315,057](https://patents.google.com/patent/US5315057A/en), [`AUDIO-20`](#AUDIO-20), [demo](../../demos/music-hooks.html#step=4)). In [Monkey Island 2](../../examples/monkey-island-2/README.md) every place of the town Woodtick plays a variation of one theme in one key ([García Jimeno, 2025](https://uvadoc.uva.es/server/api/core/bitstreams/e88ee46b-922f-4f75-9fb6-0d53ad33d325/content), [`AUDIO-39`](#AUDIO-39), [demo](../../demos/town-in-one-key.html#step=3)). Peggle 2 changes the notes of its hits only when the new phrase has really started ([`AUDIO-21`](#AUDIO-21), [demo](../../demos/shot-music.html#step=6)). And if two versions sound too different for a fade, [NieR:Automata](../../examples/nier-automata/README.md) first bends the sound that is playing towards the other one, and swaps them only then ([Ueda, 2017](https://www.platinumgames.com/official-blog/article/9581), [demo](../../demos/a-tune-in-forty-eight-pitches.html#step=9)).
+
+One game can need several rules for that. In the card game [Plants vs. Zombies Heroes](../../examples/plants-vs-zombies/README.md#when-may-the-music-change) one change waits for the composer's next mark, one comes at once, and one on the next beat. Each was chosen by how it felt in play ([Allen, GDC 2017](https://www.youtube.com/watch?v=T6tmq5DTe9M)). In step 5 of the demo you give all three the same rule:
+
+<div class="demo" data-demo="music-that-waits-for-the-players" data-step="5" data-steps="2-8" markdown>
+
+[Interactive demo: music that waits for the players, steps 2 to 8](../../demos/music-that-waits-for-the-players.html#step=5&steps=2-8)
+
+</div>
 
 Even a finished recording can follow the play, if it's cut into short parts. For [Untitled Goose Game](../../examples/untitled-goose-game/README.md) the composer, Dan Golding, played each piece twice, once lively and once soft and slower, and both were cut at the same places. While one part sounds, the game decides whether the next one comes from the lively or the soft version, or whether nothing comes ([Golding, 2021](https://gameplay.co/untitled-goose-game-music-sound-design/), [`AUDIO-54`](#AUDIO-54)). In the demo a hedgehog, an owl and a cake decide:
 

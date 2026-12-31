@@ -80,13 +80,15 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 
 </div>
 
-Whoever can dig needs no promise of an open way ([`TAX-34`](../../general/taxonomy.md#TAX-34)). The next demo compares that with the usual test on snowed-in islands. With snow on 35% of the land the test throws 2.4 islands away for each one that it keeps, and many of them lacked a single block.
+Whoever can dig needs no promise of an open way ([`TAX-34`](../../general/taxonomy.md#TAX-34)). In [Deep Rock Galactic: Survivor](../../examples/deep-rock-galactic-survivor/README.md) the ground is mended until it hangs together, and then rock is laid on it wherever a second noise says so ([Boll, December 2026](https://80.lv/articles/how-deep-rock-galactic-survivor-s-levels-were-designed-around-mining), [`CAVE-6`](#CAVE-6)). In the demo a mole digs its way through:
 
-<div class="demo" data-demo="a-bucket-of-oats-and-a-shovel" data-step="4" data-steps="2-6" markdown>
+<div class="demo" data-demo="a-cave-that-lets-you-dig" data-step="4" data-steps="3-8" markdown>
 
-[Interactive demo: a bucket of oats and a shovel, steps 2 to 6](../../demos/a-bucket-of-oats-and-a-shovel.html#step=4&steps=2-6)
+[Interactive demo: a cave that lets you dig, steps 3 to 8](../../demos/a-cave-that-lets-you-dig.html#step=4&steps=3-8)
 
 </div>
+
+[Another demo](../../demos/a-bucket-of-oats-and-a-shovel.html#step=4) compares this with the usual test on snowed-in islands. With snow on 35% of the land the test throws 2.4 islands away for each one that it keeps, and many of them lacked a single block.
 
 ## Techniques
 

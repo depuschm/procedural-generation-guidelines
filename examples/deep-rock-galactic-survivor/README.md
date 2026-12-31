@@ -55,6 +55,14 @@ Steps 2, 3, 6 and 7 are in the order that Boll gives. Where steps 4, 5, 8 and 9 
 | 11 | **End the stage.** In the mission Elimination kills push a bar forward. When it is full, a large enemy comes, and the bugs grow stronger the longer it lives. Its death calls the drop pod, which waits 30 seconds | Progress by kills, then a countdown | Observed (2023 to 2026) | [PC Gamer, October 2023](https://www.pcgamer.com/deep-rock-galactics-new-vampire-survivors-inspired-spin-off-proves-everythings-better-with-dwarvesand-you-can-try-it-for-yourself-right-now/), [players, 22 February 2024](https://steamcommunity.com/app/2321470/discussions/0/4342103279865019166/), [GameSpew, October 2026](https://www.gamespew.com/2026/10/deep-rock-galactic-survivor-review/) |
 | 12 | **Shop, and dig again.** Gold and the mineral nitra buy upgrades between two stages. Weapons and level stay, the cave is new. A dive of the mission Elimination ends with one of two bosses | A run of stages with a fixed [rhythm](../../specific/quests/README.md#QUEST-32) | Observed; Developer (May 2024) | [PC Gamer, October 2023](https://www.pcgamer.com/deep-rock-galactics-new-vampire-survivors-inspired-spin-off-proves-everythings-better-with-dwarvesand-you-can-try-it-for-yourself-right-now/), [GameSpew, October 2026](https://www.gamespew.com/2026/10/deep-rock-galactic-survivor-review/), [Update 02, May 2024](https://store.steampowered.com/news/app/2321470/view/4170973472362104917) |
 
+The demo runs these passes one after the other, with a mole and its cheese in place of the dwarf. Step 3 mends the ground, step 4 lets the rock shut places in, and step 6 shows what happens without the mending. Steps 7 and 8 are about [the crowd](#how-a-crowd-finds-the-way-when-walls-vanish). The makers tell no numbers, so all of them are ours.
+
+<div class="demo" data-demo="a-cave-that-lets-you-dig" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: A cave that lets you dig, steps 1 to 8](../../demos/a-cave-that-lets-you-dig.html#step=4&steps=1-8)
+
+</div>
+
 ### Not the caves of Deep Rock Galactic
 
 The store page promises caves "just as you've come to know from Deep Rock Galactic" ([Steam](https://store.steampowered.com/app/2321470/Deep_Rock_Galactic_Survivor/)). The way they are made is another one, as far as both studios tell it. The comparison is this page's.

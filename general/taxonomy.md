@@ -147,6 +147,16 @@ Rules against bad results also narrow the range. The designer of [Everspace](../
 
 </div>
 
+### What has to be made again
+
+In most generators each step builds on the one before, so a change near the start makes everything after it anew. The makers of [City Sample](../examples/city-sample/README.md#made-again-instead-of-mended) wanted lower houses late in the project. They changed them near the end of the row, because further up the same wish could have set off a "butterfly effect" ([Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I), [`TAX-92`](#TAX-92)). In the demo you try both:
+
+<div class="demo" data-demo="a-city-made-again-from-four-lines" data-step="8" data-steps="7-8" markdown>
+
+[Interactive demo: a city made again from four lines, steps 7 to 8](../demos/a-city-made-again-from-four-lines.html#step=8&steps=7-8)
+
+</div>
+
 More demos on this topic, best first: [all demos on taxonomy](../demos/README.md#taxonomy).
 
 ## Techniques
