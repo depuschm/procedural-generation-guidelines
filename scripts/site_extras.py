@@ -255,6 +255,7 @@ NAV_ICONS = {
     "puzzlescript": "lucide/braces",
     "gvgai": "lucide/gamepad",
     "super-meat-boy-forever": "lucide/shuffle",
+    "sparklite": "lucide/recycle",
     "killer-instinct": "lucide/ghost",
     "portal-2": "lucide/audio-lines",
     "curveship": "lucide/quote",
