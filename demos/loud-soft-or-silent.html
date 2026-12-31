@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a recorded piano tune follows whatever you do</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo ---- */
+  canvas#view { cursor: ew-resize; }
+  .ctl .btn { min-height: 30px; } #play, #playm, #playz { min-width: 5.2em; touch-action: manipulation; } #playz { min-width: 6em; }
+  .ckey .ctl .btn { padding: 3px 9px; font-size: .82rem; } .ckey label output, .ckey .ctl output { min-width: 3.6em; } .ckey #wallOut { min-width: 4.6em; }
+  .ckey label:has(input[type="range"]) { max-width: 300px; } .ckey .ctl:has(input[type="range"]) { max-width: 380px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .side p + h3 { margin-top: 12px; } .hint { font-size: .85rem; color: var(--muted); margin: 14px 0 0; }
+  body:not(.embed) .ckey { padding: 8px 2px 0; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  #play { min-width: 5.4em; } .ckey #hogOut { min-width: 5.6em; } .controls .ctl #hogOut { min-width: 5.6em; } .ckey #pieceOut { min-width: 1.6em; }
+  .ckey .lx { display: none; } .ckey .ctl.few { flex: 0 1 auto; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 530px; } }
+  .meta { min-height: 1.5em; } #summary { color: var(--fg); font-weight: 600; }
+  .side .legend { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; } .legend .sw { width: 28px; height: 28px; border: 0; } .embed .side .legend { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  canvas#view { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .btn { min-height: 34px; } .ckey input[type="range"] { min-height: 30px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a recorded piano tune follows whatever you do</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In <a href="../examples/untitled-goose-game/">Untitled Goose Game</a> of 2019, a piano answers to what the player does, as if somebody sat there and watched. But the music was recorded long before. The makers have told how it works. This page does the same with a tune, a hedgehog and an owl of its own. Nothing plays until you press a button, and you can follow everything without sound.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Dan Golding and Nico Disseldorp: two recordings, cut at the same places, played in order; at each cut loud, soft or nothing; every piece rings out. <b>Our own:</b> the tune, the hedgehog and the owl, how it notices, where the tune goes on after a silence.</div>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" tabindex="0" aria-label="A library at night with a hedgehog, an owl and a cake, and a tune cut into short pieces"></canvas>
+      <div class="meta">
+        <span id="summary" role="status"></span>
+        <span id="budgetLine"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="What is in the picture, what is told, what is ours, and the inside"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the tune (another name, another tune)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the tune. Another name gives another tune"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl"><div class="line"><button class="btn go" id="play" type="button" aria-pressed="false">▶ Play</button><button class="btn" id="hop" type="button">Change over</button><input type="range" id="hog" aria-label="Where the hedgehog goes: from home to the cake"><output id="hogOut"></output></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-rec="1" type="button">Lively</button><button class="btn" data-rec="0" type="button">Timid</button></div></div>
+    <label><span class="ls">Piece</span> <span class="lx">Piece</span> <output id="pieceOut"></output><input type="range" id="piece" aria-label="Which piece"></label>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-clock="0" type="button">Next number</button><button class="btn" data-clock="1" type="button">Same second</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-hard="0" type="button">Rings on</button><button class="btn" data-hard="1" type="button">Cut off</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" data-long="0" type="button">Short pieces</button><button class="btn" data-long="1" type="button">Long pieces</button></div></div>
+    <label class="check"><input type="checkbox" id="mute"> <span class="lx">Play without sound</span><span class="ls">Without sound</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <p class="hint" data-full-only>While you play, ← and → or A and D lead the hedgehog, and Space stops everything. At rest, ← and → go to another step.</p>
+  <div class="note" data-full-only>
+    <p><strong>It began with a mistake.</strong> People loved how the music in the game’s first trailer reacted to the player. But it didn’t. The film had been cut to the music. So the makers built what people believed they had seen.</p>
+    <p><strong>What is told, and what isn’t.</strong> Two recordings, the same cuts, three answers, the echo and the order of the pieces are told. We found nothing on how the game works out that somebody is aware of you, how long a silence lasts, where the music goes on after it, or what follows the last piece. Ours goes on where it stopped, and after the last piece it begins again.</p>
+    <p><strong>How many pieces?</strong> The first tune of the game has about 357 in each recording, each about 0.4 seconds long. The two people who told about it don’t agree whether that’s one beat or two. Ours has 128 pieces of one beat. A lively one lasts about 0.4 seconds, too, and a timid one 0.7.</p>
+    <p><strong>So many performances.</strong> There are two recordings of every piece. That makes 4 ways to hear two pieces, 8 ways to hear three, and for our 128 pieces a number with 39 digits, even without the silences. And yet the notes always come in the same order.</p>
+    <p><strong>Why a piano?</strong> A struck string dies away by itself. Nico Disseldorp thinks that it probably wouldn’t have worked otherwise.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://gameplay.co/untitled-goose-game-music-sound-design/" target="_blank" rel="noopener">Dan Golding, 2021</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="loud-soft-or-silent.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are from Dan Golding, who arranged and played the music, in <a href="https://gameplay.co/untitled-goose-game-music-sound-design/">the podcast Gameplay</a>, 2021 (two recordings, the cuts, the echo, the three states, the first try), and from Nico Disseldorp, whose code picks the pieces, in <a href="https://www.gamedeveloper.com/design/behind-the-honk-an-i-untitled-goose-game-i-q-a">Game Developer</a> and on <a href="https://www.fmod.com/blog/untitled-goose-game-interview">FMOD’s blog</a>, 2019. The words on the length in step 4 are Golding’s, as reported by <a href="https://www.gamedeveloper.com/audio/getting-goosey-with-debussy-creating-an-adaptive-score-for-i-untitled-goose-game-i-">Chris Kerr</a>, 2019. More is on <a href="../examples/untitled-goose-game/">our page about the game</a>.
+    </p>
+    <p>
+      Our own: the tune, the sound of the piano, all animals, the library, how the owl behaves, and every number that isn’t named as the game’s. Nothing here is taken from the game, and this demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written apart in Python, got only the rules and the lengths of all pieces for 300 names. For step 4 it found the same order of pieces, with the same ones repeated and left out. For step 8 it found the same beginning of every piece, and the same wait after the chase begins.
+    </p>
+    <p>
+      The name, the settings, the place of the hedgehog and what you have heard are in the page’s address, so a copied link brings back the same picture. See also <a href="giraffe-no-a-tree.html">Giraffe! No, a tree</a>, on signals that waver, and <a href="town-in-one-key.html">A town in one key</a>, where music follows a player through doors.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---------------------------------------------------------------------------
+// Chance, from the name only
+// ---------------------------------------------------------------------------
+function hashOf(text) { let h = 2166136261; for (const c of text) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; }
+function dice(text) {      // a row of chance numbers from 0 to 1 that belongs to a text
+  let a = hashOf(text);
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+// ---------------------------------------------------------------------------
+// The tune: eight parts of sixteen beats, in a minor key. One beat is one piece
+// ---------------------------------------------------------------------------
+const PIECES = 128, SOFT = 0, LOUD = 1, FORM = "AABACCBA";
+const CHORDS = { i: [0, 3, 7], iv: [5, 8, 12], V: [7, 11, 14], VI: [8, 12, 15], III: [3, 7, 10], VII: [10, 14, 17] };      // in half steps above the keynote
+const PLANS = {      // one chord for two beats
+  A: ["i i iv V i VI V i", "i V i V iv i V i", "i iv i V VI iv V i"], B: ["III III VII III VI iv V V", "VI VI III III iv i V V", "III VII III VII VI VI V V"], C: ["iv iv i i V V i i", "VI V VI V iv iv V V", "iv i iv i VI VI V V"],
+};
+const CELLS = {      // where in a beat the notes of the right hand begin, in sixteenths, for four beats
+  A: [[[0, 2], [0, 1, 2, 3], [0, 2], [0]], [[0, 3], [0, 2], [0, 1, 2], [0]], [[0], [1, 2, 3], [0, 2], [0, 2]], [[0, 2, 3], [0, 2], [0, 2, 3], [0]]],
+  B: [[[0], [0, 2], [0], [0, 2, 3]], [[0, 2], [0], [0, 2], [2, 3]], [[0], [2, 3], [0, 1], [0, 2]]], C: [[[0, 1, 2], [0, 1, 2], [0, 1, 2, 3], [0]], [[0, 1, 2, 3], [0], [0, 1, 2, 3], [0]], [[0, 2], [1, 3], [0, 2], [0, 1, 2]]],
+};
+const SCALE = [0, 2, 3, 5, 7, 8, 10], tones = (key, chord) => { const s = SCALE.map(q => (q === 10 && chord === "V" ? 11 : q)); return d => key + 12 * Math.floor(d / 7) + s[((d % 7) + 7) % 7]; };      // step d of the scale. Over the chord V the seventh step is raised
+function nearest(want, chord, key) { let best = null; for (let o = -2; o < 5; o++) for (const c of CHORDS[chord]) { const m = key + 12 * o + c; if (best == null || Math.abs(m - want) < Math.abs(best - want)) best = m; } return best; }
+function motifOf(r, part) {      // a small shape: when the notes come, and how far each lies from the first, in steps of the scale
+  const cells = pick(r, CELLS[part]); let d = 0; const up = r() < 0.5 ? 1 : -1;
+  return cells.map((beat, b) => beat.map((slot, j) => { if (b || j) d += j && r() < 0.62 ? (r() < 0.7 ? up : -up) : pick(r, [2, -2, 3, -3, 1, -1, 0]); d = clamp(d, -4, 5); return { slot, d }; }));
+}
+function tuneOf(seed) {
+  const r = dice("tune|" + seed), turn = r() < 0.5 ? 1 : -1, key = 57 + pick(r, [0, 2, 3, 5, -2]), motif = {}, plan = {}, high = { A: 15, B: 19, C: 12 }, notes = range(PIECES).map(() => []), low = [];
+  for (const p of "ABC") { motif[p] = motifOf(r, p); plan[p] = pick(r, PLANS[p]).split(" "); }
+  const times = {}; let before = 0;
+  for (let s = 0; s < FORM.length; s++) {
+    const p = FORM[s], again = times[p] || 0; times[p] = again + 1;
+    for (let b = 0; b < 16; b++) {
+      const n = 16 * s + b, chord = plan[p][b >> 1], scale = tones(key, chord), last = b >= 14, put = (at, dur, midi, vel, hand) => notes[n].push({ at, dur, midi, vel, hand });
+      if (b % 4 === 0) low[n >> 2] = r() < 0.45;      // four beats at a time: does the timid recording play them an octave lower?
+      // left hand: a low note on the beat, two notes of the chord after it
+      const root = CHORDS[chord][b % 2 && !last ? 2 : 0] % 12, bass = key - 24 + root + (key - 24 + root < 35 ? 12 : 0); put(0, 0.45, bass, 0.8, 0);
+      if (!last || b === 14) for (const c of [1, 2]) put(0.5, 0.35, key - 12 + (CHORDS[chord][c] % 12) + (CHORDS[chord][c] % 12 < 3 ? 12 : 0), 0.42, 1);
+      // right hand
+      const bar = motif[p][b % 4], anchor = key + high[p] + (b >= 4 && b < 8 ? 2 : b >= 8 && b < 12 ? -2 : 0); let d0 = 0; for (let d = -7; d < 21; d++) if (Math.abs(scale(d) - anchor) < Math.abs(scale(d0) - anchor)) d0 = d;
+      if (last) { if (b === 14) { put(0, 0.5, nearest(anchor, chord, key), 0.9, 2); put(0.5, 0.45, nearest(anchor + (p === "A" ? -4 : 5), chord, key), 0.8, 2); } else put(0, 1, nearest(p === "A" ? key + 12 : anchor, chord, key), 1, 2); continue; }
+      bar.forEach((q, j) => {
+        const strong = q.slot === 0, next = bar[j + 1]; let midi = strong ? nearest(scale(d0 + q.d), chord, key) : scale(d0 + q.d); if (midi === before) midi = strong ? nearest(midi + 4 * turn, chord, key) : midi + scale(d0 + q.d + turn) - scale(d0 + q.d); before = midi;
+        put(q.slot / 4, ((next ? next.slot : 4) - q.slot) / 4, midi, strong ? 1 : 0.78, 2);
+        if (again % 2 && strong && b % 4 === 0) put(q.slot / 4, 0.2, midi + 12, 0.45, 2);      // when a part comes back, the first note is doubled above
+      });
+    }
+  }
+  const slide = range(4).map(() => r() < 0.45), first = n => notes[n].find(q => q.hand === 2);      // some beats slide into the next one from a half step below
+  for (let n = 0; n < PIECES - 1; n++) { const mine = notes[n].filter(q => q.hand === 2), z = mine[mine.length - 1]; if (slide[n % 4] && n % 16 < 13 && z.at >= 0.5 && first(n + 1).midi - z.midi < 8 && first(n + 1).midi - z.midi > -5) z.midi = first(n + 1).midi - 1; }
+  const t = dice("hands|" + seed), sway = range(PIECES).map(n => 1 + 0.05 * (t() - 0.5) + (n % 16 === 15 ? 0.14 : n % 8 === 7 ? 0.07 : 0)), sway2 = range(PIECES).map(n => 1 + 0.07 * (t() - 0.5) + (n % 16 === 15 ? 0.16 : n % 8 === 7 ? 0.09 : 0));      // no hand keeps time like a clock
+  return { seed, key, notes, low, len: [sway2.map(v => v * SLOWER * BEAT), sway.map(v => v * BEAT)] };
+}
+const BEAT = 0.42, SLOWER = 1.6;      // the length of a lively piece in seconds, and how much longer a timid one is
+const heard = (tune, row, n) => tune.notes[n].filter(q => row === LOUD || q.hand !== 1 || q !== tune.notes[n].find(z => z.hand === 1)).map(q => (row === LOUD ? q : { ...q, midi: q.midi - (tune.low[n >> 2] && q.hand === 2 ? 12 : 0), vel: q.vel * 0.42 }));      // the notes of one piece as one of the recordings has them. The timid one leaves a note of the chord out
+const startOf = (tune, row, n) => { let t = 0; for (let i = 0; i < n; i++) t += tune.len[row][i]; return t; };
+// ---------------------------------------------------------------------------
+// The sound of one piece. A string is a handful of tones that die away, the high ones first. Every piece rings on after its end
+// ---------------------------------------------------------------------------
+const RATE = 24000, RING = 2.4, LEVEL = 0.15;
+const noise = (() => { const r = dice("felt"), a = new Float32Array(400); let y = 0; for (let i = 0; i < 400; i++) { y += 0.35 * (2 * r() - 1 - y); a[i] = y; } return a; })();
+function strike(out, from, q, held) {      // one key
+  const f = 440 * 2 ** ((q.midi - 69) / 12), v = q.vel, dull = 0.62 - 0.36 * v, long = 2.6 * 2 ** (-(q.midi - 48) / 20), end = out.length - from, off = Math.min(end, Math.round(held * RATE)), rise = Math.round(0.0035 * RATE * (1.7 - v));
+  for (let k = 1; k <= 9; k++) {
+    const fk = k * f * Math.sqrt(1 + 0.0004 * k * k); if (fk > 9500) break; const a = LEVEL * v * Math.exp(-dull * (k - 1)) / k ** 0.6 * (0.55 + 0.45 * Math.abs(Math.sin(Math.PI * k / 7))) * (q.midi < 50 ? 1.15 : 1);
+    for (const [tune_, part] of k < 3 ? [[1, 0.6], [1.0007, 0.4]] : [[1, 1]]) {
+      const w = TAU * fk * tune_ / RATE, slow = Math.exp(-6.9 / (long / (1 + 0.32 * (k - 1)) * RATE)), fast = Math.exp(-6.9 / (2.3 / (1 + 0.3 * (k - 1)) * RATE)); let y1 = 0, y2 = 0;
+      for (const [lo, hi, g] of [[0, off, slow], [off, end, fast]]) { const c1 = 2 * g * Math.cos(w), c2 = g * g; let i = lo; if (i === 0 && hi > 0) { y2 = 0; y1 = a * part * Math.sin(w) * g; i = 1; } for (; i < hi; i++) { const y = c1 * y1 - c2 * y2; y2 = y1; y1 = y; out[from + i] += i < rise ? y * i / rise : y; } }
+    }
+  }
+  for (let i = 0; i < 400 && i < end; i++) out[from + i] += 0.5 * LEVEL * v * v * noise[i] * (1 - i / 400) * Math.min(1, i / 30);      // the felt of the hammer
+}
+function room(dry) {      // a small room: four short echoes that feed themselves
+  const out = Float32Array.from(dry); for (const [ms, g] of [[29.7, 0.7], [37.1, 0.66], [41.1, 0.63], [43.7, 0.61]]) { const d = Math.round(ms * RATE / 1000), line = new Float32Array(dry.length); for (let i = 0; i < dry.length; i++) { line[i] = dry[i] + (i >= d ? g * line[i - d] : 0); if (i >= d) out[i] += 0.055 * line[i - d]; } } return out;
+}
+function record(tune, row, n) {      // one file: the notes that begin in this piece, until they have died away
+  const len = tune.len[row][n], dry = new Float32Array(Math.round((len + RING) * RATE)); for (const q of heard(tune, row, n)) strike(dry, Math.round(q.at * len * RATE), q, q.dur * len); const out = room(dry), fade = Math.round(0.3 * RATE); for (let i = 0; i < fade; i++) out[out.length - 1 - i] *= i / fade; return out;
+}
+const chop = (wave, len) => { const n = Math.round(len * RATE), f = Math.round(0.004 * RATE), out = wave.slice(0, n); for (let i = 0; i < f; i++) out[n - 1 - i] *= i / f; return out; };      // the same file without its echo: it stops at the cut
+// ---------------------------------------------------------------------------
+// The library: a floor from 0 (home) to 100, the edge of the lamplight, the cake, and what the owl does
+// ---------------------------------------------------------------------------
+const READS = 0, LOOKS = 1, AFTER = 2, HOME = 7, EDGE = 36, CAKE = 76, CHAIR = 89, WALK = 17, HAUL = 12, FLY = 10.5, PEER = 2.6;
+const newWorld = (hog, owl) => ({ hog, owl, face: 1, ox: owl === AFTER ? Math.min(CHAIR, hog + 14) : CHAIR, wait: 0, peer: 0, cake: owl !== AFTER, shy: false, eaten: 0, caught: 0, step: 0 });
+const owlAt = (hog, was) => (hog >= CAKE ? AFTER : hog < EDGE ? READS : was === AFTER ? AFTER : LOOKS);      // at rest: what the owl does when the hedgehog is put somewhere
+function live(w, dt, goal) {      // dt seconds later
+  const v = w.owl === AFTER ? HAUL : WALK, d = clamp(goal - w.hog, -v * dt, v * dt); w.hog += d; w.step += Math.abs(d); if (Math.abs(d) > 1e-4) w.face = Math.sign(d); w.go = Math.abs(d) > 1e-4;
+  if (w.owl === AFTER) {
+    if (w.wait > 0) w.wait -= dt; else w.ox += clamp(w.hog + 5 - w.ox, -FLY * dt, FLY * dt);
+    if (w.hog < EDGE) { w.owl = LOOKS; w.peer = PEER; w.eaten++; } else if (w.wait <= 0 && Math.abs(w.ox - w.hog) < 5.6) { w.owl = LOOKS; w.peer = 0; w.shy = true; w.caught++; }
+    return;
+  }
+  w.ox += clamp(CHAIR - w.ox, -26 * dt, 26 * dt); if (w.ox > CHAIR - 0.5 && w.peer <= 0) w.cake = true; if (w.hog < CAKE - 6) w.shy = false;      // whoever was caught has to step back first
+  if (w.hog >= EDGE) { w.owl = LOOKS; w.peer = 0; if (w.hog >= CAKE && w.cake && !w.shy) { w.owl = AFTER; w.cake = false; w.wait = 0.5; } } else { w.peer -= dt; if (w.peer <= 0) { w.peer = 0; w.owl = READS; } }
+}
+const playsFor = owl => (owl === READS ? null : owl === LOOKS ? SOFT : LOUD);      // the one rule: loud, soft or silent?
+// ---------------------------------------------------------------------------
+// Step 8: the same visit to the cake, once with short pieces and once with long ones
+// ---------------------------------------------------------------------------
+const VISIT = 14, LONG = 16, TICK_ = 0.02;
+function visit(tune, size) {      // size: how many beats a piece has
+  const w = newWorld(HOME + 5, READS), path = [], owl = [[0, READS]], plays = []; let goal = CAKE + 1, n = 0, free = 0, mouth = 0;
+  for (let k = 0; k * TICK_ <= VISIT + 1e-9; k++) {
+    const t = k * TICK_; if (k) live(w, TICK_, goal); if (w.owl === AFTER) goal = HOME; if (owl[owl.length - 1][1] !== w.owl) owl.push([t, w.owl]); path.push({ ...w });
+    if (t + 1e-9 < free) continue; const row = playsFor(w.owl); if (row == null) { free = 0; continue; } mouth = free > 0 && t - free < TICK_ * 1.5 ? free : t;      // a piece begins where the last one ended
+    let len = 0; for (let j = 0; j < size; j++) len += tune.len[row][(n + j) % PIECES]; plays.push({ row, n, t: mouth, len, size }); n += size; free = mouth + len;
+  }
+  return { path, owl, plays, chase: owl.find(q => q[1] === AFTER)[0] };
+}
+// ---------------------------------------------------------------------------
+// Drawing: colours and small helpers
+// ---------------------------------------------------------------------------
+const WIDE = [700, 450], PHONE = [372, 470], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {      // row[0]: the timid recording, row[1]: the lively one
+  light: { bg: "#f8f4ea", ink: "#26232b", muted: "#5b5762", paper: "#fffdf7", edge: "#d8d0c0", row: ["#3f78ad", "#d9532f"], fill: ["#3f78ad", "#cc4a28"], piano: ["#2f2b35", "#3c3744", "#16131a"], pale: ["#d3e2f0", "#f8d8cc"], faint: ["#e9eff4", "#f9ebe4"], text: ["#2b5f92", "#b13c1b"], still: "#8b8494", glow: "#ffcf5a", wall: "#655f86", wall2: "#4b4669", shelf: "#6d4f43", shelf2: "#573d35", floor: "#8f6a57", floor2: "#7a5847", lamp: "rgba(255,214,130,.40)", lamp2: "rgba(255,206,120,.10)", pool: "rgba(255,221,150,.55)", sign: "#fffaf0", signInk: "#2c2733", books: ["#a4584a", "#4f7d7a", "#b98a45", "#6d5b93", "#5d7f52", "#8f5470", "#466a94"] },
+  dark: { bg: "#17181f", ink: "#ece9e2", muted: "#b1adb8", paper: "#22232c", edge: "#3b3c49", row: ["#6ba6dc", "#f07a54"], fill: ["#356fa5", "#bd4d2b"], piano: ["#4b4656", "#5b5568", "#948da6"], pale: ["#2b435a", "#5e3527"], faint: ["#232c37", "#33261f"], text: ["#8fc0ec", "#ff9c7b"], still: "#8f8a9a", glow: "#ffd36b", wall: "#383552", wall2: "#28263d", shelf: "#4e3831", shelf2: "#3b2a26", floor: "#5f463b", floor2: "#4b372f", lamp: "rgba(255,205,110,.30)", lamp2: "rgba(255,196,100,.06)", pool: "rgba(255,208,125,.38)", sign: "#2c2b38", signInk: "#f3efe6", books: ["#8a4a40", "#406764", "#9a733b", "#5b4d7c", "#4d6a45", "#77475e", "#3b597c"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, phone = false, sharp = 1;      // labels: filled only while a test looks for labels that touch each other
+const NB = " ", f1 = v => v.toFixed(1), plural = (n, w) => n + NB + w + (n === 1 ? "" : "s"), sec = v => f1(v) + NB + "seconds", stop_ = t => (/[.?!]$/.test(t) ? "" : ".");
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function widthOf(ctx, s, size = 13, bold = false) { setFont(ctx, Math.max(size, phone ? 13.1 : 12), bold); return ctx.measureText(s).width; }
+function say(ctx, s, x, y, o = {}) {      // one line of text. o.max: the widest it may get
+  let size = Math.max(o.size || 13, phone ? 13.1 : 12); setFont(ctx, size, o.bold); if (o.max) while (size > (phone ? 13 : 11.9) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.3, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) labels.push({ s, x: x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0), y: y - size * 0.55, w, h: size * 1.1, size }); return w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function line(ctx, p, c, w = 1, dash) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function disc(ctx, x, y, rx, ry, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function shape(ctx, path, fill, stroke, w = 1) { const p = new Path2D(path); if (fill) { ctx.fillStyle = fill; ctx.fill(p); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(p); } }
+function arrow(ctx, x0, y0, x1, y1, c, w = 1.6, dash) { const a = Math.atan2(y1 - y0, x1 - x0); line(ctx, [[x0, y0], [x1, y1]], c, w, dash); line(ctx, [[x1 - 8 * Math.cos(a - 0.5), y1 - 8 * Math.sin(a - 0.5)], [x1, y1], [x1 - 8 * Math.cos(a + 0.5), y1 - 8 * Math.sin(a + 0.5)]], c, w); }
+function at(ctx, x, y, s, turn, paint) { ctx.save(); ctx.translate(x, y); if (turn) ctx.rotate(turn); ctx.scale(...(Array.isArray(s) ? s : [s, s])); paint(); ctx.restore(); }
+function pill(ctx, s, x, y, fill, color, o = {}) { const size = o.size || 13, w = widthOf(ctx, s, size, true) + 18, h = o.h || 24; const left = o.align === "center" ? x - w / 2 : o.align === "right" ? x - w : x; box(ctx, left, y - h / 2, w, h, fill, o.stroke, 1.5, h / 2); say(ctx, s, left + 9, y + 0.5, { size, bold: true, color }); return w; }
+// ---------------------------------------------------------------------------
+// The animals and the furniture. Each is drawn around its own zero point and moved to its place
+// ---------------------------------------------------------------------------
+function cakeSlice(ctx) {      // about 26 wide, standing on zero
+  shape(ctx, "M-13 0 L13 0 L13 -13 L-13 -9 Z", "#f4d9a6", "#8a5a34", 1); shape(ctx, "M-13 -4.2 L13 -5.4 L13 -7.6 L-13 -5.8 Z", "#d4475c"); shape(ctx, "M-13.6 -9 Q0 -14.5 13.6 -13.4 L13.6 -9.6 Q11 -7 8.6 -10 Q5.4 -7 2.6 -9.8 Q-1 -7 -4 -9 Q-7 -6.4 -9.6 -8 Q-12 -6 -13.6 -7.4 Z", "#fff6ea", "#cbb79a", 0.8);
+  disc(ctx, 5, -16, 3.6, 3.6, "#d22f49", "#8e1c32", 0.8); disc(ctx, 3.8, -17.2, 1, 0.8, "#ffd9df"); line(ctx, [[5.4, -19], [8, -23.5]], "#5d7a3b", 1.2);
+}
+function hedgehog(ctx, o) {      // looks to the right, about 62 wide, 44 high. o: step, fear, sneak, happy, load
+  const run = o.fear ? 1.7 : 1, foot = (x, k) => { const a = o.step * 0.62 * run + k; disc(ctx, x + 4.5 * Math.cos(a), -2 - 2.6 * Math.max(0, Math.sin(a)), 5, 2.7, "#6b4636", "#3f2a22", 0.8); };
+  foot(-13, 0); foot(10, 2.2); const lift = o.happy ? 1.5 : o.sneak ? -1.5 : 0; ctx.save(); ctx.translate(0, lift);
+  const spikes = (rx, ry, n, len, c, edge, off) => { ctx.beginPath(); for (let i = 0; i <= n; i++) { const a = Math.PI * (1.04 + off - (1.18 * i) / n) * -1, b = Math.PI * (1.04 + off - (1.18 * (i + 0.5)) / n) * -1, x = -4 + rx * Math.cos(a), y = -14 + ry * Math.sin(a); if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y); if (i < n) ctx.lineTo(-4 + (rx + len) * Math.cos(b) - 2.4, -14 + (ry + len) * Math.sin(b)); } ctx.lineTo(16, -5); ctx.quadraticCurveTo(0, 0, -24, -5); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.lineJoin = "round"; ctx.stroke(); };
+  const puff = o.fear ? 3 : 0; spikes(24 + puff, 22 + puff, 13, 8, "#5b3d31", "#39261f", 0); spikes(19, 17, 10, 7, "#7d5744", "#5b3d31", 0.015); spikes(13, 11, 7, 6, "#9a7058", "#7d5744", 0.03);
+  shape(ctx, "M4 -27 Q18 -30 25 -19 Q31 -14.5 37 -13.5 Q38 -10 33 -8 Q24 -1.5 9 -2.5 Q1 -4 1 -14 Q1 -22 4 -27 Z", "#f0d3b0", "#6b4636", 1.1); disc(ctx, 8.5, -26.5, 5, 5.4, "#d9a98a", "#6b4636", 1.1); disc(ctx, 9, -25.8, 2.6, 3, "#b67d68"); disc(ctx, 37, -13.2, 3.3, 3, "#2b2027"); disc(ctx, 36, -14.2, 0.9, 0.7, "#fff");
+  disc(ctx, 18, -9.5, 3.4, 2.2, "rgba(226,110,90,.42)");
+  if (o.happy) line(ctx, [[18.4, -17.4], [21, -19.4], [23.6, -17.6]], "#2b2027", 1.7); else if (o.fear) { disc(ctx, 21, -19, 4.6, 5, "#fff", "#2b2027", 1); disc(ctx, 20, -19, 1.8, 2, "#2b2027"); shape(ctx, "M24 -7.5 Q28 -9.5 30 -7.6 Q29 -3.6 26 -4.2 Z", "#7a2b33"); } else { disc(ctx, 21, -18, 2.7, 3.1, "#2b2027"); disc(ctx, 22, -19.2, 1, 1, "#fff"); line(ctx, [[17.2, -23.6], [22, -23.2]], "#6b4636", 1.4); }
+  if (!o.fear) line(ctx, [[27, -7.6], [30, -6.6], [33, -8]], "#6b4636", 1.2); if (o.load) at(ctx, -8, -38 - puff, 1.02, -0.14, () => cakeSlice(ctx)); ctx.restore();
+  if (o.fear) for (const [x, y] of [[33, -33], [41, -25], [26, -39]]) shape(ctx, `M${x} ${y} q3.4 4.6 0 6.2 q-3.4 -1.6 0 -6.2 Z`, "#8fd0ef", "#4a93b8", 0.8);
+}
+function owl(ctx, o) {      // looks to the left, about 60 wide, 96 high. o: mood, flap (0..1), look (-1..1)
+  const wild = o.mood === AFTER, up = o.mood === LOOKS, B = "#8d6a50", D = "#5f4434", wing = (sx, turn) => at(ctx, 19 * sx, -48, [sx, 1], turn, () => shape(ctx, wild ? "M-4 -4 Q16 -26 44 -22 Q40 -14 45 -10 Q38 -4 41 1 Q31 4 32 10 Q14 12 -4 10 Z" : "M0 -8 Q15 -2 12 20 Q9 32 1 33 Q-4 16 0 -8 Z", "#7a5a45", D, 1.2));
+  if (wild) for (const s of [-1, 1]) wing(s, s * (-0.6 + 1.05 * o.flap));
+  for (const s of [-1, 1]) { const y = wild ? 4 + 3 * s : 0; disc(ctx, 9 * s, -2 + y, 9, 4.6, "#c25b6b", "#7d3040", 1); disc(ctx, 9 * s, -5 + y, 3.4, 3, "#f4c9cf"); }      // slippers with a tuft
+  disc(ctx, 0, -33, 25, 30, B, D, 1.3); disc(ctx, 0, -27, 17, 21, "#ecd8b6"); for (const [x, y] of [[-7, -36], [0, -36], [7, -36], [-10, -28], [-3.5, -28], [3.5, -28], [10, -28], [-6, -20], [0, -20], [6, -20]]) line(ctx, [[x - 2.4, y], [x, y + 2.8], [x + 2.4, y]], "#a98662", 1.3);
+  const tilt = up ? -0.09 : 0; at(ctx, 0, -62, 1, tilt, () => {
+    shape(ctx, up || wild ? "M-22 -10 L-27 -30 L-10 -19 Z" : "M-22 -8 L-30 -21 L-11 -18 Z", B, D, 1.2); shape(ctx, "M22 -8 L29 -22 L11 -18 Z", B, D, 1.2); disc(ctx, 0, -5, 27, 20, B, D, 1.3);
+    shape(ctx, "M-18 -18 Q0 -31 20 -17 Q34 -22 40 -4 Q28 -13 19 -11 Q0 -21 -17 -13 Z", "#5f79b8", "#38497a", 1.2); for (const [x, y] of [[-7, -20], [4, -21.5], [15, -18], [27, -14.5]]) disc(ctx, x, y, 1.7, 1.7, "#f6e3a3"); disc(ctx, 40.5, -1.5, 4.6, 4.6, "#f4efe2", "#a79c86", 1);      // nightcap
+    for (const s of [-1, 1]) {
+      disc(ctx, 11 * s, -4, 12.4, 12.4, "#f6ead0", "#a07d5d", 1); disc(ctx, 11 * s, -4, wild ? 9 : 7.6, wild ? 9 : 7.6, "#fff8dd", "#4a3528", 1); const px = up ? 3.4 * o.look : wild ? -2.6 : 0, py = up ? 2 : wild ? 2 : 3.4; disc(ctx, 11 * s + px, -4 + py, wild ? 2.6 : 3.8, wild ? 2.6 : 3.8, "#241b1f"); disc(ctx, 11 * s + px + 1.2, -5.4 + py, 1.1, 1.1, "#fff");
+      if (!up && !wild) shape(ctx, `M${11 * s - 8.4} -4.6 A8.4 8.4 0 0 1 ${11 * s + 8.4} -4.6 Z`, "#c9a27c", "#4a3528", 1); if (wild) line(ctx, [[20 * s, -19], [5 * s, -12.4]], "#3d2a20", 3);
+      disc(ctx, 11 * s, -3, 10.6, 10.6, null, "#c9a03e", 1.7);      // glasses
+    }
+    line(ctx, [[-1.6, -4], [1.6, -4]], "#c9a03e", 1.7); shape(ctx, wild ? "M-5 4 Q0 1 5 4 L0 8.4 Z M-3.4 8 Q0 15 3.4 8 Z" : "M-4.4 4 Q0 1.6 4.4 4 L0 11 Z", "#e9a23b", "#8d5a16", 1);
+  });
+  if (wild) return; const by = up ? -20 : -29, tip = up ? 0.12 : 0;      // the book
+  at(ctx, 0, by, 1, tip, () => { shape(ctx, "M-23 -13 Q-11 -17 0 -11 Q11 -17 23 -13 L23 9 Q11 5 0 11 Q-11 5 -23 9 Z", "#a63d4d", "#662430", 1.3); shape(ctx, "M-20.5 -12.6 Q-10 -15.6 0 -10 L0 8.4 Q-10 3 -20.5 6.6 Z M20.5 -12.6 Q10 -15.6 0 -10 L0 8.4 Q10 3 20.5 6.6 Z", "#fff7e4", "#b9a78a", 0.8); for (const s of [-1, 1]) for (const y of [-8, -4.4, -0.8]) line(ctx, [[4 * s, y + 0.8], [16.5 * s, y - 1.8]], "#b9a78a", 1); });
+  wing(-1, 0.12); wing(1, 0.12);
+}
+function armchair(ctx) { shape(ctx, "M-37 0 L-37 -46 Q-37 -57 -27 -57 L-25 -57 Q-29 -104 2 -105 Q36 -104 33 -57 Q44 -56 44 -45 L44 0 Z", "#3f7a68", "#23493e", 1.6); shape(ctx, "M-24 -8 L-24 -58 Q-24 -97 2 -98 Q31 -97 30 -58 L30 -8 Z", "#4f917c"); for (const [x, y] of [[-9, -80], [4, -84], [17, -80], [-4, -68], [11, -68]]) disc(ctx, x, y, 1.9, 1.9, "#2f6153"); shape(ctx, "M-41 0 L-41 -42 Q-41 -52 -32 -52 Q-23 -52 -23 -42 L-23 0 Z M29 0 L29 -42 Q29 -52 39 -52 Q48 -52 48 -42 L48 0 Z", "#477f6e", "#23493e", 1.4); for (const x of [-34, 40]) line(ctx, [[x, 0], [x, 5]], "#4b3226", 5); }
+function lampStand(ctx) { line(ctx, [[0, 2], [0, -128]], "#6d5530", 4); disc(ctx, 0, 2, 15, 4, "#6d5530"); shape(ctx, "M-15 -152 L15 -152 L29 -122 L-29 -122 Z", "#f2c463", "#9a7125", 1.5); for (const x of [-19, -9, 1, 11, 21]) line(ctx, [[x, -122], [x, -117]], "#c79a42", 1.6); }
+function stool(ctx, cake) { line(ctx, [[-13, 0], [-9, -17]], "#6b4636", 3.6); line(ctx, [[13, 0], [9, -17]], "#6b4636", 3.6); box(ctx, -19, -21, 38, 6, "#a87450", "#6b4636", 1.2, 3); disc(ctx, 0, -22, 17, 3.2, "#eef0f4", "#9aa0ad", 1); if (cake) at(ctx, 0, -23, 1.08, 0, () => cakeSlice(ctx)); else for (const x of [-7, 2, 8]) disc(ctx, x, -23, 1.3, 1, "#c99a5b"); }
+function firefly(ctx, pal, x, y, asleep, beat = 0) {      // it sits on the piece that is played
+  const g = ctx.createRadialGradient(x, y, 2, x, y, asleep ? 12 : 19); g.addColorStop(0, asleep ? "rgba(255,207,90,.35)" : "rgba(255,207,90,.95)"); g.addColorStop(1, "rgba(255,207,90,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 20, 0, TAU); ctx.fill();
+  for (const s of [-1, 1]) disc(ctx, x + 6 * s, y - 6 - (asleep ? 0 : 1.5 * beat), 5.4, 3.2, "rgba(255,255,255,.88)", "#6f6a7c", 0.9, s * (asleep ? 0.9 : -0.55)); disc(ctx, x, y, 6.6, 7.2, asleep ? "#d6b765" : "#ffc93c", "#6b4a12", 1.2);
+  if (asleep) for (const s of [-1, 1]) line(ctx, [[x + 2.6 * s - 1.4, y - 1], [x + 2.6 * s, y + 0.2], [x + 2.6 * s + 1.4, y - 1]], "#3b2a10", 1.1); else for (const s of [-1, 1]) disc(ctx, x + 2.5 * s, y - 1.2, 1.2, 1.5, "#2b1f0c"); for (const s of [-1, 1]) line(ctx, [[x + 1.6 * s, y - 6.6], [x + 4 * s, y - 11]], "#6b4a12", 1.1);
+}
+function molePiano(ctx, lively, bob) {      // the pianist: about 150 wide, 104 high, standing on zero
+  const [P1, P2, P3] = palette().piano, M = "#575069", E = "#332e42", lean = lively ? -0.2 + 0.05 * bob : 0.24, hand = "#f0a9a4";
+  line(ctx, [[-46, 0], [-46, -21]], "#6b4636", 4); line(ctx, [[-56, 0], [-36, 0]], "#6b4636", 3.4); box(ctx, -60, -26, 28, 6, "#a6394b", "#662430", 1.2, 3);
+  shape(ctx, "M-6 -38 L62 -38 Q80 -38 80 -52 L80 -56 L-6 -56 Z", P1, P3, 1.4); shape(ctx, lively ? "M10 -57 L80 -57 L69 -103 Q40 -96 24 -78 Z" : "M10 -57 L80 -57 L78 -66 Q46 -68 14 -62 Z", P2, P3, 1.4); if (lively) line(ctx, [[60, -57], [52, -92]], "#8c7a55", 2); for (const x of [2, 66]) line(ctx, [[x, -38], [x, 0]], P1, 5); shape(ctx, "M-19 -46 L-6 -46 L-6 -40 L-19 -40 Z", "#fdfbf4", "#16131a", 1.2); for (const x of [-15.5, -11.5]) line(ctx, [[x, -46], [x, -40]], "#16131a", 1);
+  shape(ctx, "M-52 -20 L-36 -20 L-30 -2 L-22 -2 L-22 2 L-36 2 L-42 -14 L-52 -12 Z", E); at(ctx, -46, -24, 1, lean, () => {
+    disc(ctx, 0, -20, 17, 23, M, E, 1.3); shape(ctx, "M-5 -34 L7 -33 L9 -6 Q2 -1 -5 -4 Z", "#fff7e8"); shape(ctx, "M2 -35 l-6 -4 l0 8 Z M2 -35 l6 -4 l0 8 Z", lively ? "#d9532f" : "#3f78ad", "#26232b", 0.8);
+    at(ctx, 3, -48, 1, lively ? -0.12 - 0.08 * bob : 0.12, () => { disc(ctx, 0, 0, 16, 15, M, E, 1.3); shape(ctx, "M8 -7 Q22 -4 29 1 Q30 6 24 7 Q14 10 6 9 Z", "#6e6682", E, 1.1); disc(ctx, 28.5, 2.6, 4.4, 4, "#f08f93", "#a24c55", 1); if (lively) shape(ctx, "M-12 -9 q-9 -7 -12 -15 q9 1 13 7 q-3 -9 1 -15 q6 5 6 13 q4 -8 10 -9 q0 8 -5 13 Z", "#39334a"); else shape(ctx, "M-14 -8 Q-4 -22 10 -12 Q-2 -14 -14 -3 Q-24 2 -27 11 Q-26 -2 -14 -8 Z", "#7fa6cc", "#44688c", 1);
+      if (lively) { line(ctx, [[5, -4.6], [8, -7], [11, -4.4]], "#17131d", 1.8); shape(ctx, "M13 9 q6 3 9 -1.6 q-1 6.6 -6 6 q-3 -1 -3 -4.4 Z", "#7a2b33"); } else { disc(ctx, 8.5, -4, 4.3, 4.3, "#fff", E, 1); disc(ctx, 10, -3, 1.7, 1.9, "#17131d"); line(ctx, [[15, 8.6], [20, 7.4]], "#2b2536", 1.2); } disc(ctx, 8.6, -4, 6, 6, null, "#d8b45c", 1.4); });
+  });
+  const arm = (x, y) => { ctx.beginPath(); ctx.moveTo(-42, -44); ctx.quadraticCurveTo(-30, (y - 34) / 2 - 8, x, y); ctx.strokeStyle = E; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.stroke(); ctx.strokeStyle = M; ctx.lineWidth = 6.6; ctx.stroke(); ctx.lineCap = "butt"; disc(ctx, x + 3, y, 6, 4.6, hand, "#a24c55", 1); for (const k of [-3, 0, 3]) line(ctx, [[x + 7, y + k * 0.8], [x + 11, y + k * 1.3 + 1]], "#f0a9a4", 2.4); };
+  if (lively) { arm(-18, -50); arm(-13, -72 - 9 * bob); } else { arm(-19, -49 - 2 * bob); arm(-15, -50); }
+}
+// ---------------------------------------------------------------------------
+// What a step shows
+// ---------------------------------------------------------------------------
+const S_ = { PLAY: 0, TWO: 1, CUT: 2, HOP: 3, ASK: 4, WAIT: 5, ECHO: 6, SIZE: 7 }, N_STEPS = 8, ROW = ["timid", "lively"], FEW = 12, SOME = 16, kept = new Map();
+function once(key, make, most = 40) { if (!kept.has(key)) { kept.set(key, make()); if (kept.size > most) kept.delete(kept.keys().next().value); } return kept.get(key); }
+const tune = seed => once("tune|" + seed, () => tuneOf(seed)), visitOf = (seed, size) => once("visit|" + seed + "|" + size, () => visit(tune(seed), size));
+// A run is what has been played so far: "5-s4l8q12" starts at piece 5, plays four timid and eight lively pieces, then waits 1.2 seconds
+const RUN = /^(\d{1,3})-((?:[slq]\d{1,4}){0,40})$/, STARTS = { [S_.PLAY]: { run: "1-s4l8s3q12s4", hog: 53, owl: LOOKS }, [S_.ASK]: { run: "20-s4", hog: 53, owl: LOOKS }, [S_.WAIT]: { run: "1-s4l6s3q16", hog: 15, owl: READS } };
+function unpack(text) { const m = RUN.exec(text), out = []; if (!m) return null; let n = (Math.max(1, +m[1]) - 1) % PIECES; for (const [, k, v] of m[2].matchAll(/([slq])(\d+)/g)) if (k === "q") out.push({ gap: true, secs: +v / 10 }); else for (let i = 0; i < Math.min(+v, 200); i++) { out.push({ row: k === "l" ? LOUD : SOFT, n }); n = (n + 1) % PIECES; } return { list: out, next: n }; }
+function pack(list, next) {
+  const parts = []; for (const e of list) { const k = e.gap ? "q" : e.row === LOUD ? "l" : "s", last = parts[parts.length - 1]; if (e.gap) { if (e.secs >= 0.05) parts.push([k, Math.min(9999, Math.round(e.secs * 10)), 0]); } else if (last && last[0] === k && last[1] < 200) { last[1]++; } else parts.push([k, 1]); }
+  const tail = parts.slice(-20), count = tail.reduce((a, q) => a + (q[0] === "q" ? 0 : q[1]), 0); return ((next - count) % PIECES + PIECES) % PIECES + 1 + "-" + tail.map(q => q[0] + q[1]).join("");
+}
+function hopList(T, byClock, turns) {      // step 4: sixteen pieces, with changes of recording after turns[0], turns[1], … pieces
+  const out = []; let row = LOUD, n = 0, since = 0, k = 0; while (n < SOME && out.length < 40) { out.push({ row, n }); since++; if (turns[k] === since) { n = landing(T, row, n, byClock); row = 1 - row; since = 0; k++; } else n++; } return out;
+}
+function landing(T, row, n, byClock) {      // which piece comes after piece n when the recording is changed. By the clock both recordings run on, so the same second counts
+  if (!byClock) return n + 1; const t = startOf(T, row, n + 1); let m = 0; while (m < PIECES - 1 && startOf(T, 1 - row, m + 1) <= t + 1e-6) m++; return m;
+}
+const HOPS = [9, 4], TURNS = /^\d{1,2}(\.\d{1,2}){0,15}$/, turnsOf = P => (TURNS.test(P.turns) ? P.turns.split(".").map(Number) : HOPS), ECHOES = [[LOUD, 4, 5], [null, 1.7], [SOFT, 9, 3], [null, 1.6]];      // step 7: five lively pieces, silence, three timid ones, silence
+function echoList(T) { const out = []; let t = 0; for (const [row, a, b] of ECHOES) if (row == null) { out.push({ gap: true, t, len: a }); t += a; } else for (let i = 0; i < b; i++) { const len = T.len[row][a + i]; out.push({ row, n: a + i, t, len }); t += len; } return { list: out, total: t }; }
+function look(P) {
+  const s = P.step, T = tune(P.seed), D = { s, P, T, go: P.live || null };
+  if (s === S_.PLAY || s === S_.WAIT || s === S_.ASK) {
+    const go = P.live, rest = STARTS[s], r = unpack(P.run) || unpack(rest.run), list = go ? go.past.concat(go.cur ? [go.cur] : []) : r.list; D.list = list; const last = list[list.length - 1]; D.cur = last || { gap: true, secs: 0 }; D.next = go ? go.next : r.next; D.u = go ? go.u : 1;
+    D.w = go && go.world ? go.world : { ...newWorld(P.hog < 0 ? rest.hog : P.hog, P.owl < 0 ? rest.owl : P.owl), step: (P.hog < 0 ? rest.hog : P.hog) * 1 }; D.row = playsFor(D.w.owl);
+  }
+  if (s === S_.HOP) { D.list = P.live ? P.live.past.concat(P.live.cur ? [P.live.cur] : []) : hopList(T, P.clock, turnsOf(P)); const all = D.list.map(e => e.n), top = Math.max(-1, ...all); D.twice = all.length - new Set(all).size; D.missed = range(top + 1).filter(n => !all.includes(n)).length; const i = D.list.findIndex((e, j) => j && e.row !== D.list[j - 1].row); D.turn = i > 0 ? [D.list[i - 1], D.list[i]] : null; }
+  if (s === S_.TWO) D.row = P.rec; if (s === S_.CUT) D.n = P.piece - 1; if (s === S_.ECHO) D.echo = echoList(T);
+  if (s === S_.SIZE) { D.V = visitOf(P.seed, P.long ? LONG : 1); D.t = P.live ? Math.min(VISIT, P.live.t) : P.at < 0 ? D.V.chase + 2.7 : P.at / 10; D.w = D.V.path[Math.round(D.t / TICK_)]; const l = D.V.plays.find(p => p.row === LOUD); D.late = l ? l.t - D.V.chase : null; D.end = D.V.owl.find(q => q[0] > D.V.chase)[0]; }
+  return D;
+}
+// ---- One piece of the tune: a paper tile with its notes ----
+function tile(ctx, pal, x, y, w, h, T, row, n, o = {}) {      // o.look: "on" (it has been played), "maybe" (it could come), "off". o.size: how many beats it holds
+  const on = o.look === "on", maybe = o.look === "maybe", size = o.size || 1, gap = o.flat ? 0 : Math.min(1.5, w * 0.05); box(ctx, x + gap, y, w - 2 * gap, h, on ? pal.fill[row] : maybe ? pal.pale[row] : pal.faint[row], on ? null : maybe ? pal.row[row] : pal.pale[row], maybe ? 1.5 : 1, o.flat ? 0 : Math.min(6, w / 4));
+  const total = range(size).reduce((a, j) => a + T.len[row][(n + j) % PIECES], 0); let left = 0;
+  for (let j = 0; j < size; j++) {
+    const m = (n + j) % PIECES, bw = (w - 4 * gap) * T.len[row][m] / total; for (const q of heard(T, row, m)) { const nh = clamp(h / 13, 2.2, 9) * (row === LOUD ? 1.15 : 0.75), nw = Math.max(1.8, Math.min(bw * 0.34, h * 0.32) * (row === LOUD ? 1 : 0.8)), py = y + h * (0.93 - 0.86 * clamp((q.midi - 33) / 58, 0, 1)); ctx.beginPath(); ctx.roundRect(x + 2 * gap + left + bw * (0.07 + 0.88 * q.at), py - nh / 2, nw, nh, nh / 2); ctx.fillStyle = on ? "#fffdf6" : pal.row[row]; ctx.globalAlpha = on ? 1 : maybe ? 0.9 : 0.42; ctx.fill(); ctx.globalAlpha = 1; } left += bw;
+  }
+}
+// ---- The library ----
+function library(ctx, pal, X, Y, W, H, D) {
+  const w = D.w, k = phone ? 0.84 : 1, fx = v => X + 12 + (W - 24) * v / 100, ground = Y + H - 42, back = ground - 12, r = dice("books"), time = calm.matches ? 0 : D.P.wall || 0; ctx.save(); ctx.beginPath(); ctx.rect(X, Y, W, H); ctx.clip();
+  const g = ctx.createLinearGradient(X, 0, X + W, 0); g.addColorStop(0, pal.wall2); g.addColorStop(0.45, pal.wall); g.addColorStop(1, pal.wall); ctx.fillStyle = g; ctx.fillRect(X, Y, W, H);
+  const rows = Math.max(2, Math.floor((back - Y) / 62)), sh = (back - Y - 4) / rows, right = fx(phone ? 62 : 66); for (let i = 0; i < rows; i++) {      // the bookshelf
+    const y1 = back - i * sh; box(ctx, X, y1 - sh, right - X, sh, pal.shelf2); for (let x = X + 5; x < right - 9;) { const bw = 8 + 11 * r(), bh = sh * (0.5 + 0.32 * r()), c = pal.books[Math.floor(r() * 7)], lean = r() < 0.1; if (x + bw > right - 5) break; if (i === 0 && x + bw > fx(HOME) - 34 * k && x < fx(HOME) + 34 * k) { x += bw + 1; continue; } at(ctx, x, y1 - 5, 1, lean ? 0.09 : 0, () => { box(ctx, 0, -bh, bw, bh, c, "rgba(0,0,0,.28)", 1, 1.5); box(ctx, 1.5, -bh + 5, bw - 3, 2.4, "rgba(255,244,214,.45)"); if (bw > 13) box(ctx, 1.5, -11, bw - 3, 2.4, "rgba(255,244,214,.3)"); }); x += bw + (lean ? 6 : 1); }
+    box(ctx, X, y1 - 5, right - X, 6, pal.shelf);
+  } box(ctx, right - 2, Y, 7, back - Y + 1, pal.shelf);
+  const wx = fx(phone ? 77 : 78), wy = Y + (phone ? 50 : 60); disc(ctx, wx, wy, 25 * k, 31 * k, "#26305c", pal.shelf, 5); disc(ctx, wx + 7, wy - 9, 7.5, 7.5, "#fbe9a9"); disc(ctx, wx + 10.5, wy - 11, 6.4, 6.4, "#26305c"); for (const [a, b] of [[-11, -13], [-7, 5], [5, 13], [-15, 14]]) disc(ctx, wx + a * k, wy + b * k, 1.2, 1.2, "#fdf4cf");
+  box(ctx, X, back, W, Y + H - back, pal.floor); for (let i = 0; i < 7; i++) line(ctx, [[X, back + 9 + i * 9], [X + W, back + 9 + i * 9]], pal.floor2, 1);
+  const hx = fx(HOME); shape(ctx, `M${hx - 30 * k} ${ground + 3} L${hx - 30 * k} ${ground - 28 * k} Q${hx - 30 * k} ${ground - 60 * k} ${hx} ${ground - 60 * k} Q${hx + 30 * k} ${ground - 60 * k} ${hx + 30 * k} ${ground - 28 * k} L${hx + 30 * k} ${ground + 3} Z`, "#3a2418", pal.shelf, 5); disc(ctx, hx, ground + 1, 24 * k, 5, "#7a9c6e"); box(ctx, hx - 11, ground - 47 * k, 13, 10, "#e9d9b0", "#6b4636", 1.4); disc(ctx, hx - 4.5, ground - 42 * k, 2.4, 2.4, "#d22f49");      // home, with a picture of a cake on the wall
+  const ex = fx(EDGE), lx = fx(97), ly = ground - (phone ? 124 : 122), pool = ctx.createLinearGradient(0, ly, 0, ground); pool.addColorStop(0, pal.lamp); pool.addColorStop(1, pal.lamp2); shape(ctx, `M${lx - 27} ${ly} L${ex} ${back} L${X + W} ${back} L${X + W} ${ly} Z`, null); ctx.beginPath(); ctx.moveTo(lx - 27, ly); ctx.lineTo(ex, ground + 6); ctx.lineTo(X + W, ground + 6); ctx.lineTo(X + W, ly); ctx.closePath(); ctx.fillStyle = pool; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ex, ground + 6); ctx.ellipse(ex + 70, ground + 6, 70, 26, 0, Math.PI, Math.PI / 2, true); ctx.lineTo(X + W, ground + 32); ctx.lineTo(X + W, back); ctx.lineTo(ex + 40, back); ctx.quadraticCurveTo(ex + 6, back + 2, ex, ground + 6); ctx.fillStyle = pal.pool; ctx.fill();
+  say(ctx, "dark", fx(22), Y + H - 13, { size: 13, align: "center", color: "#efe6da" }); say(ctx, "lamplight", fx(phone ? 58 : 56), Y + H - 13, { size: 13, align: "center", color: themeName() === "dark" ? "#ffe9bd" : "#3b2516" });
+  at(ctx, fx(97) + (phone ? 2 : 0), ground, k, 0, () => lampStand(ctx)); at(ctx, fx(CHAIR), ground - 1, k * 0.94, 0, () => armchair(ctx)); at(ctx, fx(CAKE), ground + 6, k, 0, () => stool(ctx, w.cake && w.owl !== AFTER));
+  const home = w.hog < EDGE, beat = calm.matches ? 0.35 : 0.5 + 0.5 * Math.sin(time * 15);
+  const theOwl = () => { if (w.owl === AFTER) at(ctx, fx(clamp(w.ox, 0, 96)), ground - 16 - 7 * beat, k * 0.94, -0.16, () => owl(ctx, { mood: AFTER, flap: beat })); else { const seat = clamp((w.ox - CHAIR + 12) / 12, 0, 1); at(ctx, fx(w.ox) + 1, ground - 14 * seat, k * 0.94, 0, () => owl(ctx, { mood: w.owl, look: clamp((w.hog - w.ox) / 30, -1, 1) })); } };
+  theOwl(); at(ctx, fx(w.hog), ground + 9, [k * (w.face || 1) * 1.02, k * 1.02], 0, () => hedgehog(ctx, { step: calm.matches ? 0 : w.step, fear: w.owl === AFTER, load: w.owl === AFTER, sneak: !home, happy: home && w.owl !== AFTER && w.hog < HOME + 12 && (w.eaten > 0 || w.owl === READS && !w.go) }));
+  if (home && w.eaten && w.hog < HOME + 14) for (const [a, b] of [[16, 12], [22, 9], [27, 13], [11, 15]]) disc(ctx, fx(w.hog) + a, ground + b - 2, 1.5, 1.2, "#f4d9a6");
+  const mark = w.owl === AFTER ? "!" : w.owl === LOOKS ? "?" : "", mx = fx(clamp(w.ox, 0, 96)) - 36 * k, my = ground - (w.owl === AFTER ? 100 : 98) * k; if (mark) { disc(ctx, mx, my, 12, 12, "#fffaf0", w.owl === AFTER ? pal.row[1] : pal.row[0], 2.4); say(ctx, mark, mx, my + 0.5, { size: 17, bold: true, align: "center", color: w.owl === AFTER ? "#b13c1b" : "#2b5f92" }); }
+  pill(ctx, ["The owl reads", "The owl looks up", "The owl is after you"][w.owl], X + 10, Y + 20, w.owl === READS ? pal.sign : w.owl === LOOKS ? "#2f6699" : "#b9421f", w.owl === READS ? pal.signInk : "#fff"); D.say = null; ctx.restore(); return { fx, ground };
+}
+// ---- The tune as a strip: two rows of pieces, and the firefly that hops between them ----
+function strip(ctx, pal, X, Y, W, H, D) {
+  const T = D.T, u0 = phone ? 38 : 46, hole = phone ? 34 : 40, side = phone ? 48 : 62, th = Math.min(phone ? 74 : 58, (H - 74) / 2), yL = Y + 13, yS = yL + th + 21, yN = yL + th + 11, y0 = [yS, yL], px = X + side + (W - side) * (phone ? 0.5 : 0.52), list = D.list, wide = e => (e.gap ? hole * (calm.matches ? 1 : Math.min(1, e.secs / 0.25)) : u0);
+  const last = list[list.length - 1], here = last ? (last.gap ? wide(last) : u0 * D.u) : 0; ctx.save(); ctx.beginPath(); ctx.rect(X + side, Y, W - side, H); ctx.clip();
+  let x = px - here; const spots = []; for (let i = list.length - 1; i >= 0 && x > X - u0; i--) { spots.push([list[i], x]); if (i) x -= wide(list[i - 1]); } const from = px - here + (last ? wide(last) : 0);
+  for (let j = 0, a = from; a < X + W; j++, a += u0) { const n = (D.next + j) % PIECES, first = j === 0; for (const row of [SOFT, LOUD]) { const will = first && D.row === row; if (will) box(ctx, a - 1, y0[row] - 4, u0 + 2, th + 8, null, pal.glow, 4, 9); tile(ctx, pal, a, y0[row], u0, th, T, row, n, { look: first ? "maybe" : "off" }); } say(ctx, String(n + 1), a + u0 / 2, yN, { size: 12, align: "center", bold: first, color: first ? pal.ink : pal.muted }); }
+  for (const [e, a] of spots) { if (e.gap) { const w = wide(e); if (w > hole * 0.8) for (const row of [SOFT, LOUD]) line(ctx, [[a + 5, y0[row] + th / 2], [a + w - 5, y0[row] + th / 2]], pal.edge, 2, [2, 5]); continue; } for (const row of [SOFT, LOUD]) tile(ctx, pal, a, y0[row], u0, th, T, row, e.n, { look: e.row === row ? "on" : "off" }); say(ctx, String(e.n + 1), a + u0 / 2, yN, { size: 12, align: "center", color: pal.muted }); }
+  ctx.restore(); for (const row of [SOFT, LOUD]) say(ctx, ROW[row], X + side - 8, y0[row] + th / 2, { size: phone ? 13 : 14, bold: true, align: "right", color: pal.text[row] });
+  const g = D.go, asleep = !last || last.gap, mid = yN, yOf = e => (!e || e.gap ? mid : y0[e.row] + th / 2 - 2); let fy = yOf(last), fxx = asleep ? px - hole / 2 : px; if (g && last && !calm.matches) { const z = clamp(g.since / 0.13, 0, 1), was = yOf(list[list.length - 2]); if (was !== fy) fy = was + (fy - was) * z - 16 * Math.sin(Math.PI * z); }
+  if (last) line(ctx, [[px, yL - 5], [px, yS + th + 5]], pal.ink, last.gap ? 1 : 1.6, last.gap ? [3, 4] : null); firefly(ctx, pal, fxx, fy, asleep, g && !calm.matches ? Math.sin((D.P.wall || 0) * 40) : 0); if (asleep) say(ctx, "z z", fxx + 1, fy - 19, { size: 12, bold: true, align: "center", color: pal.muted });
+  const words = asleep ? "Silence. The tune waits at piece " + (D.next + 1) : "Now: piece " + (last.n + 1) + ", " + ROW[last.row]; say(ctx, words, clamp(px, X + 110, X + W - 110), yS + th + 20, { size: 14, bold: true, align: "center", color: asleep ? pal.ink : pal.text[last.row] });
+}
+// ---- Step 2: one tune, played twice ----
+function ribbon(ctx, pal, x, y, k, h, T, row, from, count, o = {}) {      // pieces side by side, as wide as they are long. o.cut: with gaps at the cuts. Gives back where each begins
+  const xs = []; let a = x; for (let i = 0; i < count; i++) { const w = T.len[row][from + i] * k; xs.push([a, w]); if (o.cut) tile(ctx, pal, a, y, w, h, T, row, from + i, { look: o.look ? o.look(i) : "maybe" }); a += w; }
+  if (!o.cut) { box(ctx, x - 5, y, a - x + 10, h, pal.pale[row], pal.row[row], 1.5, 8); for (let i = 0; i < count; i++) for (const q of heard(T, row, from + i)) { const nh = row === LOUD ? 6 : 3.8, nw = row === LOUD ? 9 : 7; ctx.beginPath(); ctx.roundRect(xs[i][0] + xs[i][1] * q.at * 0.98, y + h * (0.92 - 0.84 * clamp((q.midi - 33) / 58, 0, 1)) - nh / 2, nw, nh, nh / 2); ctx.fillStyle = pal.row[row]; ctx.globalAlpha = row === LOUD ? 1 : 0.8; ctx.fill(); ctx.globalAlpha = 1; } } return xs;
+}
+function drawTwo(ctx, pal, W, H, D) {
+  const T = D.T, half = H / 2, rx = phone ? 18 : 196, rw = W - rx - (phone ? 18 : 22), k = rw / startOf(T, SOFT, SOME); zones.rows = [];
+  for (const row of [LOUD, SOFT]) {
+    const y = row === LOUD ? 0 : half, on = D.P.rec === row, going = D.go && D.go.cur && !D.go.cur.gap && on, bob = going && !calm.matches ? Math.abs(Math.sin(Math.PI * D.go.u)) : 0, rh = phone ? 78 : 104, ry = y + (phone ? 130 : 72); zones.rows.push([0, y, W, half, row]); if (on) box(ctx, 6, y + 6, W - 12, half - 12, pal.paper, pal.row[row], 2, 12);
+    at(ctx, phone ? 88 : 98, y + (phone ? 116 : 184), phone ? 0.92 : 1.08, 0, () => molePiano(ctx, row === LOUD, bob)); const tx = phone ? 184 : rx - 4, ty = y + (phone ? 42 : 32); say(ctx, row === LOUD ? "Lively" : "Timid", tx, ty, { size: 19, bold: true, color: pal.text[row] }); if (phone) { say(ctx, row === LOUD ? "loud and fast" : "soft and slow,", tx, ty + 24, { size: 14, color: pal.ink }); if (row === SOFT) say(ctx, "some notes lower", tx, ty + 44, { size: 14, color: pal.ink }); } else say(ctx, row === LOUD ? "loud and fast" : "soft and slow, and some notes are lower", tx + 76, ty + 1, { size: 15, color: pal.ink });
+    const xs = ribbon(ctx, pal, rx, ry, k, rh, T, row, 0, SOME); if (going) { const [a, w] = xs[D.go.cur.n], x = a + w * D.go.u; line(ctx, [[x, ry - 6], [x, ry + rh + 6]], pal.ink, 1.6); firefly(ctx, pal, x, ry - 8, false, 0); }
+    if (!phone) say(ctx, sec(startOf(T, row, SOME)), xs[SOME - 1][0] + xs[SOME - 1][1] + (row === LOUD ? 14 : 0), ry + (row === LOUD ? rh / 2 : rh + 18), { size: 14, bold: true, align: row === LOUD ? "left" : "right", color: pal.text[row] });
+  }
+}
+// ---- Step 3: both are cut at the same places ----
+function scissors(ctx, x, y, s, turn, c) { at(ctx, x, y, s, turn, () => { for (const k of [-1, 1]) { line(ctx, [[-2, 0], [15, 4.4 * k]], c, 2.6); line(ctx, [[-2, 0], [-9, -4.4 * k]], c, 2.2); disc(ctx, -13, -6.4 * k, 4.6, 3.8, null, "#c25b6b", 2.4); } }); }
+function drawCut(ctx, pal, W, H, D) {
+  const T = D.T, n = D.n, m = phone ? 12 : 26, k = (W - 2 * m) / startOf(T, SOFT, FEW), th = phone ? 54 : 58, yL = phone ? 42 : 40, yS = yL + th + (phone ? 40 : 40), go = D.go && D.go.cur && !D.go.cur.gap ? D.go.cur.row : null;
+  say(ctx, "The lively recording", m, 20, { size: 14, bold: true, color: pal.text[LOUD] }); const A = ribbon(ctx, pal, m, yL, k, th, T, LOUD, 0, FEW, { cut: true, look: i => (i === n ? "on" : "maybe") }), B = ribbon(ctx, pal, m, yS, k, th, T, SOFT, 0, FEW, { cut: true, look: i => (i === n ? "on" : "maybe") });
+  for (let i = 0; i <= FEW; i++) { const a = i < FEW ? A[i][0] : A[FEW - 1][0] + A[FEW - 1][1], b = i < FEW ? B[i][0] : B[FEW - 1][0] + B[FEW - 1][1]; line(ctx, [[a, yL + th + 3], [b, yS - 3]], i === n || i === n + 1 ? pal.ink : pal.edge, i === n || i === n + 1 ? 2 : 1.2); }
+  const cut = [(A[n][0] + A[n][1] / 2 + B[n][0] + B[n][1] / 2) / 2, (yL + th + yS) / 2]; disc(ctx, cut[0], cut[1], 11, 11, pal.ink); say(ctx, String(n + 1), cut[0], cut[1] + 0.5, { size: 13, bold: true, align: "center", color: pal.paper }); say(ctx, "The timid recording", m, yS + th + 18, { size: 14, bold: true, color: pal.text[SOFT] }); scissors(ctx, A[FEW - 1][0] + A[FEW - 1][1] + 24, yL + th / 2, 1.2, Math.PI, pal.ink);
+  zones.tiles = []; A.forEach(([x, w], i) => zones.tiles.push([x, yL - 6, w, th + 24, i])); B.forEach(([x, w], i) => zones.tiles.push([x, yS - 18, w, th + 24, i]));
+  const cy = yS + th + (phone ? 36 : 38), ch = H - cy - 12, cw = (W - 2 * m - 14) / 2; for (const row of [LOUD, SOFT]) {
+    const x = row === LOUD ? m : m + cw + 14, on = go === row, mw = phone ? 0 : 132; box(ctx, x, cy, cw, ch, pal.paper, on ? pal.glow : pal.row[row], on ? 5 : 2, 12); say(ctx, "Piece " + (n + 1) + ", " + ROW[row], x + 14, cy + 20, { size: phone ? 14 : 15, bold: true, color: pal.text[row] });
+    const nx = x + 14, ny = cy + 38, nw = cw - 28 - mw, nh = ch - 50 - (phone ? 62 : 0); for (let i = 0; i < 5; i++) line(ctx, [[nx, ny + nh * (0.1 + 0.2 * i)], [nx + nw, ny + nh * (0.1 + 0.2 * i)]], pal.edge, 1); for (const q of heard(T, row, n)) { const s = row === LOUD ? 1 : 0.72, X = nx + 10 + (nw - 26) * q.at, Y = ny + nh * (0.95 - 0.88 * clamp((q.midi - 33) / 58, 0, 1)); disc(ctx, X, Y, 8 * s, 6 * s, pal.row[row], null, 0, -0.3); line(ctx, [[X + 7 * s, Y - 1], [X + 7 * s, Y - 22 * s]], pal.row[row], 2 * s); }
+    const bob = on && !calm.matches ? Math.abs(Math.sin(Math.PI * D.go.u)) : 0; if (phone) at(ctx, x + cw / 2 - 6, cy + ch - 8, 0.56, 0, () => molePiano(ctx, row === LOUD, bob)); else at(ctx, x + cw - 82, cy + ch - 16, 0.92, 0, () => molePiano(ctx, row === LOUD, bob));
+  }
+}
+// ---- Step 4: another recording in the middle of the tune ----
+function drawHop(ctx, pal, W, H, D) {
+  const T = D.T, m = phone ? 12 : 26, k = (W - 2 * m) / startOf(T, SOFT, SOME), th = phone ? 76 : 82, yL = phone ? 40 : 38, yS = yL + th + (phone ? 72 : 74), list = D.list, used = [new Set(), new Set()]; for (const e of list) used[e.row].add(e.n);
+  const look = row => i => (used[row].has(i) ? "on" : "off"), X = [ribbon(ctx, pal, m, yS, k, th, T, SOFT, 0, SOME, { cut: true, look: look(SOFT) }), ribbon(ctx, pal, m, yL, k, th, T, LOUD, 0, SOME, { cut: true, look: look(LOUD) })], y0 = [yS, yL]; say(ctx, "The lively recording", m, 21, { size: 14, bold: true, color: pal.text[LOUD] }); say(ctx, "The timid recording", m, yS + th + 18, { size: 14, bold: true, color: pal.text[SOFT] }); zones.rows = [[0, 0, W, yL + th + 34, LOUD], [0, yL + th + 34, W, th + 70, SOFT]];
+  const taken = []; for (let i = 1; i < list.length; i++) { const a = list[i - 1], b = list[i]; if (a.row === b.row) continue; const down = a.row === LOUD, x0 = X[a.row][a.n][0] + X[a.row][a.n][1], x1 = X[b.row][b.n] ? X[b.row][b.n][0] : W - m, ya = down ? yL + th + 4 : yS - 4, yb = down ? yS - 4 : yL + th + 4; arrow(ctx, x0, ya, x1 + (D.P.clock ? 0 : 3), yb, pal.ink, 2.6); const t = a.n + 1 + " → " + (b.n + 1), mx = (x0 + x1) / 2, w = widthOf(ctx, t, 14, true) + 14, left = (down ? [mx - 10 - w, mx + 10] : [mx + 10, mx - 10 - w]).find(q => q > 2 && q + w < W - 2 && !taken.some(z => q < z + w + 14 && q + w + 14 > z)); if (left == null) continue; taken.push(left); box(ctx, left, (ya + yb) / 2 - 12, w, 24, pal.paper, pal.edge, 1, 12); say(ctx, t, left + w / 2, (ya + yb) / 2 + 0.5, { size: 14, bold: true, align: "center", color: pal.ink }); }
+  if (D.go && D.go.cur && !D.go.cur.gap && X[D.go.cur.row][D.go.cur.n]) { const e = D.go.cur, [a, w] = X[e.row][e.n], x = a + w * D.go.u; line(ctx, [[x, y0[e.row] - 5], [x, y0[e.row] + th + 5]], pal.ink, 2); firefly(ctx, pal, x, y0[e.row] - 6, false, 0); }
+  // what is heard, one piece after another
+  const by = yS + th + 40, bh = H - by - 10; box(ctx, m - 6, by, W - 2 * m + 12, bh, pal.paper, pal.edge, 1, 10); say(ctx, "What you hear, in this order:", m + 6, by + 18, { size: 14, color: pal.ink }); const per = phone ? 11 : 16, gap = 4, tw = (W - 2 * m - 12 + gap) / per - gap, tall = phone ? 24 : 32, seen = new Set();
+  const shown = list.slice(-2 * per); list.forEach((e, i) => { const z = i - (list.length - shown.length), again = seen.has(e.n); seen.add(e.n); if (z < 0) return; const x = m + 6 + (z % per) * (tw + gap), y = by + 32 + Math.floor(z / per) * (tall + 4); box(ctx, x, y, tw, tall, pal.fill[e.row], again ? pal.ink : null, 2.6, 5); say(ctx, String(e.n + 1), x + tw / 2, y + tall / 2 + 0.5, { size: 13, bold: true, align: "center", color: "#fff" }); });
+  const ok = !D.twice && !D.missed, words = !list.length ? "" : ok ? "Every piece once, and in order." : [D.twice ? plural(D.twice, "piece") + " come" + (D.twice === 1 ? "s" : "") + " twice" : "", D.missed ? plural(D.missed, "piece") + " " + (D.missed === 1 ? "is" : "are") + " left out" : ""].filter(Boolean).join(", ") + "."; say(ctx, words, m + 6, by + 32 + Math.max(1, Math.ceil(shown.length / per)) * (tall + 4) + (phone ? 14 : 16), { size: phone ? 14.5 : 17, bold: true, color: ok ? pal.text[SOFT] : pal.text[LOUD], max: W - 2 * m - 12 });
+}
+// ---- Step 5: the question at each cut ----
+function drawAsk(ctx, pal, W, H, D) {
+  const sh = phone ? 196 : 212, T = D.T; library(ctx, pal, 0, 0, W, sh, D); zones.floor = [0, 0, W, sh]; const cur = D.cur, y0 = sh + (phone ? 70 : 62), th = H - y0 - (phone ? 48 : 44), cw = phone ? 62 : 108, cx = phone ? 8 : 26, n = D.next, going = D.go && !cur.gap;
+  if (cur.gap) { box(ctx, cx, y0, cw, th, null, pal.edge, 2, 10); firefly(ctx, pal, cx + cw / 2, y0 + th / 2, true); say(ctx, "z z", cx + cw / 2, y0 + th / 2 - 20, { size: 13, bold: true, align: "center", color: pal.muted }); } else { tile(ctx, pal, cx, y0, cw, th, T, cur.row, cur.n, { look: "on" }); const x = cx + 2 + (cw - 4) * D.u; line(ctx, [[x, y0 - 6], [x, y0 + th + 6]], pal.ink, 2); firefly(ctx, pal, x, y0 - 8, false, 0); }
+  say(ctx, "now", cx + cw / 2, y0 - (phone ? 32 : 30), { size: 14, align: "center", color: pal.muted }); say(ctx, cur.gap ? "nothing" : "piece " + (cur.n + 1), cx + cw / 2, y0 + th + 16, { size: 14, bold: true, align: "center", color: cur.gap ? pal.ink : pal.text[cur.row] });
+  const ox = phone ? 104 : 236, gap = phone ? 5 : 22, ow = (W - ox - (phone ? 6 : 20) - 2 * gap) / 3, qx = (cx + cw + ox) / 2, qy = y0 + th / 2; say(ctx, phone ? "what comes next?" : "At the cut the program asks: what comes next?", ox + (W - ox) / 2 - (phone ? 2 : 8), sh + 16, { size: 14, align: "center", color: pal.muted, max: W - ox - 6 });
+  [[AFTER, LOUD], [LOOKS, SOFT], [READS, null]].forEach(([mood, row], i) => {
+    const x = ox + i * (ow + gap), on = D.w.owl === mood && !going, c = row == null ? pal.still : pal.row[row]; if (on) { box(ctx, x - 4, sh + 28, ow + 8, H - sh - 34, pal.paper, pal.glow, 4, 14); const sy = sh + 40; ctx.globalAlpha = 1; }
+    ctx.globalAlpha = on ? 1 : 0.34; if (row == null) { box(ctx, x + 3, y0 + 12, ow - 6, th - 12, null, c, 2, 10); line(ctx, [[x + 14, y0 + th / 2 + 6], [x + ow - 14, y0 + th / 2 + 6]], c, 2, [2, 6]); } else tile(ctx, pal, x + 3, y0 + 12, ow - 6, th - 12, T, row, n, { look: on ? "on" : "maybe" }); at(ctx, x + ow / 2, y0 + 8, phone ? 0.5 : 0.62, 0, () => owlHead(ctx, mood)); ctx.globalAlpha = 1;
+    say(ctx, row == null ? "nothing" : phone ? ROW[row] : ROW[row] + ", piece " + (n + 1), x + ow / 2, y0 + th + 16, { size: 14, bold: on, align: "center", color: on ? (row == null ? pal.ink : pal.text[row]) : pal.muted, max: ow + 4 });
+  });
+  if (!going) { arrow(ctx, cx + cw + (phone ? 4 : 10), qy, ox - (phone ? 7 : 12), qy, pal.ink, 2.4); if (!phone) { disc(ctx, qx - 2, qy, 17, 17, pal.glow, "#8a6414", 2); say(ctx, "?", qx - 2, qy + 0.5, { size: 20, bold: true, align: "center", color: "#3b2a10" }); } }
+}
+function owlHead(ctx, mood) { ctx.save(); ctx.beginPath(); ctx.rect(-50, -40, 110, 60); ctx.clip(); ctx.translate(0, 62); owl(ctx, { mood, flap: 0.4, look: -1 }); ctx.restore(); }
+// ---- Step 7: the echo ----
+const hullOf = (T, row, n) => once(["hull", T.seed, row, n].join("|"), () => { const w = record(T, row, n), step = Math.round(0.008 * RATE), out = []; for (let i = 0; i < w.length; i += step) { let m = 0; for (let j = i; j < Math.min(w.length, i + step); j++) m = Math.max(m, Math.abs(w[j])); out.push(m); } return out; }, 60);
+function drawEcho(ctx, pal, W, H, D) {
+  const { list, total } = D.echo, T = D.T, m = phone ? 10 : 24, k = (W - 2 * m) / total, mid = phone ? 240 : 250, amp = phone ? 150 : 158, hard = !!D.P.hard, t = D.go ? D.go.t : null, xOf = s => m + s * k;
+  for (const e of list) if (e.gap) { const x = xOf(e.t), w = e.len * k; box(ctx, x, mid - 118, w, 236, pal.faint[SOFT], null, 1, 6); say(ctx, phone ? "no piece" : "no new piece", x + w / 2, mid - 90, { size: 14, bold: true, align: "center", color: pal.muted, max: w }); }
+  line(ctx, [[m, mid], [W - m, mid]], pal.edge, 1); const wave = (e, a, b, alpha, color) => { const h = hullOf(T, e.row, e.n), pts = []; for (let i = Math.floor(a / 0.008); i * 0.008 <= b && i < h.length; i++) { const x = xOf(e.t + i * 0.008); if (x > W - m) break; pts.push([x, h[i] ** 0.6 * amp]); } if (pts.length < 2) return; ctx.beginPath(); pts.forEach(([x, v], i) => (i ? ctx.lineTo(x, mid - v) : ctx.moveTo(x, mid - v))); for (const [x, v] of pts.reverse()) ctx.lineTo(x, mid + v); ctx.closePath(); ctx.globalAlpha = alpha; ctx.fillStyle = color || pal.row[e.row]; ctx.fill(); ctx.globalAlpha = 1; };
+  const real = list.filter(e => !e.gap); if (!hard) for (const e of real) wave(e, e.len, 9, 0.3); real.forEach(e => wave(e, 0, e.len, 1)); if (!hard) for (const e of real) if (!list[list.indexOf(e) + 1].gap) wave(e, e.len, 9, 0.5, "#fffaf0"); for (const e of real) { const x = xOf(e.t + e.len), last = list[list.indexOf(e) + 1].gap; line(ctx, [[x, mid - (last ? 118 : 100)], [x, mid + (last ? 118 : 100)]], last ? pal.ink : pal.still, last ? 2.4 : 1.2, last ? null : [4, 4]); }
+  const y = mid + 142; let i = 0; for (const [row, n, c] of ECHOES) { const a = list[i]; if (row == null) { i++; continue; } const x0 = xOf(a.t), x1 = xOf(list[i + c].t); line(ctx, [[x0 + 2, y - 8], [x0 + 2, y], [x1 - 2, y], [x1 - 2, y - 8]], pal.row[row], 2); say(ctx, phone ? c + " " + ROW[row] : plural(c, ROW[row] + " piece"), (x0 + x1) / 2, y + 16, { size: 14, bold: true, align: "center", color: pal.text[row] }); i += c; }
+  const px = phone ? 40 : 58, py = phone ? 60 : 70; foot(ctx, px, py, !hard); say(ctx, hard ? "Each piece is cut off at its end" : "Each piece rings on after its end", px + (phone ? 40 : 58), py - 16, { size: phone ? 14.5 : 17, bold: true, color: pal.ink }); say(ctx, hard ? "as if every string were grabbed at once" : "as if a foot held down the piano’s pedal", px + (phone ? 40 : 58), py + 8, { size: 14, color: pal.muted, max: W - px - (phone ? 46 : 60) });
+  if (t != null && t <= total) { const x = xOf(t), e = list.find(q => t >= q.t && t < q.t + q.len); line(ctx, [[x, mid - 118], [x, mid + 118]], pal.ink, 1.6); firefly(ctx, pal, x, mid - 118, !e || e.gap, 0); }
+}
+function foot(ctx, x, y, down) { at(ctx, x, y, phone ? 0.8 : 1, 0, () => { box(ctx, -38, -34, 9, 56, "#2f2b35", "#16131a", 1, 3); at(ctx, -30, 4, 1, down ? 0.2 : -0.06, () => shape(ctx, "M0 -3 L38 -4 Q52 -6 52 1 Q52 7 38 4 L0 3 Z", "#d8b45c", "#8a6414", 1.2)); at(ctx, 14, down ? -2 : -22, 1, down ? 0.16 : -0.3, () => { shape(ctx, "M-6 -34 L9 -34 L9 -9 L-6 -9 Z", "#575069", "#332e42", 1.3); shape(ctx, "M-9 -12 Q2 -16 12 -11 Q28 -6 28 2 L-10 3 Q-13 -5 -9 -12 Z", "#3a2f3a", "#17131a", 1.2); }); line(ctx, [[-40, 22], [44, 22]], "#8b8494", 2); }); }
+// ---- Step 8: short pieces and long pieces ----
+function drawSize(ctx, pal, W, H, D) {
+  const sh = phone ? 196 : 212, V = D.V, T = D.T; library(ctx, pal, 0, 0, W, sh, D); const m = phone ? 8 : 88, k = (W - m - (phone ? 8 : 16)) / VISIT, x = t => m + t * k, lh = phone ? 42 : 54, y1 = sh + (phone ? 30 : 22), y2 = y1 + lh + (phone ? 40 : 34), lab = (s, y) => (phone ? say(ctx, s, m, y - 11, { size: 14, bold: true, color: pal.ink }) : say(ctx, s, m - 12, y + lh / 2, { size: 14, bold: true, align: "right", color: pal.ink }));
+  const px = x(D.t); lab("The owl", y1); lab("The piano", y2); const parts = V.owl.map(([t, mood], i) => [x(t), x(V.owl[i + 1] ? V.owl[i + 1][0] : VISIT) - x(t), mood]);
+  for (const [a, w, mood] of parts) { const row = playsFor(mood); box(ctx, a + 1, y1, w - 2, lh, row == null ? pal.faint[SOFT] : pal.fill[row], row == null ? pal.edge : null, 1, 6); }
+  box(ctx, m, y2, x(VISIT) - m, lh, pal.faint[SOFT], pal.edge, 1, 6); ctx.save(); ctx.beginPath(); ctx.rect(m, y2 - 2, x(VISIT) - m, lh + 4); ctx.clip(); for (const p of V.plays) tile(ctx, pal, x(p.t), y2, p.len * k, lh, T, p.row, p.n, { look: "on", size: p.size }); ctx.restore(); V.owl.slice(1).forEach(([t]) => { if (!phone || x(t) > m + 82) line(ctx, [[x(t), y1 + lh + 2], [x(t), y2 - 2]], pal.muted, 1.4, [3, 3]); });
+  if (D.go) { ctx.globalAlpha = 0.55; box(ctx, px, y1 - 3, x(VISIT) - px + 4, y2 + lh - y1 + 6, pal.bg); ctx.globalAlpha = 1; } line(ctx, [[px, y1 - 5], [px, y2 + lh + 6]], pal.ink, 2); firefly(ctx, pal, px, y2 + lh + 8, !V.plays.some(p => D.t >= p.t && D.t < p.t + p.len), 0);
+  for (const [a, w, mood] of parts) { const s = ["reads", "looks up", "after you"][mood]; if (widthOf(ctx, s, 13, true) < w - 4) say(ctx, s, a + w / 2, y1 + lh / 2, { size: 13, bold: true, align: "center", color: mood === READS ? pal.muted : "#fff" }); }
+  const words = D.late == null ? "The whole chase goes by, and the lively recording never comes." : sec(D.late) + " after the chase begins, the piano is lively."; phone ? wrap(ctx, words, W / 2, y2 + lh + 40, W - 20, 14.5, pal.ink) : say(ctx, words, m + (x(VISIT) - m) / 2, y2 + lh + 34, { size: 16, bold: true, align: "center", color: pal.ink });
+}
+function wrap(ctx, words, x, y, w, size, color) { const lines = [""]; for (const q of words.split(" ")) { const t = (lines[lines.length - 1] + " " + q).trim(); if (widthOf(ctx, t, size, true) > w) lines.push(q); else lines[lines.length - 1] = t; } lines.forEach((l, i) => say(ctx, l, x, y + i * size * 1.35, { size, bold: true, align: "center", color })); }
+// ---- The whole picture ----
+let zones = {};
+function draw(canvas, P) {
+  phone = !!P.narrow; const [W, H] = phone ? PHONE : WIDE, dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), shown = canvas.getBoundingClientRect().width || W; sharp = dpr * Math.max(1, Math.min(2, shown / W)); const w = Math.round(W * sharp), h = Math.round(H * sharp); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const ctx = canvas.getContext("2d"), pal = palette(), D = look(P); zones = {}; ctx.setTransform(w / W, 0, 0, h / H, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  if (D.s === S_.PLAY || D.s === S_.WAIT) { const sh = phone ? 236 : 262; library(ctx, pal, 0, 0, W, sh, D); zones.floor = [0, 0, W, sh]; strip(ctx, pal, phone ? 4 : 10, sh + (phone ? 6 : 2), W - (phone ? 8 : 20), H - sh - (phone ? 6 : 2), D); }
+  else [null, drawTwo, drawCut, drawHop, drawAsk, null, drawEcho, drawSize][D.s](ctx, pal, W, H, D);
+  return D;
+}
+// ---------------------------------------------------------------------------
+// The address holds everything: name, step, what has been played, the place of the hedgehog and the settings
+// ---------------------------------------------------------------------------
+const DEFAULTS = { seed: "Marmalade", hog: -1, owl: -1, rec: LOUD, piece: 7, clock: 0, hard: 0, long: 0, at: -1, run: "", turns: "", inside: false, mute: false }, NUMBERS = { hog: [-1, 100, 1], owl: [-1, 2, 1], rec: [0, 1, 1], piece: [1, FEW, 1], clock: [0, 1, 1], hard: [0, 1, 1], long: [0, 1, 1], at: [-1, VISIT * 10, 1] }, TICKBOX = ["inside", "mute"];
+const WALKS = [S_.PLAY, S_.ASK, S_.WAIT], SHOWN = { rec1: [S_.TWO], piece: [S_.CUT], clock0: [S_.HOP], hard0: [S_.ECHO], long0: [S_.SIZE] }, KEYS = [["play", "mute"], ["play", "rec1"], ["play", "piece"], ["play", "clock0"], ["play"], ["play", "mute"], ["play", "hard0"], ["play", "long0"]];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1"; state.run = unpack(q.get("run") || "") ? q.get("run") : ""; state.turns = TURNS.test(q.get("turns") || "") ? q.get("turns") : "";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of ["run", "turns"]) if (state[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption, what the sources tell, what is ours
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Play", D => "A piano that follows what you do",
+    D => "You’re the hedgehog, and you want that cake. Press Play and lead the hedgehog with the mouse, a finger or the arrow keys. While the owl reads, the piano is silent. When the owl looks up, it plays softly. When the owl is after you, it plays loudly. But nobody sits at this piano. The tune was recorded. How can it follow you?",
+    D => "Press Play and fetch the cake. The piano follows you, although it was recorded long ago.",
+    "Loud while somebody chases you, soft while people are aware of you, and otherwise silent (Dan Golding, who played the music, 2021).",
+    "The hedgehog, the owl, the cake, the tune, and how far the lamplight reaches."],
+  ["Two recordings", D => "The same tune was recorded twice",
+    D => "The mole plays the whole tune once in a lively way, loud and fast. Then the mole plays it again in a timid way, soft and slow, and some notes are lower. The tune is the same. Only the mood is different. Here you see how it begins. Press Play, then tap the other mole.",
+    D => "Once lively, once timid. Press Play, then tap the other mole.",
+    "Golding played each piece twice. The second time was “a lot slower” and much quieter, and some notes were moved lower.",
+    "The mole and the tune. Ours is made by a program from the name you see below, and so are both ways to play it."],
+  ["Cut", D => "Both are cut at the same places in the tune",
+    D => "Now both recordings are cut into short pieces, one for every beat. The timid pieces are longer, because the timid mole is slower. But piece " + (D.n + 1) + " above and piece " + (D.n + 1) + " below hold the same bit of the tune. Tap any piece, and you hear it lively, then timid.",
+    D => "Piece " + (D.n + 1) + " holds the same bit of the tune in both. Tap a piece to hear it twice.",
+    "Both have the same number of cuts. Part 211 of one is the same music as part 211 of the other, “just a different arrangement”. The first piece has about 357 parts.",
+    "Our tune is shorter: it has " + PIECES + " pieces. Here you see the first " + FEW + "."],
+  ["Change", D => (D.P.clock ? "By the clock, the tune loses its place" : "So you can change recordings and never lose your place"),
+    D => { if (!D.turn) return "You can change recordings at any cut. Press Play, then tap “Change over”, as often as you like. Below you see what you hear, one piece after another."; const [a, b] = D.turn, A = ROW[a.row], B = ROW[b.row]; return D.P.clock ? "Now both moles start together, and you change to the same second. But the timid mole is slower. When the lively one has finished piece " + (a.n + 1) + ", the timid one is only at piece " + (b.n + 1) + ". So the tune jumps back. Don’t look at the clock. Count the pieces." : "After " + A + " piece " + (a.n + 1) + " comes " + B + " piece " + (b.n + 1) + ". The tune goes on, although the " + B + " mole is " + (b.row === SOFT ? "slower" : "faster") + ". Press Play, and tap “Change over” whenever you like. Then try “Same second” and see what goes wrong."; },
+    D => (D.P.clock ? "Both moles start together. If you change to the same second, the tune jumps." : "Change recordings at any cut: the next number comes next, and the tune goes on."),
+    "The parts are played in order, from the first to the last. The two versions aren’t equally long in seconds, “even though they’re the same musical length”.",
+    "The change by the clock. No source says that the makers tried it. It shows what the numbers are good for."],
+  ["Ask", D => "At every cut: loud, soft or silent?",
+    D => "This is the whole rule. While one piece plays, the program watches the owl. If it’s after you, the next lively piece follows. If it looks up, the next timid one. If it reads, nothing. Move the hedgehog and press “Next piece”, again and again.",
+    D => "Move the hedgehog, look at the owl, and press “Next piece”.",
+    "While part 211 plays, the game is “constantly checking” whether 212 should be loud or soft. “At any given moment there are only two possible audio files that could play next” (Nico Disseldorp, whose code picks them, 2019).",
+    "What the owl notices. How the game itself works out that somebody is aware of you isn’t told."],
+  ["Silence", D => "Silence is an answer, too: the tune waits",
+    D => "The owl reads. So the program plays nothing, and the firefly sleeps between two pieces. " + (D.cur.gap ? "Press Play and wait: still nothing. Now lead the hedgehog into the lamplight. The tune wakes up and goes on with piece " + (D.next + 1) + ", right where it stopped." : "Lead the hedgehog into the dark, and the tune stops. Come back, and it goes on right where it stopped.") + " A piano that is often silent tells you something when it starts.",
+    D => (D.cur.gap ? "Step into the lamplight, and the tune goes on with piece " + (D.next + 1) + "." : "Hide in the dark: the tune stops. Come back: it goes on where it stopped."),
+    "The third choice is to wait for a while. Golding gives the studio the credit for the many silences: they make the music more effective when it comes.",
+    "Where the tune goes on, and how long the wait is. Neither is told. Ours goes on where it stopped, as soon as the owl looks up."],
+  ["Echo", D => (D.P.hard ? "Without the echo, you hear every cut" : "Every piece rings on, so the tune can stop anywhere"),
+    D => (D.P.hard ? "Now every piece ends exactly at its cut. In the picture the sound falls off like a cliff. Press Play: the tune sounds chopped, and before each silence it stops as if somebody had slammed the lid. The same notes, the same cuts. Only the echo is gone." : "A piano string goes on ringing after it’s struck. Every piece keeps this echo, the pale part of the picture. If another piece comes, it plays over the echo. If none comes, the sound fades away gently. Press Play, then tap “Cut off” and compare."),
+    D => (D.P.hard ? "Every piece ends at its cut. Press Play: the tune sounds chopped." : "The pale part is the echo. Press Play, then tap “Cut off” and compare."),
+    "Every file goes on until its echo has died away. “It just kind of sounds like someone’s holding down the sustain pedal”, and the music can stop at once (Golding).",
+    "The version without echo, as a comparison. How long ours rings is our choice, too."],
+  ["Short or long", D => (D.P.long ? "With long pieces, the piano misses the chase" : "Short pieces let the piano answer at once"),
+    D => (D.P.long ? "Each piece now holds " + LONG + " beats. When the owl looked up, a long timid piece began, and the program can’t ask again before it ends. By then the chase is over. The makers started like this, with pieces of up to 11 seconds. In the end theirs lasted about half a second." : "The hedgehog goes its way by itself. Above you see what the owl does, below what the piano plays. When the colour changes above, it changes below a moment later, at the next cut. With a cut at every beat, that’s never long. Now tap “Long pieces”."),
+    D => (D.P.long ? "The timid piece has to end first. By then the chase is over." : "The colours change above, and a moment later below. Now tap “Long pieces”."),
+    "The first try had about 26 parts, some 11 seconds long. Such a part “bulldozes through the micro narratives of each moment” (Golding). Shorter parts “could feel more responsive” (Disseldorp).",
+    "The visit to the cake. All our long pieces hold " + LONG + " beats. The makers’ were uneven."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: what is told, what is ours, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legend(side, D) {      // what the things in the picture are
+  const ul = el("ul", null, "legend"), pal = palette(), item = (paint, words) => { const li = el("li"), c = el("canvas", null, "sw"); c.width = c.height = 84; const x = c.getContext("2d"); x.scale(3, 3); paint(x); li.append(c, words); ul.append(li); }, s = D.s;
+  if (WALKS.includes(s) || s === S_.SIZE) { item(x => at(x, 13, 23, 0.36, 0, () => hedgehog(x, { step: 0 })), s === S_.SIZE ? "The hedgehog" : "You, the hedgehog"); item(x => at(x, 13, 27, 0.27, 0, () => owl(x, { mood: LOOKS, look: -1 })), "The owl"); }
+  if (s === S_.TWO || s === S_.CUT) item(x => { x.beginPath(); x.rect(0, 0, 28, 28); x.clip(); at(x, 21, 27, 0.33, 0, () => molePiano(x, true, 0.5)); }, "The mole at the piano"); for (const [row, words] of [[LOUD, s === S_.TWO ? "Lively notes, loud and fast" : "A lively piece, loud and fast"], [SOFT, s === S_.TWO ? "Timid notes, soft and slow" : "A timid piece, soft and slow"]]) item(x => tile(x, pal, 3, 2, 22, 24, D.T, row, 2, { look: "on" }), words);
+  if (s !== S_.TWO && s !== S_.CUT) item(x => firefly(x, pal, 14, 16, false, 0), "The firefly sits where the tune is"); side.append(ul);
+}
+function renderSide(D) {
+  const side = $("side"), { s, T } = D, p = x => side.append(el("p", x)), h3 = t => side.append(el("h3", t)); side.textContent = ""; h3("In the picture"); legend(side, D); h3("From the sources"); p(STEPS[s][4]); h3("Our own"); p(STEPS[s][5]); if (!D.P.inside) return; h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(q => q.map(String)), wd = hd.map((_, i) => Math.max(...all.map(q => q[i].length))); pre.textContent = all.map(q => q.map((c, i) => c.padStart(wd[i])).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); side.append(w); }, s2 = v => v.toFixed(2);
+  if (s === S_.PLAY || s === S_.WAIT) { p("The last answers of the program, and how many seconds each took:"); table(["answer", "piece", "seconds"], D.list.slice(-12).map(e => (e.gap ? ["silent", "-", s2(e.secs)] : [ROW[e.row], e.n + 1, s2(T.len[e.row][e.n])]))); }
+  if (s === S_.TWO || s === S_.CUT || s === S_.HOP) { p("How long each piece lasts, in seconds:"); table(["piece", "lively", "timid"], range(s === S_.CUT ? FEW : SOME).map(n => [n + 1, s2(T.len[LOUD][n]), s2(T.len[SOFT][n])])); }
+  if (s === S_.ASK) table(["the owl", "next"], [["is after you", "lively " + (D.next + 1)], ["looks up", "timid " + (D.next + 1)], ["reads", "nothing"]]);
+  if (s === S_.ECHO) { p("How loud each piece still is at its end, in percent of its loudest moment:"); table(["piece", "at its end"], D.echo.list.filter(e => !e.gap).map(e => { const h = hullOf(T, e.row, e.n), i = Math.round(e.len / 0.008); return [ROW[e.row] + " " + (e.n + 1), Math.round(100 * Math.max(...h.slice(i - 3, i + 1)) / Math.max(...h)) + "%"]; })); }
+  if (s === S_.SIZE) { p("When each piece begins, in seconds:"); table(["second", "plays"], D.V.plays.map(q => [s2(q.t), ROW[q.row] + " " + (q.n + 1) + (q.size > 1 ? "-" + (q.n + q.size) : "")])); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  LAY.controls = document.querySelector(".controls"); LAY.order = [...LAY.controls.children]; if (!state.embed) { LAY.key = el("div", null, "ckey"); view.after(LAY.key); return; }      // on the full page the key controls stand right under the picture, too
+  const mk = (tag, cls, text) => el(tag, text || null, cls), stage = document.querySelector(".stage"), explain = $("explain"), oldNav = $("prev").parentElement;
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  const arrow = (id, words, before) => { const a = mk("span", "", before ? "←" : "→"), t = mk("span", "nm", before ? " " + words : words + " "); a.setAttribute("aria-hidden", "true"); $(id).replaceChildren(...(before ? [a, t] : [t, a])); $(id).setAttribute("aria-label", words + " step"); $(id).title = "The ← → keys also change the step"; }; arrow("prev", "Previous", true); arrow("next", "Next", false);
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore"), left = mk("div"), right = mk("div"), btn = mk("button", "morebtn"); key.id = "ckey"; cap.id = "ccap"; more.id = "more"; btn.id = "moreBtn"; btn.type = "button"; btn.setAttribute("data-more-toggle", ""); btn.setAttribute("aria-controls", "more"); cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove(); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.replaceChildren(mk("span", "aft", "After "), first, " · ", open); foot.append(btn, credit);
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), LAY.controls); right.append($("side")); more.append(left, right); stage.after(nav, cap, key, foot, more); LAY.key = key; LAY.nav = nav; btn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap = $("ccap"), t = state.step + 1 + ". " + titleOf(D) + stop_(titleOf(D)), c = captionOf(D); if (cap.dataset.now === t + c) return; cap.dataset.now = t + c; cap.replaceChildren(el("strong", t), " " + c); }
+function syncLayout() {
+  if (state.embed) { view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the sources, the name of the tune and every setting"; fitNav(); }
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() {
+  const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; for (const k of ["hog", "owl", "rec", "piece", "clock", "hard", "long", "at", "run", "turns"]) state[k] = DEFAULTS[k]; tale = ""; update(); }
+const GROUPS = { rec: 1, clock: 0, hard: 0, long: 0 };
+function buildControls() {
+  STEPS.forEach(([short], i) => { const b = el("button", i + 1 + ". " + short); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").append(b); }); for (const [k, v] of Object.entries(GROUPS)) document.querySelector("[data-" + k + "='" + v + "']").id = k + v; $("piece").min = 1; $("piece").max = FEW; $("hog").min = 0; $("hog").max = 100;
+}
+function set(k, v) { const on = !!playing; halt(); state[k] = v; tale = ""; if (k === "seed") state.run = state.turns = ""; if (k === "long") state.at = -1; update(); if (on && k !== "seed" || k === "piece") start(); }      // another setting while something plays: it begins again with that one
+const hogNow = () => (playing && playing.world ? playing.goal : state.hog < 0 ? STARTS[state.step].hog : state.hog), owlNow = () => (state.owl < 0 ? STARTS[state.step].owl : state.owl);
+function lead(v) {      // the reader moves the hedgehog
+  v = clamp(v, 0, 100); if (playing && playing.world) { playing.goal = v; playing.auto = false; return; } if (playing && state.step !== S_.ASK) return; const was = owlNow(); state.hog = Math.round(v); state.owl = owlAt(state.hog, was); tale = ""; update(playing ? "run" : null);
+}
+// ---------------------------------------------------------------------------
+// Sound: only after a press on Play. Every piece is a file of its own that begins exactly where the last one ended
+// ---------------------------------------------------------------------------
+const AHEAD = 0.09, FADE = 0.09; let ear = null, out = null; const files = new Map();
+function fileOf(row, n, hard) { const key = [state.seed, row, n, hard ? 1 : 0].join("|"); if (!files.has(key)) { const T = tune(state.seed); files.set(key, hard ? chop(fileOf(row, n), T.len[row][n]) : record(T, row, n)); if (files.size > 60) files.delete(files.keys().next().value); } return files.get(key); }
+function sound(ctx, to, wave, when) { const buf = ctx.createBuffer(1, wave.length, RATE), src = ctx.createBufferSource(); buf.copyToChannel(wave, 0); src.buffer = buf; src.connect(to); src.start(when); }
+function hush() { if (!out) return; const g = out, t = ear.currentTime; out = null; g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + FADE); setTimeout(() => g.disconnect(), 250); }
+// ---------------------------------------------------------------------------
+// Playing. Each step has a small program that says what comes after a piece: { row, n }, a wait, null (silence until something happens) or "end"
+// ---------------------------------------------------------------------------
+let frame_ = 0, playing = null, shown = null, tale = "", renderCount = 0; const pressed = new Set();
+function programOf(me) {
+  const T = tune(state.seed), s = state.step, listed = list => { let i = 0; return () => list[i++] || "end"; };
+  if (me.world) return () => { const row = playsFor(me.world.owl); if (row == null) return null; const n = me.next; me.next = (n + 1) % PIECES; return { row, n }; };
+  if (s === S_.ASK) { const row = playsFor(owlNow()), n = me.next; if (row != null) me.next = (n + 1) % PIECES; return listed(row == null ? [{ wait: 0.8 }] : [{ row, n }]); }
+  if (s === S_.TWO) return listed(range(SOME).map(n => ({ row: state.rec, n }))); if (s === S_.CUT) return listed([{ row: LOUD, n: state.piece - 1 }, { wait: 0.45 }, { row: SOFT, n: state.piece - 1 }]);
+  if (s === S_.ECHO) return listed(echoList(T).list.map(e => (e.gap ? { wait: e.len } : { row: e.row, n: e.n, hard: !!state.hard })));
+  if (s === S_.SIZE) { const items = [], V = visitOf(state.seed, state.long ? LONG : 1); let t = 0; for (const p of V.plays) { if (p.t > t + 0.03) items.push({ wait: p.t - t }); for (let j = 0; j < p.size; j++) items.push({ row: p.row, n: (p.n + j) % PIECES }); t = p.t + p.len; } items.push({ wait: Math.max(0.1, VISIT - t) }); return listed(items); }
+  let row = LOUD, n = 0, since = 0, k = 0, first = true; const turns = turnsOf(state); me.turns = [];      // step 4
+  return () => { if (first) { first = false; since = 1; return { row, n }; } if (me.want || me.auto && turns[k] === since) { n = landing(T, row, n, state.clock); row = 1 - row; me.turns.push(since); since = 1; k++; me.want = false; } else { n++; since++; } return n >= SOME ? "end" : { row, n }; };
+}
+function start() {
+  if (playing) { halt(); update(); return; } tale = ""; const s = state.step, walks = s === S_.PLAY || s === S_.WAIT, me = playing = { events: [], i: -1, auto: s === S_.PLAY || s === S_.HOP, t0: 0, clock: null, was: 0, n: [0, 0, 0] };
+  if (WALKS.includes(s)) { const r = unpack(state.run) || unpack(STARTS[s].run); me.old = r.list; me.next = r.next; const e = r.list[r.list.length - 1]; if (walks) { me.world = newWorld(hogNow0(), owlNow()); me.goal = me.world.hog; if (e && e.gap) { me.old = r.list.slice(0, -1); me.before = e.secs; } } } else me.old = [];
+  me.ask = programOf(me); if (s === S_.HOP && !state.clock) me.auto = true;
+  if (!state.mute) try { const AC = window.AudioContext || window.webkitAudioContext; ear = ear || new AC(); if (ear.state === "suspended") ear.resume(); out = ear.createGain(); out.connect(ear.destination); for (const [row, n] of firstOf(me)) fileOf(row, n); const zero = ear.currentTime + 0.08; me.zero = zero; me.clock = () => ear.currentTime - zero; me.woken = performance.now(); } catch { me.clock = null; out = null; }
+  state.live = { past: me.old, cur: null, next: me.next || 0, u: 0, t: 0, since: 0, world: me.world }; follow(me, 0, 0); update("run"); update(); frame_ = requestAnimationFrame(goOn);
+}
+const firstOf = me => (me.next != null ? [[SOFT, me.next], [LOUD, me.next]] : state.step === S_.TWO ? [[state.rec, 0], [state.rec, 1]] : state.step === S_.CUT ? [[LOUD, state.piece - 1], [SOFT, state.piece - 1]] : state.step === S_.ECHO ? [[LOUD, ECHOES[0][1]], [LOUD, ECHOES[0][1] + 1]] : [[state.step === S_.HOP ? LOUD : SOFT, 0]]);      // files that are needed at once, made before the clock starts
+const hogNow0 = () => (state.hog < 0 ? STARTS[state.step].hog : state.hog);
+function add(me, item, base) {
+  const T = tune(state.seed); if (item.wait != null) { me.events.push({ gap: true, t0: base, t1: base + item.wait }); return; } const len = T.len[item.row][item.n]; me.events.push({ row: item.row, n: item.n, t0: base, t1: base + len }); if (me.clock) sound(ear, out, fileOf(item.row, item.n, item.hard), Math.max(ear.currentTime, me.zero + base));
+  if (me.world && me.clock) for (const row of [SOFT, LOUD]) setTimeout(() => { if (playing === me) fileOf(row, me.next); }, 30 + 40 * row);      // the only two files that could come next
+}
+function plan(me, t) {      // decide what comes next, just before the cut
+  for (let guard = 0; guard < 60 && !me.done; guard++) {
+    const e = me.events[me.events.length - 1], open = e && e.t1 == null; if (e && !open && t < e.t1 - AHEAD) return; const base = !e ? 0 : open ? Math.max(e.t0, t + 0.03) : t > e.t1 + 0.05 ? t + 0.02 : e.t1, item = me.ask();
+    if (item === "end") { me.done = base; return; } if (item == null) { if (!open) me.events.push({ gap: true, t0: base, t1: null }); return; } if (open) e.t1 = base; add(me, item, base);
+  }
+}
+function follow(me, t, now) {      // what has been reached at second t
+  let i = me.i; while (i + 1 < me.events.length && me.events[i + 1].t0 <= t) { i++; const e = me.events[i]; if (e.gap ? e.t1 == null : true) me.n[e.gap ? 2 : e.row]++; } const fresh = i !== me.i; me.i = i; const L = state.live, all = me.events.slice(0, i + 1).filter(e => !e.gap || e.t1 == null || e.t1 - e.t0 > 0.06 || state.step !== S_.PLAY), secs = (e, end) => Math.max(0, end - e.t0) + (e === me.events[0] && me.before || 0);
+  const row = all.map((e, j) => (e.gap ? { gap: true, secs: secs(e, j === all.length - 1 ? t : e.t1), n: 0 } : e)), cur = me.events[i]; L.cur = row.pop() || null; L.past = me.old.concat(row); if (!L.cur && me.old.length) { L.cur = L.past[L.past.length - 1]; L.past = L.past.slice(0, -1); L.u = 1; } else L.u = cur && !cur.gap ? clamp((t - cur.t0) / (cur.t1 - cur.t0), 0, 1) : 1; L.since = cur ? t - cur.t0 : 9; L.t = Math.max(0, t); L.next = cur && !cur.gap ? (cur.n + 1) % PIECES : lastPiece(me, i); return fresh;
+}
+function lastPiece(me, i) { for (let j = i; j >= 0; j--) if (!me.events[j].gap) return (me.events[j].n + 1) % PIECES; const r = unpack(state.run) || STARTS[state.step] && unpack(STARTS[state.step].run); return r ? r.next : 0; }
+function halt() {
+  if (!playing) return; const me = playing, s = state.step; cancelAnimationFrame(frame_); frame_ = 0; hush(); pressed.clear();
+  if (WALKS.includes(s)) { const L = state.live; state.run = pack(L.past.concat(L.cur ? [L.cur] : []), L.next); if (me.world) { const w = me.world; state.owl = w.owl; state.hog = Math.round(w.hog); if (w.owl === AFTER) state.hog = Math.max(EDGE, state.hog); if (s === S_.PLAY && me.n[0] + me.n[1]) tale = "You heard " + plural(me.n[LOUD], "lively piece") + ", " + plural(me.n[SOFT], "timid piece") + " and " + plural(me.n[2], "silence") + (w.eaten ? ", and got " + plural(w.eaten, "cake") : "") + "."; } }
+  if (s === S_.HOP && me.turns && !me.auto) state.turns = me.turns.join(".") || "16"; if (s === S_.SIZE) state.at = me.done || state.live.t >= VISIT - 0.05 ? -1 : Math.round(state.live.t * 10); playing = null; delete state.live; delete state.wall;
+}
+function goOn(now) {
+  const me = playing; if (!me) return; if (!me.t0) me.t0 = now; if (me.clock && ear.state !== "running" && now - me.woken > 900) { me.clock = null; me.t0 = now - 1000 * Math.max(0, state.live.t); me.mute = true; }      // no sound here: the picture goes on alone
+  const t = me.clock ? me.clock() : (now - me.t0) / 1000, dt = me.was ? Math.min(0.05, (now - me.was) / 1000) : 0; me.was = now; state.wall = now / 1000;
+  if (me.world) { const w = me.world, k = (pressed.has("arrowright") || pressed.has("d") ? 1 : 0) - (pressed.has("arrowleft") || pressed.has("a") ? 1 : 0); if (k) { me.auto = false; me.goal = clamp(w.hog + 4 * k, HOME, 97); me.keyed = true; } else if (me.keyed) { me.keyed = false; me.goal = w.hog; } if (me.auto) { if (w.owl === AFTER || w.peer > 0) { me.goal = HOME; me.rest = 1.6; } else if (w.owl === READS && me.rest > 0) me.rest -= dt; else me.goal = CAKE + 1; } live(w, dt, clamp(me.goal, HOME, 97)); }
+  plan(me, t); const seen = me.clock ? t - (ear.outputLatency || 0) : t, fresh = follow(me, seen, now); if (me.done != null && me.done !== false && seen > me.done + (state.step === S_.SIZE ? 0 : 0.7)) { const again = state.step === S_.ASK; halt(); if (again) tale = shown.w.owl === READS && state.run.match(/q\d+$/) ? "Nothing is played. The tune waits." : ""; update(); return; }
+  if (!calm.matches || fresh || now - (me.drawn || 0) > 480) { me.drawn = now; update("run"); } frame_ = requestAnimationFrame(goOn);
+}
+// ---------------------------------------------------------------------------
+// The page around the picture
+// ---------------------------------------------------------------------------
+function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
+const isNarrow = () => view.parentElement.clientWidth < 520;      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const placeWords = v => (v < HOME + 8 ? "at home" : v < EDGE ? "in the dark" : v < CAKE ? "in the light" : "at the cake");
+const SEEN_AS = ["A library at night: a hedgehog, an owl in an armchair under a lamp, and a cake. Below it the tune as two rows of short pieces, lively and timid, and a firefly on the piece that plays", "A mole at the piano, once lively and once timid, and beside each the notes as a long ribbon", "Two ribbons of notes, cut into numbered pieces, and one piece from each drawn large", "Two rows of pieces with arrows from one row to the other, and below them the pieces in the order in which you hear them", "The library, and below it the piece that plays now and three answers: a lively piece, a timid piece or nothing", "The library, and below it the tune as two rows of pieces, with a firefly asleep in a gap", "The sound of eight pieces as waves, with their echoes", "The library, and below it two bars: what the owl does and what the piano plays"];
+function hint(D) {      // one line under the picture while something plays
+  if (!playing) return tale; const s = state.step; if (playing.auto && s === S_.PLAY) return "The hedgehog goes by itself until you lead it"; if (s === S_.PLAY || s === S_.WAIT) return D.w.caught && D.w.owl !== AFTER && D.w.hog > EDGE ? "The owl has its cake back" : D.cur && D.cur.gap ? "Silence. " + (D.w.hog < EDGE ? "Lead the hedgehog into the light" : "") : D.w.owl === AFTER ? "Run home, into the dark!" : ""; if (s === S_.HOP) return playing.want ? "At the next cut …" : ""; return "";
+}
+function update(run) {      // run: while something plays, only the picture follows; the address waits
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; const s = state.step, walks = WALKS.includes(s);
+  if (!run) {
+    document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto")))); state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k]; $("hog").hidden = $("hogOut").hidden = !walks; $("hop").hidden = s !== S_.HOP; holder("play").classList.toggle("few", !walks);
+    for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; $("piece").value = state.piece; put("pieceOut", String(state.piece)); $("piece").setAttribute("aria-valuetext", "piece " + state.piece); if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); if (!playing) writeHash();
+  }
+  $("hop").disabled = !playing; put("play", playing && s !== S_.ASK ? "■ Stop" : s === S_.ASK ? "▶ Next piece" : s === S_.CUT ? "▶ Hear it twice" : "▶ Play"); $("play").setAttribute("aria-pressed", String(!!playing)); $("play").disabled = false;
+  if (walks) { const v = Math.round(hogNow()); if (+$("hog").value !== v) $("hog").value = v; const t = placeWords(playing && playing.world ? playing.world.hog : v); put("hogOut", t); $("hog").setAttribute("aria-valuetext", t); }
+  const t0 = performance.now(), D = draw(view, state); shown = D; const ms = performance.now() - t0; renderCount++;
+  if (!run) { const title = titleOf(D); put("stepTitle", "Step " + (s + 1) + " of " + N_STEPS + ": " + title); put("stepText", textOf(D)); if (!state.embed || state.more) renderSide(D); syncCaption(D); put("budgetLine", "Tune: “" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop_(title) + " " + captionOf(D)); }
+  put("summary", hint(D)); window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- By hand: the hedgehog, the pieces, the rows, and the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, inside = (z, x, y) => z && x >= z[0] && x <= z[0] + z[2] && y >= z[1] && y <= z[1] + z[3], floorAt = x => { const W = state.narrow ? PHONE[0] : WIDE[0]; return (x - 12) / (W - 24) * 100; };
+let grip = false;
+function down(e) {
+  if (e.button) return; const [x, y] = placeAt(e); if (inside(zones.floor, x, y)) { grip = true; lead(floorAt(x)); try { view.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ } return; }
+  const t = (zones.tiles || []).find(z => inside(z, x, y)); if (t) { set("piece", t[4] + 1); return; } const r = (zones.rows || []).find(z => inside(z, x, y)); if (!r) return; if (state.step === S_.TWO) { if (state.rec === r[4]) start(); else { set("rec", r[4]); if (!playing) start(); } } else if (playing && state.live.cur && state.live.cur.row !== r[4]) change();
+}
+function change() { if (playing && state.step === S_.HOP) { playing.auto = false; playing.want = true; update("run"); } }
+function moved(e) {
+  const [x, y] = placeAt(e); if (grip) { lead(floorAt(x)); return; } if (e.pointerType !== "mouse") return; const on = inside(zones.floor, x, y); if (on && playing && playing.world) lead(floorAt(x)); view.style.cursor = on ? "ew-resize" : (zones.tiles || []).some(z => inside(z, x, y)) || (zones.rows || []).some(z => inside(z, x, y)) && (state.step === S_.TWO || playing) ? "pointer" : "default";
+}
+const LEAD = ["arrowleft", "arrowright", "a", "d"];
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("play", () => { if (playing && state.step === S_.ASK) { halt(); update(); } start(); }); on("hop", change);
+  on("reroll", () => { const a = ["Cherry", "Copper", "Summer", "Paper", "Garden", "Sunday", "Silver", "Rolling", "Velvet", "Quiet", "Wooden", "Morning", "Pocket", "Pepper"], b = ["Kettle", "Window", "Lantern", "Bicycle", "Slipper", "Train", "Roof", "Bridge", "Button", "Ladder", "Biscuit", "Whistle", "Corner", "Cake"], r = crypto.getRandomValues(new Uint32Array(3)); set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); $("hog").addEventListener("input", e => lead(+e.target.value)); $("piece").addEventListener("input", e => { halt(); state.piece = clamp(+e.target.value || 1, 1, FEW); update(); }); $("piece").addEventListener("change", () => { if (!playing) start(); });
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointerdown", down); view.addEventListener("pointermove", moved); for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) view.addEventListener(t, () => { grip = false; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => {      // while you play, the arrows move the hedgehog. At rest they go to another step
+    const field = e.target.closest && e.target.closest("input:not([type=checkbox]), textarea, select"); if (e.altKey || e.ctrlKey || e.metaKey) return; const key = e.key.toLowerCase(), walk = playing && playing.world; if (walk && LEAD.includes(key) && (!field || field.id === "hog")) { pressed.add(key); e.preventDefault(); return; } if (key === "escape" && playing) { halt(); update(); return; } if (field) return;
+    if (key === "arrowright") go(1); if (key === "arrowleft") go(-1); if (e.key === " " && !(e.target.closest && e.target.closest("button, a, input"))) { e.preventDefault(); if (!e.repeat) $("play").click(); }
+  });
+  document.addEventListener("keyup", e => pressed.delete(e.key.toLowerCase())); window.addEventListener("blur", () => pressed.clear());
+  window.addEventListener("hashchange", () => { halt(); tale = ""; const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); for (const q of [darkQuery, calm]) q.addEventListener("change", () => { halt(); update(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } }); window.addEventListener("pagehide", halt);      // no sound from a page that nobody is looking at
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

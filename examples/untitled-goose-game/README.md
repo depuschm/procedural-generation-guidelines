@@ -52,6 +52,14 @@ The table describes the game as released in 2019. Steps 1 to 4 were done before 
 | 8 | **Start the part.** "All of the music logic is done in code". The program calls one event in FMOD, the audio engine, for the part that it needs next | Logic in the game, sound in the engine | Developer | [Disseldorp, FMOD, 2019](https://www.fmod.com/blog/untitled-goose-game-interview) |
 | 9 | **Go on in order.** The parts are played one after another, from the first to the last. What happens after the last isn't told | A fixed sequence | Developer | [Golding, Gameplay, 2021](https://gameplay.co/untitled-goose-game-music-sound-design/) |
 
+In the demo a hedgehog sneaks towards an owl's cake, and a tune of our own follows. Steps 2 to 7 take rows 2 to 7 and 9 of the table one after another, and step 8 shows why the parts are short. How the owl notices, and where the tune goes on after a silence, are ours:
+
+<div class="demo" data-demo="loud-soft-or-silent" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: loud, soft or silent, steps 1 to 8](../../demos/loud-soft-or-silent.html#step=1&steps=1-8)
+
+</div>
+
 **Why two tempos don't collide.** The soft version is slower. On the album the five Préludes that come in both versions last 36% to 89% longer when they are soft (our sum, from the [track list](https://dangolding.bandcamp.com/album/untitled-goose-game-original-soundtrack), if those tracks are the whole soft versions). Two recordings with different tempos can't run side by side. These needn't, because only one sounds at a time. What they share isn't a clock but a count. Golding, as reported: "they're not the same length, even though they're the same musical length" ([Kerr, 2019](https://www.gamedeveloper.com/audio/getting-goosey-with-debussy-creating-an-adaptive-score-for-i-untitled-goose-game-i-)). NieR:Automata has its versions on one timeline, so its calm version [can't be slower](../nier-automata/README.md#how-it-works). Here it can (our comparison).
 
 **Why a piano.** A struck string dies away by itself. If the next part comes, the old tail lies under it, as with the pedal down. If none comes, the music has simply stopped. Disseldorp thinks that the system "probably wouldn't have worked otherwise" ([FMOD, 2019](https://www.fmod.com/blog/untitled-goose-game-interview)). With strings or voices, whose notes are held, a cut would be easier to hear (our remark).
