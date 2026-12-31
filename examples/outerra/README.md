@@ -95,7 +95,15 @@ The post of February 2009 shows the same land again and again ([Outerra blog, Fe
 
 Two later posts of 2009 added the sideways push. In May it knew only how steep the ground was ([Outerra blog, 29 May 2009](https://outerra.blogspot.com/2009/05/horizontal-displacement.html)). In November it also knew to which side the slope falls, and could push rock out of the hill or carve it in ([Outerra blog, November 2009](https://outerra.blogspot.com/2009/11/horizontal-displacement-2.html)). Cliffs and canyon walls it still couldn't make ([Outerra blog, November 2009](https://outerra.blogspot.com/2009/11/horizontal-displacement-2.html)). And it had a price: on the steep parts, collisions "are no longer accurate" ([Outerra blog, 29 May 2009](https://outerra.blogspot.com/2009/05/horizontal-displacement.html)).
 
-The demo does it along one line, on a heap of garden soil with a size and numbers of its own: a few measured heights, a smooth curve, and bumps by lot in each round.
+This demo goes through the tries on a whole mountain. Steps 2 and 4 to 7 are the tries 2 to 6, and step 3 shows how the points are made. Step 8 is about [the same tree](#the-same-tree-near-and-far) on two screens. The makers tell no numbers, so all of them are ours, partly from the measurements below.
+
+<div class="demo" data-demo="land-between-the-measured-points" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: The land between the measured points, steps 1 to 8](../../demos/land-between-the-measured-points.html#step=7&steps=1-8)
+
+</div>
+
+A second demo does it along one line, on a heap of garden soil with a size and numbers of its own: a few measured heights, a smooth curve, and bumps by lot in each round.
 
 <div class="demo" data-demo="a-shorter-inchworm-a-worse-hill" data-step="3" data-steps="1-5" markdown>
 

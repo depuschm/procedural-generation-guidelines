@@ -82,11 +82,13 @@ People can also draw both, streets and houses, and leave the rest to programs. F
 
 A lot's outline is the start of a shape grammar. The building's type and height come from the zone, its rough volume, the mass model, from the outline, and its façades and roofs from rules that split the faces of that model ([Müller et al.](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [`CITY-13`](#CITY-13); see [grammars](../../general/grammars.md)). For [Microsoft Flight Simulator](../../examples/microsoft-flight-simulator/README.md), the outlines come from images taken from above, and region, height and size decide which types of building are likely ([Hollosi et al.](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf)). Step 6 of [a demo](../../demos/town-from-photo.html#step=6) runs such rules one by one, from an outline to windows and a door.
 
-Map data often has the outline of a building but not its height. [Arnis](../../examples/arnis/README.md), which turns such maps into Minecraft worlds, draws the storeys from a table by type and size. A house that shares walls with buildings of known height takes their median ([buildings.rs](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/element_processing/buildings.rs), [`CITY-21`](#CITY-21)). On the demo's invented street, neighbours are the best guess only if they are alike often enough:
+Map data often has the outline of a building but not its height. [Arnis](../../examples/arnis/README.md), which turns such maps into Minecraft worlds, draws the storeys from a table by type and size. A house that shares walls with buildings of known height takes their median ([buildings.rs](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/element_processing/buildings.rs), [`CITY-21`](#CITY-21)). On [an invented street](../../demos/half-known-street.html#step=7), neighbours are the best guess only if they are alike often enough.
 
-<div class="demo" data-demo="half-known-street" data-step="7" data-steps="3-9" markdown>
+If even the outlines are missing, the houses have to be made up. The flight simulator [X-Plane](../../examples/x-plane/README.md) knows the real roads and measures each block between them. Then the first rule that fits decides: a neat grid, else houses along the roads, and woods on the rest ([Zoning.cpp](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/Zoning.cpp), [BlockFill.cpp](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/BlockFill.cpp)). In the demo you pull on the roads of a small town:
 
-[Interactive demo: a street with half its data, steps 3 to 9](../../demos/half-known-street.html#step=7&steps=3-9)
+<div class="demo" data-demo="houses-for-the-gaps-between-roads" data-step="8" data-steps="3-8" markdown>
+
+[Interactive demo: how the gaps between real roads are filled with houses, steps 3 to 8](../../demos/houses-for-the-gaps-between-roads.html#step=8&steps=3-8)
 
 </div>
 

@@ -62,17 +62,21 @@ An erosion filter fakes the look instead. It adds gullies and ridges along the s
 
 </div>
 
-Rivers can also come from rainfall, with only the passes in their way cut down ([map.ts](https://github.com/redblobgames/mapgen4/blob/860a3ae1c3594abbbf6fc1536ea52500d555119b/map.ts)). Mapgen4 builds a tree of rivers from the coast uphill to the springs, then lets the rain flow down it, adding up on the way. Two rivers can join, but one never splits ([Patel, Mapgen4: river representation](https://simblob.blogspot.com/2018/10/mapgen4-river-representation.html)).
-
-<div class="demo" data-demo="rainfall-and-rivers" data-step="8" data-steps="6-8" markdown>
-
-[Interactive demo: rivers from rainfall, steps 6 to 8](../../demos/rainfall-and-rivers.html#step=8&steps=6-8)
-
-</div>
+Rivers can also come from rainfall, with only the passes in their way cut down ([map.ts](https://github.com/redblobgames/mapgen4/blob/860a3ae1c3594abbbf6fc1536ea52500d555119b/map.ts)). Mapgen4 builds a tree of rivers from the coast uphill to the springs, then lets the rain flow down it, adding up on the way. Two rivers can join, but one never splits ([Patel, Mapgen4: river representation](https://simblob.blogspot.com/2018/10/mapgen4-river-representation.html), [demo](../../demos/rainfall-and-rivers.html#step=8)).
 
 Land that is made in passes also depends on their order ([`TERR-9`](#TERR-9), [tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation), [demo](../../demos/one-map-many-hands.html#step=8)).
 
 Water can go on working during play. In [From Dust](../../examples/from-dust/README.md) water carries soil away and digs its bed while the player moves the land ([Sheffield, 2010](https://www.gamedeveloper.com/design/gdc-europe-eric-chahi-talks-convergence-of-technology-and-design-in-i-project-dust-i-), [demo](../../demos/mud-that-mends-a-river.html)). A falling water level can show new land in steps ([`TERR-27`](#TERR-27), [`TERR-42`](#TERR-42), [demo](../../demos/the-last-low-tide.html#step=5)). And if players may level the land, the differences that the generator made wear away, as [Populous](../../examples/populous/README.md#land-that-the-player-finishes) shows.
+
+### Between measured heights
+
+Real mountains can be measured, but only at points that lie far apart. For [Outerra](../../examples/outerra/README.md), a whole Earth, everything between the points is made up. New points are put in halfway, again and again, and each is pushed a little up or down: strongly on steep ground, hardly where rubble would come to rest, and more again where the ground bulges ([Outerra blog, February 2009](https://outerra.blogspot.com/2009/02/procedural-terrain-algorithm.html), [`TERR-36`](#TERR-36), [`TERR-53`](#TERR-53)). The demo shows what looks wrong without each of these rules:
+
+<div class="demo" data-demo="land-between-the-measured-points" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: the land between the measured points, steps 1 to 8](../../demos/land-between-the-measured-points.html#step=5&steps=1-8)
+
+</div>
 
 ### Borders between the pieces
 

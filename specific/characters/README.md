@@ -62,6 +62,14 @@ The other way is to build a body from finished parts. In [Impossible Creatures](
 
 </div>
 
+In [Mewgenics](../../examples/mewgenics/README.md) a cat is a row of numbers, one for each drawn part. Its animations hold only points on which the parts hang, so one walk serves every cat ([1 billion+ cats!, April 2023](https://steamcommunity.com/games/686060/announcements/detail/3716073757590602399), [McMillen and Glaiel, Thomas Brush, November 2025](https://www.youtube.com/watch?v=4qXGRLJ-w1Q)). The demo takes the cat out of the walk in step 7:
+
+<div class="demo" data-demo="a-billion-cats-from-numbered-drawings" data-step="7" data-steps="2-8" markdown>
+
+[Interactive demo: a billion cats from numbered drawings, steps 2 to 8](../../demos/a-billion-cats-from-numbered-drawings.html#step=7&steps=2-8)
+
+</div>
+
 ### Traits and personalities
 
 Games model personality in three main ways. Some use numbers: [Dwarf Fortress](../../examples/dwarf-fortress/README.md) gives every creature 50 facets from 0 to 100, and describes in words only the values outside a neutral middle band ([Dwarf Fortress Wiki, Personality facet](https://dwarffortresswiki.org/index.php/Personality_facet)). Some use named traits: a [RimWorld](../../examples/rimworld/README.md) character has one to three, and The Sims 3 gives up to five out of eighty ([RimWorld Wiki, Traits](https://rimworldwiki.com/wiki/Traits), [Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). Some use weights: each civilian of Watch Dogs 2 mixes five traits, such as violent and heroic, which weight the rules that choose how they react ([Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2); [`CHAR-16`](#CHAR-16)).
@@ -84,13 +92,7 @@ A past can also be simulated, as in Dwarf Fortress ([demo](../../demos/df-histor
 
 ### Friends, grudges and wishes
 
-Many games keep a one-way score from each character to each other one ([`CHAR-9`](#CHAR-9)). In Talk of the Town it grows or falls with each meeting by how well the two personalities match, and less when they differ in sex, age or job status. A separate romantic "spark" depends on personality, age and job ([Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). In RimWorld the score comes from "dozens of memories and situations" ([Ludeon, Alpha 13](https://ludeon.com/blog/2016/04/alpha-13-released/)). The demo builds a small town. In step 4 people get names that fit their culture and family ([`CHAR-5`](#CHAR-5)), and from step 6 on scores, memories and grudges:
-
-<div class="demo" data-demo="characters-town" data-step="6" data-steps="1-10" markdown>
-
-[Interactive demo: a town of characters who remember, steps 1 to 10](../../demos/characters-town.html#step=6&steps=1-10)
-
-</div>
+Many games keep a one-way score from each character to each other one ([`CHAR-9`](#CHAR-9)). In Talk of the Town it grows or falls with each meeting by how well the two personalities match, and less when they differ in sex, age or job status. A separate romantic "spark" depends on personality, age and job ([Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). In RimWorld the score comes from "dozens of memories and situations" ([Ludeon, Alpha 13](https://ludeon.com/blog/2016/04/alpha-13-released/)). [A demo](../../demos/characters-town.html#step=6) builds a small town whose people get names that fit their culture and family ([`CHAR-5`](#CHAR-5)), and later scores, memories and grudges.
 
 The past can also change what a character wants. In [Prom Week](../../examples/prom-week/README.md) every wish is a sum of weighted rules, and some of them ask what happened within the last few turns. So a character can refuse an offer of friendship because of a recent insult, and say so ([McCoy et al.](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf)). Step 2 of the demo adds up one wish, and step 9 shows what the record changes. The neighbours and their rules are the demo's own:
 

@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (155 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (158 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -186,7 +186,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-49 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+50 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -206,6 +206,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [How a small map turns into thousands of landscapes](a-view-from-every-square.html) | How a program makes thousands of views from one small map and a few drawings, by painting far things first. | How the game does it, in outline | [The Lords of Midnight and Midwinter](../examples/lords-of-midnight/README.md) |
 | 8 | [How a world for one journey is grown](a-world-for-one-journey.html) | How a map can be grown from a few rules about neighbours so that crossing it is a good journey. | How the game does it, in outline | [Unexplored 2](../examples/unexplored-2/README.md) |
 | 8 | [Mountains where plates meet](mountains-where-plates-meet.html) | How to fake moving plates so that mountains stand in ranges along borders and not just anywhere. | How the game does it, in outline | [Around The World](../examples/around-the-world/README.md) |
+| 8 | [The land between the measured points](land-between-the-measured-points.html) | How a program makes up everything between measured heights, and why it’s the same each time you come back. | How the game does it, in outline | [Outerra](../examples/outerra/README.md) |
 | 8 | [A globe from one tetrahedron](globe-from-a-tetrahedron.html) | How the height of any single point on a planet is found by itself, without making the rest. | A known method | [Remnants of the Precursors](../examples/remnants-of-the-precursors/README.md) |
 | 8 | [An erosion filter](erosion-filter.html) | How to draw gullies on a mountain with noise alone, without simulating any water. | A known method |  |
 | 8 | [Fair for whom?](fair-for-whom.html) | A program that picks the fairest map must test it with players who play like the real ones. | Our own question | [Worms](../examples/worms/README.md) |
@@ -341,7 +342,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Cities, roads and buildings
 
-22 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
+23 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -353,6 +354,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [Realms that grow by price](realms-that-grow-by-price.html) | How borders appear without being drawn: every realm grows into the cheapest cell until two of them meet. | How the game does it | [Azgaar's Fantasy Map Generator](../examples/azgaars-fantasy-map-generator/README.md) |
 | 8 | [A city from lines and boxes](a-city-from-lines-and-boxes.html) | People draw only lines and boxes; programs build a city on them, and rebuild it after every change. | How the game does it, in outline | [Marvel's Spider-Man](../examples/marvels-spider-man/README.md) |
 | 8 | [How a country is built, from the sea to the front door](from-the-sea-to-the-front-door.html) | In which order a program builds a country, and what goes wrong if a step comes too early. | How the game does it, in outline | [Streets of Rogue](../examples/streets-of-rogue/README.md) |
+| 8 | [How the gaps between real roads are filled with houses](houses-for-the-gaps-between-roads.html) | How a program makes up every house in a town, and why people would still know the town. | How the game does it, in outline | [X-Plane](../examples/x-plane/README.md) |
 | 7 | [A house grown from a tree of rooms](house-from-a-tree.html) | How a floor plan grows from a tree of rooms, and why failed houses can shift the mix. | How the game does it | [ProcTHOR](../examples/procthor/README.md) |
 | 7 | [A railway from one box](a-railway-from-one-box.html) | How MetaDrive lays roads: draw a piece, test it, try again, or take the last piece back. | How the game does it | [MetaDrive](../examples/metadrive/README.md) |
 | 7 | [An overmap made next to its neighbours](cataclysm-overmap.html) | How an endless world is planned square by square, so that roads and rivers meet at the edges. | How the game does it | [Cataclysm](../examples/cataclysm-dda/README.md) |
@@ -387,11 +389,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Characters and NPCs
 
-12 demos. The guidelines: [Characters and NPCs](../specific/characters/README.md).
+13 demos. The guidelines: [Characters and NPCs](../specific/characters/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [Leaves learned from leaves](learned-from-leaves.html) | How a generator is computed from examples: take their average and the main ways in which they differ. | How the game does it | [FaceGen](../examples/facegen/README.md) |
+| 9 | [A billion cats from numbered drawings](a-billion-cats-from-numbered-drawings.html) | How a few numbered drawings give a billion different cats, and why one walk is enough for all of them. | How the game does it, in outline | [Mewgenics](../examples/mewgenics/README.md) |
 | 8 | [Stories cast from the heroes](wildermyth-casting.html) | How a game picks a written story: it looks for one whose roles the player's heroes can fill. | How the game does it | [Wildermyth](../examples/wildermyth/README.md) |
 | 8 | [How one creature is made from two animals](one-creature-from-two-animals.html) | Why the best parts of two animals rarely make the best creature: size and gaps belong to the pair. | How the game does it, in outline | [Impossible Creatures](../examples/impossible-creatures/README.md) |
 | 8 | [Long legs, short neck, no supper](long-legs-short-neck-no-supper.html) | Drawing related sizes from a shared parent value makes nearly all random animals work, without making them alike. | How the game does it, in outline | [The Big Forest](../examples/the-big-forest/README.md) |

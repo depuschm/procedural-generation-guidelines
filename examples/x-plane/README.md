@@ -83,6 +83,14 @@ The documentation of facades has a small example with nine panels: three for the
 
 A block is filled at a coarse level by the render and at a fine level by the simulator. For the simulator the file is an order: this block, that kit, so high ([Supnik, November 2012](https://developer.x-plane.com/2012/11/autogen-is-here-more-coming/), [DSF Usage](https://developer.x-plane.com/article/dsf-usage-in-x-plane/)). The kit was made by an artist, who can improve it later without a new render. A single file of art "builds an entire city block" ([Supnik, November 2012](https://developer.x-plane.com/2012/11/autogen-is-here-more-coming/)).
 
+The demo builds a small town of our own in this way. It begins with roads only and shows the old square tile for comparison (step 2). Then it tries the rules on one block after the other: neat rows with a soft strip, houses along the roads, a wood on the rest. In step 7 a tower lifts its neighbours. Step 8 swaps every house at once, and the town is still the same, because its roads are. The studio's present rule tables aren't public, so all limits in the demo are ours, except the half and the 16 metres.
+
+<div class="demo" data-demo="houses-for-the-gaps-between-roads" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: How the gaps between real roads are filled with houses, steps 1 to 8](../../demos/houses-for-the-gaps-between-roads.html#step=3&steps=1-8)
+
+</div>
+
 ### The map of land use that hardly counted
 
 One would think that a map of land use decides what the land looks like. In versions 8 and 9 it mostly didn't. The map had cells of 1 km and was derived from images of heat. Houses among trees could come out as another kind of forest, and the map could put a town on top of a mountain ([Supnik, December 2009](https://developer.x-plane.com/2009/12/no-raster-land-use-data/)).

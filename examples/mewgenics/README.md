@@ -55,6 +55,14 @@ The rows follow a cat's life: how it is made, how it passes itself on, and what 
 | 5 | **Give it a name and a temper.** Names come from lists, to which fans could send their own, or from the player's friends on Steam. Since the language update of 2026 each language has its own list, and a stray has a small chance of a name from any of them. Unseen numbers say how aggressive and how charming the cat is, how much it wants to mate, and with which sex. Cats can fall in love or hate each other. Players see at first only what follows from the numbers | [Hidden traits](../../specific/characters/README.md#CHAR-8) | Developer (2025 and 2026) | [Gameplay reveal, September 2025](https://steamcommunity.com/games/686060/announcements/detail/529856292184916659), [Language beta, August 2026](https://steamcommunity.com/games/686060/announcements/detail/689765787249934354), [Glaiel and McMillen, Wookash Podcast, November 2025](https://www.youtube.com/watch?v=uDHgX1EXi9U), [6 Months remain!, August 2025](https://steamcommunity.com/games/686060/announcements/detail/529853754800865371) |
 | 6 | **Give it a start.** Strays and kittens have no class. They get seven stats, one ability from the general list, and a simple attack. If the house has much *appeal*, a value that furniture raises, strong strays with special abilities come more often | [Weighted draws](../../specific/items/README.md#ITEM-7) | Developer (2023 and 2024) | [Cat Fight!, January 2023](https://steamcommunity.com/games/686060/announcements/detail/5662747178717849360), [Collarless Cats, February 2024](https://steamcommunity.com/games/686060/announcements/detail/3968301974650041116), [The elephant foot ottoman, September 2024](https://steamcommunity.com/games/686060/announcements/detail/7124220524042095257) |
 
+The demo shows rows 1 to 3, with cats drawn for it. A cat is ten numbers, its fur lies behind it, and a palette of six pixels gives it its colours. Step 6 passes the numbers on to kittens. Step 7 takes the cat out of the walk, and seven points are left. The makers spoke of "well over a thousand" animations for cats in 2025 ([McMillen and Glaiel, Thomas Brush, November 2025](https://www.youtube.com/watch?v=4qXGRLJ-w1Q)). Without the points, each would have to be drawn again for every body (our reading).
+
+<div class="demo" data-demo="a-billion-cats-from-numbered-drawings" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: A billion cats from numbered drawings, steps 1 to 8](../../demos/a-billion-cats-from-numbered-drawings.html#step=7&steps=1-8)
+
+</div>
+
 ### The next generation
 
 | Step | What happens | Technique | Evidence | Source |
