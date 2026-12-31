@@ -38,6 +38,14 @@ Three things make it worth studying. The studio replaced its generator during ea
 
 ## How it works
 
+The demo builds a planet in the way that the makers describe, with formulas and sizes of its own: a ball of numbers, then hills, a volcano, a bridge, caves and plants. In step 7 you dig, down to the core if you like:
+
+<div class="demo" data-demo="a-planet-is-a-number-for-every-point" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: a planet is a number for every point, steps 1 to 8](../../demos/a-planet-is-a-number-for-every-point.html#step=3&steps=1-8)
+
+</div>
+
 The steps describe the generator since version 1.0. The sources tell the parts, not the order, so from step 3 on the order is this page's choice.
 
 | Step | What happens | Technique | Evidence | Source |

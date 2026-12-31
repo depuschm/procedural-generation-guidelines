@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (161 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (131 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (132 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -645,10 +645,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Density functions
 
-6 demos. The guidelines: [Density functions](../general/density-functions.md).
+7 demos. The guidelines: [Density functions](../general/density-functions.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [A planet is a number for every point](a-planet-is-a-number-for-every-point.html) | How a whole planet that players can dig is only numbers: small functions added up for each point alone. | How the game does it, in outline | [Astroneer](../examples/astroneer/README.md) |
 | 8 | [A cellar in the sky](a-cellar-in-the-sky.html) | How floating islands come from one noise and two ramps, and how to find rock thick enough for a room. | How the game does it |  |
 | 8 | [A land from a stack of rules](land-from-rules.html) | How a planet can be a short list of rules that is asked for the height of any point. | How the game does it, in outline | [Star Wars Galaxies](../examples/star-wars-galaxies/README.md) |
 | 8 | [A world from one function](terrain-pipeline.html) | How one function of position gives a whole block world: hills, overhangs and caves. | A known method | [Terraria](../examples/terraria/README.md) |

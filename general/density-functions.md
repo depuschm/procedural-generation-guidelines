@@ -16,7 +16,15 @@ Scope: implicit generators, where a function of position returns a value (a dens
 
 ## How it works
 
-An implicit generator answers one question for any point: what is here? It takes coordinates, returns a value, and never looks at neighbouring points. Tippetts' article builds a whole block world this way. A gradient along the vertical axis gives "solid below, open above". A select module turns it into a sharp step at a threshold. Adding a fractal to the input coordinates before the gradient sees them (turbulence, or translating the domain) makes hills, and because the shift differs at every height, also overhangs and floating islands.
+An implicit generator answers one question for any point: what is here? It takes coordinates, returns a value, and never looks at neighbouring points. In [Astroneer](../examples/astroneer/README.md) the value is a density: above 0 there's ground, below 0 there's air, and digging takes away from it ([Game Developer, 2019](https://www.gamedeveloper.com/design/what-i-astroneer-i-s-devs-learned-while-leaving-early-access)). The demo builds a small planet from such numbers. A volcano, a bridge and a cave each only add to them or take away:
+
+<div class="demo" data-demo="a-planet-is-a-number-for-every-point" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: a planet is a number for every point, steps 1 to 8](../demos/a-planet-is-a-number-for-every-point.html#step=3&steps=1-8)
+
+</div>
+
+Tippetts' article builds a whole block world this way. A gradient along the vertical axis gives "solid below, open above". A select module turns it into a sharp step at a threshold. Adding a fractal to the input coordinates before the gradient sees them (turbulence, or translating the domain) makes hills, and because the shift differs at every height, also overhangs and floating islands.
 
 <div class="demo" data-demo="terrain-pipeline" data-step="2" data-steps="1-4" markdown>
 
@@ -58,13 +66,7 @@ The list of rules can also change while the game runs. In [Star Wars Galaxies](.
 
 </div>
 
-**One curve for points and for a density.** A density function answers how much of something belongs at a spot. The same shape can also place single points. [Gaia Sky](../examples/gaia-sky/README.md) draws the arms of a galaxy both ways: stars are placed one by one near a curve, and gas is a density that uses the same curve, so the two show one galaxy. Noise in the density must not be finer than the grid that it is worked out on ([galgen.billboard.comp.glsl](https://github.com/langurmonkey/gaiasky/blob/c3ba10af67796a4cfb1d772200a31eb15fdb790b/assets/shader/compute/galgen.billboard.comp.glsl), [galaxy.glsl](https://github.com/langurmonkey/gaiasky/blob/c3ba10af67796a4cfb1d772200a31eb15fdb790b/assets/shader/lib/galaxy.glsl)).
-
-<div class="demo" data-demo="a-galaxy-from-its-class" data-step="5" data-steps="3-8" markdown>
-
-[Interactive demo: a galaxy from its class, steps 3 to 8](../demos/a-galaxy-from-its-class.html#step=5&steps=3-8)
-
-</div>
+**One curve for points and for a density.** A density function answers how much of something belongs at a spot. The same shape can also place single points. [Gaia Sky](../examples/gaia-sky/README.md) draws the arms of a galaxy both ways: stars are placed one by one near a curve, and gas is a density that uses the same curve, so the two show one galaxy. Noise in the density must not be finer than the grid that it is worked out on ([galgen.billboard.comp.glsl](https://github.com/langurmonkey/gaiasky/blob/c3ba10af67796a4cfb1d772200a31eb15fdb790b/assets/shader/compute/galgen.billboard.comp.glsl), [galaxy.glsl](https://github.com/langurmonkey/gaiasky/blob/c3ba10af67796a4cfb1d772200a31eb15fdb790b/assets/shader/lib/galaxy.glsl), [demo](../demos/a-galaxy-from-its-class.html#step=5)).
 
 Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
 
