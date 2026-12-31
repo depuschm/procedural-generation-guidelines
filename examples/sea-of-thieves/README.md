@@ -87,7 +87,7 @@ Sharks ask, too. All creatures are moved by the server, so that every player see
 
 **The promise needs care.** In March 2026 Rare counted "water desync" among the old faults that it had repaired in the months before ([Community Direct, March 2026](https://steamcommunity.com/games/1172620/announcements/detail/499476200447541892)), and in December it named the fault again as one that had been in the game for a long time ([End of Year Update, 2026](https://www.youtube.com/watch?v=2tdsFBI6sEk)). Neither says what went wrong. A sea that is worked out in many places can come apart in many ways: a clock that runs a little ahead, or a storm that begins a moment later on one computer. Games in which each computer builds the world compare a check value for this reason ([`SEED-26`](../../general/randomness.md#SEED-26)). No source says whether Rare does.
 
-The demo tries seven such faults in its own pond. A clock that is a tenth of a second ahead spoils 14 of 100 hops of a frog, and one that is 0.8 seconds ahead spoils 76. What went wrong in the game isn't known.
+The demo tries several such faults in its own pond. A clock that is a tenth of a second ahead spoils 14 of 100 hops of a frog, and one that is 0.8 seconds ahead spoils 76. What went wrong in the game isn't known.
 
 <div class="demo" data-demo="two-windows-on-one-pond" data-step="4" data-steps="4-10" markdown>
 

@@ -132,7 +132,23 @@ The talk names what decides each movement. The patent on the same subject, by th
 
 So for the question when somebody nods or looks away in Cyberpunk 2077, we found no answer. What the talk shows is a neck that is never quite still, and eyes that quiver around a point that somebody or something else has chosen.
 
+The demo adds up the three influences on a blink for an owl of its own. By the clock, about half of the blinks begin in the middle of a word. By lot, two blinks run into each other in 43 of 100 draws. The points, the threshold and the voice are the demo's own.
+
+<div class="demo" data-demo="the-owl-blinks-at-the-comma" data-step="6" data-steps="1-6" markdown>
+
+[Interactive demo: the owl blinks at the comma, steps 1 to 6](../../demos/the-owl-blinks-at-the-comma.html#step=6&steps=1-6)
+
+</div>
+
 **Each voice is measured against itself.** Some actors speak high, some fast, some softly. For each character the tool makes a profile from "minutes or hours of their performances", and tunes the movement with it ([Edwards, Landreth and Popławski, talk, 2020](https://www.youtube.com/watch?v=uFIxiz0jwRE)). The patent says why: the high note of a deep voice may lie below the average of other people ([Edwards et al., patent on brows and blinks, 2022](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11488339)).
+
+In the next steps three owls say the same line, one of them with a deep voice. Measured against the average of all three, the deep owl doesn't lift a brow once in 200 evenings. Measured against itself, it does.
+
+<div class="demo" data-demo="the-owl-blinks-at-the-comma" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: the owl blinks at the comma, steps 7 to 10](../../demos/the-owl-blinks-at-the-comma.html#step=8&steps=7-10)
+
+</div>
 
 ### Feelings on top
 

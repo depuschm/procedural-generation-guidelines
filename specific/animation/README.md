@@ -123,6 +123,14 @@ Swinging is a ballistic problem as much as a pose problem. Gibbon: Beyond the Tr
 
 </div>
 
+**Eyes and brows from the same voice.** The tool behind these faces also decides when a character blinks: it adds up the voice, the words and the time since the last blink ([Edwards, Landreth and Popławski, talk, 2020](https://www.youtube.com/watch?v=uFIxiz0jwRE)). A patent by its makers measures each voice against its own average before it moves the brows ([Edwards et al., 2022](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11488339); [`TAX-40`](../../general/taxonomy.md#TAX-40)). The next demo does both with an owl.
+
+<div class="demo" data-demo="the-owl-blinks-at-the-comma" data-step="6" data-steps="2-10" markdown>
+
+[Interactive demo: the owl blinks at the comma, steps 2 to 10](../../demos/the-owl-blinks-at-the-comma.html#step=6&steps=2-10)
+
+</div>
+
 **Layers need an order.** In The Last Guardian, each frame corrects the keyframed clip from the main parts to the details, for example "body -> legs -> head -> fingers" ([Tanaka, CEDEC 2017](https://docs.google.com/presentation/d/1cYDabTQGYe09w3PyUU4XLrDn2fHy9X5eJIFUjVDt89U/htmlpresent)). Each layer can then work on what the ones before it have settled ([`ANIM-19`](#ANIM-19)). The last step of the demo below lets you break this: with the back bent after the legs are placed, planted feet slide and miss the ground, although every layer still does its own job.
 
 <div class="demo" data-demo="creature-layers" data-step="10" data-steps="8-10" markdown>

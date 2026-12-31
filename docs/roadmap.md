@@ -111,8 +111,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Why all the birds turn garish: the same flock drifts with red, green and blue and with hue, saturation and brightness (Species: ALRE)
 - A coat that doesn't stretch: one skin laid on before and after the body is stretched (Species: ALRE, `TEX-8`)
 - Two dials for one sentence: the same curves from a mumble to a shout, and a voice compared with its own average (Cyberpunk 2077, `TAX-40`)
-- A brow that listens: three voices say one line, and each is measured against itself or against everybody (Cyberpunk 2077, `TAX-40`)
-- When to blink: the voice, the words and the time since the last blink, against a clock and against chance (Cyberpunk 2077)
 - What did the counter count?: a creature in front of a wall, a jump key and two counters, one of which stops at the first key that is down (MarioGAN, `SBS-1`)
 - One sign for a hut: the same small network learns huts from four signs and from one (MarioGAN, `ML-36`)
 - Find the squares: one forest's edge read in ten ways, and the reader marks where a grid shows before the counts appear (Just Cause, `VEG-22`)
