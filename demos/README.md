@@ -25,9 +25,9 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [Loot, one roll at a time](loot-tables.html) | How a monster's drop is made roll by roll: table, item level, rarity, bonuses, values and name. | A known method | [Diablo](../examples/diablo/README.md), [Path of Exile](../examples/path-of-exile/README.md) |
 | 7 | [What the bulb does while it waits](what-the-bulb-does-while-it-waits.html) | A small chance can ruin most players although the average is fine; a fixed count or income helps. | Our own question | [Luck be a Landlord](../examples/luck-be-a-landlord/README.md) |
 | 6 | [A shop that follows the wave and your Luck](brotato-shop.html) | How Brotato's shop rolls its offers: better tiers open with the waves, and Luck stops at a cap. | How the game does it | [Brotato](../examples/brotato/README.md) |
+| 6 | [Every stat has a price: one budget for items, skills and monsters](stat-budget.html) | How one unit of strength, priced for every stat, balances items, skills and monsters at each level. | How the game does it, in outline |  |
 | 6 | [The jar that swaps the labels](the-jar-that-swaps-the-labels.html) | One item that scrambles all learned names keeps players guessing: on average they know half, however many kinds. | Our own question | [ToeJam & Earl](../examples/toejam-and-earl/README.md) |
 | 5 | [An offer that knows your town](an-offer-that-knows-your-town.html) | Leaving useless choices out of random offers costs little variety; picking the helpful ones makes games alike. | How the game does it, in outline | [Against the Storm](../examples/against-the-storm/README.md) |
-| 5 | [Every stat has a price: one budget for items, skills and monsters](stat-budget.html) | How one unit of strength, priced for every stat, balances items, skills and monsters at each level. | How the game does it, in outline |  |
 | 5 | [A pillow fight on a footbridge](a-pillow-fight-on-a-footbridge.html) | Why prices on single parts leave bargains when strengths multiply, and why fair prices depend on the ground. | Our own question | [Impossible Creatures](../examples/impossible-creatures/README.md) |
 | 5 | [What goes with the gherkins?](what-goes-with-the-gherkins.html) | One of three offers is a real choice only if its worth depends on what you already have. | Our own question |  |
 
@@ -58,6 +58,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [Who closes the lips?](who-closes-the-lips.html) | Why overlapping mouth shapes never quite close the lips, and why a rule must have the last word. | A known method | [Cyberpunk 2077](../examples/cyberpunk-2077/README.md) |
 | 9 | [A good grip in the wrong place](a-good-grip-in-the-wrong-place.html) | How fingers close round any shape, joint by joint, and why the hand should hardly move for it. | How the game does it, in outline | [Lone Echo](../examples/lone-echo/README.md) |
 | 9 | [Legs that find their own steps](procedural-walk.html) | How legs walk without animation: a foot stays put until the body is too far away, then steps. | A known method |  |
 | 9 | [One chain, five ways to reach](ik-solvers.html) | Five ways to bend a chain of bones so that its end touches a target, and their speeds. | A known method |  |
@@ -74,7 +75,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [Planning a swing through the trees](swing-planner.html) | How a game plans each swing of an ape: guess many arcs, refine them, keep the best one. | How the game does it, in outline | [Gibbon](../examples/gibbon-beyond-the-trees/README.md) |
 | 7 | [The code walks, the body follows](body-on-a-leash.html) | How a game answers the stick exactly although recorded strides move the body: the body follows a point. | How the game does it, in outline | [For Honor](../examples/for-honor/README.md) |
 | 7 | [The owl blinks at the comma](the-owl-blinks-at-the-comma.html) | How a program decides from voice and words when a talking face blinks and lifts its brows. | How the game does it, in outline | [Cyberpunk 2077](../examples/cyberpunk-2077/README.md) |
-| 7 | [Who closes the lips?](who-closes-the-lips.html) | Why overlapping mouth shapes never quite close the lips, and why a rule must have the last word. | A known method | [Cyberpunk 2077](../examples/cyberpunk-2077/README.md) |
 | 7 | [The hop that was good enough](the-hop-that-was-good-enough.html) | A body that is paid for likeness may settle for a hop, unless tries that stray are stopped. | Our own question | [DeepMimic](../examples/deepmimic/README.md) |
 | 6 | [A body of springs that many systems push](huddle-core.html) | How INSIDE moves its final creature: springs hold a body together, many systems push it, limbs only follow. | How the game does it, in outline | [INSIDE](../examples/inside/README.md) |
 | 6 | [Lanterns that pull themselves along](lanterns-that-pull-themselves-along.html) | How a body without legs can pull itself along, and which rules for its arms keep it moving. | Our own question | [Carrion](../examples/carrion/README.md) |
@@ -113,8 +113,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [Which way does this face look?](a-mill-by-its-faces.html) | How a generator asks each wall which way it looks before it places doors, wheels and chimneys. | How the game does it | [Spaceship Generator](../examples/spaceship-generator/README.md) |
-| 9 | [A mesh that loses its cheapest edges first](mesh-simplify.html) | How a landscape of triangles gets by with far fewer: always merge the two corners whose merging does least damage. | A known method |  |
 | 8 | [One outline, many pots](one-outline-many-pots.html) | How one fixed set of points gives many shapes, and when a combined shape must be drawn too. | How the game does it | [MakeHuman](../examples/makehuman/README.md) |
+| 8 | [A mesh that loses its cheapest edges first](mesh-simplify.html) | How a landscape of triangles gets by with far fewer: always merge the two corners whose merging does least damage. | A known method |  |
 | 8 | [Bodies grown from a graph](creature-graphs.html) | How a small graph grows into a body of boxes, and how two such graphs have children. | A known method | [Evolved Virtual Creatures](../examples/evolved-virtual-creatures/README.md) |
 | 7 | [Build from simple solids, finish the whole](whole-shape-bevel.html) | How Limit Theory's code builds a ship from simple solids and rounds all its edges in one go. | How the game does it | [Limit Theory](../examples/limit-theory/README.md) |
 | 7 | [Cut the fence, keep the vine](cut-the-fence-keep-the-vine.html) | Why things that hang on others should find them again by place, not by number, after an edit. | How the game does it, in outline | [Tiny Glade](../examples/tiny-glade/README.md) |
@@ -316,7 +316,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [A galaxy from its class](a-galaxy-from-its-class.html) | How a class and a seed become a galaxy: stars and gas follow the same curve. | How the game does it | [Gaia Sky](../examples/gaia-sky/README.md) |
 | 7 | [A planet's maps from its seed](oolite-planets.html) | How Oolite paints a planet from a seed: heights from noise, then colours, ice, shine and clouds. | How the game does it | [Oolite](../examples/oolite/README.md) |
 | 7 | [How a small galaxy is dealt](how-a-small-galaxy-is-dealt.html) | Fix how much of each kind a map holds, and let chance decide only which ones and where. | How the game does it | [Strange Adventures in Infinite Space](../examples/strange-adventures/README.md) |
-| 6 | [Planets cut from one disc](disc-slices.html) | How Pioneer gives each planet a mass in one pass, from its own slice of the star's disc. | How the game does it | [Pioneer](../examples/pioneer/README.md) |
+| 7 | [Planets cut from one disc](disc-slices.html) | How Pioneer gives each planet a mass in one pass, from its own slice of the star's disc. | How the game does it | [Pioneer](../examples/pioneer/README.md) |
 | 6 | [A planet from brushes](spore-planets.html) | How Spore paints a planet's mountains and seas with brushes that wander over a ball. | How the game does it, in outline | [Spore](../examples/spore/README.md) |
 | 6 | [Stars in a tree of nodes](star-octree.html) | How SpaceEngine sorts a galaxy's stars by brightness, so that faint ones are only made nearby. | How the game does it, in outline | [SpaceEngine](../examples/spaceengine/README.md) |
 | 6 | [The long ferry](the-long-ferry.html) | Faster time spares the wait across true distances, but beyond a certain speed it gains hardly anything. | Our own question | [Frontier](../examples/frontier-elite-2/README.md) |
@@ -330,7 +330,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
-| 9 | [How a city at night is built from nine pictures of windows](a-city-from-nine-windows.html) | How a few rules, black boxes and nine pictures of windows make a whole city at night. | How the game does it | [Pixel City](../examples/pixel-city/README.md) |
+| 10 | [How a city at night is built from nine pictures of windows](a-city-from-nine-windows.html) | How a few rules, black boxes and nine pictures of windows make a whole city at night. | How the game does it | [Pixel City](../examples/pixel-city/README.md) |
 | 9 | [An organic grid of quads](townscaper-grid.html) | How to make a crooked grid whose cells all have four sides: merge triangles, split, then even out. | A known method | [Townscaper](../examples/townscaper/README.md) |
 | 8 | [A street with half its data](half-known-street.html) | How to fill in missing building heights: draw from a table by type, then ask the neighbours. | How the game does it | [Arnis](../examples/arnis/README.md) |
 | 8 | [A tent town from layers](a-town-from-layers.html) | How a town grows by itself: rough maps that read one another, one demand, and a draw per plot. | How the game does it | [SimCity](../examples/simcity/README.md) |
@@ -357,10 +357,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [A food web from two numbers](niche-food-web.html) | How two numbers are enough to make a believable web of who eats whom. | A known method |  |
 | 8 | [A market of agents](economy-agents.html) | How prices arise when fifty agents only guess, trade and learn, and nobody sets a price. | A known method |  |
 | 7 | [A world made of resources](uo-resources.html) | Why Ultima Online's world ran out of animals: players hoarded what new animals are made of. | How the game does it, in outline | [Ultima Online](../examples/ultima-online/README.md) |
 | 7 | [Creatures that live on out of sight](rain-world-sim.html) | How Rain World keeps creatures alive off screen: a full simulation nearby, a simple board game elsewhere. | How the game does it, in outline | [Rain World](../examples/rain-world/README.md) |
-| 7 | [A food web from two numbers](niche-food-web.html) | How two numbers are enough to make a believable web of who eats whom. | A known method |  |
 | 7 | [Plants, herds and hunters that the land can feed](food-chain-landscape.html) | How to fill a land with plants, herds and hunters so that nobody eats more than grows. | A known method |  |
 | 7 | [Heads a crab, tails a shrimp](heads-a-crab-tails-a-shrimp.html) | A world refilled by fair lots can still end with one kind only, depending on how animals leave. | Our own question | [S.T.A.L.K.E.R.](../examples/stalker/README.md) |
 | 5 | [One name for two meadows](one-name-for-two-meadows.html) | Why comparing with an average keeps one name for two groups that can no longer breed together. | Our own question | [Species](../examples/species-alre/README.md) |
@@ -372,9 +372,9 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [Leaves learned from leaves](learned-from-leaves.html) | How a generator is computed from examples: take their average and the main ways in which they differ. | How the game does it | [FaceGen](../examples/facegen/README.md) |
 | 8 | [Stories cast from the heroes](wildermyth-casting.html) | How a game picks a written story: it looks for one whose roles the player's heroes can fill. | How the game does it | [Wildermyth](../examples/wildermyth/README.md) |
 | 8 | [Long legs, short neck, no supper](long-legs-short-neck-no-supper.html) | Drawing related sizes from a shared parent value makes nearly all random animals work, without making them alike. | How the game does it, in outline | [The Big Forest](../examples/the-big-forest/README.md) |
-| 7 | [Leaves learned from leaves](learned-from-leaves.html) | How a generator is computed from examples: take their average and the main ways in which they differ. | How the game does it | [FaceGen](../examples/facegen/README.md) |
 | 7 | [What does everyone want from each other?](weighted-wishes.html) | How characters decide what they want from each other: hundreds of small rules add up, past events included. | How the game does it | [Prom Week](../examples/prom-week/README.md) |
 | 7 | [A dinner party run by social practices](social-practices.html) | How a dinner scene runs without a script: each shared situation offers actions, and every guest chooses. | How the game does it, in outline | [Versu](../examples/versu/README.md) |
 | 7 | [A person filled in on demand](legion-census.html) | How Watch Dogs: Legion invents a person only when needed, and keeps every new detail consistent. | How the game does it, in outline | [Watch Dogs](../examples/watch-dogs-legion/README.md) |
@@ -391,8 +391,9 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [Creatures that learn to move](evolved-walkers.html) | How creatures learn to move: many random brains run, and those that get farthest have children. | How the game does it | [Evolution](../examples/evolution/README.md) |
+| 8 | [A network that learns when to fight](fight-or-flee.html) | How a small network learns from thousands of practice fights when a squad should attack and when run. | How the game does it | [Supreme Commander 2](../examples/supreme-commander-2/README.md) |
 | 8 | [The bowler would rather not](the-bowler-would-rather-not.html) | How a small table of who likes whom makes groups and chases, and when all comes to rest. | How the game does it | [Particle Life](../examples/particle-life/README.md) |
-| 7 | [A network that learns when to fight](fight-or-flee.html) | How a small network learns from thousands of practice fights when a squad should attack and when run. | How the game does it | [Supreme Commander 2](../examples/supreme-commander-2/README.md) |
+| 8 | [The first yes wins](first-yes-wins.html) | How a character picks its next job: it asks an ordered list, and the first yes wins. | How the game does it | [Halo](../examples/halo/README.md) |
 | 7 | [A plan from goals and actions](goal-planner.html) | How a character finds its own plan: searching backwards from the goal through actions with needs and costs. | How the game does it | [F.E.A.R.](../examples/fear/README.md) |
 | 7 | [A copy that looks things up](a-copy-that-looks-things-up.html) | How a program copies a player without training: find the most similar recorded moment and do the same. | How the game does it, in outline | [Killer Instinct](../examples/killer-instinct/README.md) |
 | 7 | [A creature from a genome](creatures-genome.html) | How genes can build a small brain and body chemistry, so that creatures learn, grow, breed and differ. | How the game does it, in outline | [Creatures](../examples/creatures/README.md) |
@@ -404,7 +405,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [A harvest fair with six stalls](a-harvest-fair-with-six-stalls.html) | When many walkers share a goal, one wave from the goal is cheaper than a search for each. | A known method | [Planet Coaster](../examples/planet-coaster/README.md) |
 | 7 | [Opponents that learn between fights](dynamic-scripting.html) | How opponents learn between fights: rules that helped are drawn more often, rules that failed less often. | A known method |  |
 | 7 | [Who skates next to whom?](who-skates-next-to-whom.html) | How to find neighbours in a crowd cheaply, and what goes wrong if some of them are missed. | A known method | [ABZÛ](../examples/abzu/README.md), [Particle Life](../examples/particle-life/README.md) |
-| 6 | [The first yes wins](first-yes-wins.html) | How a character picks its next job: it asks an ordered list, and the first yes wins. | How the game does it | [Halo](../examples/halo/README.md) |
 | 6 | [A driver that learns your lines](drivatar.html) | How a computer driver copies a player: record each piece of track, then replay one attempt at random. | How the game does it, in outline | [Forza](../examples/forza/README.md) |
 | 6 | [A reward that races fairly](race-reward.html) | How each reward or penalty changes the way a learning driver races, and which loopholes it finds. | How the game does it, in outline | [Gran Turismo](../examples/gt-sophy/README.md) |
 | 6 | [Teach a pet what to eat](teach-a-pet.html) | How a pet guesses from praise and scolding what its owner likes, and how training makes it duller. | How the game does it, in outline | [Black & White](../examples/black-and-white/README.md) |
@@ -456,6 +456,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A tunnel that must not trap itself](tunnel-way-out.html) | How an endless tunnel avoids shutting itself in: each piece must leave a way to the grid's edge. | How the game does it | [Worm Run](../examples/worm-run/README.md) |
+| 8 | [An endless run sized from speed](rooftop-run.html) | How Canabalt sizes each roof and gap from the runner's speed, one building ahead. | How the game does it | [Canabalt](../examples/canabalt/README.md) |
+| 8 | [Rhythm-based platformer levels](rhythm-levels.html) | A platform level from a rhythm: first the player's moves, then the ground, then the best of 1,000. | A known method |  |
 | 8 | [The cat doesn't wait](the-cat-doesnt-wait.html) | Rows with holes can still leave no way through; a search over time finds and mends this. | Our own question | [Crossy Road](../examples/crossy-road/README.md) |
 | 8 | [The pea and the thimble](the-pea-and-the-thimble.html) | Thousands of misses don't prove that a level is impossible; trying every move from every spot does. | Our own question | [Desert Golfing](../examples/desert-golfing/README.md) |
 | 7 | [A level searched block by block with a player AI](player-ai-levels.html) | How to build a level block by block, keeping only what a computer player can reach. | How the game does it, in outline | [Cloudberry Kingdom](../examples/cloudberry-kingdom/README.md) |
@@ -463,12 +465,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [The same path again](the-same-path-again.html) | A new level after each failure rewards luck; the same level again rewards practice. | How the game does it, in outline | [Super Meat Boy Forever](../examples/super-meat-boy-forever/README.md) |
 | 7 | [Around, not through](around-not-through.html) | Level pieces that each work alone can still block a long row; more width or short rests help. | Our own question | [Race the Sun](../examples/race-the-sun/README.md) |
 | 7 | [Room to fall](room-to-fall.html) | Pieces full of detail leave a falling player little choice; about half of the ledges leaves the most. | Our own question | [Downwell](../examples/downwell/README.md) |
-| 6 | [An endless run sized from speed](rooftop-run.html) | How Canabalt sizes each roof and gap from the runner's speed, one building ahead. | How the game does it | [Canabalt](../examples/canabalt/README.md) |
 | 6 | [Levels from weighted segments](segment-weights.html) | How Infinite Mario Bros builds levels from left to right out of five parts, drawn by difficulty. | How the game does it | [Infinite Mario Bros](../examples/infinite-mario-bros/README.md) |
 | 6 | [Rooms placed only where the player can go](one-way-rooms.html) | How rooms are placed only where the player can go, and how neighbour rules then shape the ground. | How the game does it, in outline | [Magicmaker](../examples/magicmaker/README.md) |
 | 6 | [A level grown from where the player might stand](ore-levels.html) | How a level grows from hand-made pieces, joined at the places where the player might stand. | A known method |  |
 | 6 | [Levels bred for a rhythm of challenge](challenge-rhythm.html) | Breeding levels for steady challenge gives shapeless ones; for challenge that rises and falls it gives a rhythm. | A known method |  |
-| 6 | [Rhythm-based platformer levels](rhythm-levels.html) | A platform level from a rhythm: first the player's moves, then the ground, then the best of 1,000. | A known method |  |
 | 6 | [Nine ledges of ten](nine-ledges-of-ten.html) | Ledges that each appear nine times in ten still trap players; a search that adds a few doesn't. | Our own question | [A Valley Without Wind](../examples/a-valley-without-wind/README.md) |
 | 6 | [The hill did the climbing](the-hill-did-the-climbing.html) | If players may turn a generator's dial, where, how far and how often decides what stays difficult. | Our own question | [Endless Web](../examples/endless-web/README.md) |
 | 6 | [Which hits may stay?](which-hits-may-stay.html) | Keeping the stronger of two close events can drop far too many; a look four ahead fixes it. | Our own question | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
@@ -543,6 +543,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [One word, four roles](one-word-four-roles.html) | How one typed word becomes a small game, through the ways in which people finish questions about it. | How the game does it | [A Rogue Dream](../examples/a-rogue-dream/README.md) |
 | 7 | [Which kinds of level are missing?](words-that-make-rules.html) | How to find missing kinds of level: note the rules at start and win, then look for gaps. | How the game does it | [Baba is Y'all](../examples/baba-is-yall/README.md) |
 | 7 | [Parts that evolve together](coevolved-games.html) | How to evolve a room, a layout and rules together, by testing each inside one whole game. | How the game does it, in outline | [ANGELINA](../examples/angelina/README.md) |
+| 7 | [A game to order](a-game-to-order.html) | How to measure rivalry and fairness of a game from its goals alone, and search for wished values. | A known method | [XLand](../examples/xland/README.md) |
 | 7 | [Guess which one I like](guess-which-one-i-like.html) | A program's guess of your taste can look good by luck, so test it on new things. | Our own question | [crisp-game-lib](../examples/crisp-game-lib/README.md) |
 | 7 | [The laziest way to pass](the-laziest-way-to-pass.html) | A search that invents game rules passes every test in the laziest way, so tests must be complete. | Our own question | [GVGAI](../examples/gvgai/README.md), [PuzzleScript](../examples/puzzlescript/README.md) |
 | 7 | [The puddles that seem to shrink](the-puddles-that-seem-to-shrink.html) | Later obstacles can look easier only because weak players are already gone, though nobody has learned anything. | Our own question | [Flappy Bird](../examples/flappy-bird/README.md) |
@@ -552,7 +553,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [Breed four games, keep the near miss](near-miss-games.html) | How an app breeds small games and offers the one that its test player nearly won. | How the game does it, in outline | [Gamika fluidic games](../examples/gamika/README.md) |
 | 6 | [Games from a concept map](concept-map-games.html) | How a map of nouns and verbs becomes a small arcade game, by hand-written patterns chosen by score. | How the game does it, in outline | [Game-O-Matic](../examples/game-o-matic/README.md) |
 | 6 | [Games from a wish list of meanings](games-from-meaning.html) | How to make small games that carry a wished meaning: list all, then cross out what doesn't fit. | How the game does it, in outline | [Gemini and Germinate](../examples/gemini-germinate/README.md) |
-| 6 | [A game to order](a-game-to-order.html) | How to measure rivalry and fairness of a game from its goals alone, and search for wished values. | A known method | [XLand](../examples/xland/README.md) |
 | 5 | [A round with one good stop](a-round-with-one-good-stop.html) | Three ways to tame a piece that is too good: weaken it, limit it, or add trouble. | Our own question | [Loop Hero](../examples/loop-hero/README.md) |
 | 5 | [Home before the lamps go out](home-before-the-lamps-go-out.html) | To match a map with a time limit, check how much of it the best possible route reaches. | Our own question | [Strange Adventures in Infinite Space](../examples/strange-adventures/README.md) |
 
@@ -562,7 +562,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
-| 7 | [Stories found while they happen](story-sifting.html) | How a program finds stories in a simulated town's record, even while they are still happening. | A known method |  |
+| 8 | [Stories found while they happen](story-sifting.html) | How a program finds stories in a simulated town's record, even while they are still happening. | A known method |  |
 | 6 | [The story of a run, from its record](run-chronicle.html) | How a game turns the record of a run into a history, a highlight and a remembering enemy. | A known method |  |
 | 5 | [Six fall, six are new](six-fall-six-are-new.html) | If a tenth of a pool changes each game, players still recognise it, but whole kinds can vanish. | Our own question | [Oath](../examples/oath/README.md) |
 
@@ -604,6 +604,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Seven kinds of luck](seven-kinds-of-luck.html) | How Tetris versions choose the next piece, and why no rule is even, quick and surprising at once. | How the game does it | [Tetris](../examples/tetris/README.md) |
 | 9 | [Which edit rolls the dice again?](which-edit-rolls-again.html) | Why a small edit can change a whole generated picture, and how random numbers per part limit that. | How the game does it | [Context Free](../examples/context-free/README.md) |
 | 9 | [Which harbour, which parcel?](which-harbour-which-parcel.html) | How two random streams that each look fine can be tied together, and how a plot shows it. | How the game does it | [Slay the Spire 2](../examples/slay-the-spire-2/README.md) |
+| 9 | [Dice from random bits](ranged-dice.html) | Why the remainder of a random number makes an unfair die, and four methods that are fair. | A known method |  |
 | 9 | [One bit apart: floats that break a seed](float-seeds.html) | Why one seed can give different worlds on two computers: rounding differs, and one decision flips. | A known method | [Valheim](../examples/valheim/README.md) |
 | 8 | [A coast from a handful of dice](a-world-from-dice.html) | How two dice and links between rolls make places whose parts mostly fit each other. | How the game does it | [Traveller](../examples/traveller/README.md) |
 | 8 | [When may the blue hut come back?](when-may-the-blue-hut-come-back.html) | What each setting against repeated places in Starfield's editor really counts, and where repeats slip through. | How the game does it | [Starfield](../examples/starfield/README.md) |
@@ -616,7 +617,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [A deal from its number](freecell-deals.html) | How one number deals the same 52 cards to everybody, and which deals nobody can win. | How the game does it | [Microsoft FreeCell](../examples/freecell/README.md) |
 | 7 | [A die or a bag](die-or-bag.html) | Why Threes deals from a shuffled bag and not by dice: long runs of one piece stay rare. | How the game does it | [Threes!](../examples/threes/README.md) |
 | 7 | [One seed, a stream for each kind of draw](balatro-seed.html) | How one seed fixes Balatro's shops: every kind of draw gets its own row of random numbers. | How the game does it | [Balatro](../examples/balatro/README.md) |
-| 7 | [Dice from random bits](ranged-dice.html) | Why the remainder of a random number makes an unfair die, and four methods that are fair. | A known method |  |
 | 7 | [Both on the same day](both-on-the-same-day.html) | Why waiting for two chance events at once takes so long, and why limiting each doesn't help. | Our own question | [Blue Prince](../examples/blue-prince/README.md) |
 | 7 | [Everybody keeps their garden plot](everybody-keeps-their-garden-plot.html) | Why a place worked out from a thing's own name stays put when others come or go. | Our own question | [Beat Hazard](../examples/beat-hazard/README.md) |
 | 7 | [Six seeds in every box](six-seeds-in-every-box.html) | Why spreading good things evenly over separate draws gives the least steady total, and bundling them steadies it. | Our own question | [Boggle](../examples/boggle/README.md) |
@@ -656,10 +656,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [The overworld from density functions](minecraft-overworld.html) | How Minecraft shapes its land since 1.18: one function decides for each block whether it is solid. | How the game does it | [Minecraft](../examples/minecraft/README.md) |
 | 9 | [A world from one function](terrain-pipeline.html) | How one function of position gives a whole block world: hills, overhangs and caves. | A known method | [Terraria](../examples/terraria/README.md) |
 | 8 | [A cellar in the sky](a-cellar-in-the-sky.html) | How floating islands come from one noise and two ramps, and how to find rock thick enough for a room. | How the game does it |  |
+| 8 | [Asteroids kept as a recipe](recipe-asteroids.html) | How Space Engineers keeps an asteroid as a short recipe and stores only what players changed. | How the game does it | [Space Engineers](../examples/space-engineers/README.md) |
 | 8 | [A land from a stack of rules](land-from-rules.html) | How a planet can be a short list of rules that is asked for the height of any point. | How the game does it, in outline | [Star Wars Galaxies](../examples/star-wars-galaxies/README.md) |
 | 8 | [A planet is a number for every point](a-planet-is-a-number-for-every-point.html) | How a whole planet that players can dig is only numbers: small functions added up for each point alone. | How the game does it, in outline | [Astroneer](../examples/astroneer/README.md) |
-| 6 | [A sculpture from a list of edits](dreams-edits.html) | How Dreams kept a sculpture as a list of shapes and skipped most of the work of evaluating it. | How the game does it | [Dreams](../examples/dreams/README.md), [Space Engineers](../examples/space-engineers/README.md) |
-| 6 | [Asteroids kept as a recipe](recipe-asteroids.html) | How Space Engineers keeps an asteroid as a short recipe and stores only what players changed. | How the game does it | [Space Engineers](../examples/space-engineers/README.md) |
+| 7 | [A sculpture from a list of edits](dreams-edits.html) | How Dreams kept a sculpture as a list of shapes and skipped most of the work of evaluating it. | How the game does it | [Dreams](../examples/dreams/README.md), [Space Engineers](../examples/space-engineers/README.md) |
 
 ### Cellular automata
 
@@ -669,8 +669,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | --- | --- | --- | --- | --- |
 | 10 | [Caves from cellular automata](cellular-automata.html) | How random noise becomes caves when each tile copies most of its neighbours, and how to join them. | A known method |  |
 | 10 | [The jelly nobody drew](the-jelly-nobody-drew.html) | How one smooth rule on a grid of numbers makes a gliding creature that random starts rarely find. | A known method | [Lenia](../examples/lenia/README.md) |
+| 9 | [A hedge from five neighbours](a-hedge-from-five-neighbours.html) | What a maze rule that sees only five neighbours can promise, and how to prove it. | How the game does it | [Entombed](../examples/entombed/README.md) |
 | 9 | [A world where every pixel falls](falling-sand.html) | How a world of falling pixels works: a rule or two per material, updated from the bottom up. | A known method | [Noita](../examples/noita/README.md), [Sandspiel](../examples/sandspiel/README.md) |
-| 8 | [A hedge from five neighbours](a-hedge-from-five-neighbours.html) | What a maze rule that sees only five neighbours can promise, and how to prove it. | How the game does it | [Entombed](../examples/entombed/README.md) |
 | 8 | [Four seeds to a tray](four-seeds-to-a-tray.html) | How falling grains are moved in separate blocks of four cells, so that processors can share the work. | A known method |  |
 | 7 | [A garden from one falling number](garden-from-a-number.html) | How a flower grows from one cell whose number falls, and why the update order makes heaps lean. | How the game does it | [Sandspiel](../examples/sandspiel/README.md) |
 | 6 | [A planet of sectors, and one made playable](mindustry-sectors.html) | How Mindustry makes a playable map: carve, smooth, join rooms by paths, close what can't be reached. | How the game does it | [Mindustry](../examples/mindustry/README.md) |
@@ -743,7 +743,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
-| 9 | [A house that follows your fear](a-house-that-follows-your-fear.html) | How a program finds a house for a feeling: change by chance, count points, and let the better ones multiply. | How the game does it | [Sonancia](../examples/sonancia/README.md) |
+| 10 | [A house that follows your fear](a-house-that-follows-your-fear.html) | How a program finds a house for a feeling: change by chance, count points, and let the better ones multiply. | How the game does it | [Sonancia](../examples/sonancia/README.md) |
 | 9 | [Genes that can only grow](genes-that-only-grow.html) | If changes can only make a gene longer, everything drifts to extremes, even when nobody chooses. | How the game does it, in outline | [Wobbledogs](../examples/wobbledogs/README.md) |
 | 9 | [Levels by search: one winner, or the best of every kind](map-elites.html) | How a search improves levels bit by bit, and how a map keeps the best of every kind. | A known method |  |
 | 9 | [Two groups in every cell: what broken scripts are good for](two-groups-per-cell.html) | Why a search should keep broken candidates: two broken parents can have a child that works. | A known method | [Talakat](../examples/talakat/README.md) |

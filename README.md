@@ -540,14 +540,14 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Caves from cellular automata](demos/cellular-automata.html) | How random noise becomes caves when each tile copies most of its neighbours, and how to join them. |
 | [Tunnels that cross chunk borders](demos/caves-across-chunks.html) | How tunnels cross separately made map squares: each square repeats all nearby walks and digs its own part. |
 | [How a grain of seed grows its tree](demos/a-tree-that-carries-its-plan.html) | How sixty switches in a seed, four short programs that call each other, decide what tree grows from it. |
-| [A planet is a number for every point](demos/a-planet-is-a-number-for-every-point.html) | How a whole planet that players can dig is only numbers: small functions added up for each point alone. |
+| [How a city at night is built from nine pictures of windows](demos/a-city-from-nine-windows.html) | How a few rules, black boxes and nine pictures of windows make a whole city at night. |
 | [The mole that counts](demos/the-mole-that-counts.html) | If places are numbered while digging, a key with a smaller number than its lock is always reachable. |
 | [A new puzzle every round](demos/a-new-puzzle-every-round.html) | If every goal stands in a corner that stops pieces, puzzles dealt by chance can nearly always be solved. |
 | [Which way does this face look?](demos/a-mill-by-its-faces.html) | How a generator asks each wall which way it looks before it places doors, wheels and chimneys. |
 | [A turn in slow motion](demos/a-turn-in-slow-motion.html) | In a puzzle engine a key press marks a wish to move; rules change it before anything moves. |
 | [A level from a path and room templates](demos/spelunky-rooms.html) | How a Spelunky level is built: first a path through 16 rooms, then a hand-made template for each. |
 | [Wave Function Collapse](demos/wave-function-collapse.html) | How a computer fills a grid with tiles so that every pair of neighbours fits. |
-| [A world where every pixel falls](demos/falling-sand.html) | How a world of falling pixels works: a rule or two per material, updated from the bottom up. |
+| [A house that follows your fear](demos/a-house-that-follows-your-fear.html) | How a program finds a house for a feeling: change by chance, count points, and let the better ones multiply. |
 | [Legs that find their own steps](demos/procedural-walk.html) | How legs walk without animation: a foot stays put until the body is too far away, then steps. |
 
 The same page has the demo contract that every demo follows.
