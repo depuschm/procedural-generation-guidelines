@@ -28,6 +28,14 @@ Scope: settlements and the networks that hold them together: road networks, the 
 
 Most city generators work from large to small: the roads first, then the blocks between the roads, then lots, and one building on each lot ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [Vanegas et al., 2012](https://www.cs.purdue.edu/cgvlab/papers/aliaga/eg2012.pdf), [`CITY-1`](#CITY-1)). Every stage reads the same maps, such as population density, so that roads and buildings follow the same plan ([`CITY-2`](#CITY-2)).
 
+A city can be much simpler if nobody looks closely. [Pixel City](../../examples/pixel-city/README.md) lays straight streets, sets about 25 tall buildings on free land in the middle, and fills the rest with plainer ones the farther out they stand ([World.cpp](https://github.com/skeeto/pixelcity/blob/ea90760535dd14b0a55d097d0bbfc5264bd30520/World.cpp)). Then it leaves the work to lit windows and lamps. Step 8 of the demo switches on the daylight and shows how little is there:
+
+<div class="demo" data-demo="a-city-from-nine-windows" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: how a city at night is built from nine pictures of windows, steps 1 to 8](../../demos/a-city-from-nine-windows.html#step=7&steps=1-8)
+
+</div>
+
 ### Roads that grow
 
 There are three main ways to make the road network. The first is growth, one road segment at a time. Goals for the whole city propose a direction, such as towards the most people or along a district's pattern. Then local checks adjust the segment, join it to nearby roads and keep it out of water ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [tmwhere, Procedural City Generation](https://www.tmwhere.com/city_generation.html)). Steps 3 to 6 of the demo grow the roads, and steps 8 and 9 go on to the blocks and lots:
@@ -62,13 +70,7 @@ A town can also start from blocks, with streets added later. In [Bad News](../..
 
 ### From a lot to a house
 
-A lot's outline is the start of a shape grammar. The building's type and height come from the zone, its rough volume, the mass model, from the outline, and its façades and roofs from rules that split the faces of that model ([Müller et al.](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [`CITY-13`](#CITY-13); see [grammars](../../general/grammars.md)). For [Microsoft Flight Simulator](../../examples/microsoft-flight-simulator/README.md), the outlines come from images taken from above, and region, height and size decide which types of building are likely ([Hollosi et al.](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf)). Step 6 of the demo runs such rules one by one, from an outline to windows and a door:
-
-<div class="demo" data-demo="town-from-photo" data-step="6" data-steps="2-7" markdown>
-
-[Interactive demo: outlines, roofs, a check, types and a shape grammar, steps 2 to 7](../../demos/town-from-photo.html#step=6&steps=2-7)
-
-</div>
+A lot's outline is the start of a shape grammar. The building's type and height come from the zone, its rough volume, the mass model, from the outline, and its façades and roofs from rules that split the faces of that model ([Müller et al.](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [`CITY-13`](#CITY-13); see [grammars](../../general/grammars.md)). For [Microsoft Flight Simulator](../../examples/microsoft-flight-simulator/README.md), the outlines come from images taken from above, and region, height and size decide which types of building are likely ([Hollosi et al.](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf)). Step 6 of [a demo](../../demos/town-from-photo.html#step=6) runs such rules one by one, from an outline to windows and a door.
 
 Map data often has the outline of a building but not its height. [Arnis](../../examples/arnis/README.md), which turns such maps into Minecraft worlds, draws the storeys from a table by type and size. A house that shares walls with buildings of known height takes their median ([buildings.rs](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/element_processing/buildings.rs), [`CITY-21`](#CITY-21)). On the demo's invented street, neighbours are the best guess only if they are alike often enough:
 

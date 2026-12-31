@@ -40,6 +40,14 @@ Related pages: [.kkrieger](../kkrieger/README.md) also makes its pictures when i
 
 ## How a city is built
 
+The demo builds a city by the program's own rules, from the first street to the lights. Its last step shows the city by day, which the program never does:
+
+<div class="demo" data-demo="a-city-from-nine-windows" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: how a city at night is built from nine pictures of windows, steps 1 to 8](../../demos/a-city-from-nine-windows.html#step=7&steps=1-8)
+
+</div>
+
 The steps follow the code of 9 May 2009, in the order in which it runs. One field of the map is as wide as one window and one floor is as high.
 
 | Step | What happens | Evidence | Source |
@@ -96,7 +104,7 @@ Such a searcher may not exist. None of the 35 reports on the project mentions wi
 
 All shifts in the table are drawn by lot. A plan can do more, even against somebody who searches the whole wall. If the walls start at least 11 columns apart, no two of them share ten columns. A picture of 64 columns has room for five such starts, so nine pictures give 45 walls without a twin, and 90 with mirroring (our own sum).
 
-The demo tries all this on a beach, with a hundred deckchairs from nine rolls of cloth. By lot, a crab that looks everywhere finds a twin for 96 of them. With a list of planned cuts it finds none.
+Another demo tries all this on a beach, with a hundred deckchairs from nine rolls of cloth. By lot, a crab that looks everywhere finds a twin for 96 of them. With a list of planned cuts it finds none.
 
 <div class="demo" data-demo="thats-my-deckchair" data-step="4" data-steps="1-10" markdown>
 
