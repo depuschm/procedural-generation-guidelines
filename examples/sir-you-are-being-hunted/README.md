@@ -59,6 +59,14 @@ The table follows the order in which Betts explains the parts. Where that order 
 
 **What went wrong on the way.** The talks show the failures too: first cliffs that looked like teeth, hedges in the air, villages under water, and jetties that ran miles out to sea. Carey could still loot a sunken village from its roofs. Betts would have liked to keep some of this, but "there comes a point where it just breaks the game" ([Betts and Carey, Unite Nordic 2013](https://www.youtube.com/watch?v=GYYuhuarTA0), [Betts and Carey, A Bit of Alright 2013](https://www.youtube.com/watch?v=gyW7dqY9RuE)).
 
+The demo goes the same way with an island for geese, from a shaken grid to hedges and gates. Which cells may lie side by side, the order in which they change the ground, and all numbers are its own. Without rules every one of its 100 islands has something silly on it, such as a lake in the gardens.
+
+<div class="demo" data-demo="somebody-must-live-here" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: somebody must live here, steps 1 to 10](../../demos/somebody-must-live-here.html#step=8&steps=1-10)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
