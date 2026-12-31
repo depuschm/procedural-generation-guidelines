@@ -52,6 +52,14 @@ Two listeners describe the harmony of a three-laser puzzle differently. Rowe hea
 
 The bounce of step 7 shows two sides of fitting parts together. Medina-Gray finds that the added figure is synchronised with the loop, hardly ever clashes with it, and sounds like the same instrument. But its rhythm never quite lines up, and its loudness follows the jump and not the music. So it stays apart from the loop, close to a sound effect ([Medina-Gray, 2019](https://www.mtosmt.org/issues/mto.19.25.3/mto.19.25.3.medina.gray.html)).
 
+What must the parts be like, so that they fit in every order? The demo tries it with water wheels in a greenhouse, with loops of its own and none of the game's music. If every wheel is good alone and every pair fits, all mixtures do. Its measures and numbers are its own too.
+
+<div class="demo" data-demo="any-valve-first" data-step="1" data-steps="1-10" markdown>
+
+[Interactive demo: any valve first, steps 1 to 10](../../demos/any-valve-first.html#step=1&steps=1-10)
+
+</div>
+
 ### Which machine makes which music
 
 What listeners hear in the released game. The names and numbers of chambers are the wiki's.

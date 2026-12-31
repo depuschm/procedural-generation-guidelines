@@ -140,6 +140,14 @@ Sometimes two versions sound so different that any fade between them can be hear
 
 </div>
 
+**Parts in any order.** In [Portal 2](../../examples/portal-2/README.md) each machine that the player gets to work adds a part, so the player decides the order ([Wilde, 2011](https://www.gamesradar.com/portal-2s-dynamic-music-an-interview-with-composer-mike-morasky-and-five-tracks-to-listen-to-now/), [`AUDIO-39`](#AUDIO-39)). The demo shows what this asks of the parts: no holes when one plays alone, notes that don't rub in any pair, and a start that keeps them in step. All counts are the demo's own.
+
+<div class="demo" data-demo="any-valve-first" data-step="3" data-steps="2-7" markdown>
+
+[Interactive demo: any valve first, steps 2 to 7](../../demos/any-valve-first.html#step=3&steps=2-7)
+
+</div>
+
 **Who may be heard?** When many sounds come at once, a program has to choose ([`AUDIO-45`](#AUDIO-45)). In the demo one person looks after a school yard, and somebody is about to fall off a wall. The loudest sound is seldom the right one. Four questions find the right one in 75 of 100 moments. Then it must also stand out against all others together, and with several troubles at once that is the harder part. A small lead that a new first must have keeps two nearly equal sounds from changing places all the time. All counts are the demo's own.
 
 <div class="demo" data-demo="three-places-at-the-front" data-step="10" data-steps="5-10" markdown>
