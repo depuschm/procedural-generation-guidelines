@@ -15,7 +15,7 @@ The guidelines root is `${CLAUDE_PLUGIN_ROOT}`. If that placeholder wasn't repla
 - `<root>/RULES.md`: every rule with its ID, score, level, main source and the checks that cover it
 - `<root>/general/README.md`, `<root>/specific/README.md` and `<root>/examples/README.md`: indexes of the techniques, content types and examples
 - `<root>/general/taxonomy.md`: the map of the field, useful for placing a question
-- `<root>/demos/README.md`: the interactive demos and their steps
+- `<root>/demos/README.md`: the interactive demos by topic, with one sentence on what each teaches and a label that says how much of it comes from the sources
 - `<root>/checklists/<area>.md`: all rules for one area, sorted by level
 
 ## 1. Find the relevant entries
@@ -37,7 +37,7 @@ Lead with a direct answer in two or three sentences. Then list the supporting ru
 Then, where they exist:
 
 - **Read next**: the one or two highest-scored adopted references for the topic.
-- **Try it**: the demo and the steps that show it, as a link to the demo file with `#step=N` (from `demos/README.md` and the page's embeds).
+- **Try it**: the demo and the steps that show it, as a link to the demo file with `#step=N` (from `demos/README.md` and the page's embeds). Name its label: a demo labelled "Our own question" is no evidence for how a game works.
 - **In real games**: the example pages that use the technique, with their evidence labels.
 
 Copy rule IDs, scores and links exactly from the files. Use the score to say how strongly to follow a rule: 9–10 strongly recommended, 6–8 recommended, 1–5 conditional.

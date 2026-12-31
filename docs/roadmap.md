@@ -2,9 +2,15 @@
 
 Plans that the maintainer has decided on but not scheduled. Read this before adding a new kind of content or a new section to the website.
 
-## Now: more demos
+## Now: better demos
 
-Keep adding demos for the techniques and content types, one idea per step, each following its sources ([demos/README.md](../demos/README.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
+There are enough demos to lose the overview, so for now the ones we have get better before new ones are added ([demo-review.md](demo-review.md) has the list):
+
+1. Rebuild the weak ones on the real rules, where a game's page tells them.
+2. Look through the game pages whose demos are all questions of our own, and show how the game does it wherever that is known.
+3. Shorten the demos that ask two or three questions at once.
+
+New demos follow their sources, one idea per step ([demos/README.md](../demos/README.md)), and say what they are ([ADR-0008](decisions/0008-every-demo-says-what-it-is.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 
 ## What could come next (26 December 2026)
 

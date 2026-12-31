@@ -11,3 +11,4 @@ Architecture decision records for this repository itself, written in [MADR](http
 | [0005](0005-license-content-and-code-separately.md) | License guideline content under CC BY 4.0 and code under MIT | Accepted |
 | [0006](0006-examples-describe-and-have-no-rules.md) | Example pages describe how real games generate content, and have no rules | Accepted |
 | [0007](0007-interactive-demos-in-the-repository.md) | Build interactive demos in the repository, and embed them in the pages | Accepted |
+| [0008](0008-every-demo-says-what-it-is.md) | Label every demo with how much of it comes from the sources | Accepted |

@@ -533,80 +533,24 @@ To add an example, copy [`examples/_template`](examples/_template/README.md).
 
 Interactive demos that explain one generator step by step. The pages embed them right where the text needs them, and one demo can appear at different steps on different pages. Every demo is deterministic: the seed and the settings are in the address, so a link reproduces exactly what you saw.
 
-| Demo | What you can try |
-| --- | --- |
-| [A world from one function](demos/terrain-pipeline.html) | Build side-view terrain from a gradient, noise and thresholds, carve caves, count what it costs, see what needs a second pass, and step into 3D |
-| [Rooms on a grid](demos/room-floors.html) | Grow a dungeon floor room by room, then place the boss, a hidden room and the special rooms |
-| [Rooms and mazes](demos/rooms-and-mazes.html) | Scatter rooms, fill the gaps with mazes, connect everything with a few extra doors for loops, then remove the dead ends |
-| [Rogue's nine rooms](demos/rogue-levels.html) | Cut the map into nine cells, leave some empty, place a room in each other cell, join the cells with a spanning tree and a few extra links, then dig corridors and hide doors by depth |
-| [Brogue's rooms, loops and lakes](demos/brogue-levels.html) | Attach rooms of many shapes one at a time, open doorways where the walk around is long, then place lakes only where they cut nothing off |
-| [Rooms that fit a hand-made graph](demos/dead-cells-rooms.html) | Fill a hand-made graph with hand-made rooms, first by trying random ones, then only those whose exits match, and place monsters from a budget |
-| [Caves from cellular automata](demos/cellular-automata.html) | Fill a grid at random, apply the 4-5 rule, break up open spaces, find the separate caves and join them, then grow a neighbouring chunk |
-| [Caves from noises with one job each](demos/karst-caves.html) | Give one noise each the job of where a cave runs, its ceiling, its floor and its tilt, add chambers and worm caves, then make the world wrap by sampling around a circle |
-| [A planet in layers](demos/starbound-layers.html) | Stack a planet's layers from space to the core, give the surface its biomes and sub-biomes, choose the underground apart from it, and count the dungeons |
-| [Points, cells and a map graph](demos/sampling-and-voronoi.html) | Compare random, jittered and Poisson-disc points, then build triangles, Voronoi cells and a graph, relax them, and raise a small island |
-| [Wave Function Collapse](demos/wave-function-collapse.html) | Watch a grid of tiles collapse cell by cell, see the constraints spread, and hit a contradiction |
-| [Plants from rewriting rules](demos/l-systems.html) | Rewrite strings, hand them to a turtle, grow the book's plants, and plant a seeded forest where no two plants are alike |
-| [Mazes from random walks](demos/mazes.html) | Carve perfect mazes with a random walk, Wilson's algorithm, the backtracker, Prim's and Kruskal's, and compare their dead ends and bias |
-| [Raindrops that move the ground](demos/hydraulic-erosion.html) | Let droplets run down a heightmap, picking up and dropping sediment, and see what thousands of them carve and what it costs |
-| [A level from a path and room templates](demos/spelunky-rooms.html) | Walk a solution path through a 4×4 grid, give rooms the exits it needs, then fill them with templates, chunks and chance tiles |
-| [Sentences from a grammar](demos/text-grammars.html) | Expand Tracery-style rules with recursion, modifiers and saved choices, and see how weights, repeats and depth limits change the output |
-| [A seamless world from hand-made tiles](demos/herringbone-wang-tiles.html) | Lay 2:1 tiles in a herringbone pattern so that each matches its neighbours' edges, and fill a world without a visible grid |
-| [A world where every pixel falls](demos/falling-sand.html) | Give every pixel a material and a rule, update from the bottom up, add liquids, density and fire, and let only the busy chunks wake up |
-| [An organic grid of quads](demos/townscaper-grid.html) | Merge random triangles, split them into quads and relax them into Townscaper's irregular grid, then build a little town on it |
-| [Rain and rivers from one wind](demos/rainfall-and-rivers.html) | Blow one wind across a map, let the mountains wring out the rain and cast a rain shadow, then collect the rain into rivers |
-| [Loot, one roll at a time](demos/loot-tables.html) | Roll drop tables, set the item level, roll the rarity, pick affixes one per group, roll their values and name the item, then kill a monster a thousand times |
-| [A gun from parts](demos/borderlands-guns.html) | Build guns from weighted parts for each slot, let the rarity add extras, and name them from their parts |
-| [Legs that find their own steps](demos/procedural-walk.html) | Reach a target with FABRIK, plant feet that step when they're too far from home, let legs take turns, and walk a creature made from the seed over rough ground |
-| [A galaxy from three numbers](demos/galaxy-from-seed.html) | Twist three numbers into a galaxy of 256 named star systems, read each one's properties from its bits, and rotate the bits for the next galaxy |
-| [Trees that grow into empty space](demos/space-colonization.html) | Scatter points in a crown, let the nearest branches grow towards them, give the branches their thickness, and let trees compete for space |
-| [Box puzzles that can always be solved](demos/box-puzzles.html) | Build a room, pull the boxes away from their goals, keep the hardest start, then play it and sort a set by difficulty |
-| [Two ways to make a texture](demos/textures.html) | Compute marble from noise, make it tile without a seam, then grow a texture pixel by pixel from an example |
-| [Sound from a few numbers](demos/sound-effects.html) | Shape a sound with a waveform, an envelope and a slide, draw sound effects from presets, then keep random notes in a scale |
-| [Quests that grow from a reason](demos/quest-generator.html) | Start from what a character needs, expand it into actions and sub-quests by rules, and read the quest out |
-| [Three storytellers, one colony](demos/rimworld-storyteller.html) | Watch three storytellers pace raids over the same colony, from threat points that grow with its wealth |
-| [A director that paces the horde](demos/l4d-director.html) | Watch Left 4 Dead's Director cycle through build-up, peak, fade and relax for a strong and a struggling toy team |
-| [Ore patches from spot noise](demos/factorio-ores.html) | Watch Factorio's ore patches fill each region up to its target, take turns between resources and grow with the distance from the start |
-| [A market of agents](demos/economy-agents.html) | Watch prices emerge from agents that trade by their beliefs, go bankrupt and change roles, and see which random economies a filter keeps |
-| [The story of a run, from its record](demos/run-chronicle.html) | Follow one toy run from its chronicle of events to a morgue file, a highlight, a retelling and an enemy who remembers |
-| [Rooms for every address](demos/address-rooms.html) | Watch an apartment's rooms placed one by one on a hand-drawn floor plan, each in the best free spot, then doors and air ducts |
-| [An act's map from six walks](demos/spire-map.html) | Walk six paths up a grid, then deal room types from a shuffled list under Slay the Spire's placement rules |
-| [Centuries of history in a few seconds](demos/df-history.html) | Watch a toy world's civilizations, figures and wars simulated year by year, then read the record back as legends |
-| [The overworld from density functions](demos/minecraft-overworld.html) | See climate noises become a height offset, a 3D density, caves, aquifers and biomes, from above and in a side view |
-| [Dungeons grown from cycles](demos/unexplored-cycles.html) | Watch graph rules grow a floor from one loop into locks, keys and shortcuts, then lay it out as tiles |
-| [A sector of beacons](demos/ftl-sector.html) | Deal events to a sector's beacons by quota, then watch the rebel fleet sweep across the map |
-| [Creatures that live on out of sight](demos/rain-world-sim.html) | Watch creatures switch between full simulation near the player and a cheap board game everywhere else |
-| [Lives first, reasons after](demos/qud-sultans.html) | Draw a ruler's life event by event, then watch the reasons get invented afterwards and the record turn into gospels |
-| [An army that remembers](demos/nemesis-army.html) | Play a toy campaign and watch the orc who kills you rise, return with a scar and remember the last meeting |
-| [A castle grown door by door](demos/legacy-castle.html) | Grow a castle from a queue of open doors, zone by zone, and see why it's saved instead of rebuilt from a seed |
-| [A cathedral level from a seed](demos/diablo-cathedral.html) | Watch rooms bud off a spine until the plan uses enough of the map, then become tiles and stairs |
-| [Caves from templates of spheres](demos/drg-caves.html) | Carve caves out of solid rock from templates of spheres, roughen them with noise, and dig your own holes with the same tool |
-| [A floor from a hand-made flow](demos/gungeon-flows.html) | Turn a hand-made graph of rooms into a floor: cut it into loops and trees, lay each out, then join them |
-| [Rooms in free rectangles](demos/nethack-rooms.html) | Place rooms in a shrinking list of free rectangles, join them by corridors, and see a dead hero's level come back as bones |
-| [Terrain from one noise with many knobs](demos/nms-uber-noise.html) | Turn the knobs of one big noise function, from octaves and sharpness to warping, and see a planet's terrain change |
-| [A world made of resources](demos/uo-resources.html) | Watch creatures spawn from a bank of resources, players hoard until it runs dry, and a faucet bring the world back |
-| [A planet from brushes](demos/spore-planets.html) | Stamp brushes on a cube-shaped planet, then texture it by height and slope and scatter objects with a Halton sequence |
-| [An expedition map from a few settings](demos/darkest-expedition.html) | Pick a quest, see its settings become rooms, corridors and counts of battles, traps and curios, and scout the map as a party moves |
-| [Enemies that rise fairly](demos/breach-spawns.html) | Draw an island's species, deal enemy kinds in batches of five, cap the reinforcements, and see every attack shown before the player moves |
-| [A person filled in on demand](demos/legion-census.html) | Fix the field that matters most, watch the choice spread to the others, and give the person a home, a day and relatives |
-| [Stories cast from the heroes](demos/wildermyth-casting.html) | Roll a party, cast an event's roles from their personalities, and see each story change the heroes that the next one reads |
-| [A floor from chunks with matching exits](demos/delver-chunks.html) | Grow a floor one chunk at a time where the exits agree, then build some cells from scratch as rooms or caves |
-| [A shop that follows the wave and your Luck](demos/brotato-shop.html) | Turn up the wave and the Luck, watch the tier odds climb to their caps, and reroll a shop whose prices rise every wave |
-| [A level from a profile](demos/angband-profiles.html) | Pick a profile for a depth, place rooms on blocks with two rolls, join them in a ring, and add veins, stairs, monsters and the level feeling |
-| [Tunnelers that dig from planned exits](demos/cogmind-tunnelers.html) | Let tunnelers dig a map from a plan's exits, test the layout, measure each room's seclusion, and furnish it |
-| [A world of lands and zones from one seed](demos/cube-world-zones.html) | Walk a world of lands and zones that exist only near the player, and see the region's coarse map that detail is generated from |
-| [A vault first, then a level around it](demos/crawl-vaults.html) | Pick a vault by place, chance and weight, dig a level around it, and watch a level that fails its checks get vetoed and built again |
-| [Directors that buy monsters with credits](demos/ror2-directors.html) | Watch directors earn credits as the difficulty grows and spend them on chests, waves of monsters, elites and the Teleporter's boss |
-| [A wave every minute](demos/vs-waves.html) | Step through a stage's waves, refills and caps, then level up from offers drawn by weight and Luck |
-| [One seed, a stream for each kind of draw](demos/balatro-seed.html) | Give each kind of draw its own stream from one seed, reroll a shop, and see that the next ante's offers don't change |
-| [Chambers with rewards on the doors](demos/hades-chambers.html) | Walk a run chamber by chamber, choose doors by the reward they show, and watch the share of rewards to keep held near its target |
-| [A room that fits its neighbours](demos/screeps-rooms.html) | Copy exits from the rooms next door, grow walls with a cellular automaton, and reject rooms whose open ground is cut apart |
-| [Content from a recipe of operators](demos/kkrieger-operators.html) | Build a texture and a mesh from a few operators, and compare the recipe's bytes with what it makes |
-| [Levels by search: one winner, or the best of every kind](demos/map-elites.html) | Evolve a small level, watch the search settle on one kind, then fill a map of different good levels with MAP-Elites |
-| [New names from old ones](demos/markov-names.html) | Count which letter follows which in a list of place names, then make new names letter by letter |
-| [New board games, judged by playing themselves](demos/board-games.html) | Write a game as a tree of rules, let it play itself many times, score it, and evolve better games, then play the best one |
+**[All demos by topic](demos/README.md)**, each with one sentence on what you learn there and a label: how the game does it, how it does it in outline, a known method, or our own question. A dozen to start with:
 
-[demos/README.md](demos/README.md) describes the demo contract that every demo follows.
+| Demo | What you learn |
+| --- | --- |
+| [A world from one function](demos/terrain-pipeline.html) | How one function of position gives a whole block world: hills, overhangs and caves. |
+| [The overworld from density functions](demos/minecraft-overworld.html) | How Minecraft shapes its land since 1.18: one function decides for each block whether it is solid. |
+| [Rooms and mazes](demos/rooms-and-mazes.html) | How a dungeon is made from scattered rooms, mazes between them, a few doors and filled-in dead ends. |
+| [A level from a path and room templates](demos/spelunky-rooms.html) | How a Spelunky level is built: first a path through 16 rooms, then a hand-made template for each. |
+| [Wave Function Collapse](demos/wave-function-collapse.html) | How a computer fills a grid with tiles so that every pair of neighbours fits. |
+| [Raindrops that move the ground](demos/hydraulic-erosion.html) | How thousands of simulated raindrops wear valleys into bumpy land made of noise. |
+| [A world where every pixel falls](demos/falling-sand.html) | How a world of falling pixels works: a rule or two per material, updated from the bottom up. |
+| [Plants from rewriting rules](demos/l-systems.html) | How a few rules for replacing letters grow a string that, read as drawing commands, becomes a plant. |
+| [Seven kinds of luck](demos/seven-kinds-of-luck.html) | How Tetris versions choose the next piece, and why no rule is even, quick and surprising at once. |
+| [Legs that find their own steps](demos/procedural-walk.html) | How legs walk without animation: a foot stays put until the body is too far away, then steps. |
+| [Rhythms spread as evenly as possible](demos/euclidean-rhythms.html) | How spreading strokes as evenly as possible over a cycle gives rhythms that people play worldwide. |
+| [The hedgehog decides](demos/the-hedgehog-decides.html) | How a hero chooses its way through a dungeon that the player lays, and can be steered. |
+
+The same page has the demo contract that every demo follows.
 
 ## Checklists
 

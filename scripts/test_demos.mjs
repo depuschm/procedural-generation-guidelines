@@ -6,8 +6,10 @@
 //   4. embedded (embed=1) it hides the full-only parts, links to the full demo, posts its height,
 //      and limits the step buttons to the `steps` range,
 //   5. it doesn't scroll sideways on a 390-pixel-wide phone,
-//   6. on the full page, the Auto / Light / Dark switch stays at the top right, however long the title,
+//   6. on the full page, the label is visible, and the Auto / Light / Dark switch stays at the top right,
+//      however long the title,
 //   7. a resize alone doesn't write the address again, and a new address that arrives during one isn't lost.
+// Before that, a full run asks scripts/demos.py whether every demo says what it is (its label, demos/demos.csv).
 // Several demos are checked at the same time, each in a browser of its own. A busy computer can make a
 // sound demo look broken, so one that fails is checked again alone, and that result counts. The log
 // still names it, because a fault that comes and goes looks the same.
@@ -15,6 +17,7 @@
 //        PGG_JOBS=1 npm test      one after another; by default up to 3, and one processor stays free
 
 import { chromium } from "playwright";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -28,6 +31,12 @@ const demos = readdirSync(DEMOS).filter((f) => f.endsWith(".html")).map((f) => f
 
 const JOBS = Number(process.env.PGG_JOBS) || Math.max(1, Math.min(3, availableParallelism() - 1));
 const COMPACT_MAX = 660; // px, collapsed embed at 700 px wide (demos/README.md)
+
+if (!only.length) {
+  const labels = spawnSync("python3", [join(ROOT, "scripts", "demos.py"), "check"], { encoding: "utf8" });
+  console.log((labels.stdout + labels.stderr).trim());
+  if (labels.status !== 0) process.exit(1);
+}
 
 const launch = () => chromium.launch(process.env.PGG_CHROMIUM ? { executablePath: process.env.PGG_CHROMIUM } : {});
 
@@ -172,6 +181,9 @@ async function check(browser, demo) {
       else if (place.right > 2 || place.below > 2)
         fail(demo, `at ${width} px wide, the theme switch isn't at the top right (${Math.round(place.right)} px from the right edge, ${Math.round(place.below)} px below the title)`);
     }
+
+    // The label (scripts/demos.py) says what the demo is. A script of the demo's own must not hide it.
+    if (!await page.locator(".demo-label").isVisible()) fail(demo, "the full page doesn't show its label");
 
     // Phone width: no sideways scrolling.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

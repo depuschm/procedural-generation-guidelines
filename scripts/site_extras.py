@@ -13,6 +13,7 @@ import os
 import re
 from pathlib import Path
 
+import demos as demo_labels
 import lineage
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -417,6 +418,18 @@ DEMOS_CSS = """/* Embedded demos (demos/README.md). Until a demo loads, its link
   border-radius: .4rem; background: var(--md-default-bg-color); }
 .md-typeset .demo.demo-live > p { display: none; }
 .md-typeset .demo:not(.demo-live) > p { padding: .8em 1em; border: 1px dashed var(--md-default-fg-color--lighter); border-radius: .4rem; }
+/* What a demo is: under every embed and in the overview (scripts/demos.py has the kinds). */
+.md-typeset .demo { margin-bottom: .4em; }
+.md-typeset .demo-kind { margin: 0 0 1.5em; text-align: right; line-height: 1; }
+.md-typeset .kind-chip { display: inline-block; padding: .25em .8em; border-radius: 1em; font-size: .68rem; line-height: 1.4; white-space: nowrap; color: #fff; }
+.md-typeset table:has(.kind-chip) td:nth-child(2) { min-width: 11rem; }
+.md-typeset .kind-game { background: #2f6f3e; }
+.md-typeset .kind-outline { color: inherit; outline: 1.5px dashed #2f6f3e; outline-offset: -1.5px; }
+.md-typeset .kind-method { background: #2b5c9e; }
+.md-typeset .kind-own { background: #8a5200; }
+.md-typeset .kind-filter { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0; }
+.md-typeset .kind-filter button { padding: .3em 1em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 1em; font: inherit; font-size: .7rem; cursor: pointer; }
+.md-typeset .kind-filter button[aria-pressed="true"] { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); border-color: transparent; }
 """
 DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the live demo when the reader scrolls
 // near it. The demo runs in a frame, opened at data-step and limited to data-steps, with the site's
@@ -503,8 +516,43 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
       if (entry.isIntersecting) { observer.unobserve(entry.target); load(entry.target); }
     });
   }, { rootMargin: "600px 0px" }) : null;
+  // The overview of all demos: buttons that show only the rows with one label.
+  function addFilter() {
+    var legend = document.querySelector(".md-content ul .kind-chip");
+    if (!legend || document.querySelector(".kind-filter")) return;
+    legend = legend.closest("ul");
+    var rows = Array.prototype.map.call(document.querySelectorAll(".md-content table .kind-chip"), function (chip) {
+      return { row: chip.closest("tr"), label: chip.textContent };
+    });
+    if (!rows.length) return;
+    var bar = document.createElement("div");
+    bar.className = "kind-filter";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Show only demos with one label");
+    ["All demos"].concat(Array.prototype.map.call(legend.querySelectorAll(".kind-chip"), function (chip) { return chip.textContent; }))
+      .forEach(function (label, index) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.setAttribute("aria-pressed", String(!index));
+        button.addEventListener("click", function () {
+          bar.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+          rows.forEach(function (r) { r.row.hidden = index > 0 && r.label !== label; });
+          // A topic without such a demo disappears with its heading and its line above the table.
+          document.querySelectorAll(".md-content table").forEach(function (table) {
+            if (!table.querySelector(".kind-chip")) return;
+            var none = !table.querySelector("tbody tr:not([hidden])"), part = table;
+            while (part.parentElement && !part.parentElement.matches(".md-typeset")) part = part.parentElement;
+            for (; part; part = part.tagName === "H3" ? null : part.previousElementSibling) part.style.display = none ? "none" : "";
+          });
+        });
+        bar.appendChild(button);
+      });
+    legend.parentNode.insertBefore(bar, legend.nextSibling);
+  }
   function scan() {
     markDemoLinks();
+    addFilter();
     document.querySelectorAll(".demo[data-demo]:not(.demo-live)").forEach(function (block) {
       if (observer) observer.observe(block); else load(block);
     });
@@ -736,6 +784,8 @@ def write_assets(site):
     assets = site.STAGE / "assets"
     sources = site.STAGE / "SOURCES.md"
     sources.write_text(subheadings_by_score(sources.read_text(encoding="utf-8")), encoding="utf-8")
+    overview = site.STAGE / "demos" / "README.md"
+    overview.write_text(label_overview(overview.read_text(encoding="utf-8")), encoding="utf-8")
     (assets / "demos.css").write_text(DEMOS_CSS + FAMILY_TREE_CSS, encoding="utf-8")
     (assets / "demos.js").write_text(DEMOS_JS, encoding="utf-8")
     (assets / "family-tree.js").write_text(FAMILY_TREE_JS, encoding="utf-8")
@@ -787,8 +837,31 @@ def family_tree(site, text, staged):
     return TREE_BLOCK.sub(lambda m: m.group(1) + f'\n<div class="pgg-family-tree" data-tree="{data}"></div>\n\n' + m.group(3), text)
 
 
+def kind_chip(kind, label):
+    return f'<span class="kind-chip kind-{kind}">{label}</span>'
+
+
+def label_embeds(text):
+    """Say under every embedded demo what it is."""
+    kinds = {name: row["kind"] for name, row in demo_labels.rows().items()}
+
+    def label(match):
+        kind = kinds.get(match.group(2))
+        return match.group(1) + (f'\n\n<p class="demo-kind">{kind_chip(kind, demo_labels.KINDS[kind][0])}</p>' if kind else "")
+
+    return re.sub(r'(<div class="demo" [^>]*data-demo="([\w-]+)"[^>]*>\n.*?\n</div>)', label, text, flags=re.S)
+
+
+def label_overview(text):
+    """Colour the labels in the overview of all demos."""
+    for kind, (label, *_) in demo_labels.KINDS.items():
+        text = text.replace(f"| {label} |", f"| {kind_chip(kind, label)} |").replace(f"- **{label}** (", f"- {kind_chip(kind, label)} (")
+    return text
+
+
 def page_text(site, text, staged):
     """The text of a guideline page for the site."""
+    text = label_embeds(text)
     # A stable anchor for every embed, so the full demo's "Back" link returns to it.
     counter = iter(range(1, 1000))
     text = re.sub(r'<div class="demo"(?![^>]*\bid=)', lambda m: f'<div class="demo" id="demo-{next(counter)}"', text)
@@ -799,11 +872,10 @@ def cards(site):
     """The cards of the home page between General and Checklists: (title, link, body)."""
     examples = [line for _, members in example_groups(site, (ROOT / "examples" / "README.md").read_text(encoding="utf-8"))
                 for line in members]
-    demos = (ROOT / "demos" / "README.md").read_text(encoding="utf-8")
-    demo_links = re.finditer(r"^\| \[([^\]]+)\]\(([^)\s]+\.html)\)", demos, re.M)
+    topics = re.findall(r"^### (.+)$", (ROOT / "demos" / "README.md").read_text(encoding="utf-8").split("<!-- /overview -->")[0], re.M)
     return site.specific_cards() + [
         ("Examples", "examples/README.md", site.card_links(examples, "examples/")),
-        ("Demos", "demos/README.md", site.SEPARATOR.join(f"[{m.group(1)}](demos/{m.group(2)})" for m in demo_links)),
+        ("Demos", "demos/README.md", site.SEPARATOR.join(f"[{topic}](demos/README.md#{site.heading_slug(topic)})" for topic in topics)),
     ]
 
 

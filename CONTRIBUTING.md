@@ -153,6 +153,8 @@ To embed a demo in a page, put this where the reader needs it, usually right aft
 
 The website turns the block into the live demo when the reader scrolls to it. A demo illustrates its sources and doesn't replace them: the page that embeds it still cites them.
 
+**Say what a demo is.** Every demo has a row in [`demos/demos.csv`](demos/demos.csv): its title, its kind, what comes from the sources, what is our own, and one plain sentence on what a reader learns. The kinds are explained in [demos/README.md](demos/README.md). What decides is where the rules that run in the demo come from, not which game it names. If you can't tell from the sources how the game does it, the kind is `outline` or `own`, and that's fine: say so. `python3 scripts/demos.py fix` writes the label into the demo and the row into the overview, and `npm test` checks both.
+
 ## 6. Adding a content type or an example
 
 **A content type** (`specific/`):
