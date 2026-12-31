@@ -65,6 +65,14 @@ The sources don't give the order in which the program works, except where a step
 | 7 | **Scatter the rest over the floor**, after the rooms are made: loot, machines, traps, teleporters. Large rooms with free space away from the walls get more of it | Placement after the layout | Observed (modder's tests, 2011 and 2012) | [Handbook, page 1](https://archive-community.dredmor.com/threads/dod-modders-handbook-diggle-edition.1812/), [page 2](https://archive-community.dredmor.com/threads/dod-modders-handbook-diggle-edition.1812/page-2) |
 | 8 | **Draw items and monsters around a level.** The program takes a random number on a bell curve around a chosen level, so that things from neighbouring levels come at times and distant ones seldom. The curve can be changed in a file | [Item level by depth](../../specific/items/README.md#ITEM-2) | Developer (April 2011) | [Vining, comment](https://archive-gaslamp.dredmor.com/2011/04/21/the-state-of-the-dungeon/) |
 
+The demo tries steps 4 and 5 in a guest house of its own. If names and furniture are drawn apart, 75 of 100 plates promise something, and only 8 of these rooms keep it. If the words furnish the rooms, somebody who knows them all finds the right one of three rooms for 92 of 100 plates. The words, the pictures and the rules are the demo's own.
+
+<div class="demo" data-demo="no-duck-in-the-parlour-of-ducks" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: no duck in the parlour of ducks, steps 1 to 10](../../demos/no-duck-in-the-parlour-of-ducks.html#step=3&steps=1-10)
+
+</div>
+
 ### What else is drawn
 
 - **Artifacts** get names from random syllables ([January 2012](https://archive-gaslamp.dredmor.com/2012/01/27/community-spotlight-3/)) and random extra abilities. A number called quality says how many (Observed). By February 2012 kinds of damage piled up on one weapon while a mage's values hardly came, and Baumgart agreed that the mix was wrong ([Handbook, page 2](https://archive-community.dredmor.com/threads/dod-modders-handbook-diggle-edition.1812/page-2), [forum, February 2012](https://archive-community.dredmor.com/threads/concerns-about-floors-11-15-and-high-end-gameplay.2517/)).

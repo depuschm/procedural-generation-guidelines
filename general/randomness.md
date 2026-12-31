@@ -292,6 +292,14 @@ Places can need each other as well, such as a field, a mill and a village ([`SEE
 
 </div>
 
+A name and what it names are another pair. In [Dungeons of Dredmor](../examples/dungeons-of-dredmor/README.md#how-it-works) an object can be tied to a word, so a chamber of fruit may get a carving of fruit ([Baumgart, 2010](https://archive-gaslamp.dredmor.com/2010/07/08/dungeon-creation-and-beautification/)). The next demo names and furnishes the rooms of a snail's guest house, once apart and once together.
+
+<div class="demo" data-demo="no-duck-in-the-parlour-of-ducks" data-step="4" data-steps="2-9" markdown>
+
+[Interactive demo: no duck in the parlour of ducks, steps 2 to 9](../demos/no-duck-in-the-parlour-of-ducks.html#step=4&steps=2-9)
+
+</div>
+
 A piece that is worth nothing without a partner is another such case, like a kite without a string. The next demo compares throwing the result away, bringing the partner along and other ways, with chains, pairs and limits. Only one of the ten ways keeps three promises at once: nothing useless, every piece as frequent as planned, and next to nothing thrown away.
 
 <div class="demo" data-demo="the-kite-that-needs-its-string" data-step="10" data-steps="5-10" markdown>
