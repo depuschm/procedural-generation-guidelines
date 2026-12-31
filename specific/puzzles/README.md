@@ -20,33 +20,23 @@ Scope: puzzle instances that a generator makes for a fixed set of rules, with a 
 
 ## How it works
 
-Random puzzles are usually bad puzzles. Taylor and Parberry found that completely random Sokoban levels are almost always unsolvable, or very easy if they can be solved ([Taylor and Parberry](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf)). Tatham calls generation the hardest part of writing a new puzzle, and the part most likely to prove impossible, so he writes it first ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). The survey by Hendrikx et al. notes that most puzzles are still made by people, and that judging the difficulty of most puzzles remains hard ([Hendrikx et al., section 4.4.1](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)).
+Random puzzles are usually bad puzzles. Taylor and Parberry found that completely random Sokoban levels are almost always unsolvable, or very easy if they can be solved ([Taylor and Parberry](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf)). Tatham calls generation the hardest part of writing a new puzzle, and the part most likely to prove impossible, so he writes it first ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). Most puzzles are still made by people, and judging the difficulty of most puzzles remains hard ([Hendrikx et al., section 4.4.1](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)).
 
-**Making a puzzle that can be solved.** There are five broad ways. *Backwards from the solution*: start from a solved state and make moves in reverse; every state you reach can be solved by making those moves forwards. Tatham's Pegs works this way, and Taylor and Parberry's Sokoban generator searches backwards for the state farthest from the solved one ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation), [Taylor and Parberry](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf)). A fixed number of random moves doesn't make every state equally likely, though; where that matters, draw the state itself ([`PUZZ-21`](#PUZZ-21), shown in [steps 3 to 5 of the scramble demo](../../demos/fair-scrambles.html#step=3)). *Forwards, with the goal last*: play from the start without a goal, and make the goal from whatever comes out. That also works where a move can't be taken back because it changes what others do ([`PUZZ-41`](#PUZZ-41), [Puzzle generation, 2024](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/)). *Generate and test with a solver*: make a random puzzle, or a full solution with all its clues, and run a solver on it; then keep the puzzle, throw it away, tweak the part where the solver got stuck, or remove clues for as long as the solver still succeeds ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). *Declare and solve*: describe the puzzle, its solution and the properties they must have as a logic program, and let an answer set solver find puzzles that satisfy all of them ([Smith and Mateas](https://adamsmith.as/papers/tciaig-asp4pcg.pdf), [Smith, Butler and Popović](https://adamsmith.as/papers/fdg2013_shortcuts.pdf)). *Search the whole space*: enumerate every position, or search with simulated play, and keep the hardest ([Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [Kartal, Sohre and Guy](https://ojs.aaai.org/index.php/AIIDE/article/view/12859)).
+### Building from a solution
 
-<div class="demo" data-demo="box-puzzles" data-step="5" data-steps="1-8" markdown>
+Start from a solved position and make moves in reverse. Every position that you reach can be solved by making those moves forwards. Tatham's Pegs works this way, and Taylor and Parberry's Sokoban generator searches backwards for the position farthest from the solved one ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation), [Taylor and Parberry](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf)). Step 3 of the demo pulls the boxes away from their goals, and step 5 keeps the farthest position:
 
-[Interactive demo: box puzzles made by pulling the boxes away from the goals, steps 1 to 8](../../demos/box-puzzles.html#step=5&steps=1-8)
+<div class="demo" data-demo="box-puzzles" data-step="5" data-steps="1-10" markdown>
 
-</div>
-
-Moves can't be taken back in this way if they change what earlier or later moves do. Then play forwards and make the goal last ([`PUZZ-41`](#PUZZ-41)). In the next demo helpers gather shells on a beach, and all 2,187 ways to spend a week lie on one board. A random week always gives a puzzle that can be won, but 70 of 100 weeks are dull. Two conditions and the largest of 27 tries bring the puzzle in the middle from 27 ways to win down to 4.
-
-<div class="demo" data-demo="spill-first-gather-afterwards" data-step="4" data-steps="3-7" markdown>
-
-[Interactive demo: Spill first, gather afterwards, steps 3 to 7](../../demos/spill-first-gather-afterwards.html#step=4&steps=3-7)
+[Interactive demo: box puzzles made by pulling the boxes away from the goals, steps 1 to 10](../../demos/box-puzzles.html#step=5&steps=1-10)
 
 </div>
 
-A solution says little about how hard a puzzle is. The next demo builds heaps of crates backwards from a solution in several ways and works out how often a careless player clears each heap ([`PUZZ-42`](#PUZZ-42)). It also shows what helps a player who is stuck ([`PUZZ-43`](#PUZZ-43)).
+A fixed number of random moves doesn't make every position equally likely ([`PUZZ-21`](#PUZZ-21), [demo](../../demos/fair-scrambles.html#step=3)). And moves can't be taken back if they change what earlier or later moves do. Then play forwards without a goal, and make the goal from whatever comes out ([`PUZZ-41`](#PUZZ-41), [Puzzle generation, 2024](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/), [demo](../../demos/spill-first-gather-afterwards.html#step=4)). Or list what the player will do, and set each thing down where it is needed. That leaves a way, but perhaps also a shorter one ([`PUZZ-2`](#PUZZ-2), [demo](../../demos/a-garden-for-one-flight.html#step=6)).
 
-<div class="demo" data-demo="stacked-on-the-quay" data-step="5" data-steps="5-10" markdown>
+### Checking with a solver
 
-[Interactive demo: Stacked on the quay, steps 5 to 10](../../demos/stacked-on-the-quay.html#step=5&steps=5-10)
-
-</div>
-
-The next demo uses a solver instead, on two small puzzles of its own: a grid of hidden rocks with numbers that count them, and a square of numbers. It throws random grids away or tweaks them where the solver gets stuck, makes the grid only after the player's first pick, removes clues while the solver still finishes, and sets difficulty by the reasoning a puzzle needs.
+Here a program makes a random puzzle, or a full solution with all its clues, and runs a solver on it. Then it keeps the puzzle, throws it away, changes the part where the solver got stuck, or removes clues for as long as the solver still succeeds ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). The demo tries all of this, with hidden rocks and with a square of numbers:
 
 <div class="demo" data-demo="solver-puzzles" data-step="4" data-steps="1-8" markdown>
 
@@ -54,71 +44,15 @@ The next demo uses a solver instead, on two small puzzles of its own: a grid of 
 
 </div>
 
-If the puzzle has to show a picture, throwing it away isn't an option. The next demo repairs a quilt patch by patch until its numbers have one answer ([`PUZZ-51`](#PUZZ-51)).
+If the puzzle has to show a picture, throwing it away isn't an option, but it can be repaired ([`PUZZ-51`](#PUZZ-51), [demo](../../demos/a-quilt-with-only-one-answer.html#step=8)). In [Linjat](../../examples/linjat/README.md) the generator runs inside the solver and adds each new clue where it tells the player least ([Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/), [demo](../../demos/pond-planks.html#step=4)).
 
-<div class="demo" data-demo="a-quilt-with-only-one-answer" data-step="9" data-steps="6-10" markdown>
+Another way is to describe the puzzle, its solution and the properties they must have as a logic program. An answer set solver then finds puzzles that satisfy all of them ([Smith and Mateas](https://adamsmith.as/papers/tciaig-asp4pcg.pdf)), and for Refraction even a requirement on every solution ([Smith, Butler and Popović](https://adamsmith.as/papers/fdg2013_shortcuts.pdf), [demo by brute force](../../demos/irrigation-puzzles.html#step=5)).
 
-[Interactive demo: A quilt with only one answer, steps 6 to 10](../../demos/a-quilt-with-only-one-answer.html#step=9&steps=6-10)
+### Looking at every position
 
-</div>
+A program can also visit every position of a small puzzle and keep the hardest, as Michael Fogleman did for [Rush Hour](../../examples/rush-hour/README.md) ([Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [demo](../../demos/car-puzzle-states.html#step=6)). The makers of [Islands of Insight](../../examples/islands-of-insight/README.md) looked for a position that every solution has to pass ([Grant, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY), [demo](../../demos/the-one-gap-in-the-hedge.html#step=5)).
 
-In a loop puzzle the numbers are taken away instead. The next demo compares two judges, one that counts answers and one that looks for them by named steps, and ten ways to choose what stays ([`PUZZ-54`](#PUZZ-54), [`PUZZ-11`](#PUZZ-11)).
-
-<div class="demo" data-demo="the-night-watchmans-round" data-step="8" data-steps="6-10" markdown>
-
-[Interactive demo: The night watchman's round, steps 6 to 10](../../demos/the-night-watchmans-round.html#step=8&steps=6-10)
-
-</div>
-
-Clues can also be merged. In the next demo each plot of a garden has one sign with its sum, and hedges come down as long as one answer is left ([`PUZZ-5`](#PUZZ-5)). The gardens for beginners stop earlier, as soon as two simple rules no longer finish them. They have fewer signs than many random ones and are still easier.
-
-<div class="demo" data-demo="how-many-beds-may-share-a-sign" data-step="7" data-steps="5-10" markdown>
-
-[Interactive demo: How many beds may share a sign?, steps 5 to 10](../../demos/how-many-beds-may-share-a-sign.html#step=7&steps=5-10)
-
-</div>
-
-A single answer rests on the rules together. In the next demo four rules of a line puzzle can be taken out alone and in pairs ([`PUZZ-58`](#PUZZ-58)), and ten ways to make a board are compared by what they cost and what they leave out ([`PUZZ-59`](#PUZZ-59)).
-
-<div class="demo" data-demo="thirsty-beds" data-step="6" data-steps="5-10" markdown>
-
-[Interactive demo: Thirsty beds, steps 5 to 10](../../demos/thirsty-beds.html#step=6&steps=5-10)
-
-</div>
-
-A third demo applies a requirement to every solution, as the declare-and-solve generators for Refraction do, with a search by brute force in place of the solver: it counts every way of solving a small irrigation puzzle, keeps the puzzle only if all of them join the pieces in one network, and shows how a saved counterexample rules out later candidates.
-
-<div class="demo" data-demo="irrigation-puzzles" data-step="5" data-steps="4-6" markdown>
-
-[Interactive demo: every solution must share one network, steps 4 to 6](../../demos/irrigation-puzzles.html#step=5&steps=4-6)
-
-</div>
-
-A fourth demo follows Linjat: a solver that imitates players grades a puzzle by its layers of one kind of deduction, and the generator runs inside it, adding each new clue where it tells the player least rather than where the solver got stuck ([Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/)).
-
-<div class="demo" data-demo="pond-planks" data-step="5" data-steps="2-5" markdown>
-
-[Interactive demo: puzzles graded by a solver that imitates players, steps 2 to 5](../../demos/pond-planks.html#step=5&steps=2-5)
-
-</div>
-
-A fifth demo searches the whole space, as Michael Fogleman did for the sliding-car puzzle [Rush Hour](../../examples/rush-hour/README.md), on boards of its own. It lists every way to place cars on a small board, keeps one position for each cluster of positions that can reach one another, searches each cluster breadth-first from its solved positions to find the one farthest away, and keeps that position only if removing any car changes its solution. On a 4 × 4 board the article finds 32 such puzzles, and so does the demo ([Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [`PUZZ-5`](#PUZZ-5)).
-
-<div class="demo" data-demo="car-puzzle-states" data-step="6" data-steps="1-9" markdown>
-
-[Interactive demo: sliding-car puzzles from their whole state space, steps 1 to 9](../../demos/car-puzzle-states.html#step=6&steps=1-9)
-
-</div>
-
-The next demo looks for something else in such a graph: one position that every solution has to pass. The makers of [Islands of Insight](../../examples/islands-of-insight/README.md) chose generated sliding puzzles in a similar way ([Grant, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY)).
-
-<div class="demo" data-demo="the-one-gap-in-the-hedge" data-step="10" data-steps="5-10" markdown>
-
-[Interactive demo: The one gap in the hedge, steps 5 to 10](../../demos/the-one-gap-in-the-hedge.html#step=10&steps=5-10)
-
-</div>
-
-"Can be solved" and "can't be spoiled" are two different promises ([`PUZZ-1`](#PUZZ-1)). In the next demo 386 of 500 random ponds can be solved, but in 174 of these a wrong move leaves no way out. One search answers both questions.
+"Can be solved" and "can't be spoiled" are two different promises ([`PUZZ-1`](#PUZZ-1)). Even if there is a solution, a wrong move may leave no way out. One search answers both questions, and step 7 of the demo does so for 500 random ponds:
 
 <div class="demo" data-demo="leaves-that-always-get-home" data-step="7" data-steps="5-10" markdown>
 
@@ -126,31 +60,25 @@ The next demo looks for something else in such a graph: one position that every 
 
 </div>
 
-A sixth demo mines puzzles instead of building them, as Lichess does from played games, on a small tile game of its own: it looks for a jump in the scores stored after each move, then follows the line only while the solver has one move far better than the second best, trims it to end on the solver's move and refuses lines that are too short ([generator.py](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/generator/generator.py), [Lichess puzzles](../../examples/lichess-puzzles/README.md), [`PUZZ-19`](#PUZZ-19)).
+Puzzles can also be found instead of built. [Lichess](../../examples/lichess-puzzles/README.md) searches played games for a jump in the scores, and then for a line in which one move is far better than the second best ([generator.py](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/generator/generator.py), [`PUZZ-19`](#PUZZ-19), [demo](../../demos/only-move-puzzles.html#step=3)).
 
-<div class="demo" data-demo="only-move-puzzles" data-step="3" data-steps="2-6" markdown>
+### One answer or several
 
-[Interactive demo: puzzles mined where only one move works, steps 2 to 6](../../demos/only-move-puzzles.html#step=3&steps=2-6)
+To start from the answer proves that there is a solution, but not that there is only one ([`PUZZ-2`](#PUZZ-2)). In a loop puzzle even all the numbers together can fit two loops ([`PUZZ-1`](#PUZZ-1)), as step 3 of the demo shows. If one loop is left, numbers can go, one after the other. In step 8 one judge only counts answers, and another looks for the answer by named steps ([`PUZZ-11`](#PUZZ-11)). The order counts, too ([`PUZZ-54`](#PUZZ-54)):
 
-</div>
+<div class="demo" data-demo="the-night-watchmans-round" data-step="3" data-steps="3-8" markdown>
 
-A level can also be built from what the player will do. The demo draws a list of actions with their times, lets a dandelion seed fly, and sets each thing down where it is needed, so there is always a way ([`PUZZ-1`](#PUZZ-1)). Then it looks for shorter ways, because a plan that uses three things doesn't prove that they are needed ([`PUZZ-2`](#PUZZ-2), [`PUZZ-5`](#PUZZ-5)).
-
-<div class="demo" data-demo="a-garden-for-one-flight" data-step="9" data-steps="6-10" markdown>
-
-[Interactive demo: a garden for one flight, steps 6 to 10](../../demos/a-garden-for-one-flight.html#step=9&steps=6-10)
+[Interactive demo: The night watchman's round, steps 3 to 8](../../demos/the-night-watchmans-round.html#step=3&steps=3-8)
 
 </div>
 
-**Making it the right difficulty.** What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)). Pelánek models how people solve, step by step, and finds that difficulty comes both from how hard each step is and from how the steps depend on each other ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Nikoli, a Japanese puzzle publisher, still makes its Sudoku by hand and argues that a generated puzzle can have one hard step at the start and nothing interesting after it ([Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/)).
+Clues can also be merged ([`PUZZ-5`](#PUZZ-5)), and a puzzle with fewer clues can still be easier ([demo](../../demos/how-many-beds-may-share-a-sign.html#step=10)). A single answer rests on the rules together: without one of them, others may fit ([`PUZZ-58`](#PUZZ-58), [demo](../../demos/thirsty-beds.html#step=6)).
 
-<div class="demo" data-demo="box-puzzles" data-step="9" data-steps="9-10" markdown>
+### How hard a puzzle is
 
-[Interactive demo: play a generated level, then sort a set by difficulty, steps 9 to 10](../../demos/box-puzzles.html#step=9&steps=9-10)
+What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)).
 
-</div>
-
-A model of a person can rate a generated Sudoku. Solo starts from a filled grid and removes clues "for as long as the solver reports that it's still soluble" ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). Pelánek's model then solves it as a person might: it applies the simplest technique that works, picks at random where that technique applies in several places, and, when no simple technique works, scores each empty cell by how many simple steps it takes to refute its wrong values. Over many runs, the number of places where a simple step applies and the sum of the refutation scores each correlate with human solving times at 0.67 to 0.83, against about 0.25 for the number of givens ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). The demo below follows the model with naked and hidden singles only, and ends with two puzzles that have the same number of clues but different curves; its grids are its own.
+Pelánek's model solves a Sudoku as a person might, with the simplest technique that works. It counts how many places are open at each step and, where it is stuck, how many steps it takes to refute the wrong values of a cell. Each of these numbers correlates with human solving times at 0.67 to 0.83, against about 0.25 for the number of givens ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Step 6 of the demo compares two puzzles with the same number of clues:
 
 <div class="demo" data-demo="sudoku-difficulty" data-step="3" data-steps="1-6" markdown>
 
@@ -158,15 +86,19 @@ A model of a person can rate a generated Sudoku. Solo starts from a filled grid 
 
 </div>
 
-A score from a solver depends on the solver's own list of techniques. [SudokuWiki](../../examples/sudokuwiki/README.md) makes many puzzles and sorts them by such a score afterwards, and in March 2026 it restocked its daily Killer Sudoku because their grades "had drifted because of solver advances" ([What's New](https://www.sudokuwiki.org/Whats_New)). The demo below sorts 1,000 small Sudoku and then teaches the solver one more technique. Of the 31 puzzles that it couldn't finish before, 26 get a grade, and 6 others get a new score, although no puzzle has changed. The puzzles and the limits between the grades are the demo's own.
+Such a score depends on the solver's own list of techniques, so grades can drift when the solver learns more, as on [SudokuWiki](../../examples/sudokuwiki/README.md) ([What's New](https://www.sudokuwiki.org/Whats_New), [demo](../../demos/graded-by-steps.html#step=10)).
 
-<div class="demo" data-demo="graded-by-steps" data-step="10" data-steps="7-10" markdown>
+### Test players
 
-[Interactive demo: a batch sorted into grades, and the grades after a change to the solver, steps 7 to 10](../../demos/graded-by-steps.html#step=10&steps=7-10)
+A solution says little about how hard a puzzle is. Step 5 of the demo compares four ways to build a heap of crates. All of them leave a solution, and still a careless player wins more often with some than with others ([`PUZZ-42`](#PUZZ-42)). Step 8 shows what helps a player who is stuck ([`PUZZ-43`](#PUZZ-43)):
+
+<div class="demo" data-demo="stacked-on-the-quay" data-step="5" data-steps="5-10" markdown>
+
+[Interactive demo: Stacked on the quay, steps 5 to 10](../../demos/stacked-on-the-quay.html#step=5&steps=5-10)
 
 </div>
 
-**A player as a sieve.** A generator that can't aim for a difficulty can still give hard puzzles. For [Boxoban](../../examples/boxoban/README.md) DeepMind kept the levels that a trained program had failed ten times, trained a better one, and kept what that one failed ([Guez et al., 2019](https://arxiv.org/abs/1901.03559); [`PUZZ-34`](#PUZZ-34)). The next demo sieves pumpkin puzzles for a wombat, and asks for whom they are hard.
+A generator that can't aim for a difficulty can still give hard puzzles. For [Boxoban](../../examples/boxoban/README.md) DeepMind kept the levels that a trained program had failed ten times, trained a better one, and kept what that one failed ([Guez et al., 2019](https://arxiv.org/abs/1901.03559); [`PUZZ-34`](#PUZZ-34)). Step 7 of the demo is such a sieve, and step 9 asks for whom its puzzles are hard:
 
 <div class="demo" data-demo="the-wombat-gave-up-ten-times" data-step="7" data-steps="3-10" markdown>
 
@@ -174,45 +106,15 @@ A score from a solver depends on the solver's own list of techniques. [SudokuWik
 
 </div>
 
-A game with chance and with thousands of levels can let a bot do the measuring. For [Candy Crush Saga](../../examples/candy-crush-saga/README.md), King trained a network on recorded moves of players and let it play each new level 100 or 1,000 times. A regression fitted on older levels then turned its success rate into the rate to expect from players ([Gudmundsson et al., 2018](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf)). The demo below shows why one attempt says little, how the curve is fitted, and how far its predictions miss on later levels. Its game is its own, and its players are simulated.
+For [Candy Crush Saga](../../examples/candy-crush-saga/README.md), a network trained on players' moves tries each new level many times, and a regression turns its success rate into the rate to expect from players ([Gudmundsson et al., 2018](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf), [demo](../../demos/learned-playtester.html#step=8)). In a guessing puzzle, the answers that look like the right one say much about the difficulty ([demo](../../demos/too-many-cousins.html#step=5)).
 
-<div class="demo" data-demo="learned-playtester" data-step="8" data-steps="7-9" markdown>
+### Puzzles that go on
 
-[Interactive demo: from a bot's success rate to the players', steps 7 to 9](../../demos/learned-playtester.html#step=8&steps=7-9)
+Where one puzzle begins as the last one ended, a measurement from random starts describes only the first ([`PUZZ-48`](#PUZZ-48)). Later ones can get longer ([demo](../../demos/where-the-stones-come-to-rest.html#step=6)) or more often hold nothing to find ([demo](../../demos/the-bench-that-wears-out.html#step=7), [`PUZZ-39`](#PUZZ-39)).
 
-</div>
+Some puzzles have no solution to reach: a new piece comes after each move until nothing fits any more. How fair that feels depends on whether the pieces come from a die or from a shuffled bag, when each is drawn, and where it may come in. The makers of [Threes!](../../examples/threes/README.md) argued about all three ([Threes emails](https://asherv.com/threes/threemails/), [demo](../../demos/die-or-bag.html#step=8)).
 
-Where one puzzle begins as the last one ended, a measurement from random starts describes only the first ([`PUZZ-48`](#PUZZ-48)). In the next demo stones slide over a frozen pond, and round by round they gather in the corners. The puzzles get longer without any rule that says so. Ten ways to go on are compared, and picking up the one stone that has just arrived is enough to stop it.
-
-<div class="demo" data-demo="where-the-stones-come-to-rest" data-step="8" data-steps="6-10" markdown>
-
-[Interactive demo: Where the stones come to rest, steps 6 to 10](../../demos/where-the-stones-come-to-rest.html#step=8&steps=6-10)
-
-</div>
-
-The same can be seen without any moves. In the next demo people take groups from a bench, and later benches hold nothing to find twice as often as the first one. It shows how to look for the cause by changing one thing at a time ([`PUZZ-48`](#PUZZ-48), [`PUZZ-39`](#PUZZ-39)).
-
-<div class="demo" data-demo="the-bench-that-wears-out" data-step="7" data-steps="6-8" markdown>
-
-[Interactive demo: The bench that wears out, steps 6 to 8](../../demos/the-bench-that-wears-out.html#step=7&steps=6-8)
-
-</div>
-
-In a puzzle about guessing, the answers that look like the right one say much about the difficulty. The next demo compares a simple count of them with other forecasts, and with test players.
-
-<div class="demo" data-demo="too-many-cousins" data-step="5" data-steps="5-10" markdown>
-
-[Interactive demo: too many cousins, steps 5 to 10](../../demos/too-many-cousins.html#step=5&steps=5-10)
-
-</div>
-
-**The next piece in an endless puzzle.** Some puzzles have no solution to reach: the player moves, a new piece comes, and the game ends when nothing fits any more. Three choices then decide how fair it feels: whether each piece is an independent draw or comes from a shuffled bag, when it is drawn, and where it may come in. The makers of Threes! argued about all three before release ([Threes emails](https://asherv.com/threes/threemails/)). The demo tries the last two on a small tray.
-
-<div class="demo" data-demo="die-or-bag" data-step="8" data-steps="8-10" markdown>
-
-[Interactive demo: a die or a bag, steps 8 to 10](../../demos/die-or-bag.html#step=8&steps=8-10)
-
-</div>
+More demos on this topic, best first: [all demos on puzzles](../../demos/README.md#puzzles).
 
 ## Techniques
 
@@ -229,7 +131,7 @@ In a puzzle about guessing, the answers that look like the right one say much ab
 | Enumerate the state space | Visits every position once, groups positions that can reach each other, and keeps from each group the one farthest from the goal | Small puzzles, such as 6×6 Rush Hour, where a full database is possible | [Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/) |
 | Search by simulated play | Builds the puzzle through simulated moves with Monte Carlo tree search, scored by features that predicted difficulty in a user study | Sokoban-like puzzles, with an answer at any time the search is stopped | [Kartal, Sohre and Guy](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) |
 | Evolution with a playing agent | Evolves levels from a grammar and keeps those that an agent with a physics simulation can solve, around parts the designer fixed | Physics puzzles, such as Cut the Rope (Ropossum) | [PCG book, chapter 11](https://www.pcgbook.com/chapter11.pdf) |
-| Key moves in the graph of positions | Draws every position as a point and every move as a line, and looks for a point without which the graph falls apart. If it lies between start and goal, every solution has to pass it. Most only cut off a corner, about four of five in the demo above, and others are trivial moves at the start or the end. Those at which several pieces can move gave the best puzzles in Islands of Insight | Sliding and pushing puzzles that are small enough to search completely | [Grant, ThinkyCon, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY) |
+| Key moves in the graph of positions | Draws every position as a point and every move as a line, and looks for a point without which the graph falls apart. If it lies between start and goal, every solution has to pass it. Most only cut off a corner, about four of five in [the demo of the pasture](../../demos/the-one-gap-in-the-hedge.html), and others are trivial moves at the start or the end. Those at which several pieces can move gave the best puzzles in Islands of Insight | Sliding and pushing puzzles that are small enough to search completely | [Grant, ThinkyCon, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY) |
 
 ## Key rules
 
@@ -253,21 +155,13 @@ In a puzzle about guessing, the answers that look like the right one say much ab
 - `5` `PUZZ-38` **When a player tries something sensible that you didn't plan, consider making it work, unless the puzzle lives from having one answer.** Ros sometimes changed Blue Prince so that a tester's unplanned solution worked. Alexander advises game masters to be open to clever approaches that they didn't expect, and to have at least three solutions ready for a problem that would stop the adventure. In Tears of the Kingdom a block of ice that was meant to be melted could also be pushed under a gate to hold it open. The team took that as a sign that its rules were right. ([Blue Prince, testing talk, 2025](https://www.youtube.com/watch?v=z08rqlKkssg), [Alexander, Three Clue Rule, 2008](https://thealexandrian.net/wordpress/1118/roleplaying-games/three-clue-rule), [Tears of the Kingdom, GDC talk, 2024](https://www.youtube.com/watch?v=N-dPDsLTrTE))
 - `5` `PUZZ-35` **If you show players the best possible score, let a program prove it.** The author of Too Many Snakes was sure of a shortest solution until a tester beat it by two moves, and then wrote a solver. Fogleman's program walks through every position that can be reached in a Rush Hour puzzle, so it knows how many moves the puzzle needs. Start early, because one more row and column can be too much for your computer. The best board of Boggle had been known since 2009. The proof that there is none better came in 2025 and took 23,000 hours of computing time. ([Wallerstein, 2014](https://www.gamedeveloper.com/design/just-a-level-solver-why-my-simple-puzzle-game-took-me-over-a-year-to-complete), [Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [Vanderkam, 2025](https://arxiv.org/pdf/2507.02117))
 - `5` `PUZZ-19` **Look for puzzles in a large record of real games, at the moments where one side missed or allowed a winning shot, and let an engine confirm the solution.** Lichess went through 600 million analysed games and starts a candidate where the evaluation swings after a move; Chess Tempo's tactics are positions from real games, with the engine's best moves where the opponent played worse or resigned; Fritz and ChessBase turn a player's own games into quiz positions where either side "missed a shot". ([Lichess database, puzzles](https://database.lichess.org/#puzzles), [generator.py](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/generator/generator.py), [ChessTempo User Guide](https://chesstempo.com/manual/en/manual.pdf), [Silver, ChessBase News](https://en.chessbase.com/post/how-to-automatically-create-tactical-quizzes))
-- `5` `PUZZ-5` **Remove every piece and clue that doesn't change the solution.** Fogleman keeps only Rush Hour positions in which removing any piece changes the solution, Tatham's Sudoku removes clues for as long as the solver still solves the grid, and Taylor and Parberry discard rooms with floor squares walled in on three sides, which are dead space or too easy a store for boxes. Where clues can be merged instead of removed, merge them step by step. A research generator for puzzles like KenKen starts with every number given and joins two neighbouring cages for as long as its solver still finishes. If a clue gives a sum or the largest number, ask about each border once. In the demo above, a border that had to stay never became free later. Whether a piece is idle can depend on the start. If several positions are equally far from the goal, test each of them. Fogleman's program tests only one, and by the count on [the page on Rush Hour](../../examples/rush-hour/README.md) it keeps 1,730 of the 1,891 puzzles that qualify on boards of 5 × 5. ([Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation), [Taylor and Parberry](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf), [Haraguchi et al., 2012](https://barrel.repo.nii.ac.jp/records/4577), [Fogleman, cluster.cpp](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/cpp/src/cluster.cpp))
+- `5` `PUZZ-5` **Remove every piece and clue that doesn't change the solution.** Fogleman keeps only Rush Hour positions in which removing any piece changes the solution, Tatham's Sudoku removes clues for as long as the solver still solves the grid, and Taylor and Parberry discard rooms with floor squares walled in on three sides, which are dead space or too easy a store for boxes. Where clues can be merged instead of removed, merge them step by step. A research generator for puzzles like KenKen starts with every number given and joins two neighbouring cages for as long as its solver still finishes. If a clue gives a sum or the largest number, ask about each border once. In [the demo of the garden signs](../../demos/how-many-beds-may-share-a-sign.html#step=6), a border that had to stay never became free later. Whether a piece is idle can depend on the start. If several positions are equally far from the goal, test each of them. Fogleman's program tests only one, and by the count on [the page on Rush Hour](../../examples/rush-hour/README.md) it keeps 1,730 of the 1,891 puzzles that qualify on boards of 5 × 5. ([Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation), [Taylor and Parberry](https://ianparberry.com/pubs/GAMEON-NA_METH_03.pdf), [Haraguchi et al., 2012](https://barrel.repo.nii.ac.jp/records/4577), [Fogleman, cluster.cpp](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/cpp/src/cluster.cpp))
 - `5` `PUZZ-54` **Shuffle the order in which you take clues away.** The clues that you try first are tried while all others still stand, so those places lose the most. In our count for Slitherlink we went through the cells row by row from the top, and the first row was empty in every one of 500 puzzles ([the order shows](../../examples/slitherlink/README.md#the-order-shows)). The number of clues was the same as with a shuffled list, so an average doesn't show the fault. Loopy shuffles its cells first, and so does Slinker, "don't want to have all the numbers on one side". You can also ask first for the clues that say least, and shuffle within each kind. With the twos first, a Slitherlink keeps about a tenth fewer clues, and more of the puzzles can be found by simple steps. But then hardly a 2 is left, and that is a habit, too. ([Hutton, SlinkerGrid.cpp](https://github.com/timhutton/slinker/blob/74a1e9f6484a02d01ab5854c049b56ff9eaa341c/src/SlinkerGrid.cpp), [Tatham and others, loopy.c](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz))
 - `5` `PUZZ-6` **Use one solver that both generates and tests when a requirement applies to every solution, such as "every solution uses this concept".** A pipeline that generates puzzles and then filters them doesn't learn from its mistakes and can't tell you when a request is impossible, while in Smith, Butler and Popović's answer set solver the tester's counterexamples become constraints for the generator; see [`CONS-8`](../../general/constraint-solving.md#CONS-8). ([Smith, Butler and Popović](https://adamsmith.as/papers/fdg2013_shortcuts.pdf))
 - `5` `PUZZ-7` **Generate hidden information after the player's first move when the puzzle must never force a guess.** Tatham's Mines places its mines only when the player first opens a square, so that the game is soluble from there without guessing. Any danger that nobody has seen yet can be moved in this way. Strange Adventures in Infinite Space takes a hidden black hole off the map if the first flight would run into it. ([Tatham, Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html), [Tatham, Back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html), [Strange Adventures, starmap_encounters.c](https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/src/starmap_encounters.c))
 - `5` `PUZZ-53` **Give the first move enough to go on, not only safety.** In Minesweeper a first click that is only safe often leads straight to a guess. If its neighbours are safe too, the share of Expert boards that need no guess rises from about 2% to 16% ([our count](../../examples/minesweeper/README.md#the-first-click)). A site that counted a million boards for each rule found the same jump. The developer of KMines first refused this as too easy, and was convinced the same day after building and trying it. ([Play Minesweeper, 2026](https://play-minesweeper.games/stats/), [KDE, Bug 92095](https://bugs.kde.org/show_bug.cgi?id=92095))
 - `4` `PUZZ-16` **Make an unsolvable decoy with the generator of the real puzzles by inverting its final test, and reject decoys whose failure shows at a glance.** Two of the three "only one" puzzles in The Witness's Challenge are always unsolvable, made by inverting the condition at the end of generate-and-test, and the game rejects patterns that are "too obviously unsolvable", even when it generates unsolvable puzzles. ([Boris the Brave, 2026](https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/))
 - `4` `PUZZ-56` **Before a program makes sure that there is always an answer, decide whether "there is none" is a part of the game.** A dealer that looks first can rule out a table without a set in SET for about 1.07 draws each ([our model](../../examples/set-card-game/README.md#what-a-dealer-who-looks-can-do)). Then nobody has to be sure any more that nothing is there. The authors of a paper on a similar game treat this as a question of taste. With eight open cards the challenge is "either to find a quad or to show that none exists". The game designer Frank Lantz tells of a version with a button for "no set", and of its two sounds. There is a way between, too. A dealer that mends only every second bad table keeps the question open, and the tables hardly get poorer. ([Crager et al., 2022](https://arxiv.org/abs/2212.05353), [Lantz, 2025](https://franklantz.substack.com/p/why-i-love-set))
-
-The demo shows [`PUZZ-60`](#PUZZ-60) with suitcases on a station platform: a rule for each case, a test of the whole pile, and a test after every row.
-
-<div class="demo" data-demo="a-tower-of-luggage" data-step="7" data-steps="5-10" markdown>
-
-[Interactive demo: Will the luggage stand?, steps 5 to 10](../../demos/a-tower-of-luggage.html#step=7&steps=5-10)
-
-</div>
 
 ### Difficulty
 
@@ -292,7 +186,7 @@ The demo shows [`PUZZ-60`](#PUZZ-60) with suitcases on a station platform: a rul
 - `5` `PUZZ-32` **Collect the puzzles that defeat your solver, or that it rates much harder than you find them: they show which deduction it lacks.** Stuart publishes puzzles that his solver can't solve, and readers who solve them give him new strategies. Tatham found a missing deduction in one Galaxies puzzle that his program put in the highest level and he didn't, and Eppstein found one in a Sudoku the same way. Keep these puzzles apart from the graded ones. ([Stuart, Brute Force vs Logical Strategies](https://www.sudokuwiki.org/Brute_Force_vs_Logical_Strategies), [Tatham, Galaxies, 2023](https://github.com/chrisboyle/sgtpuzzles/commit/1dfc38c2ec40e726d7dd764cd0176e3bdf5ff008), [Eppstein, 2020](https://11011110.github.io/blog/2020/03/11/more-uniqueness-sudoku.html))
 - `5` `PUZZ-26` **Test a prediction of difficulty on later levels that it has never seen, and check how often real players fall outside its error range, not only its average error.** Kristensen and Burelli trained on the first 400 levels of a game and tested on the last 99: the errors grew, easy levels were predicted too hard and hard ones too easy. King's bot had a smaller average error than the bot before it, but with 100 attempts per level 24% of the 200 Saga test levels fell outside a range that should miss about 5%, and with 1,000 attempts 11%. ([Kristensen and Burelli, 2024](https://arxiv.org/abs/2401.17436), [Gudmundsson et al., 2018](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf))
 - `5` `PUZZ-27` **Let a test bot play a level with random events many times, measure what more plays gain, and look at its best runs as well as its average.** Going from 100 to 1,000 attempts cut King's average error from 4.9% to 4.0% in Candy Crush Saga. Roohi et al. ran their fast bot 1,000 times per level; their slower tree search, with 20 runs, had too few for some measures. Two studies found that the moves a bot needs, or has left, tell most about players when only its best runs count (about 5% in one, 15% in the other), while its pass rate needs all of them. ([Gudmundsson et al., 2018](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf), [Roohi et al., 2021](https://arxiv.org/abs/2107.12061), [Kristensen, Valdivia and Burelli, 2020](https://arxiv.org/abs/2306.14626))
-- `5` `PUZZ-43` **If players may shuffle what is left when they are stuck, deal it again with the routine that made the puzzle, and tell them when nothing can help.** A plain swap can end in the next dead end. GNOME Mahjongg tried that from 2014 to 2025 and then went back to dealing the rest from a solution, as it had done in 2003. DevNash's web game of 2026 does the same. Some positions can't be saved by any order of the tiles, such as two tiles on top of each other, so check for them and offer to undo. For the price of such a help, see [`SEED-49`](../../general/randomness.md#SEED-49). In that demo a swap opened a way out of 15 of 100 stuck games, and a new deal out of 84. ([GNOME Mahjongg, NEWS](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/blob/dc80b06fae6547766ca8090680b70b6918485347/NEWS), [DevNash, 2026](https://dev.to/dev_nash/most-free-mahjong-games-can-deal-you-a-board-you-cant-finish-i-built-mine-backwards-1cia))
+- `5` `PUZZ-43` **If players may shuffle what is left when they are stuck, deal it again with the routine that made the puzzle, and tell them when nothing can help.** A plain swap can end in the next dead end. GNOME Mahjongg tried that from 2014 to 2025 and then went back to dealing the rest from a solution, as it had done in 2003. DevNash's web game of 2026 does the same. Some positions can't be saved by any order of the tiles, such as two tiles on top of each other, so check for them and offer to undo. For the price of such a help, see [`SEED-49`](../../general/randomness.md#SEED-49). In [Stacked on the quay](../../demos/stacked-on-the-quay.html#step=8) a swap opened a way out of 15 of 100 stuck games, and a new deal out of 84. ([GNOME Mahjongg, NEWS](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/blob/dc80b06fae6547766ca8090680b70b6918485347/NEWS), [DevNash, 2026](https://dev.to/dev_nash/most-free-mahjong-games-can-deal-you-a-board-you-cant-finish-i-built-mine-backwards-1cia))
 - `5` `PUZZ-28` **Measure how much players like a level apart from how hard it is, because one doesn't tell you the other.** King compares how long players take to give up on a level with how long they take to pass it, and used this, with other measures, to find its 100 least fun levels. In experiments with 10,000 and 70,000 players of a maths game, Lomas et al. expected a middle difficulty to hold players longest, but in almost all cases they played longer when the game was easier. ([Long, March 2024](https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/), [Lomas et al., 2013](https://www.stat.cmu.edu/~brian/463-663/project-part-one/Optimizing%20Challenge.pdf))
 - `4` `PUZZ-17` **Keep random pieces out of places where they would make a later puzzle or section too easy.** One puzzle of The Witness's Challenge never places its two hexagonal dots next to the start or the end, "as this would make the gates section later too easy". ([Boris the Brave, 2026](https://www.boristhebrave.com/2026/11/13/procedural-puzzle-generation-in-the-witness/))
 - `4` `PUZZ-24` **To make a puzzle of deduction feel harder or last longer, let the generator give the information that rules out the fewest possibilities.** Linjat adds each dot in the empty space that the most lines could have covered, not where its solver got stuck, so most dots are useless at first and the puzzle seems "harder than it is". Absurdle, a variant of Wordle, answers each guess so that as many secret words as possible stay in play, to prolong the game. This changes how a puzzle feels, not the reasoning that [`PUZZ-8`](#PUZZ-8) rates: Linjat's puzzles were still mediocre, with too many obvious moves at the start, until a search improved them. ([Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/), [qntm, Absurdle](https://qntm.org/absurdle))

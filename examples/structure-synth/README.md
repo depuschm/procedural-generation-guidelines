@@ -41,6 +41,14 @@ Related pages: [Context Free](../context-free/README.md) is the 2D program from 
 
 The steps follow version 1.5.0 in the order in which the code runs.
 
+The demo builds up such a script line by line: a rule that calls itself, moves that count from the last box, copies, chance, and limits. In step 3 one degree more turns a ring into something else, and in step 8 the limit leaves nothing at all.
+
+<div class="demo" data-demo="three-lines-become-a-sculpture" data-step="5" data-steps="1-9" markdown>
+
+[Interactive demo: Three lines become a sculpture, steps 1 to 9](../../demos/three-lines-become-a-sculpture.html#step=5&steps=1-9)
+
+</div>
+
 | Step | What happens | Evidence | Source |
 | --- | --- | --- | --- |
 | 1 | **Replace text.** Named numbers are put in for their names. `random[1,3]` becomes one number, once, before anything is built | Developer | [Preprocessor.cpp](https://github.com/alemuntoni/StructureSynth/blob/ba8bc542984694166bed40b248b0dce64cd5da91/StructureSynth/Parser/Preprocessor.cpp), [Christensen, 1.5.0, 2010](https://blog.hvidtfeldts.net/index.php/2010/11/structure-synth-1-5-0-hinxton-released/) |

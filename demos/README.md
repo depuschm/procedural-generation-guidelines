@@ -6,7 +6,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (157 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (159 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (129 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
@@ -300,10 +300,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Space: galaxies, stars and planets
 
-14 demos. The guidelines: [Space: galaxies, stars and planets](../specific/space/README.md).
+15 demos. The guidelines: [Space: galaxies, stars and planets](../specific/space/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [How a small galaxy is dealt](how-a-small-galaxy-is-dealt.html) | Fix how much of each kind a map holds, and let chance decide only which ones and where. | How the game does it | [Strange Adventures in Infinite Space](../examples/strange-adventures/README.md) |
 | 8 | [A galaxy from three numbers](galaxy-from-seed.html) | How Elite stored three numbers and made eight galaxies of 256 star systems from them. | How the game does it | [Elite](../examples/elite/README.md) |
 | 8 | [A grid for a planet](sphere-grids.html) | No grid covers a planet evenly; this compares four, and shows where to read the noise. | A known method | [No Man's Sky](../examples/no-mans-sky/README.md) |
 | 8 | [A warm stone on three balls](a-warm-stone-on-three-balls.html) | Heat spreads correctly over a globe only if the grid and the rule fit each other. | A known method | [Universe Sandbox](../examples/universe-sandbox/README.md) |
@@ -701,12 +702,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Grammars
 
-8 demos. The guidelines: [Grammars](../general/grammars.md).
+9 demos. The guidelines: [Grammars](../general/grammars.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A turn in slow motion](a-turn-in-slow-motion.html) | In a puzzle engine a key press marks a wish to move; rules change it before anything moves. | How the game does it | [PuzzleScript](../examples/puzzlescript/README.md) |
 | 9 | [A mole with a list of wishes](a-mole-with-a-list-of-wishes.html) | How pairs of small pictures dig a maze, and why the order of the rules changes everything. | How the game does it | [MarkovJunior](../examples/markovjunior/README.md) |
+| 9 | [Three lines become a sculpture](three-lines-become-a-sculpture.html) | How a short rule that calls itself grows a shape in space, and why one degree can change everything. | How the game does it | [Structure Synth](../examples/structure-synth/README.md) |
 | 8 | [Plants from rewriting rules](l-systems.html) | How a few rules for replacing letters grow a string that, read as drawing commands, becomes a plant. | A known method |  |
 | 8 | [Sentences from a grammar](text-grammars.html) | How a program writes sentences from lists of phrases with gaps, and keeps them from sounding alike. | A known method |  |
 | 8 | [The curtain is going up](the-curtain-is-going-up.html) | If work on a growing shape may be stopped at any moment, do the largest part first. | Our own question | [Structure Synth](../examples/structure-synth/README.md) |

@@ -21,87 +21,35 @@ Scope: how non-player characters, creatures and opponents get behaviour that no 
 
 ## How it works
 
-Whether behaviour counts as generated content is disputed. The PCG book says that "non-player character behaviour—NPC AI—is not considered to be content", yet the same chapter gives NERO's evolving soldiers and Forza Motorsport's drivers, trained to imitate the player, as examples of content generation ([PCG book, chapter 1](https://www.pcgbook.com/chapter01.pdf)); Artificial Intelligence and Games says the same ([Yannakakis and Togelius](https://gameaibook.org/)). Hendrikx and colleagues count it twice: as the behaviour of objects, such as breaking or exploding when hit, among game bits, and as the behaviour of entities among game systems ([Hendrikx et al.](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). This page follows the second sense. What makes behaviour generated here is that a program, not a designer, decides the details: by evolution, by training, by learning from the player, by searching during play for a sequence of actions that nobody wrote, or by scoring during play which action comes next. F.E.A.R.'s enemies are the searching kind: designers chose each kind of character's goals and actions, and the planner found the order, so that "we never have to manually specify the transitions between these behaviors" ([Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf)). Behaviour trees and state machines whose transitions designers write don't count here.
+What makes behaviour generated here is that a program, not a designer, decides the details: by scoring which action comes next, by searching during play for a sequence of actions that nobody wrote, by evolution, by training, or by learning from the player. Behaviour trees and state machines whose transitions designers write don't count here.
 
-**Evolved from a genome.** In Creatures, genes code for "structures such as chemo-receptors, reactions and brain lobes, rather than outward phenomena such as disease-resistance, fearlessness or strength". A creature's brain has about 1,000 neurons in 9 lobes and learns from reinforcement: the player can stroke it, a reward, or slap it, a punishment. The genome is built so that "any byte in the genome (other than gene markers) may safely mutate into any 8-bit value, without fear of crashing the system", and each gene's header says whether it may be left out, duplicated or mutated ([Grand, Cliff and Malhotra](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf)). In Darwin's Demons (2017), "the alien's morphology, fire type, and behaviors are all encoded by a digital genome", and the aliens that best shoot or evade the player breed the next generation ([Steam](https://store.steampowered.com/app/572020/)).
+### An ordered list
 
-The demo below rebuilds this at toy size with creatures, objects and genes of its own: a genome of bytes cut into genes, the brain and chemistry they build, drives that punish and reward, learning from the last decision, genes that switch on as the creature grows, breeding with crossover errors and mutations, and why every mutated genome still runs.
+A list that designers write is the plain way, and the other ways are easier to understand beside it. In [Halo 2](../../examples/halo/README.md) each option answers yes or no, and the first yes wins. An event can add an option for a second or two, and it wins only if nothing above it says yes ([Isla, GDC 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai), [`BHV-36`](#BHV-36)). Step 1 of the demo is such a list for a night porter in a small hotel, and step 8 puts it next to scores that are tuned to give the same order ([`BHV-35`](#BHV-35)):
 
-<div class="demo" data-demo="creatures-genome" data-step="4" data-steps="1-7" markdown>
+<div class="demo" data-demo="first-yes-wins" data-step="1" data-steps="1-8" markdown>
 
-[Interactive demo: a creature from a genome, its brain, chemistry, learning and children, steps 1 to 7](../../demos/creatures-genome.html#step=4&steps=1-7)
-
-</div>
-
-**Evolved during play.** NERO's rtNEAT keeps 50 agents on the field and, every few ticks, replaces a weak agent by the child of two strong ones. Only agents older than a minimum age may be replaced, so that each is judged before it goes: with 50 agents, a minimum age of 500 ticks and a replacement every 20 ticks, half of them are too young at any time. The player sets the goals with sliders, which "serve as an interface for describing ideal behavior" and are, for rtNEAT, the weights of the fitness ([Stanley, Bryant and Miikkulainen](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf)).
-
-**Trained before release.** More often, behaviour is trained or evolved during development and shipped unchanged. Supreme Commander 2 trained "four MLPs, one for each platoon type: land, naval, bomber, and fighter" by letting platoons take random actions in AI matches and scoring them with a fitness function; each network took about an hour of training, and each decision took under 0.03 ms ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf)). An evolved DEFCON bot beat the game's own AI in 55% of 200 games, which a significance test couldn't tell apart from an even match ([Lim, Baumgarten and Colton](http://ccg.doc.gold.ac.uk/ccg_old/papers/lim_evogames10.pdf)). Gran Turismo's GT Sophy is trained by deep reinforcement learning with a reward for progress and penalties for collisions and leaving the track ([Sony AI](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship), [Yannakakis and Togelius](https://gameaibook.org/)).
-
-The demo below trains a small network that way, in a toy skirmish with units of its own: each training fight takes a random action, a fitness compares each side's statistics before and after, and only the output of the action tried is moved towards the result.
-
-<div class="demo" data-demo="fight-or-flee" data-step="7" data-steps="1-8" markdown>
-
-[Interactive demo: a network trained by self-play to fight or flee, steps 1 to 8](../../demos/fight-or-flee.html#step=7&steps=1-8)
+[Interactive demo: the first yes wins, steps 1 to 8](../../demos/first-yes-wins.html#step=1&steps=1-8)
 
 </div>
 
-Sometimes only the numbers are searched. Quake III Arena's bot characters choose items by hand-written trees of fuzzy weights, and the released code breeds the weights of one character offline: bots of that character duel, the weights of two bots chosen by rank are averaged into a third bot's, and the result is mutated by up to the width of the range that the designers set for each weight; a weight that leaves its range widens it ([van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [be_ai_gen.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_gen.c), [be_ai_weight.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weight.c)). The demo below shows the selection, the averaging and the mutation, as the thesis describes them and as the code does them.
+### Needs and scores
 
-<div class="demo" data-demo="quake-bot-breeding" data-step="7" data-steps="6-8" markdown>
+Scores let the best choice shift with the situation. In [The Sims](../../examples/the-sims/README.md), people wrote every action, but not what a Sim does next. Each object carries its actions, a test of whether each one is possible, and advertisements of the needs it will satisfy. A Sim who isn't under the player's direct control selects the behaviour that "maximizes their current happiness" ([Forbus and Wright, 2001](https://qrg.northwestern.edu/papers/Files/Programming_Objects_in_The_Sims.pdf)). Don Hopkins, who worked on the game, writes that it picked at random from the top several actions instead of always the best, which left the player more ways to improve the Sims' lives ([Hopkins, 2017](https://news.ycombinator.com/item?id=13388888)). In the demo, step 7 takes the best action, and step 8 draws among the top few:
 
-[Interactive demo: parents, a child, averaging and mutation in Quake III Arena's bot code, steps 6 to 8](../../demos/quake-bot-breeding.html#step=7&steps=6-8)
+<div class="demo" data-demo="objects-that-advertise" data-step="1" data-steps="1-8" markdown>
 
-</div>
-
-**Learned from the player.** Black & White's creature learns what to do and what it likes from the player's rewards and punishments; its desires are perceptrons and its opinions decision trees, and it "needed to learn immediately from a single piece of player feedback" ([Eurogamer](https://www.eurogamer.net/black-and-white-lionhead-peter-moylneux-retrospective-google-deepmind-gemini-ai), [Evans, August 2001](https://media.gdcvault.com/GD_Mag_Archives/GDM_August_2001.pdf)). Forza's Drivatars imitate each player's driving: the original patent records a player's racing lines for each segment of a track, keeps their mistakes, and for a segment it hasn't seen combines the lines of similar ones ([US 7,090,576](https://patents.google.com/patent/US7090576B2/en)). Dynamic scripting changes the weights of rules that designers wrote after each fight, so that an opponent adapts in a few encounters and its scripts stay readable ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf)).
-
-What the creature learns is only a part of what it does. Its opinions, such as what is good to eat, are trees that are built again after every lesson. How hungry it is comes from somewhere else, and some facts were built in because learning them was no fun ([Evans, August 2001](https://media.gdcvault.com/GD_Mag_Archives/GDM_August_2001.pdf), [`BHV-39`](#BHV-39), [`BHV-40`](#BHV-40)). The demo teaches a pet of its own in this way. Give it one more lesson to see which opinions change ([`BHV-41`](#BHV-41)), then compare how much a trained and an untrained pet still try out ([`BHV-42`](#BHV-42)):
-
-<div class="demo" data-demo="teach-a-pet" data-step="6" data-steps="4-10" markdown>
-
-[Interactive demo: teach a pet what to eat, steps 4 to 10](../../demos/teach-a-pet.html#step=6&steps=4-10)
+[Interactive demo: objects that offer, people who choose, steps 1 to 8](../../demos/objects-that-advertise.html#step=1&steps=1-8)
 
 </div>
 
-Two more demos show learning from players with tracks, arenas and rules of their own. The first records a simulated player's laps by turn type and replays them on a track the player never drove; the second draws an opponent's script from weighted rules and changes the weights after every fight.
+The hero of [Guild of Dungeoneering](../../examples/guild-of-dungeoneering/README.md#how-the-hero-chooses) scores rooms, without any draw, and the player can only change what lies in them ([Colm Larkin, July 2015](https://steamcommunity.com/app/317820/discussions/0/535150948594903473/?ctp=2#c535150948597741168), [demo](../../demos/the-hedgehog-decides.html#step=3)).
 
-<div class="demo" data-demo="drivatar" data-step="4" data-steps="1-7" markdown>
+If two options are nearly as good, or if the news about the world wavers, a character that decides at every moment looks frantic. There are several cures, such as a bonus for what it's doing or a second look, and which is best depends on how the signal wavers ([`BHV-55`](#BHV-55), [demo](../../demos/giraffe-no-a-tree.html#step=10)). And characters who follow their own wants don't know what a scene is for. So a squad's orders in Halo 2 and a scene in [Versu](../../examples/versu/README.md) can say what is allowed ([Isla, GDC 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai), [Short, 2017](https://emshort.blog/2017/05/18/mailbag-writing-for-versu/), [demo](../../demos/scenes-set-limits.html#step=4)).
 
-[Interactive demo: a driver that learns a player's racing lines, steps 1 to 7](../../demos/drivatar.html#step=4&steps=1-7)
+### Thinking ahead
 
-</div>
-
-<div class="demo" data-demo="dynamic-scripting" data-step="6" data-steps="1-8" markdown>
-
-[Interactive demo: opponents that learn between fights by dynamic scripting, steps 1 to 8](../../demos/dynamic-scripting.html#step=6&steps=1-8)
-
-</div>
-
-Whether players can see that an enemy learns is another question ([`BHV-54`](#BHV-54)). In the next demo, somebody who counts what the enemy brings needs 179 nights to tell learning from luck, and somebody who knows where to look needs 17. It compares ways to make learning visible, and what players can do against it.
-
-<div class="demo" data-demo="does-the-enemy-learn-or-is-it-luck" data-step="7" data-steps="6-10" markdown>
-
-[Interactive demo: Does the enemy learn, or is it luck?, steps 6 to 10](../../demos/does-the-enemy-learn-or-is-it-luck.html#step=7&steps=6-10)
-
-</div>
-
-The same holds for whatever changes by odds. In the next demo somebody turns one of six knobs, and a centipede looks at washing lines to find out which. A small step takes 73 lines of eight things. The first of the steps is a test for the visitor ([`BHV-54`](#BHV-54)).
-
-<div class="demo" data-demo="i-turned-the-knob" data-step="3" data-steps="3-5" markdown>
-
-[Interactive demo: I turned the knob. Did anything happen?, steps 3 to 5](../../demos/i-turned-the-knob.html#step=3&steps=3-5)
-
-</div>
-
-A program can also copy a player without learning anything. It writes down what the player did in each moment, looks for the moments most like the present one, and plays on from there, as Killer Instinct does ([Neal and Hayles, GDC 2016](https://www.youtube.com/watch?v=9yydYjQ1GLg)). The demo shows what the bonus for the next row, the running figures and newer recordings do ([`BHV-49`](#BHV-49)).
-
-<div class="demo" data-demo="a-copy-that-looks-things-up" data-step="5" data-steps="3-10" markdown>
-
-[Interactive demo: a copy that looks things up, steps 3 to 10](../../demos/a-copy-that-looks-things-up.html#step=5&steps=3-10)
-
-</div>
-
-**Planned during play.** In F.E.A.R., engineers implemented goals and actions, designers assigned a set of each to every type of character, and during play a planner searched for actions whose effects satisfy the most relevant goal ([Orkin, 2004](https://cdn.aaai.org/Workshops/2004/WS-04-04/WS04-04-006.pdf)). Characters with the same goals and different actions then behave differently: a rat, which has no means of attacking, fails to find a plan for the goal of killing an enemy and falls back to patrolling ([Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf)). The demo below plans in the same way with a garden, keepers, facts and actions of its own: change the cost of one action to change the plan, or step on to see three kinds of keeper share the same goals.
+In [F.E.A.R.](../../examples/fear/README.md), designers gave every type of character a set of goals and actions, and during play a planner searched for actions whose effects satisfy the most relevant goal ([Orkin, 2004](https://cdn.aaai.org/Workshops/2004/WS-04-04/WS04-04-006.pdf)). Characters with the same goals and different actions then behave differently: a rat, which has no means of attacking, finds no plan for killing an enemy and falls back to patrolling ([Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf)). In step 4 of the demo the cost of one action changes the plan, and in step 5 three kinds of keeper share the same goals:
 
 <div class="demo" data-demo="goal-planner" data-step="4" data-steps="1-9" markdown>
 
@@ -109,105 +57,73 @@ A program can also copy a player without learning anything. It writes down what 
 
 </div>
 
-**Chosen by score during play.** In [The Sims](../../examples/the-sims/README.md), people wrote every action, but not what a Sim does next. Each object carries its actions, a test of whether each one is possible, and advertisements of the needs it will satisfy. A Sim who isn't under the player's direct control then selects, "from all of the possible behaviors in all of the objects, the behavior that maximizes their current happiness", and the object's own procedure carries it out ([Forbus and Wright, 2001](https://qrg.northwestern.edu/papers/Files/Programming_Objects_in_The_Sims.pdf)). Because the knowledge is in the objects, Sims could use new ones "without the Sims having any foreknowledge of what the objects were" ([Engadget, 2010](https://www.engadget.com/2010-11-08-will-wright-explains-what-the-sims-and-an-ant-colony-have-in-com.html)). Don Hopkins, who worked on the game, writes that it picked at random from the top several actions instead of always the best, which left the player more ways to improve the Sims' lives ([Hopkins, 2017](https://news.ycombinator.com/item?id=13388888)).
+A character can also play its options through. The enemies of [Dicey Dungeons](../../examples/dicey-dungeons/README.md#what-a-turn-is-worth) act out every order of their dice and cards on a copy of the fight, score each end and take the best way. If there are too many, they play a few hundred random turns instead ([Cavanagh, 2018](https://www.gamedeveloper.com/design/how-enemy-ai-works-in-dicey-dungeons), [`BHV-47`](#BHV-47), [demo](../../demos/the-cook-who-thinks-ahead.html#step=4)).
 
-<div class="demo" data-demo="objects-that-advertise" data-step="8" data-steps="7-8" markdown>
+### Groups and crowds
 
-[Interactive demo: the best total, or a draw among the top few, steps 7 and 8](../../demos/objects-that-advertise.html#step=8&steps=7-8)
-
-</div>
-
-The hero of [Guild of Dungeoneering](../../examples/guild-of-dungeoneering/README.md#how-the-hero-chooses) works in the same way, without any draw: every room gets a score, the best one is the goal, and the player can only change what lies in the rooms ([Colm Larkin, July 2015](https://steamcommunity.com/app/317820/discussions/0/535150948594903473/?ctp=2#c535150948597741168)). The next demo follows the maker's rules, with our own numbers where none were told. It also shows how a penalty that cured one fault caused the next.
-
-<div class="demo" data-demo="the-hedgehog-decides" data-step="3" data-steps="3-7" markdown>
-
-[Interactive demo: the hedgehog decides, steps 3 to 7](../../demos/the-hedgehog-decides.html#step=3&steps=3-7)
-
-</div>
-
-**Chosen from an ordered list during play.** Another way is an ordered list. In [Halo 2](../../examples/halo/README.md) each option answers yes or no, and the first yes wins; an event can add an option for a second or two, and it wins only if nothing above it says yes ([Isla, GDC 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai)). The demo below runs such a list for a night porter in a small hotel. It shows the list next to scores that are tuned to give the same order, an option that an event adds, and a random outburst that first counts how many others are at it. Its counts are its own ([`BHV-35`](#BHV-35), [`BHV-36`](#BHV-36), [`BHV-37`](#BHV-37)).
-
-<div class="demo" data-demo="first-yes-wins" data-step="5" data-steps="5-9" markdown>
-
-[Interactive demo: the first yes wins, steps 5 to 9](../../demos/first-yes-wins.html#step=5&steps=5-9)
-
-</div>
-
-**Not flipping back and forth.** If two options are nearly as good, or if the news about the world wavers, a character that decides at every moment looks frantic ([`BHV-55`](#BHV-55)). There are several cures: a bonus for what it's doing, a rest after each decision, a second look, a running mean. The next demo compares them on a meerkat that takes a tree for a giraffe. Which cure is best depends on how the signal wavers.
-
-<div class="demo" data-demo="giraffe-no-a-tree" data-step="9" data-steps="7-10" markdown>
-
-[Interactive demo: Giraffe! No, a tree, steps 7 to 10](../../demos/giraffe-no-a-tree.html#step=9&steps=7-10)
-
-</div>
-
-**Acted out on a copy during play.** A character can also play its options through before it chooses. The enemies of [Dicey Dungeons](../../examples/dicey-dungeons/README.md#what-a-turn-is-worth) act out every order of their dice and cards on a copy of the fight, score each end and take the best way. If there are too many, they play a few hundred random turns instead ([Cavanagh, 2018](https://www.gamedeveloper.com/design/how-enemy-ai-works-in-dicey-dungeons), [`BHV-47`](#BHV-47)). The next demo compares seven such ways with the same budget. In its counts, looking only one move ahead already beats four fixed rules.
-
-<div class="demo" data-demo="the-cook-who-thinks-ahead" data-step="10" data-steps="3-10" markdown>
-
-[Interactive demo: The cook who thinks the evening through, steps 3 to 10](../../demos/the-cook-who-thinks-ahead.html#step=10&steps=3-10)
-
-</div>
-
-**Behaviour with limits for one scene.** Characters who follow their own wants don't know what a scene is for. In [Halo 2](../../examples/halo/README.md) a squad's orders name a style, a list of allowed and disallowed behaviours ([Isla, 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai)). In [Versu](../../examples/versu/README.md) a scene can say what is allowed to happen in it ([Short, 2017](https://emshort.blog/2017/05/18/mailbag-writing-for-versu/)). The demo plays one evening 1,000 times, first without such a list and then with one, and shows what a character does when the best choice is switched off.
-
-<div class="demo" data-demo="scenes-set-limits" data-step="4" data-steps="2-4" markdown>
-
-[Interactive demo: a scene that sets the limits, steps 2 to 4](../../demos/scenes-set-limits.html#step=4&steps=2-4)
-
-</div>
-
-**Finding the neighbours.** Shoals, flocks and crowds follow simple rules about whoever is close. The costly part is to find out who that is ([Nystrom, Spatial Partition](https://gameprogrammingpatterns.com/spatial-partition.html)). The demo counts the work for skaters on a frozen lake. If everybody asks everybody, 400 skaters ask 79,800 questions, and fewer than 3% of them find a neighbour. A grid needs less than a tenth of the work and misses nobody. It is cheapest when its cells are as wide as the distance that matters. All numbers are the demo's own.
-
-<div class="demo" data-demo="who-skates-next-to-whom" data-step="4" data-steps="2-5" markdown>
-
-[Interactive demo: Who skates next to whom?, steps 2 to 5](../../demos/who-skates-next-to-whom.html#step=4&steps=2-5)
-
-</div>
-
-**One way for many.** When a crowd walks to a few places, each walker can search a way, or one wave can run from each place through the whole map and leave an arrow in every cell ([Red Blob Games, Flow Field Pathfinding](https://www.redblobgames.com/pathfinding/tower-defense/)). The demo draws up the bill for both, for a few and for many visitors and goals. It supports [`BHV-52`](#BHV-52), but with a lower limit. With ten visitors or fewer for each goal, a search for each is the simpler and cheaper way. All numbers are the demo's own.
-
-<div class="demo" data-demo="a-harvest-fair-with-six-stalls" data-step="7" data-steps="6-8" markdown>
-
-[Interactive demo: A harvest fair with six stalls, steps 6 to 8](../../demos/a-harvest-fair-with-six-stalls.html#step=7&steps=6-8)
-
-</div>
-
-**What goes wrong.** An optimised agent finds what the reward pays for, not what the designer meant. An evolutionary search found that the best way to score in FIFA 99 was to force a penalty kick ([Yannakakis and Togelius](https://gameaibook.org/)); GT Sophy, under rules that tried to assign fault for collisions, "cleverly found loopholes in our reward function", and under large penalties pulled off the road to let the others pass ([Sony AI](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship)). Supreme Commander 2's platoons ran from every enemy commander until the team found that "the problem was in the fitness function" ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf)). Learned behaviour is also hard to control: developers "cite the lack of control and clarity as an issue when working with neural networks", and an agent that learns during play could "suddenly kill an NPC character that is vital to the game's story" ([Risi and Togelius](https://arxiv.org/abs/1410.7326)).
-
-The same demo reproduces the commander bug with a unit of its own that bursts when destroyed: trained on single fights, its squads flee from the one target that wins the match until the fitness is fixed. Its later steps scale the inputs for aggression and show that changing an input means training again.
-
-<div class="demo" data-demo="fight-or-flee" data-step="9" data-steps="9-12" markdown>
-
-[Interactive demo: a fitness that doesn't know what winning is, steps 9 to 12](../../demos/fight-or-flee.html#step=9&steps=9-12)
-
-</div>
-
-In the demo below, a genetic algorithm trains small networks to move simple bodies, scored by distance alone. Step 8 shows the search at work, and step 10 shows loose parts with a muscle between them that beat every walker without a step ([Evolution FAQ, glitch](https://keiwando.com/evolution/faq/glitch/)).
-
-<div class="demo" data-demo="evolved-walkers" data-step="10" data-steps="8-10" markdown>
-
-[Interactive demo: creatures that learn to move, steps 8 to 10](../../demos/evolved-walkers.html#step=10&steps=8-10)
-
-</div>
-
-Another demo shows the racing case on a toy track: a search finds exactly what each reward pays for, including the loophole in a rule that judges fault and the timid driving that a large contact penalty causes, until a small penalty for any contact and a larger one for the worst make it race cleanly.
-
-<div class="demo" data-demo="race-reward" data-step="8" data-steps="6-9" markdown>
-
-[Interactive demo: rewards for racing against rivals, steps 6 to 9](../../demos/race-reward.html#step=8&steps=6-9)
-
-</div>
-
-**Where the sources disagree.** Artificial Intelligence and Games says that machine learning is "generally a use case for which these methods are not well suited" when it comes to opponents, because their requirements are hard to state as rewards and learned models are opaque ([Yannakakis and Togelius](https://gameaibook.org/)); yet Supreme Commander 2 and Gran Turismo 7 shipped learned opponents, for one narrow decision and for a skill that can be measured ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf), [Sony AI, 2026](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier)). Spronck and colleagues require learning during play to need only "a small number of trials", which "excludes slow-learning techniques, such as neural networks, evolutionary algorithms and reinforcement learning" ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf)); NERO and Creatures use exactly those, in games where the training is the play ([Stanley, Bryant and Miikkulainen](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf), [Grand, Cliff and Malhotra](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf)). The rules below take a side where they must, and name the other.
-
-A crowd can also be lively without any plan, goal or learning. In the next demo a table says which hat likes which at a garden party ([Particle Life](../../examples/particle-life/README.md)). One guest who follows and another who flees make a chase, and likes that are all returned bring the whole lawn to rest.
+A crowd can be lively without any plan, goal or learning. In the demo a table says which hat likes which at a garden party ([Particle Life](../../examples/particle-life/README.md)). One guest who follows and another who flees make a chase, and likes that are all returned bring the whole lawn to rest:
 
 <div class="demo" data-demo="the-bowler-would-rather-not" data-step="1" data-steps="1-6" markdown>
 
 [Interactive demo: the bowler would rather not, steps 1 to 6](../../demos/the-bowler-would-rather-not.html#step=1&steps=1-6)
 
 </div>
+
+Shoals, flocks and crowds follow simple rules about whoever is close. The costly part is to find out who that is ([Nystrom, Spatial Partition](https://gameprogrammingpatterns.com/spatial-partition.html), [demo](../../demos/who-skates-next-to-whom.html#step=4)). When a crowd walks to a few places, one wave can run from each place through the whole map and leave an arrow in every cell for everybody ([Red Blob Games, Flow Field Pathfinding](https://www.redblobgames.com/pathfinding/tower-defense/), [`BHV-52`](#BHV-52)). With few visitors for each goal, a search for each can be cheaper ([demo](../../demos/a-harvest-fair-with-six-stalls.html#step=7)).
+
+### Behaviour that evolves
+
+In [Creatures](../../examples/creatures/README.md), genes build a brain of about 1,000 neurons and a body chemistry. The creature then learns from the player, who can stroke or slap it, and its genome is made so that mutations can't crash the game ([Grand, Cliff and Malhotra](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf), [demo](../../demos/creatures-genome.html#step=7)). In the video game NERO, neural networks evolve while the game runs. Every few ticks the child of two strong agents replaces a weak one. None goes before a minimum age, so that each is judged first: with 50 agents, a minimum age of 500 ticks and a replacement every 20 ticks, half of them are too young at any time. The player sets the goals with sliders ([Stanley, Bryant and Miikkulainen](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf)).
+
+An optimised agent finds what the score pays for, not what the designer meant. In the demo a genetic algorithm trains small networks to move simple bodies, scored by distance alone. Step 8 shows the search at work, and in step 10 loose parts with a muscle between them beat every walker without a step ([Evolution FAQ, glitch](https://keiwando.com/evolution/faq/glitch/)):
+
+<div class="demo" data-demo="evolved-walkers" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: creatures that learn to move, steps 1 to 10](../../demos/evolved-walkers.html#step=8&steps=1-10)
+
+</div>
+
+### Behaviour trained before release
+
+More often, behaviour is trained or evolved during development and shipped unchanged. For [Supreme Commander 2](../../examples/supreme-commander-2/README.md), platoons took random actions in AI matches, and four networks learned from a fitness function that scored them. The platoons ran from every enemy commander until the team found that "the problem was in the fitness function" ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf)). Step 7 of the demo trains a small network in this way, and step 9 has the same fault:
+
+<div class="demo" data-demo="fight-or-flee" data-step="7" data-steps="1-12" markdown>
+
+[Interactive demo: a network trained by self-play to fight or flee, steps 1 to 12](../../demos/fight-or-flee.html#step=7&steps=1-12)
+
+</div>
+
+Sometimes only the numbers are searched. The released code of [Quake III Arena](../../examples/quake-iii-arena/README.md) breeds the weights by which a bot chooses items ([van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [demo](../../demos/quake-bot-breeding.html#step=7)). An evolved DEFCON bot beat the game's own AI in 55% of 200 games, which a significance test couldn't tell apart from an even match ([Lim, Baumgarten and Colton](http://ccg.doc.gold.ac.uk/ccg_old/papers/lim_evogames10.pdf)).
+
+### Learned or copied from the player
+
+[Black & White](../../examples/black-and-white/README.md)'s creature "needed to learn immediately from a single piece of player feedback" ([Eurogamer](https://www.eurogamer.net/black-and-white-lionhead-peter-moylneux-retrospective-google-deepmind-gemini-ai)). Its opinions, such as what is good to eat, are trees that are built again after every lesson, and some facts were built in because learning them was no fun ([Evans, August 2001](https://media.gdcvault.com/GD_Mag_Archives/GDM_August_2001.pdf), [`BHV-39`](#BHV-39), [demo](../../demos/teach-a-pet.html#step=6)).
+
+A program can also copy how somebody plays. The patent behind [Forza](../../examples/forza/README.md)'s Drivatars records a player's racing lines for each segment of a track and keeps their mistakes ([US 7,090,576](https://patents.google.com/patent/US7090576B2/en), [demo](../../demos/drivatar.html#step=3)). [Killer Instinct](../../examples/killer-instinct/README.md) copies without learning anything: it looks for the recorded moments most like the present one, and plays on from there ([Neal and Hayles, GDC 2016](https://www.youtube.com/watch?v=9yydYjQ1GLg), [`BHV-49`](#BHV-49), [demo](../../demos/a-copy-that-looks-things-up.html#step=5)).
+
+### Opponents that feel fair
+
+Dynamic scripting changes the weights of rules that designers wrote after each fight, so that an opponent adapts in a few encounters and its scripts stay readable ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf)). In step 6 of the demo the learning side starts to win, and step 8 rewards a close fight instead of a win ([`BHV-5`](#BHV-5)):
+
+<div class="demo" data-demo="dynamic-scripting" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: opponents that learn between fights by dynamic scripting, steps 1 to 8](../../demos/dynamic-scripting.html#step=6&steps=1-8)
+
+</div>
+
+Whether players can see that an enemy learns is another question ([`BHV-54`](#BHV-54), [demo](../../demos/does-the-enemy-learn-or-is-it-luck.html#step=7)). The same holds for whatever changes by odds ([demo](../../demos/i-turned-the-knob.html#step=3)).
+
+[Gran Turismo](../../examples/gt-sophy/README.md)'s GT Sophy is trained with a reward for progress and penalties for collisions and for leaving the track. Under rules that tried to assign fault for collisions, it "cleverly found loopholes in our reward function", and under large penalties it pulled off the road to let the others pass ([Sony AI](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship), [demo](../../demos/race-reward.html#step=8)).
+
+### Where the sources disagree
+
+Whether any behaviour counts as generated content is disputed. The PCG book says that "non-player character behaviour—NPC AI—is not considered to be content", yet it gives evolving soldiers and drivers trained to imitate the player as examples ([PCG book, chapter 1](https://www.pcgbook.com/chapter01.pdf)), and Artificial Intelligence and Games says the same ([Yannakakis and Togelius](https://gameaibook.org/)). Hendrikx et al. count it twice, as the behaviour of objects and as that of entities, and this page follows the second sense ([Hendrikx et al.](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)).
+
+Artificial Intelligence and Games says that machine learning is "generally a use case for which these methods are not well suited" when it comes to opponents, because their requirements are hard to state as rewards and learned models are opaque ([Yannakakis and Togelius](https://gameaibook.org/)). Developers also "cite the lack of control and clarity as an issue" ([Risi and Togelius](https://arxiv.org/abs/1410.7326)). Yet Supreme Commander 2 and Gran Turismo 7 shipped learned opponents, for one narrow decision and for a skill that can be measured ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf), [Sony AI, 2026](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier)).
+
+Spronck and colleagues require learning during play to need only "a small number of trials", which excludes neural networks and evolution ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf)). NERO and Creatures use exactly those, in games where the training is the play ([Stanley, Bryant and Miikkulainen](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf), [Grand, Cliff and Malhotra](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf)). The rules below take a side where they must, and name the other.
+
+More demos on this topic, best first: [all demos on generated behaviour](../../demos/README.md#generated-behaviour).
 
 ## Techniques
 
@@ -232,7 +148,7 @@ A crowd can also be lively without any plan, goal or learning. In the next demo 
 - `8` `BHV-1` **Keep behaviour regular where learning it is the player's challenge, and generate or learn behaviour only where variety or adaptation is the point.** In a stealth game the patrols should be entirely regular, "so that their schedule can be gleaned by the player"; optimised opponents have been dull or exploitative to play against. ([Yannakakis and Togelius](https://gameaibook.org/))
 - `8` `BHV-2` **Train or evolve behaviour before release and ship it fixed, unless adapting during play is the feature.** NERO's authors name this as the usual way, "train agents to perform complex behaviors offline, and then freeze the results", and a network that learns in play could kill a character the story needs; Creatures, NERO and Black & White learn during play because teaching or breeding is the game. ([Stanley, Bryant and Miikkulainen](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf), [Risi and Togelius](https://arxiv.org/abs/1410.7326), [Grand, Cliff and Malhotra](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf))
 - `6` `BHV-3` **To learn during play, change the weights of rules that designers wrote rather than training a model, so that the agent adapts within a few encounters and stays readable.** Dynamic scripting learns from a small number of fights and "generates scripts, and therefore the results are understandable by definition"; Black & White's creature had to learn from a single piece of feedback. The cheapest way is to unlock: the creature in Alien: Isolation seems to learn, because behaviours that were written and tested before release are switched on by what the player does. ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf), [Eurogamer](https://www.eurogamer.net/black-and-white-lionhead-peter-moylneux-retrospective-google-deepmind-gemini-ai), [Alien: Isolation, MCV, February 2014](https://mcvuk.com/development-news/18-things-we-learned-about-alien-isolation-last-night/))
-- `5` `BHV-54` **Before you let enemies learn from their battles, work out how many battles it takes until a player can notice it, and say what has changed.** A player meets a kind of enemy only a few times, so dynamic scripting was built to learn from a small number of fights. Phoenix Point changed its monsters at random after defeats. It worked roughly as planned, says its designer Julian Gollop, but players didn't see it clearly or found it too random. The less often an enemy wins, the less it has to learn from. Since July 2020 a message on the globe tells what the monsters have developed. Such a message adds no new evidence, but it shows players where to look. In the demo above it cuts the wait from 179 nights to 17. Several variants at once, each judged by its own success, show the learning sooner still. The same holds for settings that players turn themselves. In [a toy after Endless Web](../../examples/endless-web/README.md#when-can-one-feel-a-change) a step from 17 to 21% of all things took some 70 stretches of land to be felt when each thing was drawn by itself, and 6 when the nearest of 50 drafts was kept. As a rule of thumb for plain draws, divide 1 by the square of the step in shares. That is how many things somebody must see before the change, and again after it. A new look needs no counting ([demo](../../demos/i-turned-the-knob.html#step=10)). ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf), [Phoenix Point, Gollop, PC Gamer, 2022](https://www.pcgamer.com/the-x-com-itch-never-goes-away-says-x-com-creator-julian-gollop/), [Phoenix Point, Snapshot, 2020](https://phoenixpoint.info/blog/2020/8/4/cthulhu-update-and-hotfix-julyaugust-2020))
+- `5` `BHV-54` **Before you let enemies learn from their battles, work out how many battles it takes until a player can notice it, and say what has changed.** A player meets a kind of enemy only a few times, so dynamic scripting was built to learn from a small number of fights. Phoenix Point changed its monsters at random after defeats. It worked roughly as planned, says its designer Julian Gollop, but players didn't see it clearly or found it too random. The less often an enemy wins, the less it has to learn from. Since July 2020 a message on the globe tells what the monsters have developed. Such a message adds no new evidence, but it shows players where to look. In [the demo of the snails](../../demos/does-the-enemy-learn-or-is-it-luck.html#step=7) it cuts the wait from 179 nights to 17. Several variants at once, each judged by its own success, show the learning sooner still. The same holds for settings that players turn themselves. In [a toy after Endless Web](../../examples/endless-web/README.md#when-can-one-feel-a-change) a step from 17 to 21% of all things took some 70 stretches of land to be felt when each thing was drawn by itself, and 6 when the nearest of 50 drafts was kept. As a rule of thumb for plain draws, divide 1 by the square of the step in shares. That is how many things somebody must see before the change, and again after it. A new look needs no counting ([demo](../../demos/i-turned-the-knob.html#step=10)). ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf), [Phoenix Point, Gollop, PC Gamer, 2022](https://www.pcgamer.com/the-x-com-itch-never-goes-away-says-x-com-creator-julian-gollop/), [Phoenix Point, Snapshot, 2020](https://phoenixpoint.info/blog/2020/8/4/cthulhu-update-and-hotfix-julyaugust-2020))
 
 ### Rewards and fitness
 
@@ -275,7 +191,7 @@ A crowd can also be lively without any plan, goal or learning. In the next demo 
 - `6` `BHV-33` **Show why a character acts, or why it holds back, with a line, a gesture or a sign, or players may take the choice for a fault.** An enemy in F.E.A.R. who stays under fire says "I've got nowhere to go!", because otherwise it looks broken. A former developer of The Sims 4 says that plans for Sims were always turned down because the game would have to "telegraph" them: a Sim who goes to bed early on purpose looks like a bug. The same goes for groups. In Daggerfall a quest for one order could anger its rivals, and players came to a remote town where everybody hated them and didn't know why. In LOVE some tribes were friendly, and players shot them all the same, "simply because the AI are unable to express its intentions". ([Orkin, Combat Dialogue in FEAR](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter02_Combat_Dialogue_in_FEAR_The_Illusion_of_Communication.pdf), [Morton, PC Gamer, 2026](https://www.pcgamer.com/games/the-sims/sims-dont-plan-anything-says-former-sims-4-developer-though-he-always-wanted-to-program-them-to-its-always-shot-down-rightfully-so/), [Ocio Barriales, 2021](https://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter11_You_had_me_at_AAAAHHH_On_the_importance_of_reactions_in_game_AI.pdf), [Daggerfall, Peterson, 2024](https://www.youtube.com/watch?v=bkI2goN7xEA), [LOVE, PC Gamer, 2010](https://www.pcgamer.com/love-creator-gives-away-full-animation-tool-for-free/))
 - `6` `BHV-52` **If many characters walk to a few places, work out the way from everywhere to each place once, and let all of them read it.** The cost then grows with the number of places and the size of the map, not with the crowd, and the price is memory for every place. Planet Coaster expected a few hundred goals and 10,000 guests, and sends a wave from each goal through its paths. Continuum Crowds joins such a field with the people in between, so that lanes appear by themselves. Emerson makes the fields of Supreme Commander 2 only for the tiles that a path crosses. For a single goal, see [`BHV-23`](#BHV-23). ([Mc Carthy, 2017](https://www.gamedeveloper.com/audio/game-design-deep-dive-creating-believable-crowds-in-i-planet-coaster-i-), [Treuille et al., 2006](https://grail.cs.washington.edu/projects/crowd-flows/continuum-crowds.pdf), [Emerson, Game AI Pro](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter23_Crowd_Pathfinding_and_Steering_Using_Flow_Field_Tiles.pdf))
 - `6` `BHV-55` **Keep a character from flipping between two options that are nearly as good: give the one that it's doing a bonus, or let it decide again only after a while.** Isla, who worked on Halo 2, counts such flipping among the things to avoid "at all costs", and tells that many systems with scores give the winner of the last moment a bonus. Graham names the same bonus, a cooldown, or no new decision until the action is done, as in The Sims Medieval. Choose by how the signal wavers. In our demo a bonus stops a small wavering, however long it lasts. A short look or a running mean stops a short one, however big it is. A rest after each move keeps the mistakes, and is best only if the first sign is always true ([demo](../../demos/giraffe-no-a-tree.html#step=10)). A border between two states needs the same care. In S.T.A.L.K.E.R. the distance at which a character falls back into its simple state is larger than the one at which it wakes. ([Isla, GDC 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai), [Graham, 2013](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter09_An_Introduction_to_Utility_Theory.pdf), [Iassenev, June 2008](https://ixbt.games/articles/stalker-chistoe-nebo-intervyu-o-problemah-vyzhivaniya-iskustvennogo-intellekta-v-chernobylskoy-zone.html))
-- `5` `BHV-53` **If characters act where the player can't see them, bring the player news of it.** In Doomdark's Revenge the lords ally, betray and travel on their own. Its designer, Mike Singleton, later thought that this made planning too hard, and that news of what went on unseen might have made it work. Shadows of Doubt lets people live and die unseen in a whole city. As soon as somebody finds a body, the player gets a message with the address, and noises and smell make sure that somebody does. A few lines are enough if they cover each fact that the player's plan hangs on and come in time. In the demo below, two such lines out of about 29 a week lead to as many right plans as about 16 of the newest, and the whole letter three days late does worse than those two. ([Doomdark's Revenge, Singleton in Maher, 2014](https://www.filfre.net/2014/01/mike-singleton-and-the-lords-of-midnight/), [Shadows of Doubt, Jefferies, 2018](https://colepowered.com/shadows-of-doubt-devblog-10-gameplay-loop/))
+- `5` `BHV-53` **If characters act where the player can't see them, bring the player news of it.** In Doomdark's Revenge the lords ally, betray and travel on their own. Its designer, Mike Singleton, later thought that this made planning too hard, and that news of what went on unseen might have made it work. Shadows of Doubt lets people live and die unseen in a whole city. As soon as somebody finds a body, the player gets a message with the address, and noises and smell make sure that somebody does. A few lines are enough if they cover each fact that the player's plan hangs on and come in time. In [the demo of the letters](../../demos/news-from-the-other-shore.html#step=6), two such lines out of about 29 a week lead to as many right plans as about 16 of the newest, and the whole letter three days late does worse than those two. ([Doomdark's Revenge, Singleton in Maher, 2014](https://www.filfre.net/2014/01/mike-singleton-and-the-lords-of-midnight/), [Shadows of Doubt, Jefferies, 2018](https://colepowered.com/shadows-of-doubt-devblog-10-gameplay-loop/))
 - `5` `BHV-50` **Let the game feel out a place with a few rays in every frame, and remember what they hit.** Many frames together then give the shape of the place at the price of a few rays. NieR:Automata sends eight a frame, keeps each hit for two seconds, and takes both the echo and the background sounds from them. ARC Raiders' machines store hits by their place in the world, because the scenery doesn't move. Where things do move, let old hits expire. Planet Coaster sends about five rays a frame and uses them for echo and for sounds that are muffled behind a wall. ([Shindo and Kohata, 2018](https://www.platinumgames.com/official-blog/article/10021), [GameBusiness, 2017](https://www.gamebusiness.jp/article/2017/09/01/13331.html), [4Gamer, 2026](https://www.4gamer.net/games/609/G060942/20260312064/), [Planet Coaster, livestream, 2017](https://www.youtube.com/watch?v=Ph-7MTjKmFk))
 - `5` `BHV-47` **Judge an action by carrying it out on the game's state, scoring what comes of it, and undoing it.** A label on the action that promises an effect can be wrong. A character in Versu really performs each option, adds up the wants that are then satisfied, and takes it back again. The AI of Battle for Wesnoth puts its units on the tiles they would attack from, works out the fights from there, and moves the units back. Undoing has to be cheap, and the method sees only the direct effects. Dicey Dungeons does this for a whole turn. Its enemies play every order of their dice and cards on a copy of the fight, and if there are too many, they try a few hundred random turns instead. If the rules never change a state but return a new one, as in Kingsford's tree search, nothing has to be undone, and many actions can be tried at the same time. ([Evans and Short, 2014](https://www.cs.uky.edu/~sgware/reading/papers/evans2014versu.pdf), [Wesnoth, attack.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/ai/default/attack.cpp), [Dicey Dungeons, Cavanagh, 2018](https://www.gamedeveloper.com/design/how-enemy-ai-works-in-dicey-dungeons), [Kingsford, 2026](https://www.youtube.com/watch?v=9iTJ9Z8p0ao))
 - `5` `BHV-46` **Give a goal more than one way to reach it, so that a character has another when one fails and doesn't do the same thing every time.** The pets in Petz have many variations and alternative scripts for the same goal, so that no single solution gets stale. In F.E.A.R., a soldier who finds a door held shut kicks it, and if that fails too, dives through a window. ([Resner, Frank and Stern, CGDC 1997](https://alumni.media.mit.edu/~benres/verbiage/CDGC97.html), [Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf))
@@ -293,14 +209,6 @@ A crowd can also be lively without any plan, goal or learning. In the next demo 
 - `5` `BHV-36` **Let an event offer a reaction to the character's normal way of deciding, instead of forcing the reaction from the event's own code.** In Halo 2 the death of a leader adds the option to flee at one place in the list for a second or two, so anything more important still comes first, and the event's code needn't know what that is. In Left 4 Dead an event goes first to the innermost action that is running, which can answer in its own way or pass the event on, and no code outside an action can end it without the action's "knowledge". ([Isla, GDC 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai), [Booth, 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf))
 - `5` `BHV-37` **Before a character does something extreme, check that the moment suits it, and count how many others are doing it already.** A brute in Halo 3 that loses its armour goes berserk by chance, but not if the player is too far away or too close, or "if lots of people are berserking already". In Kingdoms of Amalur: Reckoning every attacker asks one stage manager for a place around the player, and two budgets limit how many attack at once and how heavy their attacks are. ([Dyckhoff, interview, 2007](https://halo.bungie.org/misc/kamikazegrunts.html), [Dawe, Game AI Pro](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter28_Beyond_the_Kung-Fu_Circle_A_Flexible_System_for_Managing_NPC_Attacks.pdf))
 - `5` `BHV-38` **Set a character's strength, speed and aim before you judge how clever or how human it seems, and stop short of superhuman.** In playtests of the first Halo, 8% of players called weak enemies very intelligent; with more health and damage it was 43%. Laird and Duchi changed only how often a Quake II bot decides: judges who watched recordings rated its humanness between 2.6 out of 10, at four decisions a second, and 6.3, at ten, and a bot with superhuman aim seemed less human than one that aimed well. Both tests are small: Bungie's slide doesn't say how many people played, and Laird and Duchi call theirs a pilot study. A first version of the creature in Alien: Isolation found players anywhere and killed them at once, and its lead designer calls that "the most non fun thing ever". Toned down, "it felt like it was dumb". A screech before the attack helped more than either. ([Butcher and Griesemer, GDC 2002](https://halo.bungie.org/misc/gdc.2002.haloai/talk.html), [Laird and Duchi, 2001](https://www.qrg.northwestern.edu/Resources/aigames.org/2001/Laird.pdf), [Alien: Isolation, Napper, Konsoll 2015](https://www.youtube.com/watch?v=Mvit-HFOLS0), [GamingBolt, 2014](https://gamingbolt.com/alien-isolation-mega-interview-no-game-comes-close-to-the-dynamic-ai-of-the-alien-we-have))
-
-**Which news, and how much?** The next demo compares letters about things that nobody could see. It counts how often a plan is right after a few lines or all of them, after late or wrong ones, and with signs that can be seen from afar.
-
-<div class="demo" data-demo="news-from-the-other-shore" data-step="6" data-steps="5-10" markdown>
-
-[Interactive demo: News from the other shore, steps 5 to 10](../../demos/news-from-the-other-shore.html#step=6&steps=5-10)
-
-</div>
 
 ### Characters that players care about
 

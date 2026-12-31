@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a small galaxy is dealt: fixed shares, and chance decides the rest</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo ---- */
+  .ckey label output, .ckey .ctl output { min-width: 4.6em; } .ckey #kOut { min-width: 2em; } .ckey #takenOut { min-width: 2em; }
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } #run { min-width: 6.6em; } #tide1, #lifeOn { touch-action: manipulation; }
+  .ckey label:has(input[type="range"]) { max-width: 320px; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } #play, #play4 { min-width: 4.4em; touch-action: manipulation; } .ckey label output, .ckey .ctl output { min-width: 4.4em; }
+  .ckey #pupilOut, .ckey #pup4Out, .ckey #genOut { min-width: 1.6em; } .ckey #wOut { min-width: 2.8em; } .ckey #lenOut, .ckey #tlenOut { min-width: 3.7em; } .ckey #swingOut { min-width: 2.4em; }
+  .ckey label:has(input[type="range"]) { max-width: 320px; } .ckey .ctl:has(input[type="range"]) { max-width: 400px; } .ckey .ctl.few { flex: 0 1 auto; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  .ckey .ctl output, .controls .ctl output { min-width: 5.4em; text-align: right; } .ckey #noOut, .controls #noOut { min-width: 3.4em; } .ckey #stopOut, .ckey #groupsOut { min-width: 3.4em; } [data-play] { min-width: 4.4em; touch-action: manipulation; } #again, #back, #skip, #skipH { touch-action: manipulation; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } .legend li { line-height: 1.3; margin: 2px 0; }
+  .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a small galaxy is dealt</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>A game of Strange Adventures in Infinite Space takes 5 to 20 minutes, and each one gets a new galaxy. The program deals it like a hand of cards: it’s fixed how much there is of everything, and only which ones and where is left to chance. Here you can watch it deal, step by step, after the source code that the makers published. Our <a href="../examples/strange-adventures/">page on the game</a> says more, and the rule behind it is <a href="../specific/items/#ITEM-6">ITEM-6</a>. The last step gives away the game’s best-kept secret.</p>
+  <div class="demo-label" data-full-only data-demo-label="game" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2f6f3e; color: #fff; border: 1.5px solid #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it</strong><b>From the sources:</b> the source code of Strange Adventures in Infinite Space: the order, every count, share and distance, wishes dropped after 100 draws, the hunter and its bomb. <b>Our own:</b> all names and pictures, round clouds, the line-ups of ships, the comparison without shares.</div>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A map of a small galaxy and a tray with what it holds"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few"><span class="lx">Another galaxy</span><div class="line"><button class="btn" id="back" type="button">Back</button><button class="btn go" id="again" type="button">Deal again</button><output id="noOut"></output></div></div>
+    <div class="ctl"><span class="lx">Small clouds laid (or keys A, D)</span><div class="line"><button class="btn" data-play="laid" type="button">Play</button><input type="range" id="laid" aria-label="Small clouds laid"><output id="laidOut"></output></div></div>
+    <div class="ctl few tog"><span class="lx">Clouds, chosen by the player (or keys W, S)</span><span class="ls">Clouds</span><div class="line"><button class="btn" data-cl="0" type="button">Few</button><button class="btn" data-cl="1" type="button">Medium</button><button class="btn" data-cl="2" type="button">Many</button></div></div>
+    <div class="ctl"><span class="lx">Throws (or keys A, D)</span><div class="line"><button class="btn" data-play="thrown" type="button">Play</button><input type="range" id="thrown" aria-label="Throws of stars"><output id="thrownOut"></output></div></div>
+    <div class="ctl few tog"><span class="lx">What to show (or keys W, S)</span><div class="line"><button class="btn" data-seen="0" type="button">What is there</button><button class="btn" data-seen="1" type="button">Player’s view</button></div></div>
+    <div class="ctl"><span class="lx">Finds dealt (or keys A, D)</span><div class="line"><button class="btn" data-play="dealt" type="button">Play</button><input type="range" id="dealt" aria-label="Finds dealt"><output id="dealtOut"></output></div></div>
+    <div class="ctl few tog"><span class="lx">How the finds are dealt (or keys W, S)</span><div class="line"><button class="btn" data-way="0" type="button">With shares</button><button class="btn" data-way="1" type="button">No shares</button></div></div>
+    <div class="ctl few tog"><span class="lx">Enemies, chosen by the player (or keys W, S)</span><span class="ls">Enemies</span><div class="line"><button class="btn" data-foe="0" type="button">Few</button><button class="btn" data-foe="1" type="button">Medium</button><button class="btn" data-foe="2" type="button">Many</button></div></div>
+    <div class="ctl"><span class="lx">Groups placed (or keys A, D)</span><div class="line"><button class="btn" data-play="groups" type="button">Play</button><input type="range" id="groups" aria-label="Groups of ships placed"><output id="groupsOut"></output></div></div>
+    <div class="ctl few tog"><span class="lx">Who looks for a star? (or keys W, S)</span><div class="line"><button class="btn" data-who="0" type="button">Trader</button><button class="btn" data-who="1" type="button">Creature</button></div></div>
+    <div class="ctl few"><span class="lx">A rare case</span><div class="line"><button class="btn go" id="skip" type="button">Skip to a galaxy where no star fits</button></div></div>
+    <div class="ctl few"><span class="lx">Two galaxies in 29 have one</span><div class="line"><button class="btn go" id="skipH" type="button">Skip to one with the hunter</button></div></div>
+    <div class="ctl"><span class="lx">Stops of the hunter (or keys A, D)</span><div class="line"><button class="btn" data-play="stop" type="button">Play</button><input type="range" id="stop" aria-label="Stops of the hunter"><output id="stopOut"></output></div></div>
+    <label><span class="lx">Name of this row of galaxies. All chance comes from it (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers of this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> Give each kind of content a fixed number, and let the numbers add up to the number of places. Then nobody gets an empty map, and luck decides about the kind of help, not about its amount. Three creatures, two allies, six common things, two rare ones and two events make 15: one for each star but home.</p>
+    <p><strong>The numbers of the game</strong> are all counts, shares and distances, the 100 draws, the chances for a green planet and for each line-up of ships, and the order of the steps. The map is 420 by 364 units for the stars. A black hole keeps 40 units from a star, 96 from home and 96 from the next hole. Two more ties are at work here: if a lost Heron is among the allies, one patrol is sure to be Herons, and an ally from home should be within 200 units of it.</p>
+    <p><strong>Wishes and conditions.</strong> A wish is dropped after about 100 draws, a condition never. For the trader this happens in about one galaxy in 90. For patrols, whose wish is to be far from home, it hardly ever does. The search for creatures has no way out, so the program would hang at the start of about one game in 7,700. That’s our reading and our sum. We know of no report by a player.</p>
+    <p><strong>Left out</strong> are the eight goods that the trader offers (none of them lies on the map), the names of stars and planets, the player’s own ship and the flight. The bomb isn’t the only way to beat the hunter: one can also try to fight it. It goes round the bomb’s star only as long as nobody has been there, and we found no test whether the player can reach the bomb in time.</p>
+    <p><strong>Our own</strong> are the pictures, all names, the round shape of the small clouds and of the gaps, the nine line-ups themselves, the peoples, and the number that brings a galaxy back. The game shows no such number, so there no galaxy can be called back. If two groups of clouds start on the very same spot, the game’s search would never end; the demo then draws the spot again.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After the code of <a href="https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/src/starmap_init.c" target="_blank" rel="noopener">Digital Eel’s game</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="how-a-small-galaxy-is-dealt.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are from the source code of Strange Adventures in Infinite Space by Digital Eel (Rich Carlson, Iikka Keränen, Bill Sears; 2002, code released in 2005, kept up by Chris Collins, GPL): <a href="https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/src/starmap_init.c">starmap_init.c</a> for the dealing, <a href="https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/src/starmap.h">starmap.h</a> for the shares, <a href="https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/src/starmap_encounters.c">starmap_encounters.c</a> for the hunter, and the files <a href="https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/full-data/gamedata/planets.ini">planets.ini</a>, <a href="https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/full-data/gamedata/cards.ini">cards.ini</a> and <a href="https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/full-data/gamedata/fleets.ini">fleets.ini</a> for numbers. We read the code and wrote our own. No line, name, text or picture of the game is used, and the demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, in C++ and with its own random numbers, dealt 3,000,000 galaxies: always the same shares, no way to finish in one of 7,900 (the exact sum says one in 7,700), the trader’s wish dropped in one of 91, no ally in 23.5 of 100 without shares. A third, in Python, dealt 4,521 galaxies with the same lots as this page, and all came out the same.
+    </p>
+    <p>
+      The name and all settings are in the page’s address, so a copied link brings back the same picture. The first name was chosen because its row has a galaxy for each rare case not far away. See also <a href="the-bell-and-the-flood.html">The bell and the flood</a>, on a danger with a remedy, and <a href="home-before-the-lamps-go-out.html">Home before the lamps go out</a>, on maps with a time limit.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that comes by lot follows from a name and the number of the galaxy
+// ---------------------------------------------------------------------------
+const TAU = 2 * Math.PI, stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function lots(name) {      // a row of numbers from 0 up to 1 that follows from the name
+  let a = hash(name); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+const kept_ = new Map(); function once(key, make) { if (kept_.has(key)) { const v = kept_.get(key); kept_.delete(key); kept_.set(key, v); return v; } const v = make(); kept_.set(key, v); if (kept_.size > 60) kept_.delete(kept_.keys().next().value); return v; }
+// ---------------------------------------------------------------------------
+// The numbers of the game. Lengths are in units of its map; 0, 0 is the middle, y grows upwards
+// ---------------------------------------------------------------------------
+const STARS = 16, STAR_GAP = 64, HOLES = 4, HOLE_STAR = 40, HOLE_HOME = 96, HOLE_GAP = 96, RING = 150, NEAR_HOME = 200, PATIENCE = 100, PATROLS = 4, CLOUDS = [50, 100, 150], SHOWS_AT = 64;
+const SHARES = { creature: 3, ally: 2, common: 6, rare: 2, event: 2 }, KINDS = Object.keys(SHARES);
+const LOWEST = { x: 0, y: -210 }, ABOVE = { x: 0, y: 255 };      // the middle of the lower edge, and where the hunter starts
+const PLANETS = [[5, 3, 0, 0], [2, 6, 0, 0], [1, 7, 0, 0], [0, 8, 0, 0], [0, 7, 1, 0], [0, 5, 2, 1], [0, 3, 3, 2], [0, 1, 2, 5]], ICE = 0, LIFE = 1, LAVA = 2, POISON = 3;      // for each of the 8 colours of stars: how many of 8 planets are frozen, can bear life, are volcanic, are poisonous
+const STRENGTHS = [[3, 3, 3, 1, 0, 0, 0, 0, 0], [0, 1, 2, 2, 2, 2, 1, 0, 0], [0, 0, 0, 0, 0, 1, 3, 3, 3]];      // few, medium, many enemies: how many of 10 draws give each of the nine line-ups
+// ---------------------------------------------------------------------------
+// Our own: the names, the round clouds, the line-ups (small ships, big ships), from weak to strong
+// ---------------------------------------------------------------------------
+const CLOUD_R = 28, CLOUD_TOP = 55.5, TEAR_IN = 14, TEAR_OUT = 30;
+const LINEUPS = [[1, 0], [2, 0], [0, 1], [3, 0], [2, 1], [0, 2], [4, 1], [3, 2], [4, 3]];
+const PEOPLES = ["Herons", "Kettles", "Thistles", "Moles"], HERONS = 0;
+const NAMES = {
+  creature: "Sofa snail|Lantern moth|Singing moss|Paper crab|Nine-legged hen|Shy boulder|Bell jellyfish|Carpet eel|Umbrella bird|Dust rabbit|Glass beetle|Walking reed|Tea-leaf newt|Humming gourd|Velvet toad|Ladder spider|Button owl|Sleepy whelk",
+  ally: "Old ferry pilot|Two bored cadets|Lost Heron scout|Lost Heron captain|Kettle cook|Kettle runaway|Pebble monk|Pebble gardener",
+  common: "Crate of dry socks|Folding ladder|Tin of blue paint|Spare rudder|Brass whistle|Jar of marbles|Very long rope|Map of somewhere|Camp stove|Bag of walnuts|Rubber boots|Clockwork duck|Stack of plates|Cracked teapot|Soap for years|Loud doorbell|Wool blanket|Bent telescope|Box of candles|Half a chess set|Wheelbarrow|Fishing net|Snow globe|Pot of glue|Toy piano|Tent without poles|Pickled pears|Bicycle pump|Garden gnome|Sack of flour|Music box",
+  rare: "The great bomb|Drive that likes fog|Coat of static|Unwritten book|Key to nothing yet|Second shadow|Bottled tide|Compass of moods|Frozen lightning|Seed of a mountain|Silent bell|Yesterday’s lamp|Door without house|Everlasting stew|Weightless anvil|Mirror that waits|Thread of dusk|Map that blushes|Egg of glass|Crown of frost|Pocket aurora|Clock of one hour|Whale’s whisper|Ink that remembers|Ladder of smoke|Folded garden|Thimble of night|Chair of the wind|Stone that hums",
+  event: "Star about to burst|Drifting wreck|Rain of sparks|Storm of petals|Echo of a song|Upside-down day|Market of ghosts|Choir of pebbles",
+};
+const PILE = KINDS.flatMap(kind => NAMES[kind].split("|").map((name, i) => ({ kind, name, i }))); PILE.forEach((c, id) => { c.id = id; });
+const OF = Object.fromEntries(KINDS.map(k => [k, PILE.filter(c => c.kind === k)])), BOMB = OF.rare[0].id, BURST = OF.event[0].id, WRECK = OF.event[1].id;
+const folkOf = c => c.i >> 1, HOME_FOLK = 0, LOST_HERONS = 1;      // two allies of each of four peoples: ours, the Herons, the Kettles, the Pebbles
+// ---------------------------------------------------------------------------
+// The dealer, in the order of the game: clouds, stars, black holes, finds, ships
+// ---------------------------------------------------------------------------
+const far = (a, b) => Math.floor(Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2)), pickOf = (r, l) => l[Math.floor(r() * l.length)];
+function layClouds(seed, no, n) {      // small clouds in 2 to 4 groups that keep apart
+  const r = lots(seed + "|" + no + "|clouds"), whole = k => Math.floor(r() * k), groups = 2 + whole(3), C = []; let draws = groups;
+  while (C.length < groups) { const c = { x: whole(360) + 60 - 240, y: 240 - (whole(240) + 100), g: C.length }; if (!C.some(q => q.x === c.x && q.y === c.y)) C.push(c); }      // two groups on one spot would never end, so the demo draws such a start again
+  while (C.length < n) for (let tries = 1, g = C.length % groups; ; tries++) {
+    const c = { x: whole(480) - 240, y: 240 - whole(360), g }; draws++; let own = false, bad = false;
+    for (const q of C) { const d = far(q, c); if (d < 24) { if (q.g !== g) { bad = true; break; } own = true; if (d < 12 && tries < PATIENCE) { bad = true; break; } } }
+    if (own && !bad) { C.push(c); break; }
+  }
+  return { C, groups, draws };
+}
+function throwStars(seed, no) {
+  const r = lots(seed + "|" + no + "|stars"), S = [], all = [];
+  while (S.length < STARS) { const p = { x: Math.floor(r() * 420) - 210, y: Math.floor(r() * 364) - 182 }; let near = -1, d = 1e9; S.forEach((q, i) => { const e = far(q, p); if (e < d) { d = e; near = i; } }); p.near = near; p.d = d; p.ok = d >= STAR_GAP; all.push(p); if (p.ok) { p.i = S.length; S.push(p); } }
+  let home = 0; S.forEach((s, i) => { s.color = Math.floor(r() * 8); let k = Math.floor(r() * 8); s.planet = PLANETS[s.color].findIndex(n => (k -= n) < 0); if (far(s, LOWEST) < far(S[home], LOWEST)) home = i; }); S[home].planet = -1;
+  return { S, all, home, living: S.filter(s => s.planet === LIFE).length };
+}
+function placeHoles(seed, no, S, home) {
+  const r = lots(seed + "|" + no + "|holes"), H = [], all = [];
+  while (H.length < HOLES) { const p = { x: Math.floor(r() * 420) - 210, y: Math.floor(r() * 400) - 200 }; p.ok = S.every((s, i) => far(s, p) >= (i === home ? HOLE_HOME : HOLE_STAR)) && H.every(h => far(h, p) >= HOLE_GAP); all.push(p); if (p.ok) H.push(p); }
+  return { H, all };
+}
+function dealFinds(seed, no, S, home, living) {      // the shares are fixed; which ones and where comes by lot
+  const r = lots(seed + "|" + no + "|finds"), at = Array(STARS).fill(null), order = [], put = (s, card, draws) => { at[s] = card; order.push({ s, card, draws }); }, anyStar = () => Math.floor(r() * STARS);
+  let lastCreature = [];
+  for (let c = 0; c < SHARES.creature; c++) {
+    const draws = []; lastCreature = draws; let s, why;
+    do { s = anyStar(); why = s === home ? "home" : S[s].planet !== LIFE ? "no life" : at[s] ? "taken" : ""; draws.push({ s, why }); if (living <= c && draws.length >= PATIENCE) return { at, order, lastCreature, endless: true }; } while (why);      // the game would go on for ever here; the demo stops
+    let card; do card = pickOf(r, OF.creature); while (at.includes(card)); put(s, card, draws);
+  }
+  for (let c = 0; c < SHARES.ally; c++) {
+    let card; do card = pickOf(r, OF.ally); while (at.some(q => q && q.kind === "ally" && folkOf(q) === folkOf(card)));
+    const draws = []; let s, why;
+    do { s = anyStar(); why = s === home ? "home" : at[s] ? "taken" : ""; if (!why && draws.length + 1 < PATIENCE) { if (S[s].planet === ICE || S[s].planet === POISON) why = "frozen or poisonous"; else if (folkOf(card) === HOME_FOLK && far(S[s], S[home]) > NEAR_HOME) why = "too far"; } draws.push({ s, why }); } while (why);
+    put(s, card, draws);
+  }
+  const left = { common: SHARES.common, rare: SHARES.rare, event: SHARES.event };
+  for (let s = 0; s < STARS; s++) if (s !== home && !at[s]) { const draws = []; let card, why; do { card = pickOf(r, PILE); why = !(card.kind in left) ? "not now" : !left[card.kind] ? "full" : at.includes(card) ? "gone" : ""; draws.push({ card, why }); } while (why); left[card.kind]--; put(s, card, draws); }
+  return { at, order, lastCreature, endless: false };
+}
+function placeShips(seed, no, S, home, at) {      // a trader, four patrols, and the hunter if the bomb is on the map
+  const r = lots(seed + "|" + no + "|ships"), G = [], ids = at.map(c => (c ? c.id : -1)), hunter = ids.includes(BOMB);
+  for (let g = 0; g < 1 + PATROLS; g++) {
+    const trader = g === 0, lost = g === 1 && at.some(c => c && c.kind === "ally" && folkOf(c) === LOST_HERONS), draws = []; let s, why, folk;
+    do {
+      folk = trader ? -1 : lost ? HERONS : Math.floor(r() * PEOPLES.length); s = Math.floor(r() * STARS); const same = G.filter(q => q.folk === folk).length, d = far(S[s], S[home]);
+      why = s === home ? "home" : at[s].kind === "ally" ? "an ally" : ids[s] === WRECK ? "the wreck" : G.some(q => q.s === s) ? "taken" : !trader && same >= (folk === HERONS ? 1 : 2) ? "enough of them" : "";
+      const wish = draws.length + 1 >= PATIENCE ? "" : trader ? (d > RING ? "too far" : "") : d < RING ? "too near" : ""; if (!why) why = wish || (draws.length + 1 < PATIENCE && ids[s] === BURST ? "will burst" : ""); draws.push({ s, why, folk });
+    } while (why); G.push({ s, folk, draws, d: far(S[s], S[home]) });
+  }
+  const lineups = STRENGTHS.map((w, k) => { const q = lots(seed + "|" + no + "|line-ups"), mine = []; for (const f of G) { if (f.folk < 0) { mine.push(-1); continue; } let n; do { let u = Math.floor(q() * 10); n = w.findIndex(v => (u -= v) < 0); } while (G.some((o, i) => i < mine.length && o.folk === f.folk && mine[i] === n)); mine.push(n); } return mine; });
+  return { G, hunter, lineups };
+}
+function hunterWay(S, home, at) {      // the next star: nearer to home than now, and with the smallest sum of (from there to home) + 2 x (from here to there). Never the star with the bomb
+  const bomb = at.findIndex(c => c && c.id === BOMB), way = []; let p = ABOVE, now = -1;
+  while (now !== home) { const cr = far(p, S[home]), list = S.map((s, i) => ({ i, home: far(s, S[home]), hop: far(p, s), bomb: i === bomb })).filter(c => c.i !== now && c.home < cr).map(c => ({ ...c, sum: c.home + 2 * c.hop })), free = list.filter(c => !c.bomb), best = free.reduce((a, b) => (b.sum < a.sum ? b : a)); way.push({ from: now, to: best.i, list, shy: list.some(c => c.bomb && c.sum < best.sum) }); now = best.i; p = S[now]; }
+  return { way, bomb };
+}
+const starsOf = (seed, no) => once("s " + no + "|" + seed, () => throwStars(seed, no));
+const galaxy = (seed, no) => once("g " + no + "|" + seed, () => bareGalaxy(seed, no, true));
+function bareGalaxy(seed, no, more) {
+  const { S, all, home, living } = throwStars(seed, no), g = { seed, no, S, thrown: all, home, living, ...dealFinds(seed, no, S, home, living) };
+  if (g.endless) Object.assign(g, { G: [], hunter: false, lineups: [[], [], []], hunt: null }); else { Object.assign(g, placeShips(seed, no, S, home, g.at)); g.hunt = more && g.hunter ? hunterWay(S, home, g.at) : null; }
+  if (more) { const h = placeHoles(seed, no, S, home); g.H = h.H; g.holesTried = h.all; } return g;
+}
+const cloudsOf = (seed, no, n) => once("c " + n + "|" + no + "|" + seed, () => layClouds(seed, no, n));
+function straight(seed, no) { const r = lots(seed + "|" + no + "|no shares"), pile = PILE.slice(), out = []; for (let i = 0; i < STARS - 1; i++) out.push(pile.splice(Math.floor(r() * pile.length), 1)[0]); return out; }      // our comparison: fifteen finds from the whole pile, uncounted
+const tally = cards => { const t = Object.fromEntries(KINDS.map(k => [k, 0])); for (const c of cards) if (c) t[c.kind]++; return t; };
+const MANY = 1000, countBoth = seed => once("many " + seed, () => [no => bareGalaxy(seed, no).at, no => straight(seed, no)].map(deal => { const o = { none: 0, lo: 99, hi: 0, unfinished: 0 }; for (let no = 1; no <= MANY; no++) { const t = tally(deal(no)); if (sum(Object.values(t)) < STARS - 1) { o.unfinished++; continue; } if (!t.ally) o.none++; o.lo = Math.min(o.lo, t.rare); o.hi = Math.max(o.hi, t.rare); } return o; }));
+// ---- how high the clouds lie at each place of the map, and the gaps that the black holes tear ----
+const LEFT = -236, TOP = 232, MAP_W = 472, MAP_H = 444;
+function heights(C, H) {
+  const F = new Float32Array(MAP_W * MAP_H), seen = [];
+  for (const c of C) { const cx = c.x - LEFT, cy = TOP - c.y; for (let y = Math.max(0, cy - CLOUD_R); y <= Math.min(MAP_H - 1, cy + CLOUD_R); y++) for (let x = Math.max(0, cx - CLOUD_R); x <= Math.min(MAP_W - 1, cx + CLOUD_R); x++) { const d = Math.hypot(x - cx, y - cy); if (d < CLOUD_R) F[y * MAP_W + x] += CLOUD_TOP * (1 - d / CLOUD_R); } }
+  for (const h of H || []) { const cx = h.x - LEFT, cy = TOP - h.y; seen.push(F[cy * MAP_W + cx] >= SHOWS_AT); for (let y = Math.max(0, cy - TEAR_OUT); y <= Math.min(MAP_H - 1, cy + TEAR_OUT); y++) for (let x = Math.max(0, cx - TEAR_OUT); x <= Math.min(MAP_W - 1, cx + TEAR_OUT); x++) { const d = Math.hypot(x - cx, y - cy); F[y * MAP_W + x] *= clamp((d - TEAR_IN) / (TEAR_OUT - TEAR_IN), 0, 1); } }
+  let shows = 0; for (const v of F) if (v >= SHOWS_AT) shows++; return { F, seen, share: shows / F.length };
+}
+// ---------------------------------------------------------------------------
+// The state, which is the address
+// ---------------------------------------------------------------------------
+const N_STEPS = 9, S_ = { DEAL: 0, CLOUDS: 1, STARS: 2, HOLES: 3, FINDS: 4, BARE: 5, SHIPS: 6, NOFIT: 7, HUNTER: 8 }, MOST_NO = 999999;
+const DEFAULTS = { seed: "Teasel Crossing", no: 1, laid: -1, cl: 1, thrown: -1, seen: 0, dealt: -1, way: 0, foe: 1, groups: -1, who: 0, stop: -1, pick: 0, x: -1, y: -1, inside: false };      // -1: all of them, or none chosen
+const NUMBERS = { no: [1, MOST_NO], laid: [-1, 150], cl: [0, 2], thrown: [-1, 999], seen: [0, 1], dealt: [-1, 15], way: [0, 1], foe: [0, 2], groups: [-1, 5], who: [0, 1], stop: [-1, 16], pick: [0, 16], x: [-1, MAP_W], y: [-1, MAP_H] }, TICKBOX = ["inside"];
+const ALL = range(N_STEPS), SHOWN = { again: ALL, laid: [1], cl0: [1], thrown: [2], seen0: [3], dealt: [4], way0: [5], foe0: [6], groups: [6], who0: [7], skip: [7], skipH: [8], stop: [8] };
+const KEYS = [["again"], ["laid", "cl0"], ["thrown", "again"], ["seen0", "again"], ["dealt", "again"], ["way0", "again"], ["foe0", "groups"], ["who0", "skip"], ["skipH", "stop"]];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole_ = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole_(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole_(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const NB = " ", num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), cap = t => t[0].toUpperCase() + t.slice(1);
+const ONE = { creature: "a creature", ally: "an ally", common: "a common thing", rare: "a rare thing", event: "an event" }, MANY_OF = { creature: "creatures", ally: "allies", common: "common things", rare: "rare things", event: "events" };
+const groupsWord = n => ["", "", "two", "three", "four"][n];
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [360, 540], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#f8f6f1", ink: "#22262b", muted: "#555b65", line: "#d6d3c9", halo: "#fffefa", card: "#fffefa", space: "#eceaf4", cloud: ["#d9cbf0", "#c8b4e8", "#b69bdf"], hi: "#e6eefb", ghost: "#a9acb5", sun: ["#5d8fd0", "#7fb0dc", "#cfd6dd", "#f0dc8c", "#f1c04d", "#ee9a3d", "#de6a34", "#b8402e"], sunEdge: "#5b4a2c", life: "#2f8f46", dead: "#8d9098", home: "#1f5fa8", hole: "#15151c", holeRing: "#d9822b", creature: "#2f8f46", ally: "#2b6cb0", common: "#a8741a", rare: "#b0327f", event: "#4a5162", trader: "#12807a", patrol: "#c0322f", hunter: "#5e0f1c", glyph: "#ffffff", bad: "#b3261e", good: "#23743a", wish: "#c98a12", badP: "#fbe3df", ring: "#1f5fa8" },
+  dark: { bg: "#191b21", ink: "#e8e8ea", muted: "#a9afba", line: "#3a3e49", halo: "#0e1014", card: "#21242c", space: "#12131d", cloud: ["#33264f", "#44336a", "#574287"], hi: "#26324a", ghost: "#666c79", sun: ["#7fb0ee", "#a5d0f2", "#e6ebf0", "#f7e7a6", "#f6cd68", "#f3a955", "#e97f4b", "#d65b46"], sunEdge: "#0e1014", life: "#6cd184", dead: "#8a8f9a", home: "#8dbdf5", hole: "#000000", holeRing: "#f0a04c", creature: "#6cd184", ally: "#7db4f2", common: "#dfae55", rare: "#f07cc0", event: "#b4bccb", trader: "#4fc9c0", patrol: "#ff7a70", hunter: "#ff9aa6", glyph: "#14161b", bad: "#ff8f84", good: "#82d79a", wish: "#eab54a", badP: "#4a2320", ring: "#8dbdf5" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, hits = [], phone = false, sharp = 1;      // labels: filled only while a test looks for labels that touch each other. hits: the places in the picture that can be tapped
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = Math.max(o.size || 12, phone ? 12.4 : 12); setFont(ctx, size, o.bold); if (o.max) while (size > 10.4 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.4, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x: q, y: y - size * 0.55, w, h: size * 1.1, size, max: o.max }); } return w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function line(ctx, p, c, w = 1, dash) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function shape(ctx, p, fill, stroke, w = 1) { trace(ctx, p, true); ctx.lineJoin = "round"; if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, w = 1, dash) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); } }
+function arrow(ctx, x0, y0, x1, y1, c, w = 2, tip = 7, dash) { const a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0); if (l < 2) return; const t = Math.min(tip, l * 0.7); line(ctx, [[x0, y0], [x1 - Math.cos(a) * t * 0.8, y1 - Math.sin(a) * t * 0.8]], c, w, dash); shape(ctx, [[x1, y1], [x1 - Math.cos(a - 0.5) * t, y1 - Math.sin(a - 0.5) * t], [x1 - Math.cos(a + 0.5) * t, y1 - Math.sin(a + 0.5) * t]], c); }
+const tick = (ctx, x, y, r, c, w = 2.1) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], c, w), cross = (ctx, x, y, r, c, w = 2) => { line(ctx, [[x - r, y - r], [x + r, y + r]], c, w); line(ctx, [[x - r, y + r], [x + r, y - r]], c, w); };
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go });
+// ---- the small pictures. ghost: an empty place in the tray ----
+function token(ctx, pal, kind, x, y, r, ghost) {
+  const c = ghost ? null : pal[kind], e = ghost ? pal.ghost : c, w = ghost ? 1.1 : 1, g = pal.glyph; if (ghost) ctx.setLineDash([2, 2]);
+  if (kind === "creature") { if (!ghost) for (const q of [-1, 1]) disc(ctx, x + q * r * 0.62, y - r * 0.68, r * 0.36, c); disc(ctx, x, y + r * 0.08, r * 0.92, c, e, w, ghost && [2, 2]); if (!ghost) for (const q of [-1, 1]) disc(ctx, x + q * r * 0.36, y - r * 0.05, r * 0.19, g); }
+  if (kind === "ally") { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.9, y - r * 0.6); ctx.quadraticCurveTo(x + r * 0.85, y + r * 0.55, x, y + r); ctx.quadraticCurveTo(x - r * 0.85, y + r * 0.55, x - r * 0.9, y - r * 0.6); ctx.closePath(); if (c) { ctx.fillStyle = c; ctx.fill(); } ctx.strokeStyle = e; ctx.lineWidth = w; ctx.stroke(); ctx.setLineDash([]); if (!ghost) tick(ctx, x, y - r * 0.05, r * 0.42, g, r * 0.24); }
+  if (kind === "common") { box(ctx, x - r * 0.88, y - r * 0.78, r * 1.76, r * 1.6, c, e, w, r * 0.18); ctx.setLineDash([]); if (!ghost) { line(ctx, [[x - r * 0.85, y - r * 0.2], [x + r * 0.85, y - r * 0.2]], g, r * 0.16); line(ctx, [[x, y - r * 0.7], [x, y + r * 0.72]], g, r * 0.16); } }
+  if (kind === "rare") { shape(ctx, [[x - r * 0.5, y - r * 0.8], [x + r * 0.5, y - r * 0.8], [x + r, y - r * 0.15], [x, y + r], [x - r, y - r * 0.15]], c, e, w); ctx.setLineDash([]); if (!ghost) { line(ctx, [[x - r * 0.9, y - r * 0.15], [x + r * 0.9, y - r * 0.15]], g, r * 0.14); line(ctx, [[x - r * 0.32, y - r * 0.15], [x, y + r * 0.85], [x + r * 0.32, y - r * 0.15]], g, r * 0.14); } }
+  if (kind === "event") { shape(ctx, range(16).map(i => [x + Math.sin(i / 16 * TAU) * r * (i % 2 ? 0.72 : 1.04), y - Math.cos(i / 16 * TAU) * r * (i % 2 ? 0.72 : 1.04)]), c, e, w); ctx.setLineDash([]); if (!ghost) { line(ctx, [[x, y - r * 0.46], [x, y + r * 0.1]], g, r * 0.26); disc(ctx, x, y + r * 0.46, r * 0.15, g); } }
+  if (kind === "trader") { if (!ghost) { disc(ctx, x, y - r * 0.45, r * 0.52, pal.wish, c, r * 0.18); } else disc(ctx, x, y - r * 0.45, r * 0.5, null, e, w, [2, 2]); if (ghost) ctx.setLineDash([2, 2]); shape(ctx, [[x - r * 1.1, y], [x + r * 1.1, y], [x + r * 0.62, y + r * 0.95], [x - r * 0.62, y + r * 0.95]], c, e, w); ctx.setLineDash([]); }
+  if (kind === "patrol") { shape(ctx, [[x, y - r], [x + r * 0.85, y + r * 0.85], [x, y + r * 0.4], [x - r * 0.85, y + r * 0.85]], c, e, w); ctx.setLineDash([]); }
+  if (kind === "hunter") { shape(ctx, [[x, y + r * 1.1], [x + r * 0.45, y - r * 0.1], [x + r * 1.05, y + r * 0.35], [x + r * 0.7, y - r * 0.9], [x, y - r * 0.45], [x - r * 0.7, y - r * 0.9], [x - r * 1.05, y + r * 0.35], [x - r * 0.45, y - r * 0.1]], c, e, w); ctx.setLineDash([]); if (!ghost) disc(ctx, x, y, r * 0.2, g); }
+  if (kind === "hole") { disc(ctx, x, y, r * 0.8, ghost ? null : pal.hole, ghost ? pal.ghost : pal.holeRing, ghost ? 1.1 : r * 0.24, ghost && [2, 2]); }
+  if (kind === "star") disc(ctx, x, y, r * 0.8, ghost ? null : pal.sun[4], ghost ? pal.ghost : pal.sunEdge, ghost ? 1.1 : 0.7, ghost && [2, 2]);
+  if (kind === "home") { shape(ctx, [[x - r, y - r * 0.02], [x, y - r], [x + r, y - r * 0.02], [x + r * 0.66, y - r * 0.02], [x + r * 0.66, y + r * 0.9], [x - r * 0.66, y + r * 0.9], [x - r * 0.66, y - r * 0.02]], c, e, w); ctx.setLineDash([]); if (!ghost) box(ctx, x - r * 0.2, y + r * 0.3, r * 0.4, r * 0.6, g); }
+  if (kind === "cloud") { ctx.beginPath(); for (const [q, z, k] of [[-0.8, 0.2, 0.55], [0, -0.15, 0.75], [0.8, 0.2, 0.55]]) { ctx.moveTo(x + q * r + k * r, y + z * r); ctx.arc(x + q * r, y + z * r, k * r, 0, TAU); } if (ghost) { ctx.strokeStyle = pal.ghost; ctx.stroke(); } else { ctx.fillStyle = pal.cloud[2]; ctx.fill(); } }
+  ctx.setLineDash([]);
+}
+function squad(ctx, pal, x, y, n, k = 1, left) {      // the ships of a patrol: big ones in front, small ones behind. left: x is the left edge
+  const [small_, big] = LINEUPS[n], bw = 13 * k, sw = 9.5 * k; if (left) { let q = x; for (let i = 0; i < big; i++) { token(ctx, pal, "patrol", q + bw / 2, y, 6.2 * k); q += bw; } for (let i = 0; i < small_; i++) { token(ctx, pal, "patrol", q + sw / 2, y + 1.6 * k, 4.2 * k); q += sw; } return; }
+  for (let i = 0; i < big; i++) token(ctx, pal, "patrol", x + (i - (big - 1) / 2) * bw, y, 6.2 * k); for (let i = 0; i < small_; i++) token(ctx, pal, "patrol", x + (i - (small_ - 1) / 2) * sw, y + (big ? 11 * k : 0), 4.2 * k);
+}
+// ---- the map ----
+const skyKept = new Map(); function sky(pal, key, C, H) {      // purple where the small clouds add up to enough
+  const id = themeName() + "|" + key; if (skyKept.has(id)) return skyKept.get(id); const f = heights(C, H), cv = document.createElement("canvas"); cv.width = MAP_W; cv.height = MAP_H; const c = cv.getContext("2d"), im = c.createImageData(MAP_W, MAP_H), rgb = pal.cloud.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  for (let i = 0; i < f.F.length; i++) { const v = f.F[i] - SHOWS_AT; if (v < 0) continue; const t = rgb[v < 24 ? 0 : v < 80 ? 1 : 2]; im.data[i * 4] = t[0]; im.data[i * 4 + 1] = t[1]; im.data[i * 4 + 2] = t[2]; im.data[i * 4 + 3] = v < 4 ? 90 + v * 40 : 255; }
+  c.putImageData(im, 0, 0); f.cv = cv; delete f.F; skyKept.set(id, f); if (skyKept.size > 24) skyKept.delete(skyKept.keys().next().value); return f;
+}
+const placed = (R, p) => [R.x + (p.x - LEFT) * R.k, R.y + (TOP - p.y) * R.k];
+function chart(ctx, pal, R, sky_) { box(ctx, R.x, R.y, R.w, R.h, pal.space, null, 0, 6); ctx.save(); ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 6); ctx.clip(); if (sky_) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(sky_.cv, R.x, R.y, R.w, R.h); } }      // everything until sealed() stays inside the map
+const sealed = (ctx, pal, R) => { ctx.restore(); box(ctx, R.x, R.y, R.w, R.h, null, pal.line, 1, 6); };
+function sun(ctx, pal, x, y, s, isHome, dim) { if (dim) ctx.globalAlpha = 0.4; if (isHome) token(ctx, pal, "home", x, y, 9.5); else disc(ctx, x, y, 6.2, pal.sun[s.color], pal.sunEdge, 0.8); ctx.globalAlpha = 1; }
+function planet(ctx, pal, x, y, s) { if (s.planet < 0) return; if (s.planet === LIFE) { disc(ctx, x + 10, y + 7, 4.6, pal.life, pal.halo, 1.2); } else disc(ctx, x + 10, y + 7, 3.4, pal.dead, pal.halo, 1); }
+const ringAt = (ctx, pal, R, p, d, c, dash = [5, 4], w = 1.5) => { const [x, y] = placed(R, p); disc(ctx, x, y, d * R.k, null, c, w, dash); };
+function note(ctx, pal, R, text, o = {}) { say(ctx, text, R.x + 2, R.y + R.h + (phone ? 12 : 15), { size: phone ? 12.4 : 13, color: o.bad ? pal.bad : pal.ink, bold: o.bold, max: R.w - 4 }); }
+const mapPlace = () => { const k = phone ? 344 / MAP_W : 0.9; return { x: 8, y: 8, k, w: MAP_W * k, h: MAP_H * k }; }, trayPlace = () => (phone ? { x: 8, y: 358, w: 344, h: 174 } : { x: 444, y: 8, w: 248, h: 424 });
+function holesOn(ctx, pal, R, D, o = {}) { D.g.H.forEach((h, i) => { const [x, y] = placed(R, h), seen = D.sky.seen[i]; if (o.player && !seen) return; if (!seen && o.mark) { disc(ctx, x, y, 14, null, pal.muted, 1.4, [3, 3]); say(ctx, "hidden", clamp(x, R.x + 24, R.x + R.w - 24), y + (y > R.y + R.h - 26 ? -22 : 22), { size: 12, align: "center", color: pal.ink, halo: pal.space }); } token(ctx, pal, "hole", x, y, 10); }); }
+function pickable(R, D) { D.g.S.forEach((s, i) => { const [x, y] = placed(R, s); tap(x - 17, y - 17, 34, 34, () => { state.pick = state.pick === i + 1 ? 0 : i + 1; }); }); }
+const lateNote = g => (g.endless ? "Never finished: 3 creatures, but only " + (g.living || "no") + " green planet" + (g.living === 1 ? "" : "s") + "." : "");
+function starNote(D, i) { const g = D.g; if (i === g.home) return "Home. Nothing is dealt here."; const c = g.at[i], q = g.G.find(q => q.s === i); return (c ? c.name + ", " + ONE[c.kind] : "Nothing yet") + (q ? (q.folk < 0 ? " · the trader" : " · " + PEOPLES[q.folk]) : "") + "."; }
+// ---- the tray: what every galaxy holds ----
+function trayFrame(ctx, pal, T, title, sub) { box(ctx, T.x, T.y, T.w, T.h, pal.card, pal.line, 1, 6); if (title) say(ctx, title, T.x + 10, T.y + (phone ? 13 : 18), { size: 13.5, bold: true, color: pal.ink, max: T.w - 18 }); if (sub) say(ctx, sub, T.x + 10, T.y + 37, { size: 12, color: pal.muted, max: T.w - 18 }); }
+function tray(ctx, pal, T, D, have, hot) {      // have: how many of each are already on the map; hot: the rows of this step
+  trayFrame(ctx, pal, T, "The same in every galaxy"); const rows = [["cloud", D.amount, "small clouds"], ["star", STARS, "stars"], ["hole", HOLES, "black holes"], ...KINDS.map(k => [k, SHARES[k], MANY_OF[k]]), ["trader", 1, "trader"], ["patrol", PATROLS, "patrols"]];
+  const two = phone, rh = two ? 25 : 35, top = T.y + (two ? 27 : 34), per = two ? 5 : 10, col = two ? 172 : T.w;
+  rows.forEach(([k, n, word], i) => { const x = T.x + (two ? Math.floor(i / per) * col : 0), y = top + (i % per) * rh + rh / 2, f = have[k] ?? 0; if (hot.includes(k)) box(ctx, x + 4, y - rh / 2 + 1, col - 8, rh - 2, pal.hi, null, 0, 5);
+    say(ctx, n + " " + word, x + 10, y, { size: 12.4, color: f ? pal.ink : pal.muted, bold: !two && f >= n, max: two ? 100 : 124 }); const x0 = x + (two ? 115 : 142), gap = two ? 9.4 : 16.6, r = two ? 4.8 : 7;
+    if (k === "cloud") range(3).forEach(j => token(ctx, pal, "cloud", x0 + 6 + j * (two ? 18 : 28), y, two ? 6.5 : 9, f < n * (j + 1) / 3 - 0.01)); else if (k === "star") range(n).forEach(j => token(ctx, pal, j === 0 ? "home" : "star", x0 + (j % 8) * (two ? 7.4 : 12.4), y + (j < 8 ? -1 : 1) * (two ? 4.4 : 7), j === 0 ? (two ? 3.6 : 5.6) : (two ? 3.7 : 5.6), j === 0 ? !have.home : j >= f + (have.home ? 0 : 1) && !(j === f && !have.home && f < n))); else range(n).forEach(j => token(ctx, pal, k, x0 + j * gap, y, r, j >= f)); });
+  if (have.hunter !== undefined) { const y = two ? T.y + T.h - 11 : top + 10 * rh + 18; line(ctx, [[T.x + 10, y - (two ? 11 : 17)], [T.x + T.w - 10, y - (two ? 11 : 17)]], pal.line, 1); say(ctx, "Only in some: a hunter", T.x + 10, y, { size: 12.4, color: have.hunter ? pal.ink : pal.muted }); token(ctx, pal, "hunter", T.x + (two ? 172 : 172), y, two ? 6 : 7.5, !have.hunter); }
+}
+// ---------------------------------------------------------------------------
+// One picture for each step
+// ---------------------------------------------------------------------------
+function measure(P) {
+  const s = P.step, g = galaxy(P.seed, P.no), amount = CLOUDS[P.cl], D = { s, P, g, amount }; D.laid = s === S_.CLOUDS && P.laid >= 0 ? clamp(P.laid, 1, amount) : amount; if (s !== S_.BARE) { D.c = cloudsOf(P.seed, P.no, amount); D.torn = s !== S_.CLOUDS && s !== S_.STARS; }
+  if (s === S_.STARS) { D.throws = g.thrown.length; D.t = P.thrown < 0 ? D.throws : clamp(P.thrown, 1, D.throws); D.stars = g.thrown.slice(0, D.t).filter(p => p.ok).length; D.done = D.t === D.throws; }
+  if (s === S_.FINDS) { D.most = g.order.length; D.n = P.dealt < 0 ? D.most : clamp(P.dealt, 0, D.most); }
+  if (s === S_.BARE) { D.rows = range(10).map(i => (P.way ? straight(P.seed, P.no + i) : galaxy(P.seed, P.no + i).at.filter(Boolean)).slice().sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.id - b.id)); D.many = countBoth(P.seed)[P.way]; }
+  if (s === S_.SHIPS) { D.most = g.G.length; D.n = P.groups < 0 ? D.most : clamp(P.groups, 0, D.most); D.line = g.lineups[P.foe]; }
+  if (s === S_.NOFIT) { D.draws = P.who ? g.lastCreature : g.G.length ? g.G[0].draws : []; D.fits = D.draws.length > 0 && !D.draws[D.draws.length - 1].why; D.which = g.endless ? ["first", "second", "third"][g.order.length] : "third"; }
+  if (s === S_.HUNTER) { D.most = g.hunt ? g.hunt.way.length : 0; D.n = P.stop < 0 ? D.most : clamp(P.stop, 0, D.most); D.rares = g.order.filter(o => o.card.kind === "rare"); }
+  return D;
+}
+function wholeMap(ctx, pal, R, D, o = {}) {      // stars with what lies there
+  const g = D.g; g.S.forEach((s, i) => { const [x, y] = placed(R, s), c = o.finds ? o.finds(i) : g.at[i], dim = o.dim && o.dim(i), gone = o.gone && o.gone(i); if (gone) { shape(ctx, range(20).map(j => [x + Math.sin(j / 20 * TAU) * (j % 2 ? 6 : 13), y - Math.cos(j / 20 * TAU) * (j % 2 ? 6 : 13)]), pal.sun[5], pal.sun[7], 1); return; }
+    if (o.planets) planet(ctx, pal, x, y, s); sun(ctx, pal, x, y, s, i === g.home, dim); if (dim) ctx.globalAlpha = 0.45; if (c) token(ctx, pal, c.kind, x + 12, y - 11, 7.4); ctx.globalAlpha = 1; });
+  if (o.ships !== undefined) g.G.slice(0, o.ships).forEach((q, j) => { const [x, y] = placed(R, g.S[q.s]); if (o.gone && o.gone(q.s)) return; if (q.folk < 0) token(ctx, pal, "trader", x - 1, y + 19, 9); else squad(ctx, pal, x - 1, y + 17, g.lineups[D.P.foe][j], phone ? 0.85 : 1); });
+}
+const pickRing = (ctx, pal, R, D) => { if (D.P.pick) { const [x, y] = placed(R, D.g.S[D.P.pick - 1]); disc(ctx, x, y, 20, null, pal.ring, 2.4); } };
+const homeWord = (ctx, pal, R, D) => { const h = D.g.S[D.g.home], [x, y] = placed(R, h), left = h.x < -150 || h.x > 150 ? h.x > 0 : h.x < 0; say(ctx, "home", x + (left ? -14 : 14), y + 1, { size: 12.4, bold: true, color: pal.home, align: left ? "right" : "left", halo: pal.space }); };      // on the side away from the middle, where the arrow of step 3 comes from
+const PIC = [
+  (ctx, pal, D) => {      // 1: the finished galaxy and the tray
+    const R = mapPlace(), T = trayPlace(), g = D.g, all = tally(g.at); chart(ctx, pal, R, D.sky); holesOn(ctx, pal, R, D); wholeMap(ctx, pal, R, D, { ships: 9 }); homeWord(ctx, pal, R, D); if (g.hunter) { const [x, y] = placed(R, { x: 0, y: 217 }); token(ctx, pal, "hunter", x, y, 10); } pickRing(ctx, pal, R, D); sealed(ctx, pal, R); pickable(R, D);
+    tray(ctx, pal, T, D, { cloud: D.amount, star: STARS, home: true, hole: HOLES, ...all, trader: g.G.length ? 1 : 0, patrol: Math.max(0, g.G.length - 1), hunter: g.hunter }, []); note(ctx, pal, R, lateNote(g) || (D.P.pick ? starNote(D, D.P.pick - 1) : "Galaxy no. " + num(D.g.no) + ". Tap a star to see what waits there."), { bad: g.endless });
+  },
+  (ctx, pal, D) => {      // 2: clouds
+    const R = mapPlace(), T = trayPlace(), C = D.c.C.slice(0, D.laid), tints = [pal.ring, pal.bad, pal.good, pal.wish]; chart(ctx, pal, R, D.sky);
+    C.forEach((c, i) => { const last = i === D.laid - 1 && D.laid < D.amount, [x, y] = placed(R, c); if (D.P.inside) { disc(ctx, x, y, CLOUD_R * R.k, null, tints[c.g], 0.8); disc(ctx, x, y, 2, tints[c.g]); } else disc(ctx, x, y, CLOUD_R * R.k, null, pal.ghost, 0.7, [2, 3]); if (last) disc(ctx, x, y, CLOUD_R * R.k, null, pal.ink, 2); }); sealed(ctx, pal, R);
+    tray(ctx, pal, T, D, { cloud: D.laid }, ["cloud"]); note(ctx, pal, R, (D.laid === 1 ? "One small cloud" : D.laid + " small clouds in " + groupsWord(D.c.groups) + " groups") + (D.sky.share ? "." : ", and nothing is purple yet."));
+  },
+  (ctx, pal, D) => {      // 3: stars and home
+    const R = mapPlace(), T = trayPlace(), g = D.g, last = g.thrown[D.t - 1], P = D.P, probe = P.x >= 0 && P.y >= 0 ? { x: P.x + LEFT, y: TOP - P.y } : null; chart(ctx, pal, R, D.sky); const now = g.S.slice(0, D.stars);
+    if (P.inside) { now.forEach(s => ringAt(ctx, pal, R, s, STAR_GAP, pal.muted, [2, 4], 0.9)); g.thrown.slice(0, D.t).forEach(p => { if (p.ok) return; const [x, y] = placed(R, p); cross(ctx, x, y, 3.4, pal.bad, 1.6); }); }
+    now.forEach((s, i) => { const [x, y] = placed(R, s); sun(ctx, pal, x, y, s, D.done && i === g.home); });
+    let words = D.done ? g.thrown.length + " throws for 16 stars. Tap the map to test a spot." : "Throw " + D.t + " of " + D.throws + (last.ok ? ": it fits." : ": too close to another star."), bad = false;
+    if (!D.done && !probe) { const [x, y] = placed(R, last); if (last.ok) disc(ctx, x, y, 13, null, pal.good, 2.4); else { ringAt(ctx, pal, R, now[last.near], STAR_GAP, pal.bad, [5, 4], 1.8); cross(ctx, x, y, 6, pal.bad, 3); } }
+    if (D.done) { const [x, y] = placed(R, g.S[g.home]), [a, b] = placed(R, LOWEST); if (Math.hypot(a - x, b - y) > 22) { const q = Math.atan2(y - b, x - a); arrow(ctx, a, b - 3, x - Math.cos(q) * 14, y - Math.sin(q) * 14, pal.home, 2, 8); } homeWord(ctx, pal, R, D); }
+    if (probe) { let near = 0; now.forEach((s, i) => { if (far(s, probe) < far(now[near], probe)) near = i; }); const d = far(now[near], probe), ok = d >= STAR_GAP, [x, y] = placed(R, probe), [a, b] = placed(R, now[near]); ringAt(ctx, pal, R, now[near], STAR_GAP, ok ? pal.good : pal.bad, [5, 4], 1.8); line(ctx, [[a, b], [x, y]], ok ? pal.good : pal.bad, 1.6); if (ok) { disc(ctx, x, y, 6.2, pal.sun[4], pal.good, 2.6); } else cross(ctx, x, y, 6, pal.bad, 3); words = "Your spot is " + d + " units from a star: " + (ok ? "it fits." : "too close."); bad = !ok; }
+    const u = placed(R, { x: LEFT + 14, y: TOP - 14 }), w = STAR_GAP * R.k; line(ctx, [[u[0], u[1] - 4], [u[0], u[1] + 4]], pal.ink, 1.4); line(ctx, [[u[0] + w, u[1] - 4], [u[0] + w, u[1] + 4]], pal.ink, 1.4); line(ctx, [u, [u[0] + w, u[1]]], pal.ink, 1.4); say(ctx, "64 units", u[0] + w / 2, u[1] + 12, { size: 12, align: "center", color: pal.ink, halo: pal.space }); sealed(ctx, pal, R);
+    tap(R.x, R.y, R.w, R.h, (x, y) => { state.x = clamp(Math.round((x - R.x) / R.k), 0, MAP_W); state.y = clamp(Math.round((y - R.y) / R.k), 0, MAP_H); }); tray(ctx, pal, T, D, { cloud: D.amount, star: D.stars, home: D.done }, ["star"]); note(ctx, pal, R, words, { bad });
+  },
+  (ctx, pal, D) => {      // 4: black holes
+    const R = mapPlace(), T = trayPlace(), g = D.g, player = D.P.seen === 1, hidden = D.sky.seen.filter(v => !v).length; chart(ctx, pal, R, D.sky);
+    if (D.P.inside) { g.S.forEach((s, i) => { const [x, y] = placed(R, s), r = (i === g.home ? HOLE_HOME : HOLE_STAR) * R.k; ctx.globalAlpha = 0.16; disc(ctx, x, y, r, pal.bad); ctx.globalAlpha = 1; disc(ctx, x, y, r, null, pal.bad, 0.8, [3, 3]); }); g.H.forEach(h => ringAt(ctx, pal, R, h, HOLE_GAP, pal.holeRing, [3, 3], 1)); }
+    g.S.forEach((s, i) => { const [x, y] = placed(R, s); sun(ctx, pal, x, y, s, i === g.home); }); homeWord(ctx, pal, R, D); holesOn(ctx, pal, R, D, { player, mark: true }); sealed(ctx, pal, R);
+    tray(ctx, pal, T, D, { cloud: D.amount, star: STARS, home: true, hole: HOLES }, ["hole"]); note(ctx, pal, R, player ? (hidden === 0 ? "All four lie in clouds, so the player sees them all." : hidden === 4 ? "The player sees none of the four." : "The player sees only " + ["", "one", "two", "three"][4 - hidden] + " of the four.") : hidden === 0 ? "Here all four lie in clouds: none is hidden." : ["", "One", "Two", "Three", "All"][hidden] + (hidden === 4 ? " four are hidden from the player." : " of the four " + (hidden === 1 ? "is" : "are") + " hidden from the player."));
+  },
+  (ctx, pal, D) => {      // 5: the finds
+    const R = mapPlace(), T = trayPlace(), g = D.g, on = g.order.slice(0, D.n), last = D.n < D.most ? on[D.n - 1] : null, there = new Map(on.map(o => [o.s, o.card])); chart(ctx, pal, R, D.sky); wholeMap(ctx, pal, R, D, { planets: true, finds: i => there.get(i) }); homeWord(ctx, pal, R, D);
+    if (D.P.inside) on.forEach((o, j) => { const [x, y] = placed(R, g.S[o.s]); const [a, b] = placed(R, g.S[g.home]), beside = Math.abs(b - y - 6) < 15 && Math.abs(a - x + 14) < 58; say(ctx, String(j + 1), beside ? x - 4 : x - 14, beside ? y + 19 : y + 6, { size: 12, bold: true, align: "center", color: pal.ink, halo: pal.space }); }); if (last) { const [x, y] = placed(R, g.S[last.s]); disc(ctx, x, y, 21, null, pal.ring, 2.6); } pickRing(ctx, pal, R, D); sealed(ctx, pal, R); pickable(R, D);
+    trayFrame(ctx, pal, T, phone ? "Fifteen finds" : "Fifteen finds from a pile of 94"); const rh = phone ? 18 : 17.4, hot = c => (last && last.card === c) || (D.P.pick && there.get(D.P.pick - 1) === c); let y = T.y + (phone ? 32 : 40), n = 0;
+    for (const k of KINDS) { const mine = on.filter(o => o.card.kind === k), full = SHARES[k]; if (!phone) { say(ctx, full + " " + MANY_OF[k], T.x + 10, y, { size: 12.4, bold: true, color: mine.length >= full ? pal.ink : pal.muted }); y += 18; }
+      for (let j = 0; j < full; j++) { const o = mine[j], x = T.x + (phone ? (n > 7 ? 172 : 0) : 0), yy = phone ? T.y + 32 + (n % 8) * rh : y; if (o && hot(o.card)) box(ctx, x + 4, yy - rh / 2, phone ? 166 : T.w - 8, rh, pal.hi, null, 0, 4); token(ctx, pal, k, x + 18, yy, phone ? 6.4 : 6.6, !o); say(ctx, o ? o.card.name : phone ? ONE[k].replace(/^an? /, "") : "…", x + 32, yy, { size: 12.4, color: o ? pal.ink : pal.muted, max: phone ? 136 : 200 }); if (o) tap(x, yy - rh / 2, phone ? 172 : T.w, rh, () => { state.pick = o.s + 1; }); n++; y += rh; } if (!phone) y += 6; }
+    note(ctx, pal, R, lateNote(g) || (D.P.pick ? starNoteFinds(D, D.P.pick - 1) : last ? "Find " + D.n + " of 15: " + last.card.name + ", " + ONE[last.card.kind] + "." : D.n ? "Green planet: life is possible there." : "The stars wait for their finds."), { bad: g.endless });
+  },
+  (ctx, pal, D) => {      // 6: ten galaxies, with and without the shares
+    const x0 = 8, lw = phone ? 40 : 52, gap = phone ? 17 : 23, rh = phone ? 26 : 33, y0 = phone ? 44 : 58, r = phone ? 6.6 : 8.4, W = lw + 15 * gap + (phone ? 50 : 58); say(ctx, phone ? (D.P.way ? "No shares: straight from the pile" : "With the game’s shares") : D.P.way ? "No shares: 15 finds straight from the pile" : "With the game’s shares: ten galaxies, 15 finds each", 12, phone ? 20 : 26, { size: 14, bold: true, color: pal.ink });
+    D.rows.forEach((row, i) => { const y = y0 + i * rh + rh / 2, none = !row.some(c => c.kind === "ally"), short = row.length < 15; box(ctx, x0, y - rh / 2 + 1, W, rh - 2, none ? pal.badP : i % 2 ? null : pal.card, null, 0, 4); say(ctx, (phone || D.P.no > 990 ? "" : "no. ") + num(D.P.no + i), x0 + 4, y, { size: 12, color: pal.muted, max: lw - 4 }); row.forEach((c, j) => token(ctx, pal, c.kind, x0 + lw + (j + 0.5) * gap, y, r)); if (none) say(ctx, short ? "unfinished" : "no ally", x0 + W - 5, y, { size: 12, bold: true, color: pal.bad, align: "right" }); });
+    const m = D.many, cards_ = [[num(m.none), "of " + num(MANY) + " galaxies have no ally"], [m.lo === m.hi ? String(m.lo) : m.lo + " to " + m.hi, "rare things in a galaxy" + (m.lo === m.hi ? "" : ", by luck")]], bx = phone ? 8 : 474, bw = phone ? 168 : 218, bh = phone ? 92 : 104, by = phone ? 318 : 60;
+    cards_.forEach(([a, b], i) => { const x = phone ? bx + i * (bw + 8) : bx, y = phone ? by : by + i * (bh + 12); box(ctx, x, y, bw, bh, pal.card, pal.line, 1, 6); say(ctx, a, x + bw / 2, y + (phone ? 26 : 34), { size: phone ? 24 : 28, bold: true, align: "center", color: D.P.way ? pal.bad : pal.good }); const l = wrap(ctx, b, bw - 20, 12.6); l.forEach((t, j) => say(ctx, t, x + bw / 2, y + (phone ? 54 : 66) + j * 16, { size: 12.6, align: "center", color: pal.ink })); });
+    const lx = phone ? 14 : bx + 4; KINDS.forEach((k, j) => { const x = phone ? lx + (j % 2) * 172 : lx, y = phone ? 436 + Math.floor(j / 2) * 24 : 306 + j * 23; token(ctx, pal, k, x + 8, y, 7); say(ctx, MANY_OF[k], x + 24, y, { size: 12.6, color: pal.ink }); });
+  },
+  (ctx, pal, D) => {      // 7: the ships
+    const R = mapPlace(), T = trayPlace(), g = D.g, last = D.n < D.most ? g.G[D.n - 1] : null; chart(ctx, pal, R, D.sky); ringAt(ctx, pal, R, g.S[g.home], RING, pal.ring); wholeMap(ctx, pal, R, D, { finds: i => (g.at[i] && g.at[i].kind === "ally" ? g.at[i] : null), ships: D.n }); homeWord(ctx, pal, R, D); if (last) { const [x, y] = placed(R, g.S[last.s]); disc(ctx, x, y + 6, 24, null, pal.ring, 2.6); } sealed(ctx, pal, R);
+    trayFrame(ctx, pal, T, phone ? "One trader, four patrols" : "Always one trader, four patrols"); const rh = phone ? 29 : 72, y0 = T.y + (phone ? 27 : 38);
+    range(5).forEach(j => { const y = y0 + j * rh, q = j < D.n ? g.G[j] : null, x = T.x + 10; if (last && j === D.n - 1) box(ctx, T.x + 4, y, T.w - 8, rh - 3, pal.hi, null, 0, 5); if (j && !phone) line(ctx, [[x, y - 2], [T.x + T.w - 10, y - 2]], pal.line, 1);
+      const name = j === 0 ? "Trader" : "Patrol " + j + (q ? ": " + PEOPLES[q.folk] : ""), info = q ? q.d + " units from home" : ""; if (phone) { say(ctx, name, x, y + rh / 2 - 1, { size: 12.4, bold: !!q, color: q ? pal.ink : pal.muted }); if (j === 0) token(ctx, pal, "trader", x + 134, y + rh / 2 - 1, 7, !q); else if (q) squad(ctx, pal, x + 126, y + rh / 2 - 2, D.line[j], 0.9, true); else token(ctx, pal, "patrol", x + 134, y + rh / 2 - 1, 6, true); if (q) say(ctx, q.d + " units", T.x + T.w - 10, y + rh / 2 - 1, { size: 12.4, color: pal.muted, align: "right" }); return; }
+      say(ctx, name, x, y + 12, { size: 12.8, bold: !!q, color: q ? pal.ink : pal.muted }); if (j === 0) token(ctx, pal, "trader", x + 10, y + 36, 8.5, !q); else if (q) squad(ctx, pal, x + 2, y + 35, D.line[j], 1.25, true); else token(ctx, pal, "patrol", x + 10, y + 35, 7.5, true); if (info) say(ctx, info, x, y + 57, { size: 12, color: pal.muted }); });
+    note(ctx, pal, R, lateNote(g) || (last ? "Group " + D.n + " of 5: " + (last.folk < 0 ? "the trader" : "a patrol of the " + PEOPLES[last.folk]) + "." : D.n === 0 ? "The ring lies 150 units from home." : g.G[0].d > RING ? "No star in the ring was free for the trader (see step 8)." : "Ring: 150 units from home. Trader inside, patrols outside."), { bad: g.endless });
+  },
+  (ctx, pal, D) => {      // 8: what if nothing fits
+    const R = mapPlace(), T = trayPlace(), g = D.g, who = D.P.who, end = D.fits ? D.draws[D.draws.length - 1].s : -1, x0 = T.x + 10; chart(ctx, pal, R, D.sky);
+    if (who) { const two = g.order.filter(o => o.card.kind === "creature").slice(0, 3), there = new Map(two.map(o => [o.s, o.card])); wholeMap(ctx, pal, R, D, { planets: true, finds: i => there.get(i), dim: i => i !== g.home && g.S[i].planet !== LIFE }); }
+    else { if (g.G.length) ringAt(ctx, pal, R, g.S[g.home], RING, pal.ring); wholeMap(ctx, pal, R, D, { finds: i => { const c = g.at[i]; return c && (c.kind === "ally" || c.id === BURST || c.id === WRECK) ? c : null; }, dim: i => i !== g.home && i !== end && far(g.S[i], g.S[g.home]) > RING, ships: 1 }); }
+    homeWord(ctx, pal, R, D); if (end >= 0) { const [x, y] = placed(R, g.S[end]); disc(ctx, x, y + (who ? 0 : 5), 22, null, pal.good, 2.6); } sealed(ctx, pal, R);
+    trayFrame(ctx, pal, T, who ? "Draws for the " + D.which + " creature" : "Draws for the trader"); const cell = phone ? 13.6 : 20, gy = T.y + (phone ? 30 : 40), n = D.draws.length;
+    range(100).forEach(i => { const x = x0 + (i % 10) * cell + cell / 2, y = gy + Math.floor(i / 10) * cell + cell / 2, d = D.draws[i]; if (!d) { disc(ctx, x, y, 1.4, pal.ghost); return; } if (!d.why) { box(ctx, x - cell * 0.46, y - cell * 0.46, cell * 0.92, cell * 0.92, pal.good, null, 0, 3); tick(ctx, x, y, cell * 0.24, pal.glyph, 2); } else cross(ctx, x, y, cell * 0.2, d.why === "too far" || d.why === "will burst" ? pal.wish : pal.muted, phone ? 1.6 : 2); });
+    const tx = phone ? T.x + 156 : x0, tw = phone ? T.w - 164 : T.w - 20; let ty = phone ? T.y + 36 : gy + 10 * cell + 18; const put = (t, o = {}) => { for (const l of wrap(ctx, t, tw - (o.mark ? 18 : 0), 12.6, o.bold)) { if (o.mark) { cross(ctx, tx + 6, ty, 3.6, o.mark, 2); o.mark = null; o.in = 18; } say(ctx, l, tx + (o.in || 0), ty, { size: 12.6, bold: o.bold, color: o.color || pal.ink }); ty += phone ? 15.5 : 17; } ty += phone ? 3 : 6; };
+    if (!n) put("The program never gets as far as the trader here.", { bold: true, color: pal.bad }); else if (D.fits) put(n < PATIENCE ? "Draw " + n + " fits." : "99 misses. Then the wish is dropped, and draw " + n + " fits.", { bold: true, color: pal.good }); else put("100 misses, and it would go on for ever.", { bold: true, color: pal.bad });
+    if (n) { if (who) { put("no life there, taken, or home", { mark: pal.muted }); if (!phone) put("Every creature must have a green planet. This never gives way."); } else { put("a wish: too far from home", { mark: pal.wish }); put(phone ? "never: home, an ally" : "never allowed: home, or a star with an ally", { mark: pal.muted }); if (!phone) put("After about 100 draws the wish gives way."); } }
+    note(ctx, pal, R, who ? "Green planets: " + (g.living || "none") + (g.living ? " of 15." : ".") + " Creatures: 3." : g.G.length ? (D.draws.length < PATIENCE ? "The ring lies 150 units from home." : "In the ring, no star was free for the trader.") : lateNote(g), { bad: who ? g.living < 3 : !g.G.length });
+  },
+  (ctx, pal, D) => {      // 9: the hunter
+    const R = mapPlace(), T = trayPlace(), g = D.g, h = g.hunt, x0 = T.x + 10; chart(ctx, pal, R, D.sky); const been = h ? h.way.slice(0, D.n).map(w => w.to) : [], at = been.length ? been[been.length - 1] : -1, gone = new Set(been.slice(0, -1)), rares = new Set(D.rares.map(o => o.s));
+    if (h) { const pts = [placed(R, { x: 0, y: 232 }), ...h.way.map(w => placed(R, g.S[w.to]))]; for (let j = 0; j < h.way.length; j++) { const [a, b] = [pts[j], pts[j + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.min(16, l * 0.35) / l; arrow(ctx, a[0] + (b[0] - a[0]) * (j ? q : 0), a[1] + (b[1] - a[1]) * (j ? q : 0), b[0] - (b[0] - a[0]) * q, b[1] - (b[1] - a[1]) * q, j < D.n ? pal.hunter : pal.ghost, j < D.n ? 2.6 : 1.5, 8, j < D.n ? null : [4, 4]); }
+      h.way.forEach((w, j) => { if (j > D.n || !w.shy) return; const a = j ? placed(R, g.S[w.from]) : placed(R, { x: 0, y: 232 }), b = placed(R, g.S[h.bomb]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.min(24, l * 0.4) / l, e = [b[0] - (b[0] - a[0]) * q, b[1] - (b[1] - a[1]) * q]; line(ctx, [[a[0] + (b[0] - a[0]) * 0.2, a[1] + (b[1] - a[1]) * 0.2], e], pal.rare, 1.8, [2, 4]); cross(ctx, (a[0] + e[0]) / 2, (a[1] + e[1]) / 2, 5, pal.rare, 2.4); }); }
+    wholeMap(ctx, pal, R, D, { finds: i => (rares.has(i) ? g.at[i] : null), gone: i => gone.has(i) }); homeWord(ctx, pal, R, D); D.rares.forEach(o => { const bomb = o.card.id === BOMB; const [x, y] = placed(R, g.S[o.s]); if (bomb) { disc(ctx, x, y, 21, null, pal.rare, 2.4, [5, 3]); const [a, b] = placed(R, g.S[g.home]), up = y > R.y + R.h - 40 || (Math.abs(b - y - 31) < 16 && Math.abs(a - x) < 80); say(ctx, "the bomb", clamp(x, R.x + 32, R.x + R.w - 32), y + (up ? -30 : 31), { size: 12.4, bold: true, align: "center", color: pal.rare, halo: pal.space }); } });
+    if (h) { const [x, y] = at < 0 ? placed(R, { x: 0, y: 216 }) : placed(R, g.S[at]); token(ctx, pal, "hunter", x, y + (at < 0 ? 0 : -14), 11); if (D.P.inside && D.n < D.most) h.way[D.n].list.forEach(c => { const [a, b] = placed(R, g.S[c.i]); say(ctx, c.bomb ? "not here" : String(c.sum), a + (a < R.x + 50 ? 11 : -11), b - 11, { size: 12, bold: c.i === h.way[D.n].to, align: a < R.x + 50 ? "left" : "right", color: c.i === h.way[D.n].to ? pal.hunter : pal.ink, halo: pal.space }); }); } sealed(ctx, pal, R);
+    trayFrame(ctx, pal, T, "29 rare things, two are dealt"); const per = phone ? 10 : 8, cell = phone ? 17 : 27, gy = T.y + (phone ? 34 : 50), dealt = new Set(D.rares.map(o => o.card.i)); OF.rare.forEach((c, i) => { const x = x0 + (i % per) * cell + cell / 2 - 2, y = gy + Math.floor(i / per) * cell; const on = dealt.has(i); if (i === 0) { box(ctx, x - cell * 0.48, y - cell * 0.48, cell * 0.96, cell * 0.96, null, pal.rare, 1.8, 4); } if (on) token(ctx, pal, "rare", x, y, phone ? 6.4 : 8.6); else { ctx.globalAlpha = 0.75; token(ctx, pal, "rare", x, y, phone ? 5.4 : 7, true); ctx.globalAlpha = 1; } });
+    const tx = phone ? T.x + 188 : x0, tw = phone ? T.w - 196 : T.w - 20; let ty = phone ? T.y + 32 : gy + 4 * cell + 4; const put = (t, o = {}) => { for (const l of wrap(ctx, t, tw, 12.6, o.bold)) { say(ctx, l, tx, ty, { size: 12.6, bold: o.bold, color: o.color || pal.ink }); ty += phone ? 15.5 : 17; } ty += phone ? 4 : 7; };
+    if (!phone) put("The framed one is the bomb: 2 galaxies in 29 have it."); if (D.rares.length < 2) put("Nothing dealt here."); else if (h) { if (!phone) put("Dealt here: " + D.rares.map(o => (o.card.id === BOMB ? "the bomb" : o.card.name)).join(" and ") + "."); put("The bomb is here, so the hunter comes.", { bold: true, color: pal.hunter }); } else { if (!phone) put("Dealt here: " + D.rares.map(o => o.card.name).join(" and ") + "."); put("No bomb, so no hunter.", { bold: true, color: pal.good }); } if (phone) { put("Framed: the bomb.", { color: pal.muted }); if (D.rares.length === 2) put(h ? "Each star that it leaves explodes." : "Dealt here: " + D.rares.map(o => o.card.name).join(" and ") + "."); }
+    if (h && !phone) { put("Each star that it leaves explodes:"); range(D.most).forEach(j => { const x = x0 + 10 + j * Math.min(26, 220 / D.most), y = ty + 6; if (j < D.n - 1) shape(ctx, range(20).map(q => [x + Math.sin(q / 20 * TAU) * (q % 2 ? 4.5 : 9.5), y - Math.cos(q / 20 * TAU) * (q % 2 ? 4.5 : 9.5)]), pal.sun[5], pal.sun[7], 1); else if (j === D.most - 1) token(ctx, pal, "home", x, y, 8); else disc(ctx, x, y, 6, pal.sun[4], pal.sunEdge, 0.8); if (j === D.n - 1) token(ctx, pal, "hunter", x, y - 15, 8); }); }
+    note(ctx, pal, R, lateNote(g) || (!h ? "Most galaxies look like this: nobody is hunting." : D.n === 0 ? "The hunter starts above the upper edge." : D.n < D.most && h.way[D.n].shy ? "Next would be the bomb’s star. The hunter goes round it." : D.n === D.most ? "It has reached home. After a year, home is gone." : "Stop " + D.n + " of " + D.most + ": it waits a year. Then this star explodes."), { bad: g.endless });
+  },
+];
+function starNoteFinds(D, i) { if (i === D.g.home) return "Home. Nothing is dealt here."; const c = D.g.at[i], j = D.g.order.findIndex(o => o.s === i); return c && j < D.n ? c.name + ", " + ONE[c.kind] + "." : "Nothing yet."; }
+function wrap(ctx, s, w, size, bold) { setFont(ctx, Math.max(size, phone ? 12.4 : 12), bold); const out = []; let l = ""; for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && ctx.measureText(n).width > w) { out.push(l); l = t; } else l = n; } out.push(l); return out; }
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); if (D.c) D.sky = sky(pal, [P.seed, P.no, D.amount, D.laid, D.torn].join("|"), D.c.C.slice(0, D.laid), D.torn ? D.g.H : null); PIC[P.step](ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption, and what the picture shows for those who can't see it
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Deal", D => "A new galaxy, the same tray", D => "Press “Deal again”. Clouds, stars, finds and ships all move to other places. The tray doesn’t change: every galaxy holds the same amount of help and danger. Only the hunter in its last row comes and goes, and step 9 tells why.",
+    D => "Press “Deal again”: everything on the map moves, and the tray stays the same.", "A map with purple clouds, 16 stars, black holes, finds and ships, and a tray that lists how many of each there are"],
+  ["Clouds", D => "Clouds are laid first", D => "The player chooses few, medium or many clouds. The program then lays 50, 100 or 150 small ones, in two to four groups. Purple shows only where several of them overlap. Drag the slider back to 1: a single one can’t be seen.",
+    D => "Drag the slider: purple shows only where several small clouds overlap.", "Small round clouds on a map, purple where several overlap"],
+  ["Stars", D => "Sixteen stars, never too close", D => "Stars are thrown at the map one by one. One that lands less than 64 units from another star is thrown again, until all 16 have a place. The star nearest to the middle of the lower edge becomes home. Tap the map to test a spot of your own.",
+    D => "A star needs 64 units of room, or it’s thrown again. Tap the map to test a spot.", "Stars on the map, thrown one after the other, and the lowest one as home"],
+  ["Holes", D => { const n = D.sky ? D.sky.seen.filter(v => !v).length : 0; return "Four black holes, " + (n === 0 ? "all in clouds" : n === 4 ? "all of them hidden" : n + " of them hidden"); }, D => "Then come four black holes. They keep away from the stars, from each other and most of all from home, and each tears a gap into the clouds. At the start, the player’s map shows a hole only if it lies in a cloud. Switch to the player’s view: which ones are missing?",
+    D => "A hole in a cloud is on the player’s map. The others are hidden: switch the view.", "Four black holes between the stars, the hidden ones marked"],
+  ["Finds", D => "Fifteen finds for fifteen stars", D => "Every star but home gets one find. Three creatures go first, to green planets, where life is possible. Two allies follow. The other ten stars draw from the pile, and a card of a kind that’s full goes back: six common things, two rare ones, two events.",
+    D => "Drag the slider to deal the finds one by one. How many there are of each kind is fixed.", "Stars with their finds, and a list of the fifteen finds by kind"],
+  ["No shares", D => "What if nobody counted?", D => "Each row is one galaxy with its 15 finds, sorted by kind. With the game’s shares all rows look alike. Now switch to “No shares”, which is not the game’s way: 15 finds straight from the pile of 94. About 23 of 100 galaxies get no ally, and rare things stop being rare.",
+    D => (D.P.way ? "Straight from the pile, some galaxies get no ally at all. The game doesn’t do this." : "Switch to “No shares” and watch the columns fall apart."), "Ten galaxies as rows of fifteen finds, sorted by kind, and two counts"],
+  ["Ships", D => "Always one trader and four patrols", D => "A peaceful trader comes first, at most 150 units from home. Four patrols follow, at least 150 units away, never at a star with an ally, and at most two of one people. The player can also set the number of enemies. Try it: there are always four patrols, and only the ships in them change.",
+    D => "Change the enemies: there are always four patrols, only the ships in them change.", "The map with a ring around home, a trader inside and four patrols outside, and a list of the five groups"],
+  ["No fit", D => "What if no star fits?", D => "The program draws a star, checks it, and draws again until one fits. For the trader it counts: after about 100 draws the wish to be near home is dropped. For the creatures it doesn’t count. A galaxy with fewer than three green planets would never be finished, and that’s about one in 7,700.",
+    D => "Skip ahead: after about 100 draws the trader’s wish gives way, but the creature’s never does.", "The map with one search for a star, and a grid of a hundred squares, one for each draw"],
+  ["Hunter", D => "One danger brings its own remedy", D => "One of the 29 rare things is a bomb that destroys a whole system. Only if it’s dealt, a hunter comes from above. It goes from star to star towards home, and each star that it leaves explodes. But it goes round the star with the bomb, so it can’t destroy the weapon against it.",
+    D => "The hunter comes only if the bomb is dealt, and it goes round the star with the bomb.", "The map with the two rare finds, and the way of the hunter from star to star if the bomb is among them"],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// The page around the picture
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep_ = [labels, phone, hits, sharp]; labels = null; phone = false; hits = []; paint(); [labels, phone, hits, sharp] = keep_; }      // drawing outside the picture leaves no trace in it
+const INSIDE = [
+  D => ["All finds of this galaxy, in the order in which they were dealt.", ["find", "kind"], D.g.order.map(o => [o.card.name, o.card.kind])],
+  D => ["The circles have the colour of their group. A new cloud must lie less than 24 units from one of its own group and at least 24 from all others. At first it also keeps 12 units from its own. After about 100 draws only that wish is dropped. Here it took " + num(D.c.draws) + " draws for " + D.amount + " clouds.", ["group", "clouds"], range(D.c.groups).map(i => [i + 1, D.c.C.filter(c => c.g === i).length])],
+  D => ["Crosses: throws that were too close. Rings: 64 units around each star.", ["throw", "nearest star", ""], D.g.thrown.slice(0, D.t).map((p, i) => [i + 1, p.near < 0 ? "–" : p.d + " units", p.ok ? "fits" : "again"])],
+  D => ["Red: no hole may lie here (40 units around a star, 96 around home). Orange rings: 96 units around each hole. " + D.g.holesTried.length + " throws for four holes.", ["hole", "lies in a cloud"], D.sky.seen.map((v, i) => [i + 1, v ? "yes, shown" : "no, hidden"])],
+  D => ["The numbers at the stars give the order. Below: how often each star had to draw until a card fitted, and what went back.", ["find", "draws", "went back"], D.g.order.slice(0, D.n).map((o, j) => { const back = o.draws.filter(d => d.why), l = [...new Set(back.map(d => (d.card ? MANY_OF[d.card.kind] + " " + d.why : d.why)))]; return [j + 1, o.draws.length, l.join(", ") || "–"]; })],
+  D => ["The kinds in each of the ten galaxies.", ["no.", ...KINDS], D.rows.map((r, i) => { const t = tally(r); return [D.P.no + i, ...KINDS.map(k => t[k])]; })],
+  D => ["How each group found its star. A line-up is one of nine, from weak (1) to strong (9). Few enemies draw from 1 to 4, medium from 2 to 7, many from 6 to 9.", ["group", "draws", "line-up"], D.g.G.slice(0, D.n).map((q, j) => [q.folk < 0 ? "trader" : PEOPLES[q.folk], q.draws.length, D.line[j] < 0 ? "–" : D.line[j] + 1])],
+  D => ["Every draw of this search. The stars are numbered in the order in which they were thrown.", ["draw", "star", ""], D.draws.map((d, i) => [i + 1, d.s + 1, d.why || "fits"])],
+  D => (D.g.hunt && D.n < D.most ? ["The numbers at the stars: the way from there to home, plus twice the way to get there. The hunter takes the smallest. Stars farther from home than it is now don’t count.", ["star", "home", "hop", "sum"], D.g.hunt.way[D.n].list.map(c => [c.i + 1, c.home, c.hop, c.bomb ? "bomb" : c.sum]).sort((a, b) => (a[3] === "bomb") - (b[3] === "bomb") || a[3] - b[3])] : [D.g.hunt ? "Move the slider back to see how the hunter chooses its next star." : "The rare things of this galaxy.", ["find"], D.rares.map(o => [o.card.name])]),
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend");
+  aside(() => {
+    const lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 56; c.height = 44; c.style.width = "28px"; c.style.height = "22px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 14, 11); li.append(c, el("span", text)); lg.append(li); }, tok = (k, text, r = 8) => item((c, x, y) => token(c, pal, k, x, y, r), text);
+    const dot = (fill, r, edge) => (c, x, y) => disc(c, x, y, r, fill, edge, 1);
+    if (s !== S_.BARE) { if (s !== S_.CLOUDS) { tok("star", "a star, in one of eight colours"); tok("home", "home"); } item((c, x, y) => box(c, x - 11, y - 8, 22, 16, pal.cloud[1], null, 0, 6), "thick cloud, which slows ships down"); }
+    if (s === S_.CLOUDS) item((c, x, y) => disc(c, x, y, 9, null, pal.muted, 1, [2, 3]), "one small cloud"); if (s === S_.DEAL || s === S_.HOLES) tok("hole", "a black hole");
+    if ([S_.DEAL, S_.FINDS, S_.BARE].includes(s)) for (const k of KINDS) tok(k, ONE[k]); if (s === S_.SHIPS || (s === S_.NOFIT && !P.who)) tok("ally", "an ally"); if (s === S_.NOFIT && P.who) tok("creature", "a creature");
+    if (s === S_.FINDS || (s === S_.NOFIT && P.who)) { item(dot(pal.life, 5, pal.halo), "green planet: life is possible"); item(dot(pal.dead, 4, pal.halo), "planet without life"); } if (s === S_.DEAL || s === S_.SHIPS || (s === S_.NOFIT && !P.who)) tok("trader", "the trader"); if (s === S_.DEAL || s === S_.SHIPS) tok("patrol", "a ship of a patrol");
+    if (s === S_.NOFIT && !P.who) tok("event", "a star about to burst, or a wreck"); if (s === S_.HUNTER) { tok("rare", "a rare thing"); tok("hunter", "the hunter"); item((c, x, y) => shape(c, range(20).map(q => [x + Math.sin(q / 20 * TAU) * (q % 2 ? 5 : 10), y - Math.cos(q / 20 * TAU) * (q % 2 ? 5 : 10)]), pal.sun[5], pal.sun[7], 1), "an exploded star"); } box_.append(lg);
+  });
+  if (!P.inside) { p("Tick “Show the inside” for the numbers behind this step."); return; } h3("The inside"); const [text, hd, rows] = INSIDE[s](D); p(text);
+  const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(r => r.map(String)), wd = hd.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => c.padEnd(wd[i])).join("  ").trimEnd()).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); box_.append(w);
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return; const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After the code of ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); if (state.step === S_.NOFIT) while (galaxy(state.seed, state.no).endless && state.no < MOST_NO) state.no++; state.step = to; state.pick = 0; state.x = state.y = -1; update(); }
+const GROUPS = { cl: 0, seen: 0, way: 0, foe: 0, who: 0 };      // rows of buttons, one of which is pressed
+const FILM = { laid: [D => D.amount, 1, 5], thrown: [D => D.throws, 1, 7], dealt: [D => D.most, 0, 9], groups: [D => D.most, 0, 5], stop: [D => D.most, 0, 7] }, FILM_AT = { [S_.CLOUDS]: "laid", [S_.STARS]: "thrown", [S_.FINDS]: "dealt", [S_.SHIPS]: "groups", [S_.HUNTER]: "stop" };      // sliders: the end, the start, the seconds that a run takes. -1 in the address means the end
+const nowOf = (k, D) => (k === "laid" ? D.laid : k === "thrown" ? D.t : D.n);
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); for (const [k, v] of Object.entries(GROUPS)) document.querySelector("[data-" + k + "='" + v + "']").id = k + v; }
+function set(k, v) { halt(); if (FILM[k] && shown && v >= FILM[k][0](shown)) v = -1; state[k] = v; if (k === "cl") state.laid = -1; if (k === "thrown") state.x = state.y = -1; if (k === "dealt") state.pick = 0; update(); }
+function toGalaxy(no, seed = state.seed) { halt(); Object.assign(state, { seed, no: clamp(no, 1, MOST_NO), laid: -1, thrown: -1, dealt: -1, groups: -1, stop: -1, pick: 0, x: -1, y: -1 }); update(); }
+function skipTo(fits) { halt(); for (let i = 1; i < 200000; i++) { const no = (state.no - 1 + i) % MOST_NO + 1; if (fits(no)) return toGalaxy(no); } }
+const skipNoFit = () => skipTo(state.who ? no => throwStars(state.seed, no).living < 3 : no => { const g = bareGalaxy(state.seed, no); return g.G.length > 0 && g.G[0].draws.length >= PATIENCE; }), skipHunter = () => skipTo(no => bareGalaxy(state.seed, no).hunter);
+// ---------------------------------------------------------------------------
+// The sliders run only after a click and stop by themselves. If less motion is wished for, each click goes on by one instead
+// ---------------------------------------------------------------------------
+let frame_ = 0, playing = "", from_ = 0, startAt = 0, lastAt = 0, shown = null;
+function halt() { cancelAnimationFrame(frame_); frame_ = 0; playing = ""; }
+function play() { const k = FILM_AT[state.step]; if (!k || !shown) return; const [end_, first, ] = FILM[k], end = end_(shown); if (playing) { halt(); update(); return; } if (end <= first) return; const now = nowOf(k, shown), start = now >= end ? first : now; state.x = state.y = -1; state.pick = 0; if (calm.matches) { const v = now >= end ? first : now + 1; state[k] = v >= end ? -1 : v; update(); return; } state[k] = start; playing = k; from_ = start; startAt = lastAt = 0; update("run"); frame_ = requestAnimationFrame(goOn); }
+function goOn(now) { if (!playing) return; if (!startAt) startAt = now; const [end_, first, secs] = FILM[playing], end = end_(shown), v = Math.min(end, from_ + Math.floor((now - startAt) / 1000 / secs * (end - first))); if (v !== state[playing] && now - lastAt > 30) { lastAt = now; state[playing] = v; if (v >= end) { state[playing] = -1; halt(); update(); return; } update("run"); } frame_ = requestAnimationFrame(goOn); }
+let renderCount = 0; const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("back").disabled = state.no <= 1; $("again").textContent = s === S_.BARE ? "Ten more" : "Deal again"; $("noOut").textContent = "no. " + num(state.no); syncLayout(); if (!quiet) writeHash();      // while a slider runs, the address waits
+  const { D, ms } = draw(view, state), title_ = titleOf(D); shown = D; const k = FILM_AT[s]; if (k) { const [end_, first] = FILM[k], end = end_(D), v = nowOf(k, D), e = $(k); e.min = first; e.max = Math.max(first, end); e.value = v; e.disabled = end <= first; $(k + "Out").textContent = end <= first ? "–" : v + " of " + end; e.setAttribute("aria-valuetext", v + " of " + end); const b = document.querySelector("[data-play='" + k + "']"); b.disabled = end <= first; b.textContent = playing ? "Stop" : v >= end ? "Play" : "Go on"; }
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if ((!state.embed || state.more) && quiet !== "run") renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”, galaxy no. " + num(state.no); if (quiet !== "run") view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + STEPS[s][4] + ".");
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- By hand: tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under_ = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+function byKey(e) {      // true if the key was for the picture. A and D move the slider of the step or deal, W and S go through its buttons or stars
+  const key = e.key.toLowerCase(), s = state.step, dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0; if (!dx && !dy) return false; const film = FILM_AT[s], by = s === S_.BARE ? 10 : 1;
+  if (dx) { if (film) { const [end_, first] = FILM[film]; set(film, clamp(nowOf(film, shown) + dx, first, Math.max(first, end_(shown)))); } else toGalaxy(state.no + dx * by); return true; }
+  const g = { [S_.CLOUDS]: ["cl", 2], [S_.HOLES]: ["seen", 1], [S_.BARE]: ["way", 1], [S_.SHIPS]: ["foe", 2], [S_.NOFIT]: ["who", 1] }[s]; if (g) set(g[0], clamp(state[g[0]] + dy, 0, g[1])); else if (s === S_.DEAL || s === S_.FINDS) set("pick", (state.pick + dy + 17) % 17); return true;
+}
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", play)); const by = () => (state.step === S_.BARE ? 10 : 1); on("again", () => toGalaxy(state.no + by())); on("back", () => toGalaxy(state.no - by())); on("skip", skipNoFit); on("skipH", skipHunter);
+  on("reroll", () => { const a = ["Marigold", "Clover", "Pepper", "Sorrel", "Bramble", "Juniper", "Tansy", "Fennel", "Poppy", "Larkspur", "Nettle", "Saffron"], b = ["Drift", "Reach", "Shoal", "Deep", "Garland", "Spill", "Crossing", "Veil"], r = crypto.getRandomValues(new Uint32Array(3)); toGalaxy(1, a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const v = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; toGalaxy(1, v); e.target.value = state.seed; }); for (const k of Object.keys(FILM)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const [x, y] = placeAt(e); view.style.cursor = under_(x, y) ? (state.step === S_.STARS ? "crosshair" : "pointer") : ""; }); view.addEventListener("click", e => { const [x, y] = placeAt(e), h = under_(x, y); if (h) { halt(); h.go(x, y); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (e.key === " " && FILM_AT[state.step] && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) play(); return; } if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); calm.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

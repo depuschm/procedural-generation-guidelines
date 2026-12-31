@@ -41,6 +41,14 @@ The makers published the source code. So here is a whole generator that can be r
 
 The steps follow the full game in the order of the code.
 
+The demo deals such a galaxy step by step, with these numbers. Step 6 shows what would happen without fixed shares, and step 9 lets the hunter come.
+
+<div class="demo" data-demo="how-a-small-galaxy-is-dealt" data-step="1" data-steps="1-9" markdown>
+
+[Interactive demo: How a small galaxy is dealt, steps 1 to 9](../../demos/how-a-small-galaxy-is-dealt.html#step=1&steps=1-9)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1 | **The player chooses** one of three sets of weapons, one of three amounts of cloud and one of three strengths of enemies | Settings | Developer (code) | [startgame.c](https://github.com/kuroneko/sais/blob/5efa77ccc3b7ac04d3ba809911df480a5d6f226e/src/startgame.c) |
