@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (150 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (152 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -340,7 +340,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Cities, roads and buildings
 
-21 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
+22 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -350,6 +350,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [A tent town from layers](a-town-from-layers.html) | How a town grows by itself: rough maps that read one another, one demand, and a draw per plot. | How the game does it | [SimCity](../examples/simcity/README.md) |
 | 8 | [A village that grows at its open ends](a-village-at-its-open-ends.html) | How Minecraft places a village and lets it grow piece by piece from its open ends. | How the game does it | [Starbound](../examples/starbound/README.md) |
 | 8 | [Realms that grow by price](realms-that-grow-by-price.html) | How borders appear without being drawn: every realm grows into the cheapest cell until two of them meet. | How the game does it | [Azgaar's Fantasy Map Generator](../examples/azgaars-fantasy-map-generator/README.md) |
+| 8 | [A city from lines and boxes](a-city-from-lines-and-boxes.html) | People draw only lines and boxes; programs build a city on them, and rebuild it after every change. | How the game does it, in outline | [Marvel's Spider-Man](../examples/marvels-spider-man/README.md) |
 | 8 | [How a country is built, from the sea to the front door](from-the-sea-to-the-front-door.html) | In which order a program builds a country, and what goes wrong if a step comes too early. | How the game does it, in outline | [Streets of Rogue](../examples/streets-of-rogue/README.md) |
 | 7 | [A house grown from a tree of rooms](house-from-a-tree.html) | How a floor plan grows from a tree of rooms, and why failed houses can shift the mix. | How the game does it | [ProcTHOR](../examples/procthor/README.md) |
 | 7 | [A railway from one box](a-railway-from-one-box.html) | How MetaDrive lays roads: draw a piece, test it, try again, or take the last piece back. | How the game does it | [MetaDrive](../examples/metadrive/README.md) |
@@ -469,12 +470,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Platformer levels
 
-21 demos. The guidelines: [Platformer levels](../specific/platformer-levels/README.md).
+22 demos. The guidelines: [Platformer levels](../specific/platformer-levels/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A tunnel that must not trap itself](tunnel-way-out.html) | How an endless tunnel avoids shutting itself in: each piece must leave a way to the grid's edge. | How the game does it | [Worm Run](../examples/worm-run/README.md) |
 | 8 | [An endless run sized from speed](rooftop-run.html) | How Canabalt sizes each roof and gap from the runner's speed, one building ahead. | How the game does it | [Canabalt](../examples/canabalt/README.md) |
+| 8 | [Every door turns a dial](every-door-turns-a-dial.html) | What happens when a player turns the dials of a level generator, and what the game keeps for itself. | How the game does it, in outline | [Endless Web](../examples/endless-web/README.md) |
 | 8 | [A level grown from where the player might stand](ore-levels.html) | How a level grows from hand-made pieces, joined at the places where the player might stand. | A known method |  |
 | 8 | [Levels bred for a rhythm of challenge](challenge-rhythm.html) | Breeding levels for steady challenge gives shapeless ones; for challenge that rises and falls it gives a rhythm. | A known method |  |
 | 8 | [Rhythm-based platformer levels](rhythm-levels.html) | A platform level from a rhythm: first the player's moves, then the ground, then the best of 1,000. | A known method |  |

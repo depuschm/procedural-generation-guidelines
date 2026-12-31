@@ -107,6 +107,16 @@ It also matters what happens when the player fails. A new level after each slip 
 
 </div>
 
+### When the player holds the dials
+
+A generator's settings can be the game itself. In [Endless Web](../../examples/endless-web/README.md) every door turns one of six dials up or down, and the next stretch of land follows. It always starts from a rhythm of moves, and the best of fifty tries is kept. Whoever is to be found waits where three dials stand just right. Length and density stay with the game, which raises them slowly ([Smith et al., 2012](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf)). The demo lets you turn the dials:
+
+<div class="demo" data-demo="every-door-turns-a-dial" data-step="2" data-steps="1-8" markdown>
+
+[Interactive demo: Every door turns a dial, steps 1 to 8](../../demos/every-door-turns-a-dial.html#step=2&steps=1-8)
+
+</div>
+
 ### Levels from music
 
 The rhythm can also come from the player's own music. In [Audiosurf](../../examples/audiosurf/README.md) a smooth measure of a song's volume becomes the slope and the speed of the track, and its sudden peaks become the blocks to catch ([Ars Technica, 2008](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/), [PC Games, 2008, in German](https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/), [demo](../../demos/track-from-a-song.html#step=6)). Peaks often come faster than a player can act, so some have to go, as in [Vib-Ribbon](../../examples/vib-ribbon/README.md) ([`PLAT-26`](#PLAT-26), [demo](../../demos/which-hits-may-stay.html#step=10)). [Another demo](../../demos/how-a-road-is-drawn-from-music.html#step=7) shows how that game's makers find the peaks.

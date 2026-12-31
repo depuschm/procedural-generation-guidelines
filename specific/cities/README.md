@@ -58,13 +58,7 @@ There are three main ways to make the road network. The first is growth, one roa
 
 The second way is tracing. Designers paint a tensor field from grid and radial elements, and streets follow its two perpendicular directions. So a city's grid can bend along a river or a coast ([Chen et al.](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf), [MapGenerator, Implementation details](https://maps.probabletrain.com/#/algorithmoverview)).
 
-The third way is for roads between settlements: cheapest paths across the terrain, where slopes and water cost more ([Galin et al.](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf)). [Cataclysm: Dark Days Ahead](../../examples/cataclysm-dda/README.md) joins its cities shortest link first, and lays each link by a search whose costs keep roads on old roads and away from water ([Cataclysm 0.I-1, overmap.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp)):
-
-<div class="demo" data-demo="cataclysm-overmap" data-step="8" data-steps="7-8" markdown>
-
-[Interactive demo: roads between cities, as in Cataclysm: Dark Days Ahead, steps 7 and 8](../../demos/cataclysm-overmap.html#step=8&steps=7-8)
-
-</div>
+The third way is for roads between settlements: cheapest paths across the terrain, where slopes and water cost more ([Galin et al.](https://www.cs.purdue.edu/homes/bbenes/papers/Galin11CGF.pdf)). [Cataclysm: Dark Days Ahead](../../examples/cataclysm-dda/README.md) joins its cities shortest link first, and lays each link by a search whose costs keep roads on old roads and away from water ([Cataclysm 0.I-1, overmap.cpp](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp), [demo](../../demos/cataclysm-overmap.html#step=8)).
 
 In [Battle for Wesnoth](../../examples/battle-for-wesnoth/README.md), noise in the cost of each tile makes the roads wind ([`CITY-18`](#CITY-18)), and on some maps an earlier road is almost free for the next one ([default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp), [Random_Scenario_Marsh.cfg](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/multiplayer/scenarios/Random_Scenario_Marsh.cfg), [demo](../../demos/roads-villages-names.html#step=3)).
 
@@ -75,6 +69,14 @@ How long a street should be depends on who uses it. At 5 km/h people take in sma
 A closed loop of streets makes a block ([CityEngine, Blocks](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm)). Recursive splitting cuts it in two again and again until each lot is small enough. Two other ways, an offset strip and a straight skeleton, make every lot face a street. Lots that are too small or have no street access are merged or removed ([Vanegas et al., 2012](https://www.cs.purdue.edu/cgvlab/papers/aliaga/eg2012.pdf), [Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [`CITY-10`](#CITY-10), [`CITY-11`](#CITY-11)).
 
 A town can also start from blocks, with streets added later. In [Bad News](../../examples/bad-news/README.md), each new business takes a lot near the others, so a downtown grows ([Ryan, 2018](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf), [demo](../../demos/town-history.html#step=3)). If hand-made buildings fill the lots, chance can put those that are costly to draw side by side. Against that, [7 Days to Die](../../examples/7-days-to-die/README.md#a-price-for-heavy-buildings) gives each lot a budget that its neighbours use up ([demo](../../demos/heavy-stalls-keep-apart.html#step=5)).
+
+People can also draw both, streets and houses, and leave the rest to programs. For [Marvel's Spider-Man](../../examples/marvels-spider-man/README.md) streets were drawn as lines and ordinary houses as plain outlines. Programs added the kerbs, the alleys where a gap stayed, the walls from a kit, and the traffic, and they could do it all again whenever the drawing changed ([Santiago, GDC 2019](https://www.youtube.com/watch?v=4aw9uyj9MAE)). In the demo you change the drawing, and in step 8 you see what no program looks after:
+
+<div class="demo" data-demo="a-city-from-lines-and-boxes" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: A city from lines and boxes, steps 1 to 8](../../demos/a-city-from-lines-and-boxes.html#step=1&steps=1-8)
+
+</div>
 
 ### From a lot to a house
 

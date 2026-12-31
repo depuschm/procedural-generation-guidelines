@@ -55,6 +55,14 @@ The table follows one round, from door to door, as the makers describe it in 201
 | 9 | **At the right setting, show a level made by people.** There are six of them, one for each dreamer. They may do what the program can't, such as platforms that overlap. A found dreamer's look gives way to the dream at peace | Hand-made places in generated land | Developer | [2012](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf) |
 | 10 | **If no answer comes, say so in the story.** The player lands on a stretch made by people that tells of a lost connection to the dream. The game saves itself at every door | A fallback made by hand | Developer | [2012](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf) |
 
+The demo follows this round with a fox, six harmless things and six friends. You take the doors, the land behind them follows, and each friend waits where three dials stand just right. Step 6 compares the makers' rule for the doors with a die. No source says how much one door changes, so in the demo each dial has only four positions. Its ways are therefore shorter than the ones that we count [below](#how-long-until-the-right-door-comes) for the game:
+
+<div class="demo" data-demo="every-door-turns-a-dial" data-step="2" data-steps="1-8" markdown>
+
+[Interactive demo: Every door turns a dial, steps 1 to 8](../../demos/every-door-turns-a-dial.html#step=2&steps=1-8)
+
+</div>
+
 **What happens to the land that is already there when a setting changes?** As we read it, nothing. The door carries the player off to a new part of the world ([2012](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf)). So a change needn't be mixed into anything half-built (our remark). How many stretches lie ready in front, no source says.
 
 ### Who holds which setting

@@ -61,6 +61,14 @@ These are the steps for the game of 2018. The order is that of Santiago's talk, 
 | 13 | **Finish by hand.** Artists swap pieces, build shop fronts and dress the streets. Since late in the project each shop front holds a version for day and one for night, and programs help to switch them | [Hand work where it counts](../../specific/terrain/README.md#TERR-22) | Developer | [Benno, GDC 2019](https://www.youtube.com/watch?v=RgUaPmDJ2r4) |
 | 14 | **Do it again.** Data from everybody's last saved state is gathered about every day, and the programs run. Early on, the whole city was made anew overnight | [Regenerate on a schedule](../../general/taxonomy.md#TAX-22) | Developer | [Santiago, GDC 2019](https://www.youtube.com/watch?v=4aw9uyj9MAE) |
 
+In the demo you hold the pencil. You draw five streets as lines and some twenty houses as boxes, and one program after the other adds its part: streets and alleys, walls and windows, edges to climb on, lamps and letter boxes, traffic. Whatever you change, they work out anew. At the end something nice happens on a roof that meets the demands [below](#strict-rules-and-loose-ones), and things put there by hand are left hanging in the air. The town and most numbers are the demo's own:
+
+<div class="demo" data-demo="a-city-from-lines-and-boxes" data-step="2" data-steps="1-8" markdown>
+
+[Interactive demo: A city from lines and boxes, steps 1 to 8](../../demos/a-city-from-lines-and-boxes.html#step=2&steps=1-8)
+
+</div>
+
 Density is also a matter of loading. A tile may bring only 20 megabytes at once, because a new one is due every second or so when Spider-Man is fast. So shop interiors and potted plants wait. They come when the player slows down, since nobody sees them from five storeys up at full speed ([Ruskin, GDC 2019](https://www.youtube.com/watch?v=KDhKyIZd3O8), [Fitzgerald and Hastings, 2018](https://blog.playstation.com/2018/09/06/insomniac-interview-the-tech-behind-marvels-spider-man)).
 
 ## Who laid down what

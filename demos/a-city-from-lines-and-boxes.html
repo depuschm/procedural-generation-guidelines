@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How programs make a city from lines and boxes</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 0 1 auto; max-width: 100%; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; }
+  .ckey .ctl .ls { display: none; } .controls .ctl .ls { display: none; }
+  .ctl .line { flex-wrap: wrap; } .mover .line { flex-wrap: nowrap; gap: 4px; } .mover .btn.arrow, .ckey .mover .btn.arrow { min-width: 38px; padding: 3px 0; text-align: center; font-size: 1rem; line-height: 1.2; }
+  .mover #chosen { min-width: 7.2em; text-align: right; padding-right: 4px; color: var(--fg); font-weight: 600; font-size: .84rem; white-space: nowrap; }
+  #keys .lx, .ckey .lx { display: none; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; align-items: center; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; }
+  canvas#view { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side .long { max-height: 220px; } .side .long li { margin: 3px 0; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 4.4em; }
+  .embed.narrow .ckey { padding-left: 8px; padding-right: 6px; } .narrow .mover #chosen { min-width: 6.6em; }
+  .narrow .mover #chosen { text-align: left; }
+  .mover #chosen::before { content: "Chosen: "; font-weight: 400; color: var(--muted); } .narrow .mover #chosen::before { content: ""; } .mover #chosen { min-width: 10.6em; }
+  .embed.narrow .frame, .embed.narrow canvas#view { width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How programs make a city from lines and boxes</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>For the game Marvel’s Spider-Man, people drew streets as lines and houses as boxes, and programs filled in much of the rest. How does a whole city come out of that? Here is a small town of our own, made in a similar order. You hold the pencil: change the drawing at any step. <a href="../examples/marvels-spider-man/">Our page on the game</a> tells more. The guideline behind it is <a href="../specific/cities/#CITY-2">CITY-2</a>.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Insomniac&#x27;s Santiago on Spider-Man&#x27;s Manhattan: streets from lines, alleys in gaps, houses from kits, climbing edges, traffic, what letter boxes avoid, one roof rule, hand work left behind. <b>Our own:</b> the town, all drawings, every other number, a concert in place of a crime.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="500" role="img" aria-label="A drawing of a small town"></canvas>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few"><div class="line"><button class="btn go" id="go" type="button">Let the programs work</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="other" type="button">Another town</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="kit" type="button">Another kit</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="cat" type="button">Let the cat climb</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="ride" type="button">Start the traffic</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="gable" type="button">Spoil the concert’s roof</button><button class="btn" id="back2" type="button">Put it back</button></div></div>
+    <div class="ctl few tog"><span class="lx">Things that people put down by hand</span><div class="line"><button class="btn" id="tie0" data-tie="0" type="button">Loose</button><button class="btn" data-tie="1" type="button">Tied to their house</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="back" type="button">Put it back</button></div></div>
+    <div class="ctl mover"><span class="lx">Instead of dragging: choose a line or a house, then move it</span>
+      <div class="line" role="group" aria-label="Move the chosen line or house"><output id="chosen" aria-live="polite"></output><button class="btn arrow" id="mL" type="button" aria-label="To the left">←</button><button class="btn arrow" id="mR" type="button" aria-label="To the right">→</button><button class="btn arrow" id="mU" type="button" aria-label="Higher">↑</button><button class="btn arrow" id="mD" type="button" aria-label="Lower">↓</button><button class="btn" id="pickNext" type="button" aria-label="Choose the next line or house">Next</button></div></div>
+    <label><span class="lx">Name of the town. It decides the first drawing, and everything that chance does here</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the town, which decides the first drawing and everything that chance does here"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (your drawing over the town, and what each program goes by)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> A drawing of five lines and some boxes is quickly changed. Everything else is worked out from it, so it can be worked out again. The price: programs only look after what they know about. The game’s city wasn’t made while people played, though. The programs ran in the studio, and early on they made the whole city anew overnight.</p>
+    <p><strong>What is told.</strong> David Santiago, who built these systems, tells which program made what, and from what. Out of 100 streets, about 70 were one-way, and 70 of 100 of those had one lane to drive and one to park. Alleys came where houses left a gap. Climbing edges were read from any finished house, even one built by hand. The four demands on a roof are told with their numbers.</p>
+    <p><strong>What is ours.</strong> The town, all drawings and the building kit. The makers don’t tell how parts are fitted to a wall, or how far apart lamps stand. Our lamps stand up to 17 metres apart, and letter boxes keep 5 metres from an alley, 7 from a corner and 8 from a bus stop. Here houses keep their place in the block when a street moves. In the studio, a moved street could mean that houses had to be changed, too.</p>
+    <p><strong>A concert, not a crime.</strong> In the game the edges are there for its hero, and the list of demands finds a roof for a crime. We looked for something nicer, measured from the middle of one free square to the next, and left out the ways down to the street. If no roof meets every demand, ours takes the best one and marks it. That’s Santiago’s advice: better put all 160 on the map, some of them badly, than only 120. What was doubtful was marked for a person to mend.</p>
+    <p><strong>Floating cans.</strong> Step 8 follows an example of Santiago’s: somebody puts cans beside a cart, a program moves the cart, and the cans hang in the air. That very case didn’t happen, but similar ones did. Streets went on changing when work on the houses beside them was well under way. They were locked only in January 2018, about seven months before the game came out.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.youtube.com/watch?v=4aw9uyj9MAE" target="_blank" rel="noopener">David Santiago, GDC 2019</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-city-from-lines-and-boxes.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. All steps follow <a href="https://www.youtube.com/watch?v=4aw9uyj9MAE">Procedurally Crafting Manhattan for Marvel’s Spider-Man</a> by David Santiago of Insomniac Games, GDC 2019, which we read as machine-made captions. That a program dresses an artist’s outline with parts from a kit is also told by Ryan Benno in <a href="https://www.youtube.com/watch?v=RgUaPmDJ2r4">a talk on the look of the city</a>, GDC 2019. No file of the game was used or looked at, nothing here is taken from it, and this demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in another language, built 120 towns, most of them with changed drawings. It got the same alleys, windows, lamps, letter boxes, parked cars and edges, the same directions of streets, the same answer for every roof, and the same number of things in the wrong place.</p>
+    <p>
+      The name, your changes and all choices are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. See also <a href="the-street-that-moves-last.html">The street that moves last</a>, on when to stop changing the drawing, and <a href="a-city-from-nine-windows.html">How a city at night is built from nine pictures of windows</a>, where nobody draws anything.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a text and a number, so the same address gives the same town ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (key, n) => stir(Math.imul(n + 1, 0x9e3779b1) ^ key) / 4294967296;      // the n-th lot: a number from 0 up to 1
+const lots = text => { const key = hash(text); let n = 0; return () => lot(key, n++); };
+const tenth = v => Math.round(v * 10) / 10, half = v => Math.round(v * 2) / 2;
+// ---------------------------------------------------------------------------
+// The drawing: five lines and some twenty boxes. This is all that a person makes. Everything is measured in metres
+// ---------------------------------------------------------------------------
+const WIDE = 192, DEEP = 128, PAVE = 3, STREET = 14, AVENUE = 19, GROUND = 4, FLOOR = 3, MOST_FLOORS = 12, TOWER = 9;      // TOWER: the kit number of the one house built by hand
+const LEAST_GAP = 2.5;      // narrower gaps between two boxes don’t become an alley
+function drawing(seed) {
+  const r = lots(seed + " / drawing"), avenue = r() < 0.5 ? 0 : 1, split = Math.floor(r() * 3), front = r() < 0.5, w = [AVENUE, STREET].map((_, i) => (i === avenue ? AVENUE : STREET));
+  const cols = [0, 1, 2].map(c => 47 + (c === split ? 18 : 0) + (r() - 0.5) * 5), rows = [0, 1].map(() => 33.3 + (r() - 0.5) * 4), tilt = [4, 4, 3, 3, 1.2].map(t => (r() - 0.5) * 2 * t);
+  const x0 = cols[0] + w[0] / 2, x1 = WIDE - cols[2] - w[1] / 2, y0 = rows[0] + STREET / 2, y1 = DEEP - rows[1] - STREET / 2, mid = split === 0 ? (x0 - w[0] / 2) / 2 : split === 2 ? (x1 + w[1] / 2 + WIDE) / 2 : (x0 + w[0] / 2 + x1 - w[1] / 2) / 2;
+  const line = (id, dir, width, at) => ({ id, dir, width, a: tenth(at + tilt[id]), b: tenth(at - tilt[id]), off: 0 });      // dir v: from front to back, with a and b as its places in front and at the back. dir h: from left to right
+  const lines = [line(0, "v", w[0], x0), line(1, "v", w[1], x1), line(2, "h", STREET, y0), line(3, "h", STREET, y1), { ...line(4, "v", STREET, mid + (r() - 0.5) * 4), front }];
+  const D = { seed, avenue, split, front, lines, boxes: [] }, blocks = blocksOf(D), whole = blocks.filter(b => !b.half && b.row > 0), special = whole[Math.floor(r() * whole.length)].id;
+  for (const b of blocks) {
+    const w0 = lotOf(D, b).w, add = (p, width, v0, v1, floors, kit) => D.boxes.push({ id: D.boxes.length, block: b.id, w0, p, width, v0, v1, floors, kit, dp: 0, df: 0, dk: 0 });
+    if (b.id === special) { add(half(w0 / 2 - 5), 10, 0.32, 0.69, 8, TOWER); continue; }
+    const n = b.half ? 1 : r() < 0.5 ? 2 : 3, free = b.half ? 2 + 2 * r() : 5 + 4 * r(), sum = Math.floor((w0 - free) * 2) / 2, share = range(n).map(() => 1 + 0.6 * r()), all = share.reduce((a, q) => a + q), size = share.map(q => half(sum * q / all)); size[n - 1] = sum - size.slice(0, -1).reduce((a, q) => a + q, 0);
+    let pool = w0 - sum; const gaps = range(n - 1).map(() => { const g = r() < 0.62 && pool >= 4 ? 4 : 0; pool -= g; return g; }); let p = Math.floor(pool * r() * 2) / 2;
+    size.forEach((width, i) => { const q = r(), v0 = q < 0.55 || b.row === 0 && q < 0.75 ? 0 : q < 0.82 ? 0 : 0.34, v1 = q < 0.55 ? 1 : q < 0.82 ? 0.66 : 1, floors = [2, 2, 3][b.row] + Math.floor(r() * [3, 4, 4][b.row]), k = r(), kit = floors < 4 && k < 0.34 ? 2 : k < 0.62 ? 0 : k < 0.86 ? 1 : 3; add(p, width, v0, v1, floors, kit); p += width + (gaps[i] || 0); });
+  }
+  const back_ = D.boxes.filter(q => q.kit !== TOWER && blocks[q.block].row > 0 && !(blocks[q.block].row === 2 && blocks[q.block].col === 2)); for (let i = 0; i < 2; i++) { const q = back_.splice(Math.floor(r() * back_.length), 1)[0]; q.floors = 8 + Math.floor(r() * 3); if (q.kit === 2) q.kit = 3; }      // two high houses
+  return D;
+}
+// ---- Lines, blocks and lots ----
+const along = (l, t) => { const len = l.dir === "v" ? DEEP : WIDE; return l.a + l.off + (l.b - l.a) * t / len; };      // where the line is at t metres from its beginning
+function blocksOf(D) {      // the pieces of land between the lines. l, r, f, k: the lines on the left, on the right, in front and at the back (null: the edge of the town)
+  const v = [null, 0, 1, null], h = [null, 2, 3, null], out = [];
+  for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) { const q = { row, col, l: v[col], r: v[col + 1], f: h[row], k: h[row + 1] }; if (col === D.split && row === (D.front ? 0 : 2)) out.push({ ...q, r: 4, half: 1 }, { ...q, l: 4, half: 2 }); else out.push(q); }
+  return out.map((b, id) => ({ ...b, id }));
+}
+function corners(D, b, inset) {      // the four corners of a block, moved inwards: front left, front right, back right, back left
+  const side = (id, sign, far) => { const l = id === null ? null : D.lines[id]; return l ? [along(l, 0) + sign * (l.width / 2 + inset), (l.b - l.a) / (l.dir === "v" ? DEEP : WIDE)] : [far + sign * inset, 0]; };
+  const L = side(b.l, 1, 0), R = side(b.r, -1, WIDE), F = side(b.f, 1, 0), K = side(b.k, -1, DEEP), meet = ([p, q], [s, t]) => { const x = (p + q * s) / (1 - q * t); return [x, s + t * x]; };
+  return [meet(L, F), meet(R, F), meet(R, K), meet(L, K)];
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], inside_ = (q, u, v) => mix(mix(q[0], q[1], u), mix(q[3], q[2], u), v);      // a place in a four-sided piece of land: u from left to right, v from front to back
+const lotOf = (D, b) => { const q = corners(D, b, PAVE); return { q, w: (dist(q[0], q[1]) + dist(q[3], q[2])) / 2, d: (dist(q[0], q[3]) + dist(q[1], q[2])) / 2 }; };
+// ---------------------------------------------------------------------------
+// What the reader has changed: “a1_6” moves line 1 by 6 half metres, “b3_-4_2_1” moves box 3, adds two storeys and takes the next kit
+// ---------------------------------------------------------------------------
+function limits(D, id) {      // how far a line may go, so that every block keeps some room
+  const l = D.lines[id], w = (c, d) => (c.width + d.width) / 2, least = col => (col === D.split ? 56 : 32), ends = q => [q.a + q.off, q.b + q.off];
+  const between = (lowest, highest) => [Math.ceil((lowest - Math.min(l.a, l.b)) * 2) / 2, Math.floor((highest - Math.max(l.a, l.b)) * 2) / 2], [v0, v1, h0, h1, s] = D.lines;
+  if (id === 0) return between(least(0) + l.width / 2, Math.min(...ends(v1)) - least(1) - w(v0, v1)); if (id === 1) return between(Math.max(...ends(v0)) + least(1) + w(v0, v1), WIDE - least(2) - l.width / 2);
+  if (id === 2) return between(24 + STREET / 2, Math.min(...ends(h1)) - 24 - STREET); if (id === 3) return between(Math.max(...ends(h0)) + 24 + STREET, DEEP - 24 - STREET / 2);
+  const lo = D.split === 0 ? 0 : Math.max(...ends(D.lines[D.split - 1])) + D.lines[D.split - 1].width / 2, hi = D.split === 2 ? WIDE : Math.min(...ends(D.lines[D.split])) - D.lines[D.split].width / 2; return between(lo + 18 + s.width / 2, hi - 18 - s.width / 2);
+}
+const boxLimits = (D, q) => { const mine = D.boxes.filter(o => o.block === q.block), i = mine.indexOf(q), a = mine[i - 1], b = mine[i + 1]; return [(a ? a.p + a.dp + a.width : 0) - q.p, (b ? b.p + b.dp : Math.floor(q.w0 * 2) / 2) - q.width - q.p]; };
+function change(D, id, what, value) {      // sets one thing in the drawing, within its limits. id: a0 to a4 for a line, b0 and on for a box
+  const n = +id.slice(1); if (id[0] === "a") { const [lo, hi] = limits(D, n); D.lines[n].off = clamp(value, Math.min(lo, 0), Math.max(hi, 0)); if (n < 4) keepShort(D); return; }
+  const q = D.boxes[n]; if (what === "p") { const [lo, hi] = boxLimits(D, q); let to = clamp(value, lo, hi); if (to - lo < LEAST_GAP && lo + q.p > 0) to = lo; else if (hi - to < LEAST_GAP && hi + q.p + q.width < Math.floor(q.w0 * 2) / 2) to = hi; q.dp = to; }      // a gap that is too narrow for an alley closes
+  if (what === "f") q.df = clamp(value, 1 - q.floors, MOST_FLOORS - q.floors); if (what === "k") q.dk = q.kit === TOWER ? 0 : ((value % 4) + 4) % 4;
+}
+function keepShort(D) { const [lo, hi] = limits(D, 4), s = D.lines[4]; if (lo <= hi) s.off = clamp(s.off, lo, hi); }
+function applied(seed, moves) {      // the drawing with all changes
+  const D = drawing(seed); for (const word of moves.split(".")) { const m = /^([ab])(\d+)((?:_-?\d+){1,3})$/.exec(word); if (!m || +m[2] >= (m[1] === "a" ? 5 : D.boxes.length)) continue; const v = m[3].slice(1).split("_").map(Number), id = m[1] + +m[2]; if (m[1] === "a") D.lines[+m[2]].want = v[0] / 2; else { change(D, id, "f", v[1] || 0); change(D, id, "k", v[2] || 0); D.boxes[+m[2]].want = v[0] / 2; } }
+  for (let i = 0; i < 4; i++) for (const l of D.lines) if (l.want !== undefined) change(D, "a" + l.id, "off", l.want);
+  for (let i = 0; i < 3; i++) for (const q of D.boxes) if (q.want !== undefined) change(D, "b" + q.id, "p", q.want);      // boxes in one block may have been moved after one another
+  for (const q of [...D.lines, ...D.boxes]) delete q.want; return D;
+}
+const movesOf = D => [...D.lines.filter(l => l.off).map(l => "a" + l.id + "_" + l.off * 2), ...D.boxes.filter(q => q.dp || q.df || q.dk).map(q => "b" + q.id + "_" + [q.dp * 2, q.df, q.dk].join("_").replace(/(_0)+$/, ""))].join(".");
+// ---------------------------------------------------------------------------
+// The programs. Each one reads the drawing, or what an earlier program has made
+// ---------------------------------------------------------------------------
+const KITS = [{ name: "brick", piece: 3 }, { name: "plaster", piece: 3.4 }, { name: "gable", piece: 2.8 }, { name: "glass", piece: 2.4 }], kitOf = q => (q.kit === TOWER ? TOWER : (q.kit + q.dk) % 4);
+function streetsOf(D) {      // the first program: a direction and lanes for each line. Out of 100 streets, 70 are one-way, and 70 of 100 of those have one lane to drive and one to park
+  const r = lots(D.seed + " / streets"); return D.lines.map((l, i) => { const a = r(), b = r(), c = r(), big = i === D.avenue, oneWay = !big && a < 0.7, single = oneWay && b < 0.7, to = c < 0.5 ? 1 : -1;
+    const lanes = oneWay ? (single ? [[to, -1.3]] : [[to, -1.9], [to, 1.9]]) : [[1, big ? 2.1 : 1.9], [-1, big ? 2.1 : 1.9]], parking = big ? [[1, 5.2], [-1, 5.2]] : single ? [[to, 2.7]] : [];      // [direction, metres to the right of the middle]
+    return { line: i, big, oneWay, single, to: oneWay ? to : 0, lanes, parking }; });
+}
+function alleysOf(D, blocks) {      // still the first program: wherever two boxes leave a gap
+  const out = []; for (const b of blocks) { const mine = D.boxes.filter(q => q.block === b.id), L = lotOf(D, b); mine.slice(1).forEach((q, i) => { const a = mine[i], u0 = (a.p + a.dp + a.width) / a.w0, u1 = (q.p + q.dp) / q.w0, wide = (u1 - u0) * L.w; if (wide >= LEAST_GAP) out.push({ block: b.id, left: a.id, u0, u1, wide, front: inside_(L.q, (u0 + u1) / 2, 0), back: inside_(L.q, (u0 + u1) / 2, 1) }); }); } return out;
+}
+function housesOf(D, blocks) {      // the second program: walls, windows, a roof, and what stands on it
+  const out = D.boxes.map(q => {
+    const L = lotOf(D, blocks[q.block]), u0 = (q.p + q.dp) / q.w0, u1 = (q.p + q.dp + q.width) / q.w0, foot = [[u0, q.v0], [u1, q.v0], [u1, q.v1], [u0, q.v1]].map(([u, v]) => inside_(L.q, u, v)), floors = q.floors + q.df, kit = kitOf(q), h = GROUND + FLOOR * (floors - 1), w = (dist(foot[0], foot[1]) + dist(foot[3], foot[2])) / 2, d = (dist(foot[0], foot[3]) + dist(foot[1], foot[2])) / 2;
+    return { id: q.id, block: q.block, foot, w, d, h, floors, kit, pitched: kit === 2, top: h + (kit === 2 ? rise(d) : 0), u0, u1 };
+  });
+  for (const a of out) { a.closed = [false, false, false, false]; for (const b of out) if (b.block === a.block && b !== a) { if (Math.abs(b.u0 - a.u1) * a.w < 1) a.closed[1] = true; if (Math.abs(a.u0 - b.u1) * a.w < 1) a.closed[3] = true; }      // a wall against which a neighbour stands stays blank
+    a.walls = range(4).map(i => { const len = dist(a.foot[i], a.foot[(i + 1) % 4]), n = a.kit === TOWER ? 1 : Math.max(1, Math.floor((len - 1) / KITS[a.kit].piece)); return { len, n: a.closed[i] ? 0 : n }; }); a.windows = a.kit === TOWER ? 0 : a.walls.reduce((s, q) => s + q.n * (a.floors - 1), 0); roof(D, a); }
+  return out;
+}
+const rise = d => Math.min(4.5, d * 0.22);
+const THINGS = { tank: [3.4, 3.4], stairs: [3.4, 4.4], sun: [5, 3.4], glasshouse: [4.4, 3.4], chimney: [1.6, 1.6], washing: [5, 2] };
+function roof(D, a) {      // what stands on the roof, and where a square of 8 by 8 metres is still free
+  a.things = []; a.free = null; if (a.pitched || a.kit === TOWER) return; const r = lots(D.seed + " / roof " + a.id), names = ["tank", "sun", "glasshouse", "chimney", "washing"], pick = ["stairs", names.splice(Math.floor(r() * 5), 1)[0], names.splice(Math.floor(r() * 4), 1)[0]], spots = [[0, 1], [1, 1], [1, 0], [0, 0]], from = Math.floor(r() * 4);
+  pick.forEach((name, i) => { const [w, d] = THINGS[name], [cx, cy] = spots[(from + i) % 4], x = cx ? a.w - 1 - w : 1, y = cy ? a.d - 1 - d : 1; if (a.w < w + 2 || a.d < d + 2 || a.things.some(t => x < t.x + t.w + 0.4 && t.x < x + w + 0.4 && y < t.y + t.d + 0.4 && t.y < y + d + 0.4)) return; a.things.push({ name, x, y, w, d }); });
+  let best = 1e9; for (let x = 0.5; x + 8 <= a.w - 0.5 + 1e-9; x += 0.5) for (let y = 0.5; y + 8 <= a.d - 0.5 + 1e-9; y += 0.5) { if (a.things.some(t => x < t.x + t.w && t.x < x + 8 && y < t.y + t.d && t.y < y + 8)) continue; const far = (x + 4 - a.w / 2) ** 2 + (y + 4 - a.d / 2) ** 2; if (far < best - 1e-9) { best = far; a.free = [x, y]; } }
+  if (a.free) a.spot = inside_(a.foot, (a.free[0] + 4) / a.w, (a.free[1] + 4) / a.d);
+}
+function edgesOf(houses) {      // the third program: every edge that somebody could hold on to, read from the finished houses. Pieces that go on in one line are joined
+  const parts = []; for (const a of houses) { const tops = a.kit === 0 ? [GROUND, ...range(a.floors).filter(f => f && f % 3 === 0 && f < a.floors - 1).map(f => GROUND + FLOOR * f)] : a.kit === 3 ? range(a.floors - 1).filter(f => f % 2 === 0).map(f => GROUND + FLOOR * f) : a.kit === TOWER ? [GROUND, a.h - 7] : [GROUND];
+    for (const z of [...tops.filter(z => z < a.h - 1), a.h]) for (let i = 0; i < 4; i++) if (!(a.closed[i] && z < a.h) && !(a.pitched && z === a.h && i % 2)) parts.push({ house: a.id, block: a.block, side: i, z, top: z === a.h, p: a.foot[i], q: a.foot[(i + 1) % 4] }); }
+  const used = new Set(), lines = []; for (const s of parts) { if (used.has(s)) continue; used.add(s); const l = { side: s.side, z: s.z, top: s.top, points: [s.p, s.q], houses: [s.house] }; let more = true; while (more) { more = false; for (const o of parts) if (!used.has(o) && o.block === s.block && o.side === s.side && o.z === s.z) { if (dist(l.points.at(-1), o.p) < 0.4) { l.points.push(o.q); l.houses.push(o.house); used.add(o); more = true; } else if (dist(l.points[0], o.q) < 0.4) { l.points.unshift(o.p); l.houses.unshift(o.house); used.add(o); more = true; } } } lines.push(l); }
+  return { parts: parts.length, lines };
+}
+// ---- The fourth program: what stands in the street. Each kind has its own list of what it needs ----
+const FROM_CROSSING = 7, FROM_ALLEY = 5, FROM_STOP = 8, LAMP_EVERY = 17;
+function streetThings(D, blocks, streets, alleys) {
+  const out = [], put = (kind, key, p, more = {}) => out.push({ kind, key: kind + " " + key, p, ...more }), stops = [];
+  const sides = blocks.flatMap(b => { const q = corners(D, b, 0.8); return [b.f, b.r, b.k, b.l].map((line, i) => ({ b, i, line, p: q[i], q: q[(i + 1) % 4], len: dist(q[i], q[(i + 1) % 4]), key: b.id + "." + i })); }).filter(s => s.line !== null), at = (s, m) => mix(s.p, s.q, m / s.len);
+  for (const s of sides) if (s.line === D.avenue && s.b.row === (s.i === 1 ? 1 : 0)) { const m = s.len / 2; stops.push({ s, m }); put("stop", s.key, at(s, m), { side: s.i }); }      // one bus stop on each side of the avenue
+  for (const s of sides) {
+    const n = Math.max(1, Math.floor((s.len - 12) / LAMP_EVERY) + 1), mouths = alleys.filter(a => a.block === s.b.id && (s.i === 0 || s.i === 2)).map(a => { const p = s.i ? a.back : a.front, m = clamp(((p[0] - s.p[0]) * (s.q[0] - s.p[0]) + (p[1] - s.p[1]) * (s.q[1] - s.p[1])) / s.len, 0, s.len); return [m - a.wide / 2, m + a.wide / 2]; }), stop = stops.find(q => q.s === s), clear = (m, d) => mouths.every(([lo, hi]) => m <= lo - d || m >= hi + d);
+    const lamps = range(n).map(i => (n === 1 ? s.len / 2 : 6 + (s.len - 12) * i / (n - 1))); lamps.forEach((m, i) => put("lamp", s.key + "." + i, at(s, m), { side: s.i }));
+    for (let i = 0; i < n - 1; i++) { const m = 6 + (s.len - 12) * (i + 0.5) / (n - 1); if (!stop && clear(m, 1) && s.i !== 3) put("tree", s.key + "." + i, at(s, m)); }
+    if (s.i === 1 || s.i === 2) { let m = 0.24 * s.len; while (!clear(m, 1.5)) m += 0.5; put("hydrant", s.key, at(s, m)); }
+    if (s.i === 0) { let best = null; for (let m = FROM_CROSSING; m <= s.len - FROM_CROSSING; m += 0.5) if (clear(m, FROM_ALLEY) && (!stop || Math.abs(m - stop.m) >= FROM_STOP) && lamps.every(l => Math.abs(m - l) >= 1.5) && (best === null || Math.abs(m - s.len / 2) < Math.abs(best - s.len / 2) - 1e-9)) best = m;      // it wants the middle of the block
+      s.box = { zones: [[0, FROM_CROSSING], [s.len - FROM_CROSSING, s.len], ...mouths.map(([lo, hi]) => [lo - FROM_ALLEY, hi + FROM_ALLEY])], best }; if (best !== null) put("letters", s.key, at(s, best), { side: s.i }); }
+  }
+  for (const c of crossingsOf(D)) for (const [i, p] of c.corners.entries()) put("lights", c.v + "." + c.h + "." + i, p, { c });
+  const r = lots(D.seed + " / cart"), good = sides.filter(s => s.i === 0 && s.b.row > 0), s = good[Math.floor(r() * good.length)]; put("cart", "", at(s, s.len - 4.4), { side: 0, line: s.line, block: s.b.id });      // the ice-cream cart stands near a corner
+  const posts = out.filter(q => q.kind === "letters"); return { things: out.filter(q => q.kind !== "tree" || posts.every(p => dist(p.p, q.p) > 2.6)), sides };      // no tree hides a letter box
+}
+function crossingsOf(D) {      // where two lines meet, with the corners of the pavements around
+  const list = [[0, 2], [1, 2], [0, 3], [1, 3], [4, D.front ? 2 : 3]]; return list.map(([v, h]) => { const V = D.lines[v], H_ = D.lines[h], q = (H_.b - H_.a) / WIDE, t = (V.b - V.a) / DEEP, y = (along(H_, 0) + q * (V.a + V.off)) / (1 - q * t), x = along(V, y), m = 1.1, corners_ = [[-1, -1], [1, -1], [1, 1], [-1, 1]].filter(([, sy]) => v < 4 || (D.front ? sy < 0 : sy > 0)).map(([sx, sy]) => { const yy = y + sy * (H_.width / 2 + m), xx = along(V, yy) + sx * (V.width / 2 + m); return [xx, yy + q * (xx - x)]; }); return { v, h, x, y, t: v === 4, corners: corners_ }; });
+}
+// ---------------------------------------------------------------------------
+// The last program: a roof for the concert. The list of demands is told, only that a crime is looking for its place there
+// ---------------------------------------------------------------------------
+const NEAR = 40, UP_DOWN = 20, OTHERS = 2;
+function crosses(foot, p, q) {      // between which parts of the way from p to q lies this house? null: nowhere
+  let lo = 0, hi = 1; for (let i = 0; i < 4; i++) { const a = foot[i], b = foot[(i + 1) % 4], nx = b[1] - a[1], ny = a[0] - b[0], f = nx * (p[0] - a[0]) + ny * (p[1] - a[1]), g = nx * (q[0] - p[0]) + ny * (q[1] - p[1]); if (Math.abs(g) < 1e-12) { if (f > 0) return null; } else if (g > 0) hi = Math.min(hi, -f / g); else lo = Math.max(lo, -f / g); if (lo >= hi) return null; } return [lo, hi];
+}
+function sightOf(houses, a, b) { for (const c of houses) { if (c === a || c === b) continue; const k = crosses(c.foot, a.spot, b.spot); if (k && c.top > Math.min(...k.map(t => a.h + 1.5 + (b.h - a.h) * t))) return c; } return null; }      // the house in the way, if there is one
+function roofsOf(seed, houses) {
+  const key = hash(seed + " / concert"), list = houses.map(a => { const near = a.spot ? houses.filter(b => b !== a && b.spot && dist(a.spot, b.spot) <= NEAR) : [], level = near.filter(b => Math.abs(a.h - b.h) <= UP_DOWN), views = level.map(b => [b, sightOf(houses, a, b)]), clear = views.filter(v => !v[1]).map(v => v[0]).sort((b, c) => dist(a.spot, c.spot) - dist(a.spot, b.spot)); return { house: a, near, level, clear, views, good: clear.length >= OTHERS, rank: lot(key, a.id), met: (a.spot ? 1 : 0) + (near.length >= OTHERS) + (level.length >= OTHERS) + (clear.length >= OTHERS) }; });
+  const good = list.filter(q => q.good).sort((a, b) => a.rank - b.rank), best = good[0] || [...list].filter(q => q.house.spot).sort((a, b) => b.met - a.met || b.clear.length - a.clear.length || a.rank - b.rank)[0] || null; return { list, good, best, sure: good.length > 0 };
+}
+// ---------------------------------------------------------------------------
+// All programs, one after the other
+// ---------------------------------------------------------------------------
+function townOf(D) { const blocks = blocksOf(D), streets = streetsOf(D), alleys = alleysOf(D, blocks), houses = housesOf(D, blocks), { things, sides } = streetThings(D, blocks, streets, alleys), T = { D, blocks, streets, alleys, houses, edges: edgesOf(houses), things, sides, crossings: crossingsOf(D), roofs: roofsOf(D.seed, houses) }; T.parked = parkedCars(T); T.windows = houses.reduce((s, a) => s + a.windows, 0); return T; }
+// ---- Things put down by hand. A person places them where they fit at that moment, as so many metres to the right, to the back and up ----
+function handThings(T) {
+  const r = lots(T.D.seed + " / hand"), out = [], roofs = T.houses.filter(a => a.spot && !(T.roofs.best && [T.roofs.best.house, ...T.roofs.best.clear.slice(0, 2)].includes(a))), all = roofs.length > 2 ? roofs : T.houses.filter(a => a.spot);
+  for (let i = 0; i < 3 && all.length; i++) { const a = all.splice(Math.floor(r() * all.length), 1)[0]; out.push({ kind: "parasol", host: "b" + a.id, tint: i }); }
+  const pairs = T.houses.flatMap(a => { const b = T.blocks[a.block]; if (b.r === null || b.r === 4 || a.kit === TOWER || T.houses.some(o => o.block === a.block && o.id > a.id)) return []; const o = T.houses.find(q => T.blocks[q.block].row === b.row && T.blocks[q.block].l === b.r); return o && o.kit !== TOWER ? [[a, o]] : []; });
+  for (let i = 0; i < 2 && pairs.length; i++) { const [a, b] = pairs.splice(Math.floor(r() * pairs.length), 1)[0]; out.push({ kind: "garland", host: "b" + a.id, other: "b" + b.id }); } out.push({ kind: "table", host: "cart" }); return out.map((o, i) => ({ ...o, i }));
+}
+function whereHand(T, o) {
+  if (o.kind === "table") { const c = T.things.find(q => q.kind === "cart"); return [c.p[0] - 3.4, c.p[1] + 0.1, 0]; } const a = T.houses[+o.host.slice(1)]; if (o.kind === "parasol") return a.spot ? [...a.spot, a.h] : [...inside_(a.foot, 0.5, 0.5), a.h]; const b = T.houses[+o.other.slice(1)], z = Math.min(a.h, b.h) - 0.6, p = mix(a.foot[1], a.foot[2], 0.25), q = mix(b.foot[0], b.foot[3], 0.25); return [...p, z, ...q, z];      // a garland hangs from one house to another, across the street
+}
+// ---------------------------------------------------------------------------
+// The fifth program: ways for cars from crossing to crossing, ways for people from corner to corner, and cars that park.
+// The clock only knows which piece somebody is on and how far, so a street can be moved while they are under way
+// ---------------------------------------------------------------------------
+const CROSS_IN = 4.8, TICK = 1 / 30, WARM = 26, LONGEST = 3000, ROUND = 18;      // one round of the traffic lights lasts 18 seconds
+function waysOf(D, streets) {      // the pieces of lane between crossings, and which piece may follow which
+  const stops = D.lines.map(l => (l.id === 4 ? (D.front ? [null, 2] : [3, null]) : l.dir === "v" ? [null, 2, 3, null] : [null, ...[0, 1, ...((l.id === 2) === D.front ? [4] : [])].sort((a, b) => D.lines[a].a - D.lines[b].a), null])), lanes = [];
+  streets.forEach((s, i) => { for (const [to, right] of s.lanes) for (let k = 0; k < stops[i].length - 1; k++) { const [a, b] = to > 0 ? [stops[i][k], stops[i][k + 1]] : [stops[i][k + 1], stops[i][k]]; lanes.push({ n: lanes.length, line: i, to, right, k, from: a, end: b }); } });
+  const meet = (l, other) => (other === null ? null : D.lines[l].dir === "v" ? l + "." + other : other + "." + l), dirOf = q => (D.lines[q.line].dir === "v" ? [0, q.to] : [q.to, 0]);
+  for (const q of lanes) { q.node = meet(q.line, q.end); q.start = meet(q.line, q.from); }
+  for (const q of lanes) { const [x, y] = dirOf(q), s = streets[q.line]; q.next = q.node === null ? [] : lanes.filter(o => o.start === q.node).map(o => { const [u, v] = dirOf(o), turn = x * v - y * u; return { lane: o, turn: x * u + y * v < 0 ? 9 : turn }; }).filter(o => o.turn !== 9 && (o.turn === 0 ? o.lane.right === q.right || streets[o.lane.line].lanes.length === 1 || !s.oneWay || s.single : o.turn < 0 ? q.right === Math.max(...s.lanes.filter(l => l[0] === q.to).map(l => l[1])) : s.oneWay && q.right === Math.min(...s.lanes.map(l => l[1])))); if (q.node !== null && !q.next.length) q.next = lanes.filter(o => o.start === q.node && D.lines[o.line].dir !== D.lines[q.line].dir).map(o => { const [u, v] = dirOf(o); return { lane: o, turn: x * v - y * u }; }); }      // turn < 0: to the right. To the left only out of a one-way street, where nobody comes the other way
+  return lanes;
+}
+const greenFor = (D, line, t) => { const q = t % ROUND; return D.lines[line].dir === "v" ? q < 7 : q >= 9 && q < 16; }, walkFor = (D, line, t) => { const q = t % ROUND; return D.lines[line].dir === "v" ? q >= 9 && q < 12 : q < 3; };      // walkFor: people may begin to cross this street
+function walksOf(T) {      // the pavements around each block, and the crossings between them
+  const D = T.D, { blocks } = T, edges = [], find = (row, side, v) => blocks.find(b => b.row === row && b[side] === v);
+  for (const b of blocks) range(4).forEach(i => edges.push({ kind: "side", b: b.id, i, a: b.id + "." + i, z: b.id + "." + (i + 1) % 4 }));
+  for (const [v, h] of [[0, 2], [1, 2], [0, 3], [1, 3], [4, D.front ? 2 : 3]]) { const low = h - 2, high = low + 1, a = find(low, "r", v), b = find(low, "l", v), c = find(high, "r", v), d = find(high, "l", v), over = (p, i, q, k, line) => p && q && edges.push({ kind: "zebra", a: p.id + "." + i, z: q.id + "." + k, line, node: v + "." + h }); over(a, 2, b, 3, v); over(c, 1, d, 0, v); over(a, 2, c, 1, h); over(b, 3, d, 0, h); }
+  return edges;
+}
+function clock(T) {      // everybody who is under way, in the town as it was first drawn. It begins some seconds early, so that the streets are filled
+  const D = T.D, r = lots(D.seed + " / traffic"), lanes = waysOf(D, T.streets), walks = walksOf(T), at = {}; for (const e of walks) { (at[e.a] = at[e.a] || []).push([e, 1]); (at[e.z] = at[e.z] || []).push([e, -1]); }
+  for (const q of lanes) { const [a, b] = laneEnds(T, q); q.len = Math.max(12, Math.abs(b - a)); } const S = { D, r, lanes, walks, at, cars: [], people: [], ticks: 0 }, entries = lanes.filter(q => q.start === null), places = lanes.flatMap(q => range(Math.floor((q.len - 8) / 11)).map(i => [q, 8 + 11 * i]));
+  for (let i = 0; i < 15 && places.length; i++) { const [lane, p] = places.splice(Math.floor(r() * places.length), 1)[0]; S.cars.push({ lane, p, v: 0, arc: null, next: null, tint: Math.floor(r() * 6), bus: false }); } S.entries = entries;
+  for (let i = 0; i < 34; i++) { const e = walks.filter(q => q.kind === "side")[Math.floor(r() * T.blocks.length * 4)], to = r() < 0.5 ? 1 : -1; S.people.push({ e, to, p: r(), wait: null, tint: Math.floor(r() * 7), pace: 0.8 + 0.4 * r() }); }
+  while (S.ticks < WARM / TICK) tick(S); return S;
+}
+function tick(S) {
+  const t = S.ticks * TICK, { D, r } = S, last = new Map(); for (const c of S.cars) if (!c.arc) { const q = last.get(c.lane); if (!q || c.p < q) last.set(c.lane, c.p); }
+  for (const c of S.cars) {
+    if (c.arc) { c.v = Math.min(8, c.v + 4 * TICK); c.arc.p += c.v * TICK / c.arc.len; if (c.arc.p >= 1) { c.lane = c.next.lane; c.p = 0; c.arc = null; c.next = null; } continue; }
+    if (c.away > 0) { c.away -= TICK; if (c.away <= 0) { const free = S.entries.filter(q => !S.cars.some(o => o !== c && !o.away && (o.arc ? o.next.lane === q : o.lane === q && o.p < 14))); if (!free.length) { c.away = 1; continue; } c.lane = free[Math.floor(r() * free.length)]; c.p = 0; c.v = 7; c.away = 0; } continue; }
+    if (!c.next && c.lane.next.length) c.next = c.lane.next[Math.floor(r() * c.lane.next.length)];
+    let gap = 1e9; for (const o of S.cars) if (o !== c && !o.arc && !o.away && o.lane === c.lane && o.p > c.p) gap = Math.min(gap, o.p - c.p - 7);
+    let go = true; if (c.lane.node !== null) { const room = !S.cars.some(o => o !== c && !o.away && (o.arc ? o.next.lane === c.next.lane : o.lane === c.next.lane && o.p < 9)), busy = c.next.turn && S.people.some(q => q.e.kind === "zebra" && !q.wait && q.e.node === c.lane.node && q.e.line === c.next.lane.line); go = greenFor(D, c.lane.line, t) && room && !busy; if (!go) { gap = Math.min(gap, c.lane.len - c.p); if (c.v < 0.1 && gap < 1 && S.ticks % 30 === 0 && greenFor(D, c.lane.line, t)) c.next = null; } }      // whoever can’t get on at a green light thinks of another way
+    c.v = Math.max(0, Math.min(8, c.v + 4 * TICK, Math.sqrt(10 * Math.max(0, gap - 0.2)))); c.p += c.v * TICK;
+    if (c.p >= c.lane.len) { if (c.lane.node === null) { c.away = 1 + 4 * r(); c.next = null; } else if (go) c.arc = { p: 0, len: c.next.turn > 0 ? 17 : c.next.turn < 0 ? 12 : 20 }; else c.p = c.lane.len; }
+  }
+  for (const q of S.people) {
+    if (q.wait) { const busy = S.cars.some(c => c.arc && c.next.turn && c.lane.node === q.wait[0].node && c.next.lane.line === q.wait[0].line); if (walkFor(D, q.wait[0].line, t) && !busy) { [q.e, q.to] = q.wait; q.p = 0; q.wait = null; } continue; }
+    q.p += 2.3 * q.pace * TICK / (q.e.kind === "zebra" ? 15 : 36); if (q.p < 1) continue; q.p = 1; const corner = q.to > 0 ? q.e.z : q.e.a, over = S.at[corner].filter(([e]) => e.kind === "zebra" && e !== q.e), round = S.at[corner].filter(([e]) => e.kind === "side" && e !== q.e);
+    const pick = over.length && r() < 0.4 ? over[Math.floor(r() * over.length)] : round[Math.floor(r() * round.length)] || over[0]; if (pick[0].kind === "zebra") q.wait = pick; else { [q.e, q.to] = pick; q.p = 0; }
+  }
+  S.ticks++;
+}
+// ---- Where they are in the town as it’s drawn now ----
+function laneEnds(T, q) {      // both ends of a piece of lane, in metres along its line
+  const D = T.D, l = D.lines[q.line], len = l.dir === "v" ? DEEP : WIDE, place = other => { if (other === null) return null; const c = T.crossings.find(k => (l.dir === "v" ? k.v === q.line && k.h === other : k.h === q.line && k.v === other)); return [l.dir === "v" ? c.y : c.x, D.lines[other].width / 2 + CROSS_IN]; };
+  const a = place(q.from), b = place(q.end), out = q.to > 0 ? [-34, len + 34] : [len + 34, -34]; return [a ? a[0] + q.to * a[1] : out[0], b ? b[0] - q.to * b[1] : out[1]];
+}
+const onLine = (l, m, side) => { const c = along(l, m); return l.dir === "v" ? [c + side, m] : [m, c - side]; };      // side: metres to the right, seen in the direction in which the line runs
+const onLane = (T, q, f) => { const [a, b] = laneEnds(T, q); return onLine(T.D.lines[q.line], a + (b - a) * f, q.right * q.to); };
+function carAt(T, c) {      // the place, and the direction in which the car looks
+  const spot = (q, f) => onLane(T, q, f), head = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]); if (!c.arc) return { p: spot(c.lane, c.p / c.lane.len), a: head(spot(c.lane, 0), spot(c.lane, 1)) };
+  const p = spot(c.lane, 1), q = spot(c.next.lane, 0), t = c.arc.p; if (!c.next.turn) return { p: mix(p, q, t), a: head(p, q) }; const v = D_(T, c.lane) === "v", m = v ? [p[0], q[1]] : [q[0], p[1]], a = mix(p, m, t), b = mix(m, q, t); return { p: mix(a, b, t), a: head(a, b) };
+}
+const D_ = (T, q) => T.D.lines[q.line].dir;
+function cornersOf(T) { return once_(T, "walk", () => T.blocks.map(b => corners(T.D, b, 1.9))); }
+const once_ = (T, key, make) => { T.kept = T.kept || {}; return T.kept[key] || (T.kept[key] = make()); };
+function personAt(T, q) { const C = cornersOf(T), get = k => { const [b, i] = k.split(".").map(Number); return C[b][i]; }, t = q.to > 0 ? q.p : 1 - q.p; return mix(get(q.e.a), get(q.e.z), t); }
+function parkedCars(T) {      // cars park in the parking lanes, but leave room for hydrants, alleys, bus stops and crossings
+  const out = [], { D } = T, keep = [...T.things.filter(q => q.kind === "hydrant").map(q => [q.p, 5]), ...T.things.filter(q => q.kind === "stop").map(q => [q.p, 9]), ...T.alleys.flatMap(a => [[a.front, 3 + a.wide / 2 + PAVE], [a.back, 3 + a.wide / 2 + PAVE]])], lanes = waysOf(D, T.streets), seen = new Set();
+  T.streets.forEach(s => s.parking.forEach(([to, right], j) => { const l = D.lines[s.line]; for (const q of lanes.filter(o => o.line === s.line && (o.to === to || s.oneWay))) { const key = s.line + "." + j + "." + q.k; if (seen.has(key)) continue; seen.add(key); const [a, b] = laneEnds(T, { ...q, to }), n = Math.floor((Math.abs(b - a) - 5) / 6.4), r = lots(D.seed + " / park " + key); for (let i = 0; i < n; i++) { const a1 = r(), tint = Math.floor(r() * 6), p = onLine(l, a + Math.sign(b - a) * (4 + 6.4 * i), right * to); const m = l.dir === "v" ? p[1] : p[0]; if (a1 < 0.8 && m > 3 && m < (l.dir === "v" ? DEEP : WIDE) - 3 && keep.every(([o, d]) => dist(o, p) >= d)) out.push({ key: key + "." + i, p, a: l.dir === "v" ? (to > 0 ? Math.PI / 2 : -Math.PI / 2) : to > 0 ? 0 : Math.PI, tint }); } } })); return out;
+}
+// ---------------------------------------------------------------------------
+// Colours and small drawing tools
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const PALETTES = {
+  light: { night: 0, meadow: "#cfe2ac", meadow2: "#c2d99b", paper: "#f7f3e8", paperLine: "rgba(70,110,160,0.13)", asphalt: "#8f959d", asphalt2: "#868c95", mark: "#f6f3ea", pave: "#e9e2d3", paveLine: "rgba(120,100,70,0.16)", kerb: "#bdb29c", yard: "#dccfb4", garden: "#b4d28a", alley: "#cdb795", alley2: "#b9a27f", ink: "#26303a", muted: "#5b6570", card: "rgba(255,253,247,0.96)", cardLine: "#d4c9b2", blue: "#2463b8", blueSoft: "rgba(36,99,184,0.16)", box: ["#ffffff", "#dfe6ee", "#eef2f6"], good: "#2f8a4c", bad: "#c23b2c", edge: "#ff7a00", sign: "rgba(33,41,51,0.9)", shadow: "rgba(40,45,70,0.2)", tree: ["#5f9e50", "#79b65f", "#98cb74"], trunk: "#8a6242", car: "#1a5fd0", walk: "#d4551c" },
+  dark: { night: 1, meadow: "#2a4038", meadow2: "#253a33", paper: "#1b2230", paperLine: "rgba(150,185,235,0.12)", asphalt: "#39404d", asphalt2: "#343b47", mark: "#c9cbd0", pave: "#565b69", paveLine: "rgba(255,255,255,0.07)", kerb: "#6f7484", yard: "#4b4a50", garden: "#3d6145", alley: "#4a4548", alley2: "#3f3b40", ink: "#f0ece2", muted: "#b9bdc6", card: "rgba(28,33,44,0.96)", cardLine: "#4a5264", blue: "#7db4ff", blueSoft: "rgba(125,180,255,0.18)", box: ["#8d9bb0", "#5f6c80", "#73809a"], good: "#6fd08c", bad: "#ff8a78", edge: "#ffb14a", sign: "rgba(10,13,19,0.9)", shadow: "rgba(5,8,18,0.25)", tree: ["#27483a", "#335c45", "#44714f"], trunk: "#4b3a30", car: "#8fc0ff", walk: "#ffab7a" },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const palette = () => PALETTES[themeName()], tones = new Map();
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), blend = (a, b, t) => { const p = rgb(a), q = rgb(b); return "#" + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+function tone(hex, shade = 0) { const n = palette().night, key = hex + shade + n; if (!tones.has(key)) tones.set(key, blend(blend(hex, "#2a2440", shade), "#27306a", n ? 0.5 : 0)); return tones.get(key); }      // a colour in the shade, and in the evening
+let shape = null, sharp = 1, hits = [], labels = null;      // shape: the layout in use, hits: what can be touched, labels: for the check that no two texts overlap
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 13, bold = false, align = "left", color = "" } = {}) { setFont(ctx, size, bold); const w = ctx.measureText(text).width; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w; }
+function block(ctx, x, y, w, h, fill, stroke, width = 1, r = 8) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, width = 1.5) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+const pillSize = (ctx, text, size = 12.5) => { setFont(ctx, size, true); return [ctx.measureText(text).width + 16, size + 9]; };
+function pill(ctx, text, x, y, { size = 12.5, fill = palette().sign, color = "#fff" } = {}) { const [w, h] = pillSize(ctx, text, size); x = clamp(x, w / 2 + 4, shape.W - w / 2 - 4); block(ctx, x - w / 2, y - h / 2, w, h, fill, null, 0, h / 2); say(ctx, text, x, y, { size, bold: true, align: "center", color }); }
+function poly(ctx, points, fill, stroke, width = 1) { ctx.beginPath(); points.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function path(ctx, points, stroke, width, dash) { ctx.beginPath(); points.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.lineCap = ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash); ctx.stroke(); if (dash) ctx.setLineDash([]); }
+// ---------------------------------------------------------------------------
+// From the town to the picture: turned a little to the left, seen from above. k: how many dots one metre takes
+// ---------------------------------------------------------------------------
+const TURN = 22 * Math.PI / 180, CO = Math.cos(TURN), SI = Math.sin(TURN), FORMS = {
+  big: { W: 700, H: 500, k: 2.97, flat: 0.72, x: 14, y: 338 }, emb: { W: 700, H: 446, k: 2.7, flat: 0.7, x: 20, y: 303 }, phone: { W: 350, H: 326, k: 1.515, flat: 0.86, x: 4, y: 219 },
+};
+const lateral = p => p[0] * CO + p[1] * SI, depthOf = p => p[1] * CO - p[0] * SI;
+const lens = F => { F.up = Math.sqrt(1 - F.flat * F.flat); F.at = (x, y, z = 0) => [F.x + F.k * (x * CO + y * SI), F.y - F.k * (F.flat * (y * CO - x * SI) + F.up * z)]; F.on = (p, z = 0) => F.at(p[0], p[1], z); return F; };
+function viewOf(form, step) { const F = { ...FORMS[form], form, big: form === "phone" ? 1.3 : 1.08 }, extra = step === 4 || step > 5; F.pane = form === "phone" ? [7, F.H + 2, F.W - 14, 116] : [F.W - 284, 8, 276, 118]; if (form === "phone" && extra) F.H += 125; return lens(F); }      // pane: a place for the card or the close-up
+function groundAt(F, X, Y) { const l = (X - F.x) / F.k, d = (F.y - Y) / F.k / F.flat; return [l * CO - d * SI, l * SI + d * CO]; }      // and back again, for a finger on the ground
+function lie(ctx, F, p, q, z, draw_) { const L = dist(p, q) || 1, ex = (q[0] - p[0]) / L, ey = (q[1] - p[1]) / L, [X, Y] = F.on(p, z), k = F.k; ctx.save(); ctx.transform(k * (ex * CO + ey * SI), -k * F.flat * (ey * CO - ex * SI), k * (-ey * CO + ex * SI), -k * F.flat * (ex * CO + ey * SI), X, Y); draw_(ctx, L); ctx.restore(); }      // draw on something flat: x from p to q, y to the left of it, both in metres
+function stand(ctx, F, p, q, draw_) { const L = dist(p, q) || 1, ex = (q[0] - p[0]) / L, ey = (q[1] - p[1]) / L, [X, Y] = F.on(p), k = F.k; ctx.save(); ctx.transform(k * (ex * CO + ey * SI), -k * F.flat * (ey * CO - ex * SI), 0, k * F.up, X, Y); draw_(ctx, L); ctx.restore(); }      // draw on a wall: x along the foot, y downwards, both in metres. The ground is at 0
+function solid(ctx, F, foot, z0, z1, top, side, stroke) {      // an upright block. foot: its corners, anticlockwise
+  const n = foot.length; for (let i = 0; i < n; i++) { const a = foot[i], b = foot[(i + 1) % n], nx = b[1] - a[1], ny = a[0] - b[0], away = ny * CO - nx * SI; if (away >= -1e-6) continue; const light = clamp(0.5 - 0.5 * (nx * 0.8 + ny * 0.1) / Math.hypot(nx, ny), 0, 1); poly(ctx, [F.on(a, z0), F.on(b, z0), F.on(b, z1), F.on(a, z1)], tone(side, 0.34 - 0.32 * light), stroke); } poly(ctx, foot.map(p => F.on(p, z1)), tone(top), stroke);
+}
+const turnedBox = (p, a, l, w) => { const c = Math.cos(a), s = Math.sin(a); return [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]].map(([x, y]) => [p[0] + x * c - y * s, p[1] + x * s + y * c]); };
+// ---------------------------------------------------------------------------
+// The ground: meadow, streets, pavements, alleys, gardens
+// ---------------------------------------------------------------------------
+const FAR = 170;      // so far the streets go on outside the town
+function lineBand(D, l, from, to, w = l.width / 2) { const p = m => along(l, m); return l.dir === "v" ? [[p(from) - w, from], [p(from) + w, from], [p(to) + w, to], [p(to) - w, to]] : [[from, p(from) - w], [to, p(to) - w], [to, p(to) + w], [from, p(from) + w]]; }
+function reach(T, l, out) { if (l.id === 4) { const c = T.crossings[4], y = c.y; return T.D.front ? [-out, y] : [y, DEEP + out]; } return [-out, (l.dir === "v" ? DEEP : WIDE) + out]; }
+function meadow(ctx, F, c) {
+  ctx.fillStyle = c.meadow; ctx.fillRect(0, 0, F.W, F.H); const r = lots("meadow"); for (let i = 0; i < 26; i++) { const x = -70 + r() * 340, y = -110 + r() * 330, s = 8 + r() * 16; if (x > -s && x < WIDE + s && y > -s && y < DEEP + s) continue; const [X, Y] = F.at(x, y); ctx.beginPath(); ctx.ellipse(X, Y, s * F.k, s * F.k * F.flat * 0.6, -0.1, 0, TAU); ctx.fillStyle = c.meadow2; ctx.fill(); }
+}
+function meadowTrees(T, F) { const r = lots("trees"), out = []; for (let i = 0; i < 230; i++) { const x = -60 + r() * 330, y = -110 + r() * 310, s = 0.8 + 0.5 * r(); if (x > -9 && x < WIDE + 9 && y > -9 && y < DEEP + 9) continue; if (T.D.lines.some(l => { const [a, b] = reach(T, l, 200), m = l.dir === "v" ? y : x, o = l.dir === "v" ? x : y; return m >= a && m <= b && Math.abs(o - along(l, m)) < l.width / 2 + 9; })) continue; out.push([x, y, s]); } return out; }
+function paper(ctx, F, c) { ctx.fillStyle = c.paper; ctx.fillRect(0, 0, F.W, F.H); for (let x = -80; x <= 280; x += 8) path(ctx, [F.at(x, -140), F.at(x, 260)], c.paperLine, 1); for (let y = -140; y <= 260; y += 8) path(ctx, [F.at(-80, y), F.at(280, y)], c.paperLine, 1); }
+function ground(ctx, F, T, c, o) {
+  const { D } = T, q = o.streets, U = F.on; ctx.save(); ctx.globalAlpha *= q;
+  for (const l of D.lines) { const [a, b] = reach(T, l, FAR); poly(ctx, lineBand(D, l, a, b, l.width / 2).map(p => U(p)), c.asphalt); }
+  for (const b of T.blocks) { const k = corners(D, b, 0), e = corners(D, b, 0.45); poly(ctx, k.map(p => U(p)), c.kerb); poly(ctx, e.map(p => U(p, 0.35)), c.pave); if (F.k > 2) for (const i of [0, 1, 2, 3]) { const a = e[i], z = e[(i + 1) % 4], n = Math.floor(dist(a, z) / 3), d = corners(D, b, PAVE); for (let j = 1; j < n; j++) path(ctx, [U(mix(a, z, j / n), 0.35), U(mix(d[i], d[(i + 1) % 4], j / n), 0.35)], c.paveLine, 0.8); } const L = lotOf(D, b).q; poly(ctx, L.map(p => U(p, 0.35)), b.id === specialOf(D) ? c.garden : c.garden); }
+  for (const a of T.alleys) { const L = lotOf(D, T.blocks[a.block]).q, K = corners(D, T.blocks[a.block], 0.2), strip = (Q, u0, u1) => [inside_(Q, u0, 0), inside_(Q, u1, 0), inside_(Q, u1, 1), inside_(Q, u0, 1)], P = strip(L, a.u0, a.u1), out = strip(K, a.u0 + (a.u0 - 0.5) * 0.0, a.u1); const wide = [mix(P[0], P[1], 0), mix(P[0], P[1], 1), P[2], P[3]], down = (p, s) => [p[0], p[1] - s]; poly(ctx, [down(wide[0], PAVE - 0.3), down(wide[1], PAVE - 0.3), down(wide[2], -PAVE + 0.3), down(wide[3], -PAVE + 0.3)].map(p => U(p, 0.35)), c.alley); path(ctx, [U(down(mix(P[0], P[1], 0.5), PAVE - 0.3), 0.35), U(down(mix(P[3], P[2], 0.5), -PAVE + 0.3), 0.35)], c.alley2, Math.max(1, F.k * 0.45)); }
+  for (const s of T.streets) { const l = D.lines[s.line], [a, b] = reach(T, l, FAR), cross = T.crossings.filter(k => k.v === l.id || k.h === l.id).map(k => { const o = D.lines[l.dir === "v" ? k.h : k.v]; return [l.dir === "v" ? k.y : k.x, o.width / 2]; }).sort((p, r) => p[0] - r[0]), pieces = []; let from = a; for (const [m, w] of cross) { if (m - w > from) pieces.push([from, m - w, true]); from = Math.max(from, m + w); } if (from < b) pieces.push([from, b]);
+    const P = (m, side) => { const w = along(l, m); return U(l.dir === "v" ? [w + side, m] : [m, w - side]); }, line = (m0, m1, side, dash) => path(ctx, [P(m0, side), P(m1, side)], c.mark, Math.max(0.8, F.k * 0.28), dash);
+    for (const [m0, m1] of pieces) { const e0 = m0 === a ? m0 : m0 + 4.4, e1 = m1 === b ? m1 : m1 - 4.4; if (e1 <= e0) continue; const lane = [F.k * 2.2, F.k * 2.2]; if (!s.single) line(e0, e1, 0, s.oneWay ? lane : null); for (const [to, side] of s.parking) line(e0, e1, (side - 1.35) * to, [F.k * 1, F.k * 1.4]); }
+    if (o.zebra !== 0) for (const [m, w] of cross) for (const sign of [-1, 1]) { const g = l.id === 4 && (D.front ? sign > 0 : sign < 0); if (g) continue; const at_ = m + sign * (w + 1.7), n = Math.floor((l.width - 1) / 1.7); for (let i = 0; i <= n; i++) { const side = -l.width / 2 + 0.8 + (l.width - 1.6) * i / n; path(ctx, [P(at_ - 1.1, side), P(at_ + 1.1, side)], c.mark, Math.max(1, F.k * 0.62)); } }
+    ctx.lineCap = "butt"; }
+  ctx.restore();
+}
+const specialOf = D => D.boxes.find(q => q.kit === TOWER).block;
+function arrows(ctx, F, T, c, strong) {      // the direction of each lane, painted on the asphalt
+  const size = strong ? 1.5 : 1, col = strong ? "#ffe27a" : c.mark; T.streets.forEach(s => { const l = T.D.lines[s.line], [a, b] = reach(T, l, 0), stops = T.crossings.filter(k => k.v === l.id || k.h === l.id).map(k => (l.dir === "v" ? k.y : k.x)); const all = [a, ...stops.sort((p, q) => p - q), b].filter((m, i, A) => i === 0 || m - A[i - 1] > 1); for (let i = 1; i < all.length; i++) { const m0 = all[i - 1], m1 = all[i]; if (m1 - m0 < 24) continue; for (const [to, right] of s.lanes) { const m = (m0 + m1) / 2 + to * (s.oneWay ? 0 : 5), p = onLine(l, m, right * to), q = onLine(l, m + to, right * to); lie(ctx, F, p, q, 0, x => { x.fillStyle = col; x.beginPath(); for (const [i_, [u, v]] of [[-3, -0.35], [0.4, -0.35], [0.4, -1.1], [3, 0], [0.4, 1.1], [0.4, 0.35], [-3, 0.35]].entries()) i_ ? x.lineTo(u * size, v * size) : x.moveTo(u * size, v * size); x.fill(); }); } } });
+}
+function shadows(ctx, F, T, c) { if (c.night) return; ctx.fillStyle = c.shadow; ctx.beginPath(); for (const a of T.houses) { const h = Math.min(a.h, 24), q = a.foot, sx = 0.42 * h, sy = 0.16 * h, far_ = q.map(p => [p[0] + sx, p[1] + sy]), pts = [q[0], q[1], far_[1], far_[2], far_[3], q[3]].map(p => F.on(p, 0.35)); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); } ctx.fill(); }
+// ---------------------------------------------------------------------------
+// The houses: a plain box, or a box dressed with parts from the kit
+// ---------------------------------------------------------------------------
+const WALLS = [["#cf7f62", "#bd6b52", "#d99a72", "#b3645a"], ["#f3d58f", "#efbfa6", "#bfd9c4", "#bcd0e6", "#f4e4c8"], ["#fbf3e2", "#f3dfbd", "#e9cbb0"], ["#9fc3cc", "#b3c0d6", "#97bdb2"]], TILES = ["#c25a40", "#9c5340", "#74798a"], CLOTH = ["#e2574c", "#3f8fc4", "#f0b429", "#4fa36c", "#b569b0"];
+const lookOf = (T, a) => { const r = lots(T.D.seed + " / look " + a.id), w = WALLS[a.kit === TOWER ? 1 : a.kit]; return { wall: w[Math.floor(r() * w.length)], tile: TILES[Math.floor(r() * 3)], cloth: CLOTH[Math.floor(r() * 5)], shop: r() < 0.6, door: r(), key: hash(T.D.seed + " / lights " + a.id) }; };
+function plainBox(ctx, F, a, c, h = a.h) { const [p, q, r, s] = a.foot, U = F.on; poly(ctx, [U(p), U(q), U(q, h), U(p, h)], c.box[2], c.blue, 1.2); poly(ctx, [U(q), U(r), U(r, h), U(q, h)], c.box[1], c.blue, 1.2); poly(ctx, a.foot.map(x => U(x, h)), c.box[0], c.blue, 1.2); }
+function paintHouse(ctx, F, T, a, c, { grow = 1, grid = false } = {}) {
+  if (a.kit === TOWER) { paintTower(ctx, F, T, a, c); return; } const k = lookOf(T, a), dressed = a.h * grow, fine = F.k > 2, glass = c.night ? "#2b3350" : ["#5f8296", "#61869a", "#6d8b96", "#d9eef2"][a.kit], frame = tone(["#f6ead6", "#fffaf0", "#8a5a3c", "#f2f6f8"][a.kit]), trim = tone(["#f0dcc0", "#ffffff", "#9b6a48", "#e8eef2"][a.kit]);
+  const wall = (i, shade) => { const p = a.foot[i], q = a.foot[(i + 1) % 4]; stand(ctx, F, p, q, (x, L) => {
+    x.fillStyle = tone(k.wall, shade); x.fillRect(0, -a.h, L, a.h); const { n } = a.walls[i], w = n ? (L - 1) / n : 0;
+    if (a.kit === 0 && fine) { x.fillStyle = tone(k.wall, shade + 0.07); for (let z = GROUND + 1.5; z < a.h; z += 3) x.fillRect(0, -z, L, 0.25); }
+    if (n) { for (let f = 1; f < a.floors; f++) { const z = GROUND + FLOOR * (f - 1); if (z + 2.6 > dressed) break; for (let j = 0; j < n; j++) { const m = 0.5 + w * (j + 0.5), W_ = a.kit === 3 ? w * 0.86 : Math.min(1.9, w * 0.52), H_ = a.kit === 3 ? 2.1 : a.kit === 2 ? 1.5 : 1.85, y = -(z + 0.62 + H_), lit = c.night && lot(k.key, i * 4000 + f * 60 + j) < 0.46;
+        if (fine || a.kit !== 3) { x.fillStyle = shade ? blend(frame, "#2a2440", 0.14) : frame; x.fillRect(m - W_ / 2 - 0.22, y - 0.22, W_ + 0.44, H_ + 0.44); } if (a.kit === 1 && fine) { x.fillStyle = tone(k.cloth, shade + 0.1); x.fillRect(m - W_ / 2 - 0.62, y, 0.5, H_); x.fillRect(m + W_ / 2 + 0.12, y, 0.5, H_); }
+        x.fillStyle = lit ? (lot(k.key, i * 4000 + f * 60 + j + 30) < 0.5 ? "#ffd97a" : "#ffc458") : shade && !c.night ? blend(glass, "#2a2440", 0.16) : glass; x.fillRect(m - W_ / 2, y, W_, H_); if (fine && !lit) { x.fillStyle = c.night ? "rgba(190,210,255,0.10)" : "rgba(255,255,255,0.28)"; x.fillRect(m - W_ / 2, y, W_, H_ * 0.32); }
+        if (a.kit === 2 && fine) { x.fillStyle = frame; x.fillRect(m - 0.09, y, 0.18, H_); } } }
+      if (grid) { x.strokeStyle = c.blue; x.lineWidth = 0.28; for (let j = 0; j <= n; j++) x.strokeRect(0.5 + w * j, -a.h, 0.001, a.h - GROUND); for (let f = 1; f <= a.floors; f++) x.strokeRect(0.5, -(GROUND + FLOOR * (f - 1)), L - 1, 0.001); } }
+    if (dressed > 3) {      // the ground floor: a door, panes, and sometimes a shop with an awning
+      const front = i === 0, m = Math.max(1, Math.floor((L - 1) / 4)), s = (L - 1) / m, door = front ? Math.floor(k.door * m) : -1; if (!(a.closed[i])) for (let j = 0; j < m; j++) { const X = 0.5 + s * j; if (j === door) { x.fillStyle = tone(k.cloth, shade + 0.18); x.fillRect(X + s / 2 - 0.9, -2.9, 1.8, 2.9); x.fillStyle = c.night ? "#ffd97a" : "#eaf3f4"; x.fillRect(X + s / 2 - 0.5, -2.6, 1, 0.8); } else { x.fillStyle = shade ? blend(frame, "#2a2440", 0.14) : frame; x.fillRect(X + 0.4, -3, s - 0.8, 2.4); x.fillStyle = c.night ? (k.shop ? "#ffcf6e" : "#3a4364") : shade ? "#5f8290" : "#7fa9b5"; x.fillRect(X + 0.62, -2.8, s - 1.24, 2); } }
+      if (front && k.shop) { for (let j = 0; j < m; j++) if (j !== door) { const X = 0.6 + s * j, e = s - 0.2, u = Math.max(3, Math.round(e / 0.8)); for (let t = 0; t < u; t++) { x.fillStyle = tone(t % 2 ? "#fffaf0" : k.cloth); x.fillRect(X + e * t / u, -3.55, e / u + 0.02, 0.95); } } }
+      x.fillStyle = shade ? blend(trim, "#2a2440", 0.16) : trim; x.fillRect(0, -GROUND - 0.1, L, 0.4); }
+    if (dressed >= a.h - 0.1) { x.fillStyle = shade ? blend(trim, "#2a2440", 0.16) : trim; x.fillRect(0, -a.h - (a.pitched ? 0 : 0.7), L, 0.95); if (a.kit < 2 && fine) { x.fillRect(0, -a.h, 0.5, a.h - GROUND); x.fillRect(L - 0.5, -a.h, 0.5, a.h - GROUND); } }
+    else { x.fillStyle = c.box[i ? 1 : 2]; x.fillRect(0, -a.h, L, a.h - dressed); }
+  }); };
+  wall(1, 0.2); wall(0, 0); if (dressed < a.h - 0.1) { poly(ctx, a.foot.map(p => F.on(p, a.h)), c.box[0], c.blue, 1); return; } if (a.pitched) pitched(ctx, F, a, k, c); else flatRoof(ctx, F, T, a, k, c, trim);
+}
+function pitched(ctx, F, a, k, c) {
+  const [p, q, r, s] = a.foot, U = F.on, rL = mix(p, s, 0.5), rR = mix(q, r, 0.5), z = a.top, over = 0.5, down = (m, d) => [m[0], m[1] + d]; poly(ctx, [U(s, a.h), U(r, a.h), U(rR, z), U(rL, z)], tone(k.tile, 0.22)); poly(ctx, [U(q, a.h), U(r, a.h), U(rR, z)], tone(k.wall, 0.2)); const e0 = down(p, -over), e1 = down(q, -over); poly(ctx, [U(e0, a.h - 0.2), U(e1, a.h - 0.2), U(rR, z), U(rL, z)], tone(k.tile));
+  if (F.k > 2) for (let i = 1; i < 5; i++) path(ctx, [U(mix(e0, rL, i / 5), a.h - 0.2 + (z - a.h + 0.2) * i / 5), U(mix(e1, rR, i / 5), a.h - 0.2 + (z - a.h + 0.2) * i / 5)], tone(k.tile, 0.16), 0.9); const h = mix(rL, rR, 0.78); solid(ctx, F, turnedBox(h, 0, 1.6, 1.6), z - 0.9, z + 1.6, "#d9b9a0", "#b9705a");
+}
+function flatRoof(ctx, F, T, a, k, c, trim) {
+  const U = F.on, m = 0.55, at_ = (x, y) => inside_(a.foot, x / a.w, y / a.d), rim = a.foot.map(p => U(p, a.h + 0.7)), inner = [at_(m, m), at_(a.w - m, m), at_(a.w - m, a.d - m), at_(m, a.d - m)]; poly(ctx, rim, trim); ctx.save(); poly(ctx, inner.map(p => U(p, a.h + 0.7)), blend(trim, "#2a2440", 0.3)); ctx.clip(); poly(ctx, inner.map(p => U(p, a.h)), tone(["#d8cbb8", "#e3d8c6", "#d8cbb8", "#cfd8dc"][a.kit])); ctx.restore();
+  for (const t of [...a.things].sort((s, r) => r.y - s.y)) roofThing(ctx, F, a, t, at_, c, k);
+}
+function roofThing(ctx, F, a, t, at_, c, k) {
+  const foot = (i = 0) => [at_(t.x + i, t.y + i), at_(t.x + t.w - i, t.y + i), at_(t.x + t.w - i, t.y + t.d - i), at_(t.x + i, t.y + t.d - i)], z = a.h, mid = at_(t.x + t.w / 2, t.y + t.d / 2), U = F.on, K = F.k;
+  if (t.name === "stairs") { solid(ctx, F, foot(0.3), z, z + 2.6, "#e6dcca", "#cdbfa8"); const p = foot(0.3); stand(ctx, F, p[0], p[1], (x, L) => { x.fillStyle = tone("#7b5b45"); x.fillRect(L / 2 - 0.6, -(z + 2), 1.2, 2); }); }
+  if (t.name === "tank") { const [X, Y] = U(mid, z), r = 1.35 * K, up = F.up * K, ry = r * F.flat; for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const p = U([mid[0] + x * 0.9, mid[1] + y * 0.9], z); path(ctx, [p, [p[0], p[1] - 1.3 * up]], tone("#6a4d38"), 1.2); } const y0 = Y - 1.3 * up, y1 = Y - 3.7 * up; ctx.beginPath(); ctx.ellipse(X, y0, r, ry, 0, 0, Math.PI); ctx.lineTo(X - r, y1); ctx.ellipse(X, y1, r, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fillStyle = tone("#b0794f"); ctx.fill(); ctx.beginPath(); ctx.ellipse(X, y1, r * 1.12, ry * 1.12, 0, 0, TAU); ctx.fillStyle = tone("#7d543a"); ctx.fill(); poly(ctx, [[X - r * 1.12, y1], [X, y1 - 1.5 * up], [X + r * 1.12, y1]], tone("#93664a")); }
+  if (t.name === "sun") for (const j of [0, 1]) { const y = t.y + 0.3 + j * 1.6, p = [at_(t.x + 0.2, y), at_(t.x + t.w - 0.2, y), at_(t.x + t.w - 0.2, y + 1.2), at_(t.x + 0.2, y + 1.2)]; poly(ctx, [U(p[0], z + 0.2), U(p[1], z + 0.2), U(p[2], z + 1.1), U(p[3], z + 1.1)], tone("#3f5f9c"), tone("#dfe8f2"), 0.8); }
+  if (t.name === "glasshouse") { const p = foot(0.3); solid(ctx, F, p, z, z + 1.7, "#cfeadf", "#a9d6c4", tone("#ffffff")); const g = mix(p[0], p[3], 0.5), h = mix(p[1], p[2], 0.5); poly(ctx, [U(p[0], z + 1.7), U(p[1], z + 1.7), U(h, z + 2.7), U(g, z + 2.7)], c.night ? "#e8d28a" : "#dcf2ea", tone("#ffffff"), 0.8); poly(ctx, [U(p[1], z + 1.7), U(p[2], z + 1.7), U(h, z + 2.7)], c.night ? "#cdb56f" : "#b6dccd", tone("#ffffff"), 0.8); }
+  if (t.name === "chimney") solid(ctx, F, foot(0.1), z, z + 2.4, "#d9b9a0", "#b9705a");
+  if (t.name === "washing") { const p = at_(t.x + 0.2, t.y + 1), q = at_(t.x + t.w - 0.2, t.y + 1); for (const e of [p, q]) path(ctx, [U(e, z), U(e, z + 2.5)], tone("#6a4d38"), 1.1); path(ctx, [U(p, z + 2.4), U(q, z + 2.4)], tone("#ffffff"), 0.8); [0.12, 0.36, 0.62].forEach((f, i) => { const g = mix(p, q, f), h = mix(p, q, f + 0.2); poly(ctx, [U(g, z + 2.4), U(h, z + 2.4), U(h, z + 1), U(g, z + 1)], tone(["#ffffff", k.cloth, "#f7d774"][i])); }); }
+}
+function paintTower(ctx, F, T, a, c) {      // the clock tower. Nobody took it from a kit
+  const U = F.on, h = a.h - 7, stone = "#ecd9b4"; const wall = (i, shade) => stand(ctx, F, a.foot[i], a.foot[(i + 1) % 4], (x, L) => {
+    x.fillStyle = tone(stone, shade); x.fillRect(0, -a.h, L, a.h); x.fillStyle = tone("#d8bd8f", shade); for (let z = 1.5; z < h; z += 3) { x.fillRect(0, -z, 1.1, 1.2); x.fillRect(L - 1.1, -z - 1.4, 1.1, 1.2); } x.fillStyle = tone("#fff6e2", shade); x.fillRect(-0.1, -GROUND - 0.2, L + 0.2, 0.6); x.fillRect(-0.1, -h - 0.4, L + 0.2, 0.7); x.fillRect(-0.1, -a.h - 0.1, L + 0.2, 0.7);
+    x.fillStyle = tone("#7a5238", shade); x.beginPath(); x.roundRect(L / 2 - 1.2, -3.1, 2.4, 3.1, [1.2, 1.2, 0, 0]); x.fill(); x.fillStyle = c.night ? "#ffd97a" : "#5f8296"; for (let z = GROUND + 2; z + 2 < h; z += 4.5) { x.beginPath(); x.roundRect(L / 2 - 0.6, -z - 2, 1.2, 2.2, [0.6, 0.6, 0, 0]); x.fill(); }
+    const y = -h - 3.4; x.beginPath(); x.arc(L / 2, y, 2.6, 0, TAU); x.fillStyle = tone("#7a5238", shade); x.fill(); x.beginPath(); x.arc(L / 2, y, 2.15, 0, TAU); x.fillStyle = c.night ? "#ffeeb8" : "#fffdf5"; x.fill(); x.strokeStyle = "#33271b"; x.lineCap = "round"; x.lineWidth = 0.42; x.beginPath(); x.moveTo(L / 2 + 1.1, y + 0.5); x.lineTo(L / 2, y); x.lineTo(L / 2, y - 1.6); x.stroke(); });
+  wall(1, 0.2); wall(0, 0); const mid = inside_(a.foot, 0.5, 0.5), e = a.foot.map(p => mix(mid, p, 1.12)), z = a.h, t = z + 8; poly(ctx, [U(e[3], z), U(e[2], z), U(mid, t)], tone("#4e8c84", 0.25)); poly(ctx, [U(e[1], z), U(e[2], z), U(mid, t)], tone("#4e8c84", 0.22)); poly(ctx, [U(e[0], z), U(e[3], z), U(mid, t)], tone("#4e8c84", 0.05)); poly(ctx, [U(e[0], z), U(e[1], z), U(mid, t)], tone("#5fa399")); const [X, Y] = U(mid, t); path(ctx, [[X, Y], [X, Y - 2.4 * F.k * F.up]], tone("#8a6242"), 1.3); disc(ctx, X, Y - 2.6 * F.k * F.up, Math.max(1.6, F.k * 0.6), tone("#f0b429"));
+}
+// ---------------------------------------------------------------------------
+// Small things. x, y: where they stand in the picture, k: how many dots one metre takes
+// ---------------------------------------------------------------------------
+function treeAt(ctx, x, y, k, c, s = 1) { const r = 2.1 * k * s; ctx.fillStyle = "rgba(20,30,30,0.16)"; ctx.beginPath(); ctx.ellipse(x + r * 0.35, y, r * 0.95, r * 0.45, 0, 0, TAU); ctx.fill(); ctx.fillStyle = c.trunk; ctx.fillRect(x - 0.25 * k, y - 2.2 * k * s, 0.5 * k, 2.2 * k * s); disc(ctx, x, y - 3 * k * s, r, c.tree[0]); disc(ctx, x - r * 0.2, y - 3.4 * k * s, r * 0.78, c.tree[1]); disc(ctx, x - r * 0.36, y - 3.8 * k * s, r * 0.42, c.tree[2]); }
+function lampAt(ctx, x, y, k, c) { path(ctx, [[x, y], [x, y - 4.6 * k]], c.night ? "#8b92a6" : "#4b5560", Math.max(1.1, 0.36 * k)); disc(ctx, x, y - 5 * k, Math.max(1.8, 0.78 * k), c.night ? "#fff0b8" : "#fff8dc", c.night ? "#ffd97a" : "#4b5560", 0.9); }
+function glowAt(ctx, x, y, r, col = "255,205,110") { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(" + col + ",0.42)"); g.addColorStop(1, "rgba(" + col + ",0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function lightsAt(ctx, x, y, k, c, go) { path(ctx, [[x, y], [x, y - 3.6 * k]], c.night ? "#8b92a6" : "#4b5560", Math.max(1, 0.32 * k)); const w = Math.max(3, 1.15 * k), h = w * 2; block(ctx, x - w / 2, y - 3.4 * k - h, w, h, "#2c333b", null, 0, w * 0.3); disc(ctx, x, y - 3.4 * k - h * 0.72, w * 0.3, go ? "#5a3a3a" : "#ff5a48"); disc(ctx, x, y - 3.4 * k - h * 0.28, w * 0.3, go ? "#58e07e" : "#2f4a38"); }
+function hydrantAt(ctx, x, y, k) { const w = Math.max(2.4, 0.95 * k); block(ctx, x - w / 2, y - w * 1.7, w, w * 1.7, "#d8452f", null, 0, w * 0.35); ctx.fillStyle = "#f6c945"; ctx.fillRect(x - w * 0.75, y - w * 1.15, w * 1.5, w * 0.4); }
+function lettersAt(ctx, x, y, k) { const w = Math.max(3.4, 1.5 * k); ctx.fillStyle = "#6d4a12"; ctx.fillRect(x - w * 0.36, y - w * 0.4, w * 0.18, w * 0.4); ctx.fillRect(x + w * 0.18, y - w * 0.4, w * 0.18, w * 0.4); block(ctx, x - w / 2, y - w * 1.65, w, w * 1.3, "#ffc414", "#8a5a00", 0.8, w * 0.36); ctx.fillStyle = "#4a3200"; ctx.fillRect(x - w * 0.3, y - w * 1.25, w * 0.6, w * 0.16); }
+function stopAt(ctx, x, y, k, c) { const w = 4.4 * k, h = 2.9 * k; ctx.fillStyle = c.night ? "rgba(255,226,150,0.5)" : "rgba(190,226,236,0.75)"; ctx.fillRect(x - w / 2, y - h, w, h); path(ctx, [[x - w / 2, y], [x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y]], "#38617a", 1.2); block(ctx, x - w / 2 - k * 0.4, y - h - k * 0.7, w + k * 0.8, k * 0.8, "#3f8fc4", null, 0, 1); disc(ctx, x + w / 2 + k, y - h - k * 0.4, Math.max(2, 0.9 * k), "#f6c945", "#38617a", 1); path(ctx, [[x + w / 2 + k, y], [x + w / 2 + k, y - h + k * 0.4]], "#38617a", 1); }
+function cartAt(ctx, x, y, k, c) { const u = k; disc(ctx, x - 1.1 * u, y - 0.5 * u, 0.62 * u, "#3a2f2a", "#f4e8d2", 0.8); disc(ctx, x + 1.1 * u, y - 0.5 * u, 0.62 * u, "#3a2f2a", "#f4e8d2", 0.8); block(ctx, x - 1.9 * u, y - 2.4 * u, 3.8 * u, 1.7 * u, "#ff9fb2", "#a5485c", 0.8, 0.4 * u); path(ctx, [[x, y - 2.4 * u], [x, y - 4.6 * u]], "#a5485c", Math.max(1, 0.26 * u)); const n = 6; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.moveTo(x, y - 5.9 * u); ctx.lineTo(x - 2.6 * u + 5.2 * u * i / n, y - 4.3 * u); ctx.lineTo(x - 2.6 * u + 5.2 * u * (i + 1) / n, y - 4.3 * u); ctx.closePath(); ctx.fillStyle = i % 2 ? "#fff7ea" : "#e2574c"; ctx.fill(); } poly(ctx, [[x + 0.7 * u, y - 2.4 * u], [x + 1.5 * u, y - 2.4 * u], [x + 1.1 * u, y - 1.2 * u]], "#e8b26a"); disc(ctx, x + 1.1 * u, y - 2.7 * u, 0.5 * u, "#fff6dc"); }
+const COATS = ["#e2574c", "#3f8fc4", "#f0b429", "#4fa36c", "#8d62b0", "#e8875a", "#4b5a78"], SKIN = ["#f0c9a4", "#c98f63", "#8d5b3c", "#e0ac80"], HAIR = ["#3a2a20", "#7a4a26", "#d9a548", "#2a2626", "#a9a9a9"];
+function personDot(ctx, x, y, k, i) { const w = Math.max(2.2, 0.95 * k), h = Math.max(4, 1.75 * k); block(ctx, x - w / 2, y - h, w, h, COATS[i % 7], null, 0, w * 0.45); disc(ctx, x, y - h - w * 0.2, w * 0.5, SKIN[(i * 3 + 1) % 4]); ctx.fillStyle = HAIR[i % 5]; ctx.beginPath(); ctx.arc(x, y - h - w * 0.28, w * 0.52, Math.PI, TAU); ctx.fill(); }
+const PAINT = ["#e2574c", "#3f8fc4", "#f0b429", "#f7f3ea", "#5aa777", "#7c6fb8"];
+function carBody(ctx, F, p, a, tint, c, s = 1) { const col = PAINT[tint]; solid(ctx, F, turnedBox(p, a, 4.7 * s, 2.1 * s), 0.25, 1.15 * s, col, col); const q = [p[0] - Math.cos(a) * 0.25 * s, p[1] - Math.sin(a) * 0.25 * s]; solid(ctx, F, turnedBox(q, a, 2.6 * s, 1.8 * s), 1.15 * s, 1.95 * s, col, c.night ? "#7d86a8" : "#5f7f90"); if (c.night) { const h = F.on([p[0] + Math.cos(a) * 3 * s, p[1] + Math.sin(a) * 3 * s], 0.6); glowAt(ctx, h[0], h[1], 3.4 * F.k, "255,236,180"); } }
+function catAt(ctx, x, y, k, face = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(face * k, k); ctx.lineCap = "round"; ctx.strokeStyle = "#7a3d10"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-1.3, -0.5); ctx.quadraticCurveTo(-3.2, -0.6, -2.6, -2.7); ctx.stroke(); ctx.strokeStyle = "#f08a2c"; ctx.lineWidth = 0.66; ctx.stroke(); ctx.beginPath(); ctx.ellipse(-0.1, -1.35, 1.45, 1.5, 0, 0, TAU); ctx.fillStyle = "#f08a2c"; ctx.strokeStyle = "#7a3d10"; ctx.lineWidth = 0.24; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-0.5, -3.7); ctx.lineTo(-0.35, -5); ctx.lineTo(0.55, -4.4); ctx.lineTo(1.45, -5); ctx.lineTo(1.6, -3.7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0.55, -3.3, 1.25, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff3e2"; ctx.beginPath(); ctx.ellipse(0.75, -2.8, 0.7, 0.5, 0, 0, TAU); ctx.fill(); ctx.fillStyle = "#33200f"; for (const e of [0.12, 1.12]) { ctx.beginPath(); ctx.arc(e, -3.5, 0.2, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.arc(0.7, -3, 0.16, 0, TAU); ctx.fill(); ctx.restore(); }
+function parasolAt(ctx, x, y, k, tint, c) { const u = k; ctx.save(); ctx.lineCap = "round"; path(ctx, [[x + 0.9 * u, y - 0.3 * u], [x + 2.2 * u, y - 0.7 * u], [x + 3.2 * u, y - 1.9 * u]], "#8a5a3a", Math.max(1.2, 0.5 * u)); path(ctx, [[x + 1.2 * u, y - 0.6 * u], [x + 2.2 * u, y - 0.9 * u], [x + 3.1 * u, y - 2 * u]], CLOTH[(tint + 1) % 5], Math.max(1, 0.34 * u)); path(ctx, [[x, y], [x, y - 4.6 * u]], "#8a5a3a", Math.max(1.1, 0.3 * u)); const n = 6, R = 3 * u; for (let i = 0; i < n; i++) { const a0 = Math.PI + Math.PI * i / n, a1 = Math.PI + Math.PI * (i + 1) / n; ctx.beginPath(); ctx.moveTo(x, y - 5.9 * u); ctx.quadraticCurveTo(x + R * Math.cos(a0) * 0.8, y - 5.5 * u, x + R * Math.cos(a0), y - 4 * u); ctx.lineTo(x + R * Math.cos(a1), y - 4 * u); ctx.quadraticCurveTo(x + R * Math.cos(a1) * 0.8, y - 5.5 * u, x, y - 5.9 * u); ctx.fillStyle = i % 2 ? "#fffaf0" : CLOTH[tint % 5]; ctx.fill(); } ctx.restore(); }
+function garlandAt(ctx, a, b, k, c) { const at_ = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + Math.sin(Math.PI * t) * 2.6 * k], n = clamp(Math.round(dist(a, b) / (1.9 * k)), 6, 16); path(ctx, range(21).map(i => at_(i / 20)), c.night ? "#d8c7a8" : "#5b4632", Math.max(1, 0.24 * k)); for (let i = 0; i < n; i++) { const p = at_((i + 0.12) / n), q = at_((i + 0.88) / n); poly(ctx, [p, q, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 2.5 * k]], ["#e2574c", "#ffd23e", "#3f8fc4", "#fffaf0", "#4fa36c"][i % 5], "rgba(60,40,20,0.35)", 0.5); } for (const p of [a, b]) disc(ctx, ...p, Math.max(1.4, 0.45 * k), "#5b4632"); }
+function tableAt(ctx, x, y, k) { const u = k; path(ctx, [[x - 1 * u, y], [x - 1 * u, y - 1.5 * u]], "#6d4a32", Math.max(1, 0.26 * u)); path(ctx, [[x + 1 * u, y], [x + 1 * u, y - 1.5 * u]], "#6d4a32", Math.max(1, 0.26 * u)); ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.ellipse(x, y - 1.6 * u, 1.9 * u, 0.75 * u, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = "#b9a27f"; ctx.lineWidth = 0.8; ctx.stroke(); [[-0.9, "#ff9fb2"], [0.1, "#7ecbe8"], [1, "#ffd23e"]].forEach(([s, col]) => { ctx.fillStyle = col; ctx.fillRect(x + (s - 0.3) * u, y - 2.9 * u, 0.62 * u, 1.15 * u); path(ctx, [[x + s * u, y - 2.9 * u], [x + (s + 0.35) * u, y - 3.6 * u]], "#e2574c", Math.max(0.8, 0.16 * u)); }); }
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Willow Corner";
+const DEFAULTS = { seed: HOME, mv: "", was: "", sel: "", ask: -1, all: 0, t: 0, tied: 0, inside: false };      // mv: what the reader has changed in the drawing. was: the same when this step was opened. sel: the chosen line or box. ask: the roof that is asked. all: in step 1, the programs have done their work. t: tenths of a second of traffic. tied: things put down by hand belong to their house
+const NUMBERS = { ask: [-1, 40], all: [0, 1], t: [0, LONGEST], tied: [0, 1] }, TICKBOX = ["inside"];
+const SHOWN = { pickNext: range(N_STEPS), go: [0], other: [1], kit: [2], cat: [3], back: range(N_STEPS), ride: [5], gable: [6], tie0: [7], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["go", "pickNext"], ["other", "pickNext"], ["kit", "pickNext"], ["cat", "pickNext"], ["back", "pickNext"], ["ride", "pickNext"], ["gable", "pickNext"], ["tie0", "pickNext"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };
+const MOVES = /^[ab]\d+(?:_-?\d+){1,3}(?:\.[ab]\d+(?:_-?\d+){1,3})*$/, tidy = (seed, text) => { if (!text || text.length > 700 || !MOVES.test(text)) return ""; const once_ = movesOf(applied(seed, text)); return movesOf(applied(seed, once_)); };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  state.mv = tidy(state.seed, q.get("mv")); state.was = tidy(state.seed, q.get("was")); state.sel = /^[ab]\d+$/.test(q.get("sel") || "") ? q.get("sel") : "";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of ["mv", "was", "sel"]) if (state[k]) q.set(k, state[k]); for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What stands behind what: houses first, then everything small is put between them
+// ---------------------------------------------------------------------------
+function reachAt(foot, l) { let lo = 1e9, hi = -1e9; for (let i = 0; i < 4; i++) { const a = foot[i], b = foot[(i + 1) % 4], la = lateral(a), lb = lateral(b); if ((la - l) * (lb - l) > 0 || la === lb) continue; const d = depthOf(mix(a, b, (l - la) / (lb - la))); lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; }      // how near and how far a house reaches, where one looks past
+function orderOf(houses) {
+  const n = houses.length, span = houses.map(a => { const l = a.foot.map(lateral); return [Math.min(...l), Math.max(...l)]; }), behind = houses.map(() => []); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) { const lo = Math.max(span[i][0], span[j][0]), hi = Math.min(span[i][1], span[j][1]); if (hi - lo < 0.05) continue; const m = (lo + hi) / 2, a = reachAt(houses[i].foot, m), b = reachAt(houses[j].foot, m); if (a[0] + a[1] > b[0] + b[1]) behind[j].push(i); }
+  const out = [], seen = new Set(), go = i => { if (seen.has(i)) return; seen.add(i); for (const j of behind[i]) go(j); out.push(i); }; range(n).sort((i, j) => depthOf(houses[j].foot[0]) - depthOf(houses[i].foot[0])).forEach(go); return { list: out.map(i => houses[i]), span: out.map(i => span[i]) };
+}
+function slotOf(order, p) { const l = lateral(p), d = depthOf(p); let slot = 0; order.list.forEach((a, i) => { const [lo, hi] = order.span[i]; if (l < lo || l > hi) return; const [near, far] = reachAt(a.foot, l); if (d < (near + far) / 2) return; slot = Math.max(slot, 0); }); order.list.forEach((a, i) => { const [lo, hi] = order.span[i]; if (l <= lo || l >= hi) return; const [near, far] = reachAt(a.foot, l); if (d < (near + far) / 2) slot = Math.max(slot, i + 1); }); return slot; }
+// ---------------------------------------------------------------------------
+// The town. o.level: how many programs have done their work, 0 for the bare drawing and 6 for all. A fraction: one is at work
+// ---------------------------------------------------------------------------
+const part = (level, n) => clamp(level - n + 1, 0, 1);      // how far the n-th program has got
+function drawTown(ctx, F, D, o) {
+  const { T, P, c } = D, level = o.level, s = P.step, at = p => F.on(p), order = orderOf(T.houses), items = [], add = (p, draw_, slot = slotOf(order, p), first = 0) => items.push({ slot, first, d: depthOf(p), draw: draw_ }), K = F.k * F.big, seen = o.rect ? ([X, Y], m = 0) => X > o.rect[0] - m && X < o.rect[0] + o.rect[2] + m && Y > o.rect[1] - m && Y < o.rect[1] + o.rect[3] + m + 6 * F.k : () => true, grown = part(level, 4), pop = f => K * (0.3 + 0.7 * f);
+  if (level < 1) paper(ctx, F, c); if (level > 0) { ctx.save(); ctx.globalAlpha = part(level, 1); meadow(ctx, F, c); ctx.restore(); ground(ctx, F, T, c, { streets: part(level, 1) }); ctx.save(); ctx.globalAlpha = part(level, 1); arrows(ctx, F, T, c, s === 1); if (level > 1) shadows(ctx, F, T, c); ctx.restore(); if (level >= 1) for (const [x, y, z] of once_(T, "far" + F.form, () => meadowTrees(T, F))) { const [X, Y] = F.at(x, y); if (X > -20 && X < F.W + 20 && Y > -10 && Y < F.H + 40 && seen([X, Y], 20)) add([x, y], () => treeAt(ctx, X, Y, F.k, c, z)); } }
+  if (level < 1) blueLines(ctx, F, T, c, 1 - part(level, 1));
+  if (s === 4 && level >= 4) zones(ctx, F, T, c); if (s === 5 && level >= 5) ways(ctx, F, D, c, P.inside);
+  order.list.forEach((a, i) => items.push({ slot: i, first: 9, d: 0, draw: () => { if (o.rect && !faces(F, a).some(f => { const x = f.map(p => p[0]), y = f.map(p => p[1]); return Math.max(...x) > o.rect[0] && Math.min(...x) < o.rect[0] + o.rect[2] && Math.max(...y) > o.rect[1] && Math.min(...y) < o.rect[1] + o.rect[3]; })) return; if (level < 2 || a.id === undefined) { if (level > 1) paintHouse(ctx, F, T, a, c, { grow: part(level, 2) }); else plainBox(ctx, F, a, c); } else paintHouse(ctx, F, T, a, c, { grow: 1, grid: s === 2 && P.inside && a.id === D.pick }); if (o.edges) edgesAt(ctx, F, T, a, c, o.edges); if (o.after) o.after(a, F, K); } }));
+  if (level >= 1 && level > 1.5) garden(ctx, F, T, c, add, K);
+  if (grown > 0) for (const q of T.things) { const [X, Y] = at(q.p), k = pop(grown); if (!seen([X, Y], 30)) continue; if (q.kind === "lamp") add(q.p, () => { if (c.night) glowAt(ctx, X, Y - 4 * k, 6.5 * k); lampAt(ctx, X, Y, k, c); }); if (q.kind === "tree") add(q.p, () => treeAt(ctx, X, Y, k * 0.86, c)); if (q.kind === "hydrant") add(q.p, () => hydrantAt(ctx, X, Y, k)); if (q.kind === "letters") add(q.p, () => lettersAt(ctx, X, Y, k * (s === 4 && !o.rect ? 1.6 : 1.1))); if (q.kind === "stop") add(q.p, () => stopAt(ctx, X, Y, k, c)); if (q.kind === "lights") add(q.p, () => lightsAt(ctx, X, Y, k, c, greenFor(T.D, q.c.v, o.t || 0) === (q.p[1] > q.c.y) || false)); if (q.kind === "cart") add(q.p, () => cartAt(ctx, X, Y, k * 1.1, c)); }
+  if (level > 4) { ctx.globalAlpha = part(level, 5); const fade = part(level, 5), put = (p, f, z) => seen(at(p), 30) && add(p, () => { ctx.save(); ctx.globalAlpha = fade; f(); ctx.restore(); }, undefined, z); ctx.globalAlpha = 1; for (const q of T.parked) put(q.p, () => carBody(ctx, F, q.p, q.a, q.tint, { ...c, night: 0 }, F.big)); const S = o.clock; for (const q of S.cars) if (!(q.away > 0)) { const { p, a } = carAt(T, q); put(p, () => carBody(ctx, F, p, a, q.tint, c, F.big)); } for (const q of S.people) { const p = personAt(T, q), [X, Y] = at(p); put(p, () => personDot(ctx, X, Y, K, q.tint)); } }
+  if (o.extra) o.extra(add, order, K, F); items.sort((a, b) => a.slot - b.slot || a.first - b.first || b.d - a.d); for (const q of items) q.draw(); return { order, K };
+}
+function garden(ctx, F, T, c, add, K) {      // trees in the yards that are left free, and round the clock tower
+  for (const a of T.houses) { const L = lotOf(T.D, T.blocks[a.block]).q, q = T.D.boxes[a.id], at_ = (u, v) => { const p = inside_(L, u, v), [X, Y] = F.on(p); add(p, () => treeAt(ctx, X, Y, K * 0.8, c, 0.9)); }; if (a.kit === TOWER) for (const [u, v] of [[0.08, 0.15], [0.3, 0.1], [0.7, 0.1], [0.92, 0.15], [0.08, 0.6], [0.92, 0.6], [0.14, 0.92], [0.5, 0.94], [0.86, 0.92]]) at_(u, v); else if (q.v1 < 0.9 || q.v0 > 0.1) { const v = q.v1 < 0.9 ? 0.84 : 0.15, n = Math.max(1, Math.round(a.w / 8)); for (let i = 0; i < n; i++) at_(a.u0 + (a.u1 - a.u0) * (i + 0.5) / n, v); } }
+}
+function blueLines(ctx, F, T, c, alpha) { ctx.save(); ctx.globalAlpha = alpha; for (const l of T.D.lines) { const [a, b] = reach(T, l, 8), P = m => F.on(l.dir === "v" ? [along(l, m), m] : [m, along(l, m)]); path(ctx, [P(a), P(b)], c.blue, l.id === T.D.avenue ? 6 : 3); } ctx.restore(); }
+function outline(ctx, F, T, c) {      // the drawing, laid over the finished town
+  ctx.save(); ctx.globalAlpha = 0.95; for (const l of T.D.lines) { const [a, b] = reach(T, l, 8), P = m => F.on(l.dir === "v" ? [along(l, m), m] : [m, along(l, m)]); path(ctx, [P(a), P(b)], c.blue, l.id === T.D.avenue ? 5 : 2.6); } for (const a of T.houses) { const [p, q, r, s] = a.foot, U = F.on; for (const e of [[U(p), U(q), U(q, a.h), U(p, a.h)], [U(q), U(r), U(r, a.h), U(q, a.h)], a.foot.map(x => U(x, a.h))]) poly(ctx, e, null, c.blue, 1.1); } ctx.restore();
+}
+function edgesAt(ctx, F, T, a, c, strength) {      // all edges of one house that can be seen from here
+  ctx.save(); ctx.globalAlpha = strength; for (const l of T.edges.lines) l.houses.forEach((h, i) => { if (h !== a.id) return; const z = l.z + (l.top && !a.pitched ? 0.7 : 0.1), p = l.points[i], q = l.points[i + 1]; if (l.side > 1 && !l.top) return; path(ctx, [F.on(p, z), F.on(q, z)], c.night ? "#2a1604" : "#8a3c00", F.k > 2 ? 3 : 2.4); path(ctx, [F.on(p, z), F.on(q, z)], c.edge, F.k > 2 ? 2 : 1.5); }); ctx.restore();
+}
+function zones(ctx, F, T, c) { for (const s of T.sides) if (s.box) { const at = m => mix(s.p, s.q, clamp(m, 0, s.len) / s.len), out = [0, 0]; for (const [a, b] of s.box.zones) path(ctx, [F.on(at(a), 0.35), F.on(at(b), 0.35)], c.night ? "rgba(255,120,100,0.6)" : "rgba(226,70,50,0.5)", F.k * 1.5); } ctx.lineCap = "butt"; }
+function ways(ctx, F, D, c, strong) {      // the ways that the fifth program lays: for cars from crossing to crossing, for people from corner to corner
+  const { T } = D, S = D.clock, C = cornersOf(T), get = k => { const [b, i] = k.split(".").map(Number); return C[b][i]; }; ctx.save(); ctx.globalAlpha = 1; for (const e of S.walks) path(ctx, [F.on(get(e.a), 0.35), F.on(get(e.z), 0.35)], c.walk, F.k > 2 ? 2 : 1.5, [F.k * 0.9, F.k * 1.5]); for (const q of S.lanes) { path(ctx, [F.on(onLane(T, q, 0)), F.on(onLane(T, q, 1))], c.car, F.k > 2 ? 2 : 1.4); for (const n of q.next) { const p = onLane(T, q, 1), z = onLane(T, n.lane, 0), v = T.D.lines[q.line].dir === "v", m = n.turn ? (v ? [p[0], z[1]] : [z[0], p[1]]) : mix(p, z, 0.5), [a, b, d] = [p, m, z].map(x => F.on(x)); ctx.beginPath(); ctx.moveTo(...a); ctx.quadraticCurveTo(...b, ...d); ctx.strokeStyle = c.car; ctx.lineWidth = F.k > 2 ? 2 : 1.4; ctx.stroke(); } }
+  if (strong) for (const b of C) for (const p of b) disc(ctx, ...F.on(p, 0.35), 3, c.walk, "#fff", 1); ctx.restore();
+}
+// ---------------------------------------------------------------------------
+// The cat, the concert, and what people put down by hand
+// ---------------------------------------------------------------------------
+function climb(T, a) {      // from edge to edge up the house, as places in the town with their height
+  const zs = [...new Set(T.edges.lines.filter(l => l.side === 0 && l.houses.includes(a.id) && !l.top).map(l => l.z))].sort((x, y) => x - y), [L, R, B] = a.foot, top = a.h + (a.pitched ? 0.2 : 0.8), out = [[R[0] + 1.4, R[1] - 2.2, 0.3], [R[0], R[1], 0.3]]; let right = true; for (const z of [...zs, top]) { const p = right ? R : L, q = right ? L : R; out.push([p[0], p[1], z], [q[0], q[1], z]); right = !right; } const end = right ? R : L; if (a.pitched) { const m = right ? mix(R, B, 0.5) : mix(L, a.foot[3], 0.5); out.push([m[0], m[1], a.top]); } else if (!right) out.push([R[0], R[1], top]); return out;
+}
+function wayPoint(way, f) { const len = way.slice(1).map((p, i) => Math.hypot(p[0] - way[i][0], p[1] - way[i][1], p[2] - way[i][2])); let m = f * len.reduce((a, b) => a + b); for (let i = 0; i < len.length; i++) { if (m <= len[i] || i === len.length - 1) { const t = clamp(m / (len[i] || 1), 0, 1), p = way[i], q = way[i + 1]; return [0, 1, 2].map(j => p[j] + (q[j] - p[j]) * t); } m -= len[i]; } }
+const freeCorner = (a, x, y) => inside_(a.foot, (a.free[0] + x) / a.w, (a.free[1] + y) / a.d);
+function stage(ctx, F, a, c, K, f, sure) {      // the band on its roof
+  const foot = [[0.4, 0.4], [7.6, 0.4], [7.6, 7.6], [0.4, 7.6]].map(([x, y]) => freeCorner(a, x, y)), z = a.h, U = F.on, k = K * 1.12; if (c.night) { const [X, Y] = U(a.spot, z + 2); glowAt(ctx, X, Y, 13 * F.k, "255,196,110"); } solid(ctx, F, foot, z, z + 0.8 * f, "#d8a066", "#a66f40"); const pole = (p, h) => path(ctx, [U(p, z), U(p, z + h * f)], "#6d4a32", 1.4); for (const p of [foot[3], foot[2]]) pole(p, 6);
+  const who = [[2, 5.4, 0], [6, 5.4, 1], [4, 2.8, 2]]; for (const [x, y, i] of who) { const [X, Y] = U(freeCorner(a, x, y), z + 0.8 * f); personDot(ctx, X, Y, k * 1.12, [1, 3, 0][i]); if (i === 0) { disc(ctx, X + 0.9 * k, Y - 0.9 * k, 0.95 * k, "#fff6e2", "#b5402f", Math.max(1, 0.34 * k)); } if (i === 1) { ctx.strokeStyle = "#f0b429"; ctx.lineWidth = Math.max(1.2, 0.5 * k); ctx.beginPath(); ctx.arc(X - 0.7 * k, Y - 1.2 * k, 0.8 * k, 0, TAU); ctx.stroke(); disc(ctx, X - 1.5 * k, Y - 2.4 * k, 0.6 * k, "#f0b429", "#8a5a00", 0.7); } if (i === 2) { ctx.save(); ctx.translate(X + 0.2 * k, Y - 1 * k); ctx.rotate(-0.6); ctx.fillStyle = "#b5702f"; ctx.beginPath(); ctx.ellipse(-0.5 * k, 0, 0.85 * k, 0.6 * k, 0, 0, TAU); ctx.fill(); ctx.fillRect(0, -0.16 * k, 1.9 * k, 0.32 * k); ctx.restore(); } }
+  for (const [p, q] of [[foot[3], foot[2]], [foot[3], foot[0]], [foot[2], foot[1]]]) for (let i = 0; i <= 6; i++) { const t = i / 6, m = mix(p, q, t), sag = Math.sin(Math.PI * t) * 1.2, down = q === foot[0] || q === foot[1] ? t * 4.2 : 0, [X, Y] = U(m, z + (6 - sag - down) * f); disc(ctx, X, Y, F.k > 2 ? 1.8 : 1.3, ["#ffd23e", "#ff7a59", "#7ed0ff", "#8fe08a"][i % 4], "rgba(60,30,10,0.45)", 0.6); }
+  const [X, Y] = U(a.spot, z + 7.4); ctx.save(); ctx.globalAlpha *= f; ctx.fillStyle = c.night ? "#fff1c4" : "#4b2f7a"; setFont(ctx, F.k > 2 ? 15 : 12, true); ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText("♪", X - 3.4 * k, Y); ctx.fillText("♫", X + 2.6 * k, Y - 1.4 * k); ctx.restore();
+}
+function crowd(ctx, F, a, c, K, f, key) { const r = lots(key), z = a.h; if (c.night) { const [X, Y] = F.on(a.spot, z); glowAt(ctx, X, Y, 9 * F.k, "255,190,120"); } const all = range(11).map(i => [0.9 + (i % 4) * 2 + r() * 0.8, 1 + Math.floor(i / 4) * 2.4 + r() * 0.8, Math.floor(r() * 7)]).sort((p, q) => q[1] - p[1]); for (const [x, y, i] of all) { const [X, Y] = F.on(freeCorner(a, x, y), z); personDot(ctx, X, Y, K * f * 1.05, i); } }
+function concert(ctx, D, f, c) {
+  const R = D.T.roofs, b = R.best; return (a, F, K) => { if (!b) return; if (a === b.house) stage(ctx, F, a, c, K, f, R.sure); else if (b.clear.slice(0, OTHERS).includes(a)) crowd(ctx, F, a, c, K, f, D.P.seed + " / crowd " + a.id); };
+}
+const isAway = q => Math.abs(q.z) > 0.4 || q.far > 0.5;
+function handAt(D) {      // where each thing stands that a person has put down, and where it belongs by now
+  const { T, W, P } = D; return handThings(W).map(o => { const p = whereHand(W, o), home = whereHand(T, o), now = P.tied ? home : p; if (o.kind === "garland" && !P.tied) { const ends = [0, 1].map(j => { const a = T.houses[+(j ? o.other : o.host).slice(1)], q = p.slice(3 * j, 3 * j + 3), wall = j ? mix(a.foot[0], a.foot[3], 0.25) : mix(a.foot[1], a.foot[2], 0.25); return { q, off: dist(q, wall), over: Math.max(0, q[2] - a.h - 0.2) }; }), worst = ends[1].over + ends[1].off > ends[0].over + ends[0].off ? ends[1] : ends[0]; return { ...o, p: now, home, end: worst.q, z: worst.over, far: worst.off }; }      // each end has to touch its house
+    return { ...o, p: now, home, end: now, z: now[2] - home[2], far: Math.hypot(now[0] - home[0], now[1] - home[1]) }; });
+}
+function paintHand(ctx, F, q, c, K) { if (q.kind === "garland") { garlandAt(ctx, F.at(...q.p.slice(0, 3)), F.at(...q.p.slice(3)), K, c); return; } const [X, Y] = F.at(...q.p.slice(0, 3)), k = K * 1.3; if (q.kind === "parasol") parasolAt(ctx, X, Y, k, q.tint, c); if (q.kind === "table") tableAt(ctx, X, Y, k); }
+// ---------------------------------------------------------------------------
+// The grips, and what can be touched
+// ---------------------------------------------------------------------------
+const gripOf = (F, T, l) => { const [a, b] = reach(T, l, F.form === "phone" ? 9 : 8), m = l.id === 4 && !T.D.front ? b : a, p = l.dir === "v" ? [along(l, m), m] : [m, along(l, m)], [X, Y] = F.on(p); return [clamp(X, 15, F.W - 15), clamp(Y, 15, F.H - 15)]; };
+const topGrip = (F, a, up = 0, u = 0.5, v = 0.5) => { const [X, Y] = F.on(inside_(a.foot, u, v), a.top + (a.kit === TOWER ? 10 : 0)); return [X, Math.max(14, Y - up - (F.form === "phone" ? 24 : 21))]; };
+function clearOf(F, D, [x, y]) {      // the grip of a house keeps away from the card and from the grips of the streets
+  const [px, py, pw, ph] = F.pane; if (F.form !== "phone" && (D.s === 4 || D.s > 5) && x > px - 12 && y < py + ph + 12) y = py + ph + 13; for (const l of D.T.D.lines) { const [a, b] = gripOf(F, D.T, l); if (Math.hypot(a - x, b - y) < 24) y = b - 25 > 12 ? b - 25 : b + 25; } return [x, y];
+}
+function grip(ctx, x, y, dx, dy, c, on, r = 11) { disc(ctx, x, y, r, on ? c.blue : c.night ? "#1c2636" : "#ffffff", on ? "#ffffff" : c.blue, 2); const L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, col = on ? (c.night ? "#10203a" : "#ffffff") : c.blue; path(ctx, [[x - ux * 5.5, y - uy * 5.5], [x + ux * 5.5, y + uy * 5.5]], col, 2); for (const s of [-1, 1]) path(ctx, [[x + s * (ux * 2.6) - uy * 3, y + s * (uy * 2.6) + ux * 3], [x + s * ux * 6, y + s * uy * 6], [x + s * (ux * 2.6) + uy * 3, y + s * (uy * 2.6) - ux * 3]], col, 2); }
+function faces(F, a) { const [p, q, r, s] = a.foot, U = F.on, h = a.h + 0.7, out = [[U(p), U(q), U(q, h), U(p, h)], [U(q), U(r), U(r, h), U(q, h)], a.foot.map(x => U(x, h))]; if (a.pitched) { const m = mix(p, s, 0.5), n = mix(q, r, 0.5); out.push([U(p, h), U(q, h), U(n, a.top), U(m, a.top)], [U(q, h), U(r, h), U(n, a.top)]); } return out; }
+const within = (P, x, y) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) on = !on; return on; };
+function gripsAndHits(ctx, F, D, order, c) {
+  const { T, P } = D, sel = D.sel; for (const l of T.D.lines) { const id = "a" + l.id, [X, Y] = gripOf(F, T, l), on = sel === id, q = l.dir === "v" ? F.on([1, 0]) : F.on([0, 1]), o = F.on([0, 0]); hits.push({ id, circle: [X, Y, 24] }); if (on && D.level >= 1) { const [a, b] = reach(T, l, 0); poly(ctx, lineBand(T.D, l, a, b).map(p => F.on(p)), null, c.blue, 2); } grip(ctx, X, Y, q[0] - o[0], q[1] - o[1], c, on); }
+  if (sel[0] === "b") { const a = T.houses[+sel.slice(1)], [u0, v0] = P.step === 7 ? [0.1, 0.1] : [0.5, 0.5], [X, Y] = clearOf(F, D, topGrip(F, a, P.step === 6 ? 9 * F.k : 0, u0, v0)), h = a.h + (a.pitched || a.kit === TOWER ? 0 : 0.7), [p, q, r, s] = a.foot, U = F.on; ctx.save(); ctx.globalAlpha = 0.95; for (const e of [[U(p), U(q), U(q, h), U(p, h)], [U(q), U(r), U(r, h), U(q, h)], a.foot.map(x => U(x, h))]) { if (P.step === 3 && e.length === 4 && e[0][1] === U(p, a.h)[1] && e[1][1] === U(q, a.h)[1]) continue; poly(ctx, e, null, c.blue, P.step === 3 || F.k < 2 ? 1.2 : 2); } ctx.restore(); const base = F.on(inside_(a.foot, u0, v0), a.top + (a.kit === TOWER ? 10 : 0)); path(ctx, [base, [X, Y]], c.blue, 1.4);
+    const [lo, hi] = boxLimits(T.D, T.D.boxes[a.id]), dp = T.D.boxes[a.id].dp, u = F.on([1, 0]), o = F.on([0, 0]), dx = (u[0] - o[0]) / F.k, dy = (u[1] - o[1]) / F.k, L = mix(U(p), U(s), 0.12), R = mix(U(q), U(r), 0.12); for (const [ok, [x, y], w] of [[dp - lo > 0.2, L, -1], [hi - dp > 0.2, R, 1]]) if (ok) { const X0 = x + w * dx * 5, Y0 = y + w * dy * 5 - 3; poly(ctx, [[X0 + w * dx * 11, Y0 + w * dy * 11], [X0 - dy * 7.5, Y0 + dx * 7.5], [X0 + dy * 7.5, Y0 - dx * 7.5]], c.blue, "#ffffff", 1.2); }
+    grip(ctx, X, Y, 0, 1, c, true); hits.push({ id: sel, tall: true, circle: [X, Y, 24] }); }
+  for (const a of order.list) hits.push({ id: "b" + a.id, faces: faces(F, a) });
+}
+function under(F, D, x, y) {      // what lies under the finger: a grip first, then the foremost house, then a street
+  let best = null, far = 1e9; for (const h of hits) if (h.circle) { const d = Math.hypot(x - h.circle[0], y - h.circle[1]), w = d < 13 ? d - 100 : d; if (d < h.circle[2] && w < far) { far = w; best = h; } } if (best && far < 0) return best; const house = [...hits].reverse().find(h => h.faces && h.faces.some(f => within(f, x, y))); if (house) return house; if (best) return best;
+  const [gx, gy] = groundAt(F, x, y); for (const l of D.T.D.lines) { const [a, b] = reach(D.T, l, 12), m = l.dir === "v" ? gy : gx, o = l.dir === "v" ? gx : gy; if (m >= a && m <= b && Math.abs(o - along(l, m)) < l.width / 2) return { id: "a" + l.id }; } return null;
+}
+// ---------------------------------------------------------------------------
+// The picture of each step
+// ---------------------------------------------------------------------------
+const kept = new Map(); function once(key, make, most = 60) { if (!kept.has(key)) { if (kept.size >= most) for (const k of [...kept.keys()].slice(0, most / 2)) kept.delete(k); kept.set(key, make()); } return kept.get(key); }      // what was worked out once isn’t worked out again
+const townFor = (seed, moves) => once("town " + seed + " " + moves, () => townOf(applied(seed, moves)));
+function clockAt(seed, tenths) { const c = once("clock " + seed, () => ({ S: null, n: 0 })), want = Math.round(tenths / 10 / TICK); if (!c.S || c.n > want) { c.S = clock(townFor(seed, "")); c.n = 0; } while (c.n < want) { tick(c.S); c.n++; } return c.S; }
+const favourite = T => { const open = T.alleys.map(a => ({ a: T.houses[a.left], far: Math.abs((a.u0 + a.u1) / 2 - 0.5) + [1, 0, 0.4][T.blocks[a.block].row] })).filter(q => q.a.kit !== TOWER && !q.a.pitched && q.a.floors < 7).sort((p, q) => p.far - q.far); return (open.length ? open[0].a : T.houses.find(a => a.kit !== TOWER)).id; };      // the house that is chosen to begin with: one beside an alley
+const parasolHouse = W => { const worth = a => Math.min(a.floors - 1, 3) * Math.min(a.w, 22) - depthOf(a.foot[0]) / 20; return handThings(W).filter(o => o.kind === "parasol").map(o => W.houses[+o.host.slice(1)]).sort((a, b) => worth(b) - worth(a))[0].id; };
+function measure(P) {
+  const T = townFor(P.seed, P.mv), W = townFor(P.seed, P.was), first = townFor(P.seed, ""), D = { P, s: P.step, T, W, first, c: palette() }; D.sel = P.sel && +P.sel.slice(1) < (P.sel[0] === "a" ? 5 : T.houses.length) ? P.sel : "b" + (P.step === 6 && W.roofs.best ? W.roofs.best.house.id : P.step === 7 ? parasolHouse(W) : favourite(first)); D.pick = D.sel[0] === "b" ? +D.sel.slice(1) : favourite(first); D.level = P.level !== undefined ? P.level : P.step === 0 ? (P.all ? 6 : 0) : P.step === 7 ? 6 : P.step; if (D.level > 4) D.clock = clockAt(P.seed, P.t);
+  D.moved = P.step === 4 ? T.things.filter(q => { const o = W.things.find(w => w.key === q.key); return !o || dist(o.p, q.p) > 0.4; }) : []; D.lost = W.things.filter(q => !T.things.some(w => w.key === q.key)); D.changed = P.mv !== P.was; if (P.step === 7) { D.hand = handAt(D); D.away = D.hand.filter(isAway); const bad = D.away; D.focus = bad.find(b => b.kind === "parasol" && b.z > 0.4) || bad.find(b => b.kind === "table") || bad.find(b => b.kind === "parasol") || bad[0] || D.hand.find(b => b.kind === "table"); } if (P.step === 6) { const a = P.ask >= 0 && T.houses[P.ask] ? T.houses[P.ask] : T.roofs.best && T.roofs.best.house; D.asked = a ? T.roofs.list[a.id] : null; D.other = W.roofs.best !== null && T.roofs.best !== null && W.roofs.best.house.id !== T.roofs.best.house.id; } return D;
+}
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), D = measure(P), { T, c } = D, s = P.step, F = viewOf(P.form, s); sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(F.W * sharp) || canvas.height !== Math.round(F.H * sharp)) { canvas.width = Math.round(F.W * sharp); canvas.height = Math.round(F.H * sharp); } const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, F.W, F.H); hits = []; shape = F;
+  const O = { level: D.level, clock: D.clock, t: (P.t || 0) / 10 + WARM, edges: s === 3 ? 1 : D.level > 2 && D.level < 4 && s === 0 ? Math.sin(Math.PI * (D.level - 2) / 2) : 0 }; let K = F.k * F.big; if (D.level > 5 && (s === 0 || s === 6 || s === 7)) { O.after = concert(ctx, D, part(D.level, 6), c); }
+  if (s === 3) O.extra = (add, order) => { const a = T.houses[D.pick], way = climb(T, a), p = wayPoint(way, o.climb === undefined ? 1 : o.climb), i = order.list.indexOf(a), [X, Y] = F.at(...p); items_(add, a, i, () => { path(ctx, way.map(q => F.at(...q)), "#ffffff", 2.6, [1, 5]); catAt(ctx, X, Y, K * (F.k > 2 ? 1.5 : 1.8), o.face || 1); }); };
+  if (s === 7) O.extra = (add, order, K, F) => { for (const q of D.hand) if (!isAway(q)) { const place = h => order.list.findIndex(a => "b" + a.id === h) + 1, i = q.kind === "parasol" ? place(q.host) : q.kind === "garland" ? Math.max(place(q.host), place(q.other)) : undefined; add(q.p.slice(0, 2), () => paintHand(ctx, F, q, c, K), i, q.kind === "parasol" ? -1 : 0); } };
+  const { order } = drawTown(ctx, F, D, O); if (P.inside && D.level >= 1 && s !== 3 && s !== 5) outline(ctx, F, T, c); LATER[s](ctx, F, D, c, K, o); if (P.level === undefined && !o.climbing) gripsAndHits(ctx, F, D, order, c); if (TOP[s]) TOP[s](ctx, F, D, c, K, o, O); return { D, F, ms: performance.now() - t0 };
+}
+const items_ = (add, a, i, f) => add(a.foot[1], f, i + 1, -2), nothing = () => {};
+const ringAt = (ctx, X, Y, r, col, dash) => { ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); if (dash) ctx.setLineDash(dash); ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke(); ctx.setLineDash([]); };
+function tag(ctx, F, text, X, Y, up, taken) {      // a name with a small line to the thing it means. Only where there is still room
+  const [w, h] = pillSize(ctx, text), x = clamp(X, w / 2 + 6, F.W - w / 2 - 6), y = Y - up; if (y < h / 2 + 4 || taken.some(q => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 && Math.abs(q[1] - y) < h + 3)) return false; taken.push([x, y, w]); path(ctx, [[X, Y], [x, y + h / 2]], palette().sign, 1.6); pill(ctx, text, x, y); return true;
+}
+function closeUp(ctx, F, D, p, o, more) {      // the same town once more, larger, in a small window
+  const [x, y, w, h] = F.pane, G = lens({ ...F, k: F.k * (F.form === "phone" ? 3.6 : 2.5), big: 1, close: true }), [X, Y] = G.at(...p); G.x += x + w / 2 - X; G.y += y + h * 0.66 - Y; ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fillStyle = D.c.meadow; ctx.fill(); ctx.clip(); drawTown(ctx, G, D, { ...o, rect: F.pane }); if (more) more(G); ctx.restore(); block(ctx, x, y, w, h, null, D.c.night ? "#8b93a8" : "#ffffff", 3, 10); block(ctx, x - 1.5, y - 1.5, w + 3, h + 3, null, D.c.sign, 1, 11.5); return G;
+}
+function pointTo(ctx, F, from, c) { const [x, y, w, h] = F.pane, to = [clamp(from[0], x + 16, x + w - 16), F.form === "phone" ? y : y + h], below = F.form !== "phone"; if (below ? from[1] < to[1] + 8 : from[1] > to[1] - 8) return; path(ctx, [to, from], c.night ? "rgba(200,212,240,0.5)" : "rgba(33,41,51,0.45)", 1.3, [2, 4]); }      // from the close-up to the place that it shows
+const LATER = [nothing, nothing, nothing, nothing,
+  (ctx, F, D, c, K) => { for (const q of D.moved) { const [X, Y] = F.on(q.p); ringAt(ctx, X, Y - (q.kind === "lamp" || q.kind === "lights" ? 3 : 1.4) * K, (q.kind === "letters" ? 3.4 : 2.6) * K + 2, q.kind === "letters" ? c.bad : c.muted); } }, nothing,
+  (ctx, F, D, c, K) => { const R = D.T.roofs, q = D.asked; if (!q || !q.house.spot) return; const a = q.house, z = a.h + 1.5; path(ctx, range(61).map(i => F.at(a.spot[0] + NEAR * Math.cos(TAU * i / 60), a.spot[1] + NEAR * Math.sin(TAU * i / 60), z)), c.night ? "rgba(255,255,255,0.65)" : "rgba(38,48,58,0.6)", 1.5, [5, 5]); const show = D.P.inside ? q.views : q.good ? q.clear.slice(0, OTHERS).map(b => [b, null]) : q.views; for (const [b, no] of show) path(ctx, [F.on(a.spot, z), F.on(b.spot, b.h + 1.5)], no ? c.bad : c.good, 3, no ? [2, 6] : null); }, nothing];
+const TOP = { 0: (ctx, F, D, c, K) => { if (D.level) return; const taken = [], a = D.T.houses[D.pick], [X, Y] = clearOf(F, D, topGrip(F, a)); if (!D.P.mv && D.sel[0] === "b") { const [w] = pillSize(ctx, "a box: a house"); pill(ctx, "a box: a house", X + (X > F.W / 2 ? -1 : 1) * (w / 2 + 16), Y - 4); } const l = D.T.D.lines[D.T.D.avenue], [x, y] = gripOf(F, D.T, l); if (!D.P.mv) { const [w] = pillSize(ctx, "a line: a street"); pill(ctx, "a line: a street", x + (x > F.W / 2 ? -1 : 1) * (w / 2 + 16), y); } },
+  4: (ctx, F, D, c, K, o, O) => {      // the close-up shows one letter box: one that has moved, or the one before the chosen house
+    const boxes = D.T.things.filter(q => q.kind === "letters"), mine = D.T.houses[D.pick].block + ".0", q = boxes.filter(b => D.moved.includes(b)).sort((a, b) => (b.key.endsWith(mine) ? 1 : 0) - (a.key.endsWith(mine) ? 1 : 0))[0] || boxes.find(b => b.key.endsWith(mine)) || boxes[0]; if (!q) return; const old = D.W.things.find(b => b.key === q.key), [X, Y] = F.on(q.p); pointTo(ctx, F, [X, Y - 8 * K / 3], c); if (!D.moved.includes(q)) ringAt(ctx, X, Y - 1.8 * K, 3.6 * K + 2, c.sign);
+    closeUp(ctx, F, D, q.p, O, G => { const k = G.k, [x, y] = G.on(q.p), [, py] = F.pane; if (D.moved.includes(q) && old) { const [a, b] = G.on(old.p); if (Math.abs(a - x) > 12) { ringAt(ctx, a, b - 1.2 * k, 1.5 * k, c.bad, [4, 4]); const s = Math.sign(x - a), p = [x - s * 1.2 * k, y - 1.2 * k], n = [a + s * 1.9 * k, b - 1.2 * k]; path(ctx, [n, p], "#ffffff", 4.5); path(ctx, [n, p], c.bad, 2.2); poly(ctx, [[p[0] + s * 5, p[1]], [p[0] - s * 5, p[1] - 5], [p[0] - s * 5, p[1] + 5]], c.bad, "#ffffff", 1); } } const [w] = pillSize(ctx, "letter box"); pill(ctx, "letter box", clamp(x, F.pane[0] + w / 2 + 6, F.pane[0] + F.pane[2] - w / 2 - 6), Math.min(y + 14, py + F.pane[3] - 13)); for (const [kind, text, up] of [["lights", "traffic light", 7], ["lamp", "lamp", 6.8]]) { const [w2] = pillSize(ctx, text), e = D.T.things.filter(b => b.kind === kind).map(b => G.on(b.p)).filter(([a, b]) => a > F.pane[0] + w2 / 2 + 5 && a < F.pane[0] + F.pane[2] - w2 / 2 - 5 && b < py + F.pane[3] - 2 && b - up * k > py - 6 && Math.abs(a - x) > (w + w2) / 2 + 6).sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x))[0]; if (e) { pill(ctx, text, e[0], Math.max(py + 13, e[1] - up * k)); break; } } });
+  },
+  6: (ctx, F, D, c) => { const R = D.T.roofs; for (const q of R.list) { const a = q.house, [X, Y] = a.spot ? F.on(a.spot, a.h) : F.on(inside_(a.foot, 0.5, 0.5), a.top); if (R.best && a === R.best.house) { if (!R.sure) { disc(ctx, X, Y - 40, 10, "#ffd23e", "#4a3200", 1.6); say(ctx, "?", X, Y - 40, { size: 14, bold: true, align: "center", color: "#4a3200" }); } continue; } if (R.best && R.best.clear.slice(0, OTHERS).includes(a)) continue; mark(ctx, X, Y - 3, q.good, c, F.k > 2 ? 8 : 7); } card(ctx, F, D, c); },
+  7: (ctx, F, D, c, K, o, O) => {      // what hangs in the wrong place, and one of these things close up
+    const bad = D.away, taken = [[F.pane[0] + F.pane[2] / 2, F.pane[1] + F.pane[3] / 2, F.pane[2]]]; for (const q of bad) { const [X, Y] = F.at(...q.end); if (q.kind !== "garland") path(ctx, [[X, Y], F.at(...q.home.slice(0, 3))], c.bad, 1.8, [2, 5]); paintHand(ctx, F, q, c, K); ringAt(ctx, X + (q.kind === "garland" ? 0 : 0.4 * K), Y - (q.kind === "garland" ? 0 : 3 * K), (q.kind === "garland" ? 3 : 5) * K, c.bad); } const tall = q => (q.kind === "garland" ? 4 : 9) * K; for (const q of bad) { const [X, Y] = F.at(...q.end); tag(ctx, F, wrongOf(q), X, Y - tall(q), 14, taken); }
+    const q = D.focus, p = q.end, [X, Y] = F.at(...p); pointTo(ctx, F, [X, Y - 2 * K], c); closeUp(ctx, F, D, [p[0] + (q.kind === "table" ? 1.8 : 0), p[1], p[2]], O, G => { if (!isAway(q)) return; const a = G.at(...p), b = G.at(...q.home.slice(0, 3)); if (q.kind !== "garland") path(ctx, [a, b], c.bad, 2.2, [2, 6]); paintHand(ctx, G, q, c, G.k); });
+  } };
+const wrongOf = q => (q.z > 0.4 ? "in the air" : q.z < -0.4 ? "in the wall" : q.kind === "garland" ? "torn off" : "left behind");
+function mark(ctx, x, y, good, c, r) { disc(ctx, x, y, r, good ? c.good : c.night ? "#5a6072" : "#ffffff", good ? "#ffffff" : c.muted, 1.5); const u = r / 8, col = good ? (c.night ? "#10251a" : "#ffffff") : c.night ? "#e8e6e0" : c.muted; if (good) path(ctx, [[x - 3.6 * u, y + 0.2 * u], [x - 1 * u, y + 2.9 * u], [x + 3.8 * u, y - 2.9 * u]], col, 2); else for (const s of [-1, 1]) path(ctx, [[x - 2.7 * u, y - 2.7 * u * s], [x + 2.7 * u, y + 2.7 * u * s]], col, 1.8); }
+const demandsOf = q => { const n = [q.house.spot ? 1 : 0, q.near.length, q.level.length, q.clear.length], all = [["Free room: 8 by 8 metres", n[0] > 0], ["Two more such roofs within 40 metres", n[1] >= OTHERS, n[1]], ["… at most 20 metres higher or lower", n[2] >= OTHERS, n[2]], ["… and nothing stands in between", n[3] >= OTHERS, n[3]]], bad = all.findIndex(e => !e[1]); return all.map((e, i) => (bad >= 0 && i > bad ? [e[0], null, e[2]] : e)); };      // after the first demand that fails, the others needn’t be asked
+function card(ctx, F, D, c) {
+  const q = D.asked; if (!q) return; const list = demandsOf(q), size = 12.5, line_ = F.form === "phone" ? 19 : 18.5, [x0, y, w0, h] = F.pane, w = F.form === "phone" ? w0 : D.P.inside ? 300 : w0, x = x0 + w0 - w, here = D.T.roofs.best && D.T.roofs.best.house === q.house; block(ctx, x, y, w, h, c.card, c.cardLine, 1, 10); say(ctx, here ? (D.T.roofs.sure ? "The concert’s roof has:" : "The best roof there is, but …") : q.good ? "This roof would do, too:" : "What this roof lacks:", x + 12, y + 17, { size: 13, bold: true });
+  list.forEach(([text, ok, n], i) => { const Y = y + 36 + i * line_; if (ok === null) disc(ctx, x + 19, Y, 2, c.muted); else mark(ctx, x + 19, Y, ok, ok ? c : { ...c, muted: c.bad }, 6.5); say(ctx, text, x + 33, Y, { size, color: ok ? c.ink : c.muted }); if (D.P.inside && n !== undefined && ok !== null) say(ctx, String(n), x + w - 12, Y, { size, bold: true, align: "right" }); });
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), plural = (n, one, many = one + "s") => num(n) + " " + (n === 1 ? one : many), WORDS = ["no", "one", "two", "three", "four", "five", "six"], few = n => WORDS[n] || num(n);
+const STEPS = [
+  ["Draw", D => (D.level ? "Programs have made this from the drawing" : "People only draw lines and boxes"),
+    D => (D.level ? "The drawing is still the same: five lines and " + D.T.houses.length + " boxes. Programs added all the rest, " + num(D.T.windows) + " windows included. Drag a street, or pull a house higher: the town follows at once, and nobody has to do anything again. The next steps show how." : "A blue line means: here runs a street. A box means: here stands a house, this wide and this high. Drag a line or a box, or pull the box higher. Then let the programs work, and see what becomes of your drawing."),
+    D => (D.level ? "The drawing hasn’t changed. Drag a street or a house: everything follows." : "Drag a line or a box. Then let the programs work.")],
+  ["Streets", () => "Lines become streets, and gaps become alleys",
+    D => "The first program follows each line and lays asphalt, kerbs and pavements. It leaves the directions to chance: " + (n => (n === 0 ? "in this town, no street became" : n === 1 ? "in this town, one street became" : few(n) + " streets in this town became"))(D.T.streets.filter(q => q.oneWay).length) + " one-way (yellow arrows). Where two boxes leave a gap, it adds an alley by itself. Push the two boxes together, and the alley is gone.",
+    () => "Drag a line: the street follows. Close a gap between two boxes: the alley goes."],
+  ["Houses", () => "Boxes get walls, windows and a roof",
+    D => "The next program has a kit of parts, like a box of toy bricks: walls, windows, corners. It covers each box with as many as fit, and puts a roof on top. Pull a house higher, and it adds windows. Only the clock tower isn’t from the kit: a person built it by hand.",
+    () => "Pull a house higher, and windows are added. Or give it another kit."],
+  ["Edges", () => "Where could a cat climb up?",
+    () => "Whoever wants to climb needs edges to hold on to. A program looks at the finished houses and marks every edge in orange. It doesn’t care who built the house, so it finds the edges of the clock tower, too. Make a house higher: the cat gets a new way.",
+    () => "A program finds every edge on the finished houses, even on the tower built by hand."],
+  ["Lamps", D => (D.letters ? (D.letters > 1 ? "Letter boxes have moved" : "A letter box has moved") + (D.lamps ? "" : ", but no lamp") : "A traffic light needs a corner, a letter box needs more"),
+    D => (D.gone ? "One letter box found no free place any more, so the program left it out. " : "") + "A traffic light only needs a street corner. A letter box wants the middle of its block, but it mustn’t stand on red: too near to an alley, a bus stop or a crossing. " + (D.letters && !D.lamps ? (D.aside ? "The alley has moved, so the letter box stepped aside. " : "Now it can stand nearer to the middle. ") + "All lamps and traffic lights could stay." : "Drag a house to the left or right, so that an alley opens, moves or closes. What moves along, and what stays?"),
+    D => (D.letters && !D.lamps ? "The alley changed, so the letter box moved. Lamps don’t care about alleys." : "Letter boxes mustn’t stand on red. Open or close an alley, and one moves.")],
+  ["Traffic", () => "Cars go from crossing to crossing, people from corner to corner",
+    () => "A program lays ways between the crossings for cars (blue), and between the corners for people (orange). At each corner somebody may cross the street or go round the corner. Parked cars leave room for hydrants, alleys and bus stops. Start the traffic, then drag a street while it runs.",
+    () => "Start the traffic, then drag a street while it runs. The ways move along."],
+  ["Concert", D => (!D.T.roofs.best ? "No roof has room for the concert" : !D.T.roofs.sure ? "No roof meets every demand" : D.other ? "The concert has moved to another roof" : "A concert looks for a roof"),
+    D => (!D.T.roofs.best ? "No roof has 8 by 8 metres left. Put a flat roof back on a house, or make one wider." : (D.T.roofs.sure ? "Now something should happen here: a concert, with listeners on two other roofs. " : "The program takes the best roof there is, and puts a question mark on it: a person should have a look. ") + "The program has a list of demands and tries it on every roof. Tap a roof with a cross to see what it lacks. Then " + (D.other ? "put it back, or spoil this roof as well." : "spoil the concert’s roof, or build something in between.")),
+    D => (D.T.roofs.sure ? "Tap a roof to see what it lacks. Then spoil the concert’s roof." : "The question mark says: a person should have a look.")],
+  ["By hand", D => (D.away.length ? "What people put down by hand stays behind" : D.P.tied && D.changed ? "Now everything goes along" : "At last, people add things by hand"),
+    D => (D.away.length ? "The programs’ things followed your change. But no program knows about the " + ({ garland: "string of flags" }[D.focus.kind] || D.focus.kind) + " that a person put there, so " + (D.away.length === 1 ? "it’s" : few(D.away.length) + " things are") + " in the wrong place now. Makers fear this when a drawing changes late. Tie each thing to its house, and it goes along." : D.P.tied ? "Each parasol now belongs to its house, and the table to the ice-cream cart. Move a street or a house, and they go along. A program can only look after what it knows about." : "People hang up strings of flags, open parasols on the roofs, and put a table beside the ice-cream cart. Then the drawing changes late: drag a street, or make a house with a parasol lower. What happens to the things that no program knows about?"),
+    D => (D.away.length ? "Programs don’t know about these things. Tie them to their house." : D.P.tied ? "Tied things go along. Move something and see." : "Now drag a street, or make a house with a parasol lower.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+function notice(D) { D.letters = D.moved.filter(q => q.kind === "letters").length; D.gone = D.s === 4 && D.lost.some(q => q.kind === "letters"); const s = T => { const q = D.moved.find(k => k.kind === "letters"), e = q && T.sides.find(k => q.key === "letters " + k.key); return e && e.box.best !== null ? Math.abs(e.box.best - e.len / 2) : 0; }; D.aside = s(D.T) > s(D.W); D.lamps = D.moved.filter(q => q.kind === "lamp" || q.kind === "lights").length; return D; }
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const PROGRAMS = [["Streets and alleys", "lines, boxes"], ["Houses", "boxes, kit"], ["Edges", "finished houses"], ["Lamps", "streets"], ["Letter boxes", "streets, alleys, stops"], ["Traffic", "streets, alleys, hydrants"], ["Concert", "finished houses"]];
+function renderSide(D) {
+  const box_ = $("side"), { s, P, c, T } = D, p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("What you see"); const lg = el("ul", null, "legend"), row = (draw_, t, bare) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = bare || c.pave; ctx.fillRect(0, 0, 28, 28); draw_(ctx); li.append(q, el("span", t)); lg.append(li); }; const keep = labels; labels = null;
+  row(ctx => grip(ctx, 14, 14, 1, 0.2, c, false, 10), "a grip: drag it to move this line", c.meadow); row(ctx => grip(ctx, 14, 14, 0, 1, c, true, 10), "the chosen house: pull it higher or lower", c.meadow);
+  if (s === 0 && !D.level) { row(ctx => path(ctx, [[3, 9], [25, 9]], c.blue, 3), "a line: a street. The thick one is the avenue", c.paper); row(ctx => block(ctx, 6, 6, 16, 16, c.box[0], c.blue, 1.4, 1), "a box: a house", c.paper); }
+  if (s === 1) { row(ctx => { ctx.fillStyle = "#ffe27a"; ctx.fillRect(4, 12, 12, 4); poly(ctx, [[15, 7], [25, 14], [15, 21]], "#ffe27a"); }, "the way that cars may drive", c.asphalt); row(ctx => { ctx.fillStyle = c.alley; ctx.fillRect(8, 0, 12, 28); }, "an alley between two houses", c.garden); }
+  if (s === 3) { row(ctx => { path(ctx, [[3, 14], [25, 14]], c.night ? "#2a1604" : "#7a3300", 5); path(ctx, [[3, 14], [25, 14]], c.edge, 3); }, "an edge to hold on to"); row(ctx => path(ctx, [[4, 23], [4, 8], [24, 8]], "#ffffff", 3, [1, 5]), "the way of the cat", c.asphalt); }
+  if (s === 4) { row(ctx => lettersAt(ctx, 14, 25, 8), "a letter box"); row(ctx => lampAt(ctx, 14, 27, 4.4, c), "a street lamp"); row(ctx => hydrantAt(ctx, 14, 25, 10), "a hydrant, for the fire brigade"); row(ctx => path(ctx, [[3, 14], [25, 14]], c.night ? "rgba(255,120,100,0.6)" : "rgba(226,70,50,0.5)", 8), "forbidden for letter boxes"); row(ctx => ringAt(ctx, 14, 14, 9, c.bad), "has moved since you opened this step"); }
+  if (s === 5) { row(ctx => path(ctx, [[3, 14], [25, 14]], c.car, 2.4), "a way for cars", c.asphalt); row(ctx => path(ctx, [[3, 14], [25, 14]], c.walk, 2.4, [3, 5]), "a way for people"); }
+  if (s === 6) { row(ctx => mark(ctx, 14, 14, true, c, 9), "this roof would do, too"); row(ctx => mark(ctx, 14, 14, false, c, 9), "this roof lacks something"); row(ctx => path(ctx, [[3, 14], [25, 14]], c.good, 3), "a clear view to the listeners"); row(ctx => path(ctx, [[4, 24], [8, 12], [18, 6], [26, 6]], c.muted, 1.8, [4, 4]), "40 metres around the stage"); }
+  if (s === 7) { row(ctx => parasolAt(ctx, 11, 26, 4, 0, c), "a parasol, put down by hand"); row(ctx => garlandAt(ctx, [2, 7], [26, 7], 3.6, c), "flags, hung up by hand"); row(ctx => ringAt(ctx, 14, 14, 9, c.bad), "in the wrong place"); row(ctx => path(ctx, [[3, 25], [25, 3]], c.bad, 2, [2, 5]), "leads to where it belongs"); } box_.append(lg); labels = keep; if (!P.inside) return;
+  h3("The inside"); const list = (rows, name) => { const w = el("div", null, "long"), u = el("ul"); for (const r of rows) { const li = el("li"); li.append(el("b", r[0]), " " + r[1]); u.append(li); } w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", name); w.append(u); box_.append(w); }, S = T.streets;
+  if (s === 0) { p("Each program reads something and makes something. They work in this order:"); list(PROGRAMS.map(([a, b]) => [a, "from: " + b]), "The programs"); if (D.level) p("Blue shows your drawing over the finished town."); }
+  if (s === 1) { p("For each line except the avenue, chance decides. Out of 100 streets, 70 become one-way. Out of 100 of those, 70 get one lane to drive and one to park. In this town:"); list(S.map(q => [q.big ? "Avenue:" : "Street " + (q.line + 1) + ":", q.big ? "two-way, set by a person" : q.oneWay ? (q.single ? "one-way, one lane and one to park" : "one-way, two lanes") : "two-way"]), "What chance decided"); }
+  if (s === 2) { const a = T.houses[D.pick]; p("Blue lines cut the chosen house into places for one part each."); if (a.kit === TOWER) p("The clock tower has none: it’s not from the kit."); else p("Its front is " + a.walls[0].len.toFixed(1) + " metres wide, and a part of this kit about " + KITS[a.kit].piece + ". So " + plural(a.walls[0].n, "part") + " fit side by side, on " + plural(a.floors - 1, "floor") + ". They’re stretched a little until they fill the wall."); }
+  if (s === 3) p("The program found " + num(T.edges.parts) + " pieces of edge. Where two pieces go on in one line, it joined them: " + num(T.edges.lines.length) + " edges are left.");
+  if (s === 4) { p("Each letter box wants to stand in the middle of its block. The program tries the places from there outwards, and takes the first one that isn’t red."); p(D.moved.length ? plural(D.moved.length, "thing has", "things have") + " moved since you opened this step. " + (D.lamps ? "Of these, " + num(D.lamps) + (D.lamps === 1 ? " is a lamp or a traffic light." : " are lamps or traffic lights.") : "No lamp and no traffic light is among them.") : "Nothing has moved since you opened this step."); }
+  if (s === 5) { p("The dots are corners where people choose their way. At " + few(T.crossings.length) + " crossings the light changes every nine seconds."); p("There’s room for " + num(T.parked.length) + " parked cars that stand in nobody’s way."); }
+  if (s === 6) { const R = T.roofs, n = [R.list.filter(q => q.house.spot).length, R.list.filter(q => q.near.length >= OTHERS).length, R.list.filter(q => q.level.length >= OTHERS).length, R.good.length]; p("How many of the " + T.houses.length + " roofs are left after each demand:"); list([[n[0], "have free room"], [n[1], "have two others near"], [n[2], "at a fitting height"], [n[3], "with nothing in between"]], "Roofs left after each demand"); p("The number on the card says how many other roofs are left for this one. Out of all that will do, chance picks one."); }
+  if (s === 7) { p("What the programs made is worked out again after each change. What a hand put down is only a place: so many metres to the right, to the back, and up."); list(D.hand.map(q => [q.kind === "garland" ? "Flags:" : q.kind[0].toUpperCase() + q.kind.slice(1) + ":", D.P.tied ? "tied to its " + (q.host === "cart" ? "cart" : "house") : isAway(q) ? (Math.abs(q.z) > 0.4 ? num(Math.max(1, Math.abs(q.z))) + " m too " + (q.z > 0 ? "high" : "low") : num(Math.max(1, q.far)) + " m away") : "in its place"]), "Things put down by hand"); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage_ = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage_.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() { if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys(); }
+function putKeys() { if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node); }      // the controls that belong to this step stand right under the picture
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.was = state.mv; state.ask = -1; state.tied = state.all = 0; state.step = to; update(); }      // the drawing stays as the reader has changed it
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---------------------------------------------------------------------------
+// What moves: the programs at work, the cat, and the traffic. Nothing moves by itself
+// ---------------------------------------------------------------------------
+let film = 0, playing = "", renderCount = 0, shown = null, over = {};
+function halt() { cancelAnimationFrame(film); film = 0; if (playing === "ride") state.t = Math.min(LONGEST, Math.round(state.t)); playing = ""; over = {}; delete state.level; }
+function run(name, ms, frame, done) { halt(); playing = name; let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else { halt(); done(); } }; film = requestAnimationFrame(go); }
+function work() { if (state.all) { set("all", 0); return; } halt(); state.all = 1; if (calm.matches) { update(); return; } run("work", 6200, t => { state.level = Math.min(6, 7 * t); draw(view, state); }, update); syncButtons(); }      // one program after the other
+function letClimb() { if (calm.matches) { update(); return; } const a = shown.D.T.houses[shown.D.pick]; run("cat", 2600 + 260 * a.floors, t => { const way = climb(shown.D.T, a), p = lateral(wayPoint(way, t)), q = lateral(wayPoint(way, Math.min(1, t + 0.01))); draw(view, state, { climb: t, face: q < p - 1e-6 ? -1 : 1 }); }, update); }
+function ride() { if (playing === "ride") { halt(); update(); return; } halt(); if (state.t >= LONGEST) state.t = 0; if (calm.matches) { state.t = Math.min(LONGEST, state.t + 30); update(); return; } playing = "ride"; let last = 0; const go = now => { if (last) state.t += Math.min(100, now - last) / 100; last = now; if (state.t >= LONGEST) { halt(); update(); return; } draw(view, state); film = requestAnimationFrame(go); }; film = requestAnimationFrame(go); syncButtons(); }
+// ---------------------------------------------------------------------------
+// Changing the drawing: with a finger or the mouse in the picture, or with the buttons below it
+// ---------------------------------------------------------------------------
+const nameOf = (T, id) => { const n = +id.slice(1); return id[0] === "a" ? (n === T.D.avenue ? "The avenue" : "Street " + (n + 1)) : (T.houses[n].kit === TOWER ? "The clock tower" : "House " + (n + 1)); };
+function alter(from, id, what, value) { const D = applied(state.seed, from); change(D, id, what, value); state.mv = tidy(state.seed, movesOf(D)); }
+function nudge(dx, dy) {      // one step with a button
+  const { D } = shown, id = D.sel, n = +id.slice(1); if (playing !== "ride") halt(); state.sel = id; state.ask = -1; if (id[0] === "a") { const l = D.T.D.lines[n]; alter(state.mv, id, "off", l.off + (dx || dy) * 2); } else if (dy) alter(state.mv, id, "f", D.T.D.boxes[n].df + dy); else { const q = D.T.D.boxes[n]; alter(state.mv, id, "p", q.dp + dx * (LEAST_GAP + 0.5)); if (D.T.D.boxes[n].dp === applied(state.seed, state.mv).boxes[n].dp) alter(state.mv, id, "p", q.dp + dx); } settle();
+}
+function settle() { if (playing === "ride") { writeSoft(); return; } update(); }
+const writeSoft = () => { refresh(); };
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.H / r.height]; };
+let hold = null, pending = false;
+function begin(x, y) { const { D, F } = shown, h = under(F, D, x, y); if (!h) return null; const n = +h.id.slice(1), from = state.mv, T = D.T; return { id: h.id, tall: !!h.tall, x, y, from, g: groundAt(F, x, y), base: h.id[0] === "a" ? T.D.lines[n].off : h.tall ? T.D.boxes[n].df : T.D.boxes[n].dp, moved: false, F, v: h.id[0] === "b" || T.D.lines[n].dir === "v" }; }
+function dragTo(x, y) { const q = hold; if (!q.moved && Math.hypot(x - q.x, y - q.y) < 5) return; if (!q.moved) { q.moved = true; if (playing !== "ride") halt(); state.sel = q.id; state.ask = -1; } const g = groundAt(q.F, x, y); if (q.tall) alter(q.from, q.id, "f", q.base + Math.round((q.y - y) / (q.F.k * q.F.up * FLOOR))); else alter(q.from, q.id, q.id[0] === "a" ? "off" : "p", half(q.base + (q.v ? g[0] - q.g[0] : g[1] - q.g[1]))); if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; if (hold) refresh(); }); } }
+function drop() { const q = hold; hold = null; if (!q) return; if (!q.moved) { if (playing !== "ride") halt(); state.sel = q.id; if (state.step === 6) state.ask = q.id[0] === "b" && state.ask !== +q.id.slice(1) ? +q.id.slice(1) : -1; } if (playing === "ride") refresh(); else update(); }
+const NAME_A = ["Maple", "Willow", "Lantern", "Plum", "Harbour", "Clover", "Pepper", "Amber", "Robin", "Juniper", "Marble", "Button"], NAME_B = ["Town", "Hill", "Corner", "Green", "Bridge", "Fields", "End", "Gate"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A drawing of a small town, seen from above: lines for streets and boxes for houses", "The town with streets and alleys between plain boxes", "The town with houses that have windows and roofs", "The town with orange edges on all houses, and a cat on one of them", "The town with lamps, trees, hydrants, traffic lights and letter boxes", "The town with cars and people, and the ways that they take", "The town with a concert on a roof, and a card with the demands on a roof", "The finished town with parasols, strings of flags and a table that people have put there"];
+function syncButtons() {
+  const D = shown.D, s = state.step, put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; put("go", state.all ? "Back to the drawing" : "Let the programs work"); $("go").classList.toggle("go", !state.all); put("ride", playing === "ride" ? "Stop" : calm.matches ? "Three seconds later" : state.t ? "Go on" : "Start the traffic"); const same = state.mv === state.was; $("back").disabled = same && !state.mv; put("back", same && state.mv ? "First drawing again" : "Put it back"); put("back2", $("back").textContent); $("back2").disabled = $("back").disabled;
+  const T = D.T; put("chosen", nameOf(T, D.sel)); const line = D.sel[0] === "a", v = line && T.D.lines[+D.sel.slice(1)].dir === "v"; $("mL").disabled = $("mR").disabled = line && !v; $("mU").disabled = $("mD").disabled = line && v; $("mU").setAttribute("aria-label", line ? "To the back" : "One floor higher"); $("mD").setAttribute("aria-label", line ? "To the front" : "One floor lower"); const tower = T.houses[D.pick].kit === TOWER; $("kit").disabled = tower; put("kit", tower ? "Built by hand" : "Another kit"); if (s === 6) { const b = T.roofs.best; $("gable").disabled = !b; } document.querySelectorAll("[data-tie]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.tie === state.tied)));
+}
+function refresh() {      // the picture and the words, but not the address: while something is being dragged
+  const { D, F, ms } = draw(view, state, over); shown = { D: notice(D), F }; for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) { if (!hold || state.inside) renderSide(D); } syncCaption(D); syncButtons(); const T = D.T, s = state.step; $("budgetLine").textContent = "Drawn by a person: 5 lines, " + T.houses.length + " boxes"; $("summary").textContent = "Made by programs: " + [D.level >= 1 && plural(T.alleys.length, "alley"), D.level >= 2 && num(T.windows) + " windows", D.level >= 4 && plural(T.things.filter(q => q.kind === "lamp").length, "lamp"), D.level >= 5 && num(T.parked.length) + " parked cars"].filter(Boolean).join(", ") + (D.level ? "" : "nothing yet"); return { D, ms };
+}
+function update() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); holder("back").hidden = s === 6; for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); if (playing !== "ride") writeHash();
+  const { D, ms } = refresh(), t = titleOf(D); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + t + stop_(t) + " " + captionOf(D)); renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("go", work); on("cat", letClimb); on("ride", ride); on("mL", () => nudge(-1, 0)); on("mR", () => nudge(1, 0)); on("mU", () => nudge(0, 1)); on("mD", () => nudge(0, -1));
+  on("pickNext", () => { const { T, sel } = shown.D, all = [...T.houses.map(a => "b" + a.id), ...T.D.lines.map(l => "a" + l.id)]; if (playing !== "ride") halt(); state.sel = all[(all.indexOf(sel) + 1) % all.length]; settle(); });
+  on("kit", () => { const D = shown.D, id = "b" + D.pick; halt(); state.sel = id; alter(state.mv, id, "k", D.T.D.boxes[D.pick].dk + 1); update(); }); const back = () => { if (playing !== "ride") halt(); state.mv = state.mv === state.was ? "" : state.was; if (!state.mv) state.was = ""; state.ask = -1; settle(); }; on("back", back); on("back2", back);
+  on("gable", () => { const b = shown.D.T.roofs.best; if (!b) return; halt(); const q = shown.D.T.D.boxes[b.house.id]; state.ask = -1; state.sel = "b" + q.id; alter(state.mv, "b" + q.id, "k", 2 - q.kit); update(); }); document.querySelectorAll("[data-tie]").forEach(b => b.addEventListener("click", () => set("tied", +b.dataset.tie))); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = seed => { halt(); for (const k of ["mv", "was", "sel", "ask", "t"]) state[k] = DEFAULTS[k]; state.seed = seed; update(); }, any = () => { const r = crypto.getRandomValues(new Uint32Array(2)); let to = NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]; if (to === state.seed) to = NAME_A[(r[0] + 1) % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]; fresh(to); }; on("reroll", any); on("other", any);      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  // In the picture. A finger on a street, a house or a grip drags it, and the page stays where it is. A finger on the meadow scrolls the page
+  view.addEventListener("touchstart", e => { if (e.touches.length === 1 && shown && under(shown.F, shown.D, ...placeAt(e.touches[0]))) e.preventDefault(); }, { passive: false }); view.addEventListener("touchmove", e => { if (hold) e.preventDefault(); }, { passive: false });
+  view.addEventListener("pointerdown", e => { if (!e.isPrimary || e.button) return; if (playing && playing !== "ride") { halt(); update(); } hold = begin(...placeAt(e)); if (hold) { try { view.setPointerCapture(e.pointerId); } catch { /* the finger is gone already */ } view.style.cursor = "grabbing"; } else if (state.step === 6 && state.ask >= 0) set("ask", -1); });
+  view.addEventListener("pointermove", e => { if (hold) { dragTo(...placeAt(e)); return; } if (e.pointerType === "mouse") view.style.cursor = under(shown.F, shown.D, ...placeAt(e)) ? "grab" : ""; }); for (const k of ["pointerup", "pointercancel"]) view.addEventListener(k, () => { view.style.cursor = ""; drop(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1600); });
+  document.addEventListener("keydown", e => { if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "checkbox") return; if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); goTo(state.step + (e.key === "ArrowRight" ? 1 : -1)); } });
+  window.addEventListener("hashchange", () => { halt(); hold = null; const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); darkQuery.addEventListener("change", () => update()); calm.addEventListener("change", () => { halt(); update(); });
+  let width = 0; window.addEventListener("resize", () => { if (formOf() === state.form && window.innerWidth === width && Math.min(3, Math.max(1, window.devicePixelRatio || 1)) === sharp) return; width = window.innerWidth; if (location.hash !== written) return; if (playing) halt(); update(); });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height === last_) return; last_ = height; window.parent.postMessage({ type: "pgg-demo:height", height }, "*"); }).observe(document.body); }
+}
+buildControls(); readHash(); bind(); applyLayout(); update();
+</script>
+</body>
+</html>
