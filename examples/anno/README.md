@@ -67,6 +67,14 @@ In October 2019 a player of Anno 1800 tried a new seed, got a known island again
 
 On 13 November 2025 the Russian site Shazoo reported on a study by Wuslwiz, who had made an atlas of the islands of Anno 1800. It finds fewer kinds of island than in the older game, and shows screenshots with the same island three or four times on one map ([Shazoo, November 2025](https://shazoo.ru/2025/11/13/175498/igrok-anno-117-obnaruzil-sereznye-problemy-s-generaciei-kart-cto-vliiaet-na-reigrabelnost), in Russian, report of an Analysis of version 1.2). The article gives numbers, but doesn't say how they were counted, and it speaks of what stands in the data of a map. So the numbers aren't repeated here. The study itself is on Reddit, which wasn't opened for this page.
 
+How soon must an island come back? The demo deals five islands for each new sea from a stock of 20. The stock would last for four seas if each island came only once. Yet a known one is there in the second sea already in 81 of 100 cases, and even with 200 islands half of the players meet one by the fourth sea. The steps before it follow an island from the program's rough draft to the finished piece, and the last ones show what is new when an old island returns: its neighbours and what grows on it. The size of the stock, the chart and all chances are ours, because the studio hasn't told them.
+
+<div class="demo" data-demo="a-new-sea-from-finished-islands" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: A new sea from finished islands, steps 1 to 8](../../demos/a-new-sea-from-finished-islands.html#step=5&steps=1-8)
+
+</div>
+
 What did the studio do?
 
 - **More pieces.** More than three and a half years after its release, Anno 1800 got 3 small, 4 medium and 3 large islands for the New World, "to increase island variety". They went to all players, also to those who didn't buy the add-on of that day ([New World Expansion, November 2022](https://www.anno-union.com/devblog-new-world-expansion-and-new-islands/)).

@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (172 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (180 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (183 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (108 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (150 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -155,11 +155,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Sound and music
 
-27 demos. The guidelines: [Sound and music](../specific/sound-and-music/README.md).
+28 demos. The guidelines: [Sound and music](../specific/sound-and-music/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [How a road is drawn from music](how-a-road-is-drawn-from-music.html) | How a program finds the beats in any music: it compares the sound just now with a moment ago. | How the game does it, in outline | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
+| 9 | [How one song gets eighty beginnings](the-song-that-never-starts-the-same.html) | Music that starts again and again stays fresh if its first minute varies; the rest may stay the same. | How the game does it, in outline | [Alto's Adventure and Alto's Odyssey](../examples/altos-odyssey/README.md) |
 | 8 | [A dance from a table and two dice](a-dance-from-a-table.html) | How dice can write a dance: every bar that may land in a place fits the same chord. | How the game does it | [Musical dice games](../examples/musical-dice-games/README.md) |
 | 8 | [A drummer made of finished bars](drum-patterns.html) | Always going on with the most similar piece of music gets stuck; a short list to choose from frees it. | How the game does it, in outline | [Ape Out](../examples/ape-out/README.md) |
 | 8 | [How a song becomes a fight while it plays](the-song-fills-the-tanks.html) | One live signal that fills tanks of different sizes gives small, middling and big events, without any plan. | How the game does it, in outline | [Beat Hazard](../examples/beat-hazard/README.md) |
@@ -614,10 +615,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Taxonomy
 
-13 demos. The guidelines: [Taxonomy](../general/taxonomy.md).
+14 demos. The guidelines: [Taxonomy](../general/taxonomy.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [A new sea from finished islands](a-new-sea-from-finished-islands.html) | Why a game deals finished islands instead of inventing them, how soon they come back, and what is new then. | How the game does it, in outline | [Anno](../examples/anno/README.md) |
 | 8 | [The quick question first](the-quick-question-first.html) | How the order of tests decides what a make-and-check generator costs, but not which results it keeps. | A known method | [Knotwords](../examples/knotwords/README.md) |
 | 8 | [The range of a generator, and the knobs that move it](expressive-range.html) | How to measure what a generator can make, and how to search for settings that hit a target. | A known method |  |
 | 7 | [Lands on the hyperbolic plane](hyperrogue-lands.html) | How HyperRogue makes an endless curved world ring by ring around the player, and where new lands begin. | How the game does it | [HyperRogue](../examples/hyperrogue/README.md) |
@@ -634,7 +636,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Seeds and randomness
 
-43 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
+44 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -652,6 +654,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Which harbour, which parcel?](which-harbour-which-parcel.html) | How two random streams that each look fine can be tied together, and how a plot shows it. | How the game does it | [Slay the Spire 2](../examples/slay-the-spire-2/README.md) |
 | 9 | [A galaxy without a list](a-galaxy-without-a-list.html) | How a galaxy of 100 billion stars fits on one disk, and what must still be stored. | How the game does it, in outline | [Frontier](../examples/frontier-elite-2/README.md) |
 | 9 | [One coin or 24 dice: what makes two worlds differ?](one-throw-at-the-top.html) | Why one throw at the top of a generator changes more than dozens of throws further down. | How the game does it, in outline | [Remnant II](../examples/remnant-ii/README.md) |
+| 9 | [One forest, and every ride through it is new](one-forest-and-every-drive-is-new.html) | Several thin layers of chance over one finished map multiply, so even the tenth visit brings news. | How the game does it, in outline | [Pacific Drive](../examples/pacific-drive/README.md) |
 | 9 | [Dice from random bits](ranged-dice.html) | Why the remainder of a random number makes an unfair die, and four methods that are fair. | A known method |  |
 | 9 | [One bit apart: floats that break a seed](float-seeds.html) | Why one seed can give different worlds on two computers: rounding differs, and one decision flips. | A known method | [Valheim](../examples/valheim/README.md) |
 | 8 | [A coast from a handful of dice](a-world-from-dice.html) | How two dice and links between rolls make places whose parts mostly fit each other. | How the game does it | [Traveller](../examples/traveller/README.md) |

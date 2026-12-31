@@ -109,6 +109,14 @@ The night and the weather change what can be seen, and with it how hard a known 
 
 An endless run ends often, and then it starts again. With the same music each time, Baker thinks, people would soon switch it off. So the opening is shuffled. The button for the next run has four sounds. Each fades into one of four swells, and then comes one of five introductions, which lasts about a minute. That makes 80 openings, if every part may meet every other (our sum). After that the music "always resolves to the same track", a piece of about six minutes. Its grandest part comes at about five minutes, a length of run that more advanced players reach. The metre is seven eighths, so that the tune sticks less in the ear ([Baker, 2025](https://www.youtube.com/watch?v=gzhp8Okctlk)).
 
+The demo builds such openings with a tin mouse that slides down a blanket. Fifty tries show why the variety has to lie at the front: every try plays the first seconds, and only 16 of the 50 reach the long piece. Thirteen recordings, spread as 4, 4 and 5, give the 80 openings, and no other way to spread them gives more. All notes, the length of the tries and the equal chances are ours.
+
+<div class="demo" data-demo="the-song-that-never-starts-the-same" data-step="2" data-steps="1-7" markdown>
+
+[Interactive demo: How one song gets eighty beginnings, steps 1 to 7](../../demos/the-song-that-never-starts-the-same.html#step=2&steps=1-7)
+
+</div>
+
 Players tell the team how much they enjoy that this music follows the game. "A little secret I can let you in on is that that's not really happening", says the producer Eli Cymet ([The Next Web, 2018](https://thenextweb.com/news/how-altos-odyssey-transports-players-to-a-whole-new-world)).
 
 The Lost City did need music that follows the land. It has a track of its own with three introductions. The game must be able to change between the two at any moment, not only at the end of a bar. One number between 0 and 1 says how far the rider is into the new land. In the middle only a layer of percussion is heard that belongs to neither piece. It works because both pieces use the same notes and the same metre, with another root note for another mood ([Baker, 2025](https://www.youtube.com/watch?v=gzhp8Okctlk)).

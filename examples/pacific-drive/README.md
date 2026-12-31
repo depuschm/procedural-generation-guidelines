@@ -10,7 +10,7 @@ It is worth studying for three reasons. A small team made many large maps with o
 
 Other pages cover the neighbours. [Far Cry 5](../far-cry-5/README.md) and [Ghost Recon Wildlands](../ghost-recon-wildlands/README.md) explain in detail how such tools place plants. [FTL](../ftl/README.md) has a route map with a danger that chases the player across it; here the danger closes in on each single map. [Returnal](../returnal/README.md) also draws from work finished before the release.
 
-A note on evidence: the makers explained their work in interviews of 2023 and 2024, a commented livestream, many patch notes and a long post about saving (Developer). Everything from 2023, and the livestream of early February 2024, came out before the release. The rows give the year. Kohlman and Wix gave a talk about the map tools at GDC in 2025. Only its published summary was read here, not the recording. Cassandra Dracott is the studio's founder and creative director, and Seth Rosen was the game's lead designer. This page uses nothing from the game's files.
+A note on evidence: the makers explained their work in interviews of 2023 and 2024, a commented livestream, many patch notes and a long post about saving (Developer). Everything from 2023, and the livestream of early February 2024, came out before the release. The rows give the year. Kohlman and Wix gave a talk about the map tools at GDC in 2025. Only its published summary was read here, not the recording. Cassandra Dracott is the studio's founder and creative director, and Seth Rosen was its game director. This page uses nothing from the game's files.
 
 ## At a glance
 
@@ -73,6 +73,14 @@ The makers don't say how their rules for step 4 work. The next demo tries out ru
 </div>
 
 **Why so many layers.** Rosen took the idea of "layers of randomness" from Derek Yu's book on [Spelunky](../spelunky/README.md). Each further layer makes the game harder to test, but also makes it harder for players to see the pattern. Seeing it is, in Rosen's words, "the downfall of any randomized game" ([Screen Rant, 2023](https://screenrant.com/alexander-dracott-seth-rosen-interview-pacific-drive/)). Dracott says that a map is assembled from "fixed elements" and that the aim is then to disguise them ([Game Developer, 2024](https://www.gamedeveloper.com/art/the-exceptionally-cool-ways-pacific-drive-used-randomized-terrain-to-shape-player-goals)).
+
+The demo lays such layers over a small forest, where a badger brings the post. The land never changes, only the gates, the things beside the way and the furniture do. Each layer alone wears out: by the tenth day it brings 12 to 14 new places in 100. All of them together still bring 59, because layers multiply. The layers are the makers', their rules and numbers are ours.
+
+<div class="demo" data-demo="one-forest-and-every-drive-is-new" data-step="5" data-steps="1-7" markdown>
+
+[Interactive demo: One forest, and every ride through it is new, steps 1 to 7](../../demos/one-forest-and-every-drive-is-new.html#step=5&steps=1-7)
+
+</div>
 
 **What players found.** Opinions differ. In the week of the release one player wrote that the random parts make each junction feel unique ([Steam forum, 2024](https://steamcommunity.com/app/1458140/discussions/0/4348859098828884561)). A reviewer found the difference too small to make repeated trips interesting ([The Geekly Grind, 2024](https://www.thegeeklygrind.com/all-posts/pacific-drive-review)). Two others missed variety in the buildings ([Corrosion Hour, 2024](https://www.corrosionhour.com/pacific-drive-review/), [A Tribe Called Cars, 2024](https://atribecalledcars.com/gaming/pacific-drive-review)). The second of them also saw a use in it: whoever knows a building knows where to look. The hosts of a podcast minded something else, that every long trip leads through the same first junctions again ([Video Gamers Podcast, 2024](https://videogamerspod.com/episodes/pacific-drive-2024-12-26)).
 
