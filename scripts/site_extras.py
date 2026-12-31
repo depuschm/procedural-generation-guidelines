@@ -428,7 +428,7 @@ DEMOS_CSS = """/* Embedded demos (demos/README.md). Until a demo loads, its link
 .md-typeset table:has(.kind-chip) td:nth-child(2) { min-width: 7rem; }
 .md-typeset #archive + p + * th:first-child { min-width: 0; }
 .md-typeset #archive + p + * :is(th, td) { padding-inline: .6rem; }
-.md-typeset #archive + p + * td:nth-child(5) { min-width: 13rem; }
+.md-typeset #archive + p + * td:nth-child(5) { min-width: 11rem; }
 .md-typeset .kind-game { background: #2f6f3e; }
 .md-typeset .kind-outline { color: inherit; outline: 1.5px dashed #2f6f3e; outline-offset: -1.5px; }
 .md-typeset .kind-method { background: #2b5c9e; }

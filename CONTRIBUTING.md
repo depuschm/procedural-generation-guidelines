@@ -184,6 +184,7 @@ python3 scripts/rank.py check                          # scores, IDs, sort order
 python3 scripts/lineage.py check                       # the family tree of games: sources and generated tables
 python3 scripts/verify_sources.py                      # no broken or retired sources (needs network)
 python3 scripts/verify_sources.py --stale              # sources not verified in the last year
+python3 scripts/check_tables.py                        # no table row is broken (npm test runs it too)
 npm ci && npm test                                     # every demo loads, is deterministic and embeds
 lychee --config tooling/lychee.toml --config lychee.toml './**/*.md'   # links resolve (https://lychee.cli.rs/)
 claude plugin validate .                               # plugin and marketplace manifests are valid
