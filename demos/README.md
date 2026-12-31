@@ -590,7 +590,7 @@ Embedded demos are **compact**: the page's own paragraph does the explaining, so
 
 ### Test hook
 
-After every render, set `window.pggDemo = { steps: <number of steps>, step: <current step, from 1>, rendered: <a counter that increases on every render> }`. *(tested)*
+After every render, set `window.pggDemo = { steps: <number of steps>, step: <current step, from 1>, rendered: <a counter that increases on every render> }`. *(tested)* If a step goes on working after its first picture, set it only when the first complete picture is there. Otherwise the test may compare two unfinished ones.
 
 ### Quality
 
