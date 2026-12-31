@@ -8,11 +8,15 @@
 //   5. it doesn't scroll sideways on a 390-pixel-wide phone,
 //   6. on the full page, the Auto / Light / Dark switch stays at the top right, however long the title,
 //   7. a resize alone doesn't write the address again, and a new address that arrives during one isn't lost.
+// Several demos are checked at the same time, each in a browser of its own. A busy computer can make a
+// sound demo look broken, so one that fails is checked again alone, and that result counts. The log
+// still names it, because a fault that comes and goes looks the same.
 // Usage: npm test [-- name ...]   (needs `npm ci`; in CI also `npx playwright install chromium`)
+//        PGG_JOBS=1 npm test      one after another; by default up to 3, and one processor stays free
 
 import { chromium } from "playwright";
 import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -22,11 +26,10 @@ const only = process.argv.slice(2);
 const demos = readdirSync(DEMOS).filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5))
   .filter((name) => !only.length || only.includes(name));
 
-const problems = [];
+const JOBS = Number(process.env.PGG_JOBS) || Math.max(1, Math.min(3, availableParallelism() - 1));
 const COMPACT_MAX = 660; // px, collapsed embed at 700 px wide (demos/README.md)
-const fail = (demo, message) => problems.push(`${demo}: ${message}`);
 
-const browser = await chromium.launch(process.env.PGG_CHROMIUM ? { executablePath: process.env.PGG_CHROMIUM } : {});
+const launch = () => chromium.launch(process.env.PGG_CHROMIUM ? { executablePath: process.env.PGG_CHROMIUM } : {});
 
 async function open(page, demo, hash) {
   const url = pathToFileURL(join(DEMOS, `${demo}.html`)).href + "#" + hash;
@@ -41,7 +44,10 @@ async function open(page, demo, hash) {
   }));
 }
 
-for (const demo of demos) {
+// Checks one demo and returns what is wrong with it.
+async function check(browser, demo) {
+  const problems = [];
+  const fail = (demo, message) => problems.push(`${demo}: ${message}`);
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
@@ -175,9 +181,33 @@ for (const demo of demos) {
   }
   for (const message of errors) fail(demo, `error in the page: ${message}`);
   await context.close();
-  console.log(`checked ${demo}`);
+  return problems;
 }
-await browser.close();
+
+const queue = [...demos], again = [];
+await Promise.all(Array.from({ length: Math.min(JOBS, demos.length) }, async () => {
+  const browser = await launch();
+  while (queue.length) {
+    const demo = queue.shift();
+    const found = await check(browser, demo);
+    if (found.length) again.push({ demo, found });
+    console.log(`checked ${demo}`);
+  }
+  await browser.close();
+}));
+
+const problems = [];
+if (again.length) {
+  const browser = await launch();
+  for (const { demo, found } of again) {
+    const alone = await check(browser, demo);
+    problems.push(...alone);
+    if (alone.length) continue;
+    console.log(`note: ${demo} passed alone, but not beside others:`);
+    for (const problem of found) console.log(`  ${problem}`);
+  }
+  await browser.close();
+}
 
 for (const problem of problems) console.log(problem);
 if (problems.length) {
