@@ -128,6 +128,14 @@ A texture's recipe can also be bred. Sims wrote each image as an expression of X
 
 </div>
 
+Many random expressions show nothing at all. On our page about [Genetic Images](../../examples/genetic-images/README.md#how-many-random-formulas-show-nothing) 29 of 100 gave one flat tone, by a count of our own ([after Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf)). The next demo shows why, and how many of them can be refused before anything is drawn.
+
+<div class="demo" data-demo="must-the-sloth-pull-them-all-down" data-step="4" data-steps="3-9" markdown>
+
+[Interactive demo: must the sloth pull them all down, steps 3 to 9](../../demos/must-the-sloth-pull-them-all-down.html#step=4&steps=3-9)
+
+</div>
+
 [Picbreeder](../../examples/picbreeder/README.md) bred small networks instead of expressions. For every spot, a network gets the position, the distance from the centre and a constant 1, and passes them through a few simple functions. A bell curve can make both halves alike, and a wave makes a pattern repeat ([Woolley and Stanley, 2011](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p957.pdf), [Kumar et al., 2025](https://arxiv.org/abs/2505.11581)).
 
 <div class="demo" data-demo="a-picture-from-four-numbers" data-step="8" data-steps="1-8" markdown>

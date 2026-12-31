@@ -168,6 +168,14 @@ Each row changes one thing against the first, for 20,000 formulas. Margaret Bode
 
 **Functions with one input cost more than they give.** Greenfield warns that chains of them can fade to a constant, or cancel each other out, and fill a formula with "dead weight" ([Greenfield, 2000](https://archive.bridgesmathart.org/2000/bridges2000-61.pdf)). In our model they do harm, but mainly for another reason: a chain has a single end, and if that is a number, everything is flat. Chains of 10 such functions that begin with X were flat in 11% of cases. With the five functions that Greenfield keeps it was 0.1% (this page's own model, after [Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf) and [Greenfield, 2000](https://archive.bridgesmathart.org/2000/bridges2000-61.pdf)).
 
+The demo asks the same with a smaller machine, which has twelve kinds of blocks and one tone. A sloth sells its patterns as roller blinds, and 24 of 100 are blank. Three rules that only read the label find 94 of 100 blank ones. The blinds, the rules and the counts are the demo's own.
+
+<div class="demo" data-demo="must-the-sloth-pull-them-all-down" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: must the sloth pull them all down, steps 1 to 10](../../demos/must-the-sloth-pull-them-all-down.html#step=5&steps=1-10)
+
+</div>
+
 ### How far does one change move the picture?
 
 "The overall mutation frequency is scaled inversely in proportion to the length of the parent expression", says the paper ([Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf)). McGuire found it unclear how the length is meant to be measured ([McGuire, 2000](https://cs.brown.edu/people/morgan/aa/paper/evolver-paper.htm)). We count parts, and give each part a chance of 1 divided by the length. That makes one change in most children, however long the formula is (1.2 to 1.5 on average). We compare it with a fixed chance of 1 in 20 for each part, which makes 1.3 changes at 20 parts and 4.3 at 160. In both, a child without any change is drawn again. With one change on average, about a third of all children would otherwise be exact copies.

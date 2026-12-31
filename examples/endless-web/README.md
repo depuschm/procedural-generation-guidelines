@@ -68,6 +68,14 @@ The table follows one round, from door to door, as the makers describe it in 201
 
 **What was promised?** That the land can be crossed: Launchpad knows the speed, the height of the jump and the size of every piece. The six special powers that one can find make the way easier and are never needed, because the generator doesn't know about them. And that every door comes round ([2012](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf)).
 
+The demo gives one setting, the height of the hills, to a tortoise that wants its hat back. If it may turn the dial anywhere, it gets the hat in all of 100 lands and never climbs a step. Posts at certain places, small pulls and posts that rest bring the climbing back, and with it places from which no way leads on. The tortoise, the hills and the counts are the demo's own.
+
+<div class="demo" data-demo="the-hill-did-the-climbing" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: the hill did the climbing, steps 1 to 10](../../demos/the-hill-did-the-climbing.html#step=3&steps=1-10)
+
+</div>
+
 ### How big is the space?
 
 The text speaks of three tiers for each fear. The Web shows more. On the picture that two papers show ([2012](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf), [Cook et al., 2016](https://arxiv.org/abs/1610.03138)) every fear is a line from the centre outwards, and everything on it stands at one of nine even distances. That is our measurement. Dreamers stand at 3, 6 or 9, so these seem to be the tiers. Powers stand at 4 and 7. The player's own marks stand at 4, 4, 5, 5, 7 and 9. So a tier seems to be three steps long, and one door seems to be one step.
