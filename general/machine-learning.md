@@ -47,6 +47,14 @@ Some networks squeeze each example into a few numbers and write the whole again 
 
 </div>
 
+For [MarioGAN](../examples/mario-gan/README.md) two networks taught each other on a single level: one made screens from 32 numbers, and the other judged them ([Volz et al., 2018](https://arxiv.org/abs/1805.00728)). The demo does the same with a level of its own. In step 1 you turn the 32 numbers, step 5 shows what comes out broken, and in step 8 a program looks for numbers that fit a wish:
+
+<div class="demo" data-demo="thirty-two-numbers-make-a-level" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: thirty-two numbers make a level, steps 1 to 8](../demos/thirty-two-numbers-make-a-level.html#step=1&steps=1-8)
+
+</div>
+
 The numbers in a trained network have no names, but a person can turn one from low to high and name what changes ([`ML-28`](#ML-28), [demo](../demos/a-picture-from-four-numbers.html#step=9)).
 
 ### What a model needs, and what it copies

@@ -6,7 +6,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (161 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (162 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (132 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
@@ -777,10 +777,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Machine learning
 
-13 demos. The guidelines: [Machine learning](../general/machine-learning.md).
+14 demos. The guidelines: [Machine learning](../general/machine-learning.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [Thirty-two numbers make a level](thirty-two-numbers-make-a-level.html) | How a trained network turns numbers into a level, and how a search finds good numbers for a wish. | How the game does it | [MarioGAN](../examples/mario-gan/README.md) |
 | 8 | [Halfway between two ribbons](halfway-between-two-ribbons.html) | To mix two finished things, walk between their learned descriptions; mixing their parts by coin breaks them. | A known method | [MusicVAE](../examples/music-vae/README.md) |
 | 8 | [Levels from n-grams](ngram-levels.html) | How new platform levels come from old ones: count which slice follows which, then draw slice by slice. | A known method |  |
 | 8 | [New names from old ones](markov-names.html) | How a program makes new names: it counts which letter follows which and draws from these counts. | A known method |  |

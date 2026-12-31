@@ -48,7 +48,15 @@ Related pages: [MarioGPT](../mario-gpt/README.md) writes such levels tile by til
 
 ## How it works
 
-Steps 1 to 5 are done once. Steps 6 to 8 are repeated for each wish.
+The demo shows the method with a level of its own and a network half as wide as the paper's. It goes from the 173 pictures to the search, and step 4 shows why pipes, or huts in the demo, come out broken:
+
+<div class="demo" data-demo="thirty-two-numbers-make-a-level" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: thirty-two numbers make a level, steps 1 to 8](../../demos/thirty-two-numbers-make-a-level.html#step=1&steps=1-8)
+
+</div>
+
+In the table, steps 1 to 5 are done once. Steps 6 to 8 are repeated for each wish.
 
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
