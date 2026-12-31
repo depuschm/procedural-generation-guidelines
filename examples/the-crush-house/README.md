@@ -86,6 +86,14 @@ The team didn't start there. In the first prototype all conversations were fixed
 
 The long story comes back in the player's head. Nicole He tells how Alex and Gunther fought about margaritas, and how Alex then seemed annoyed with Gunther in the next scene for that reason. She knows that the system doesn't work like that, and still makes such stories up herself ([Nicole He, Noclip, August 2024](https://www.youtube.com/watch?v=HvMKEZL02so)). The scenes are chosen one by one, but they show the same few relationships. That the reason lies there is this page's reading. Alliot calls the result "a loose narrative that fits very well with reality TV" ([Engadget, August 2024](https://www.engadget.com/gaming/pc/how-the-crush-house-turns-procedural-generation-into-social-manipulation-160020111.html)).
 
+The demo tries it with twelve sock puppets and rules of its own. A scene for two names suits 45 of 495 casts, the same scene for any two friends 477. A story in three acts finds its cast in 33, and cut into three small scenes, at least one of them can be played by 492.
+
+<div class="demo" data-demo="any-two-friends-will-do" data-step="2" data-steps="1-5" markdown>
+
+[Interactive demo: any two friends will do, steps 1 to 5](../../demos/any-two-friends-will-do.html#step=2&steps=1-5)
+
+</div>
+
 ### What is a saga?
 
 Alliot uses the word. Nicole He doesn't, in the interviews read here. The accounts don't quite fit together:
@@ -172,6 +180,14 @@ Such voices aren't the average. On 26 December 2026, 73% of 502 user reviews on 
 Are there too few lines? Hardly, if one counts. A season has five days of six to ten minutes. Say that a line comes every three seconds, which is **a guess of this page**. Then one hears 600 to 1,000 lines a season, at most 2% of what was written. Even if each line belongs to one of the twelve, the four in the house can say a third of them, or some 16,700. Are there too few people? A cast has six pairs, and there are 66. Five seasons with five casts show at most 30 of them. To see all 66 pairs one needs at least twelve seasons, because each person has eleven others to meet and meets three in a season ([Digitally Downloaded, July 2024](https://www.digitallydownloaded.net/2024/07/voyeurism-exploitation-and-a-dash-of-bubblegum-an-interview-with-the-developer-of-the-crush-house.html) for the size of the cast, [Nicole He, Noclip, August 2024](https://www.youtube.com/watch?v=HvMKEZL02so) for the length of a day).
 
 So neither words nor people run out. What is left is the number of situations, and that is the one number that no source gives. A scene written for every speaker takes up many lines and is still one scene: two parts of five lines, written for twelve people, are 120 lines, and the player hears ten. If this is how the 50,000 came about, they stand for far fewer events than the number suggests. This is this page's reading, with invented numbers in the example, and no maker has confirmed it. It would explain why players call the people distinct and the days alike. The player who heard the same line from different people speaks against a version for everybody.
+
+Step 7 of the demo shows this reading at work, with its own numbers: with ten scenes in twelve versions each, on the third evening 64 of 100 scenes are known, but only 7 of 100 lines. Step 9 has wishes that furniture can meet.
+
+<div class="demo" data-demo="any-two-friends-will-do" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: any two friends will do, steps 6 to 10](../../demos/any-two-friends-will-do.html#step=7&steps=6-10)
+
+</div>
 
 **What the sources don't say.** How many sagas and scenes there are. What a trait looks like in the program, how many there are, and whether attraction is a number. How often the system looks for a new scene, and whether two scenes can run at once. How it chooses when several stories fit, and what happens when none does. Whether a scene rests after it was played. How long a relationship lasts. How a place is chosen. How writers mark roles and conditions in Scripto. Whether anybody tested the 495 casts by program. Whether 50,000 counts lines in one language. Whether filming changes what people do. No player's report shows the odds of anything.
 

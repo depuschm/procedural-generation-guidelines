@@ -36,8 +36,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - How often may the big moment come? (Alto's Odyssey, `TAX-73`)
 - A quilt from threads, patches or scenes (Moon Hunters, `TAX-72`)
 - The inn that never throws a game away (Fallen London, `SEED-51`)
-- Goals that point at the furniture: a photographer whose wishes can be met without the people (The Crush House, `DESIGN-42`)
-- Many lines, few evenings: written lines counted against situations (The Crush House, `DIAL-6`)
 - The same hall in a new look, which loses one sign at a time (Crossy Road, `QUEST-19`)
 - Two windows on one pond: the same ripples from a number and a clock, until one clock runs ahead (Sea of Thieves, `SPACE-10`)
 - One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)

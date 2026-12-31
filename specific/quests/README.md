@@ -83,6 +83,14 @@ Wildermyth keeps a library of such events for each situation, such as scouting a
 
 </div>
 
+Who the roles are written for decides how often a scene can be played at all. In the next demo a customer picks four of twelve sock puppets, after the way the player of [The Crush House](../../examples/the-crush-house/README.md) picks a cast. The writer doesn't know which four will come.
+
+<div class="demo" data-demo="any-two-friends-will-do" data-step="4" data-steps="2-5" markdown>
+
+[Interactive demo: any two friends will do, steps 2 to 5](../../demos/any-two-friends-will-do.html#step=4&steps=2-5)
+
+</div>
+
 **Where do false leads come from?** In a mystery they can be extras, or whole stories that weren't drawn as the truth. In the next demo a gingerbread heart is gone from a winter fair, and an exact detective looks for it. Two of three extras made up at random are out at first sight. False leads from other stories hold out far longer, but then more than a third of the cases have no clear answer. The place of one clue cures most of that.
 
 <div class="demo" data-demo="who-took-the-gingerbread" data-step="6" data-steps="4-7" markdown>
