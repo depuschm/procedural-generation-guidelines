@@ -13352,6 +13352,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.thegamer.com/sparklite-things-wish-knew-before-starting/ | curl on 2026-12-31: HTTP 200, no redirect; one Vault per area, opened chests stay open | vaults, chests | examples/sparklite/README.md |
 | https://www.thesixthaxis.com/2019/12/03/sparklite-review/ | curl on 2026-12-31: HTTP 200, no redirect; "disappointingly narrow" | sameness | examples/sparklite/README.md |
 | https://www.youtube.com/watch?v=BIogJuMF1V0 | curl on 2026-12-31: HTTP 429, sent on to a check for humans, as YouTube does with programs; title, date, length and captions read with Subscribr's lookup the same day ("drawing a new card from a deck", "difficulty on the rooms") | deck of cards, difficulty of rooms | examples/sparklite/README.md |
+| https://www.youtube.com/watch?v=adNL0q-Xcr4 | curl not tried (YouTube: HTTP 429); title, length and captions read with Subscribr's lookup on 2026-12-31 ("highly procedural uh in the sense that we've made them from sort of small building blocks", "some of these puzzle pieces that you don't see you see them rarely") | Nether missions from small blocks, rare pieces | examples/minecraft-dungeons/README.md |
 
 ## Only partly checked
 

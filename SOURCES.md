@@ -4176,7 +4176,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-10321 sources.
+10322 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -9836,6 +9836,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Gameranx, Enter the Gungeon Interview With Dodge Roll's Dave Crooks (April 2016)](https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Gamereactor, Your personality is the key in Moon Hunters (2015)](https://www.gamereactor.eu/your-personality-is-the-key-in-moon-hunters/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 4 | [GamersNexus, March 2015](https://gamersnexus.net/gg/1861-guild-dungeoneering-preview-gdc) | [examples/guild-of-dungeoneering](examples/guild-of-dungeoneering/README.md) | 2026-12-31 |
+| 4 | [Gamertag Radio 1106, The Past, Present, and Future of Minecraft Dungeons with Mojang (video, 2021)](https://www.youtube.com/watch?v=adNL0q-Xcr4) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-31 |
 | 4 | [Games by ANGELINA on itch.io](https://gamesbyangelina.itch.io/) | [examples/angelina](examples/angelina/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Games by ANGELINA: After Squad](https://gamesbyangelina.itch.io/after-squad) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 4 | [Games by ANGELINA: Hot NATO](https://gamesbyangelina.itch.io/hot-nato) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |

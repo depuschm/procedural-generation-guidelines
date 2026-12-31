@@ -226,11 +226,11 @@ When a program joins hand-made pieces, the box they come from decides how often 
 
 </div>
 
-Hand-made rooms ([`DUNG-9`](#DUNG-9)) need a decision on what stays fixed. In the last demo of this part a caterpillar walks through shoeboxes. A windmill after every four boxes tells it how far it is ([`DUNG-48`](#DUNG-48)), and windmills at random places mislead it more than none. One bad join among 198 shows up in 42 of 1,000 ways, and 24 test walks by chance still miss it 36 times in 100.
+Hand-made rooms ([`DUNG-9`](#DUNG-9)) need a decision on what stays fixed. For [Minecraft Dungeons](../../examples/minecraft-dungeons/README.md) people write an order of rooms and groups for each level, and chance only picks inside it. A landmark after five rooms tells players how far they are ([`DUNG-48`](#DUNG-48)), and the side paths are left much more to chance ([The road to Dungeons, 2020](https://www.minecraft.net/en-us/article/the-road-dungeons), [Gameplay video](https://www.youtube.com/watch?v=rn4rPCTrpLM)).
 
-<div class="demo" data-demo="four-boxes-then-the-windmill" data-step="8" data-steps="3-9" markdown>
+<div class="demo" data-demo="a-mission-from-rooms-in-order" data-step="4" data-steps="2-7" markdown>
 
-[Interactive demo: four boxes, then the windmill, steps 3 to 9](../../demos/four-boxes-then-the-windmill.html#step=8&steps=3-9)
+[Interactive demo: A mission from rooms in order, steps 2 to 7](../../demos/a-mission-from-rooms-in-order.html#step=4&steps=2-7)
 
 </div>
 
