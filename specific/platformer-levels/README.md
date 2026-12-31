@@ -17,45 +17,11 @@ Scope: side-view levels that the player runs and jumps through, built from the r
 
 ## How it works
 
-A platformer level is mostly a sequence of challenges to move through, so most generators decide the order and spacing of challenges first and the exact tiles second. Compton and Mateas proposed "a new four-layer hierarchy to represent platform game levels, with a focus on representing repetition, rhythm, and connectivity": components such as platforms and gaps, patterns that group them rhythmically, cells built from linear patterns, and cell structures such as branches, hubs and portals that make the level non-linear ([Compton and Mateas](https://cdn.aaai.org/AIIDE/2006/AIIDE06-022.pdf)). Smith, Cha and Whitehead split levels in a similar way, into cells, each "a section of linear gameplay", made of small rhythm groups of challenge, and noted that rest areas "are especially important in difficult levels" ([Smith, Cha and Whitehead](https://expressiveintelligence.github.io/papers/smith-sandbox-08.pdf)).
+A platformer level is mostly a sequence of challenges to move through, so most generators decide the order and spacing of the challenges first and the exact tiles second. Compton and Mateas group components such as platforms and gaps into rhythmic patterns, patterns into cells, and cells into structures such as branches and hubs ([Compton and Mateas](https://cdn.aaai.org/AIIDE/2006/AIIDE06-022.pdf)).
 
-Launchpad turns this into a generator in two steps, "first generating rhythms, then generating geometry based on those rhythms". A rhythm is a list of moves and jumps with start and end times, regular, swung or random, 5 to 20 seconds long. Its moving, jumping and waiting states are the non-terminals of a grammar whose rules turn each state into geometry, constrained by a model of the avatar's physics so that every piece can be played. Rhythm groups are joined by small rest platforms. Because a grammar captures local constraints but not global ones, Launchpad builds 1000 candidate levels and keeps the one that two critics like best: one compares the level with a path the designer draws, the other with the mix of components the designer asked for ([Smith et al., 2009](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf); [Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)). The shipped game Sure Footing uses the same split: an action generator that "adopts the principle of procedural grammars from LaunchPad", and a geometry generator that maps each action to a hand-made chunk ([Thompson](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing)).
+### What a jump can reach
 
-The demo below follows Launchpad from rhythm to coins: 100 rhythms, a grammar over the moving, jumping and waiting states, 1,000 candidate levels and the two critics. Its physics numbers are its own, since Launchpad leaves them to the designer; it measures the average distance to the line, as the dissertation does; and it divides each critic's score by its median before adding them, where the papers add the raw values ([Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)).
-
-<div class="demo" data-demo="rhythm-levels" data-step="5" data-steps="1-13" markdown>
-
-[Interactive demo: rhythm-based platformer levels, steps 1 to 13](../../demos/rhythm-levels.html#step=5&steps=1-13)
-
-</div>
-
-Rhythm groups can also come from the score alone. Sorenson and Pasquier evolve a level as a list of platform offsets with a genetic algorithm. They rate each jump by its distance less the room to land at both ends, and add that challenge up over time, less a constant decay, as the player's anxiety. Fun as a match between challenge and a constant skill gives levels of nearly constant challenge; fun gained while anxiety climbs to an upper threshold and then while it falls to a lower one gives levels with clear rhythm groups ([Sorenson and Pasquier, The Evolution of Fun](https://computationalcreativity.net/iccc2010/papers/sorenson-pasquier.pdf)). Their entry to the 2010 Mario AI Championship found rhythm groups at periods of low challenge and scored each against an ideal amount of challenge ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)). The demo below runs all three fitness functions on block levels; its search is far shorter than the paper's, and its thresholds and timing are its own.
-
-<div class="demo" data-demo="challenge-rhythm" data-step="6" data-steps="1-7" markdown>
-
-[Interactive demo: levels bred for a rhythm of challenge, steps 1 to 7](../../demos/challenge-rhythm.html#step=6&steps=1-7)
-
-</div>
-
-Sure Footing gives each of the two steps its own budget. The action budget is spent on a grammar's rules, each with a cost; the geometry budget buys dearer, harder variants of the hand-made chunk for each action; and a second pass puts coins and obstacles only on the platforms designers marked ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf)). The demo below shows the chunks, the geometry budget and the second pass, with chunks and costs of its own; the whole generator is on the [Sure Footing](../../examples/sure-footing/README.md) page.
-
-<div class="demo" data-demo="budget-sprints" data-step="6" data-steps="5-7" markdown>
-
-[Interactive demo: sprints from two budgets, steps 5 to 7](../../demos/budget-sprints.html#step=6&steps=5-7)
-
-</div>
-
-Other generators get the order of challenges from data. Dahlskog and Togelius analysed Super Mario Bros. into 23 patterns, and then into patterns at three scales: single vertical slices, designed features such as gaps and valleys, and sequences of features, including ones where a feature "first appears in a simpler form and then in a more complex form" ([Dahlskog and Togelius, 2012](https://julian.togelius.com/Dahlskog2012Patterns.pdf); [2014](https://julian.togelius.com/Dahlskog2014Multi.pdf)). With Nelson, they rebuilt levels slice by slice from n-grams of the slices before ([Dahlskog, Togelius and Nelson](https://www.kmjn.org/publications/NgramLevels_MT14.pdf)), and Summerville and Mateas trained LSTM networks on single tiles read column by column ([Summerville and Mateas](https://arxiv.org/abs/1603.00930)). More on learned levels is in [machine learning](../../general/machine-learning.md).
-
-<div class="demo" data-demo="ngram-levels" data-step="5" data-steps="1-11" markdown>
-
-[Interactive demo: levels from n-grams of vertical slices, steps 1 to 11](../../demos/ngram-levels.html#step=5&steps=1-11)
-
-</div>
-
-Whatever builds the level, someone has to show that it can be finished. Launchpad gets this from its construction: it "can guarantee level playability by creating locally-playable components and connecting them with safe walking areas" ([Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)). Cloudberry Kingdom gets it from play: "The player AI directly proves the levels are possible by beating them" ([Fisher](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels)). Occupancy-regulated extension, which attaches hand-made chunks where the player might stand, can reproduce a wide range of levels "but does not guarantee playability" ([Mawhorter and Mateas](https://www.cs.hmc.edu/~pmawhorter/research/papers/procedural_level_generation_using_occupancy_regulated_extension-Mawhorter_Mateas-2010.pdf)). Endless runners can size each piece from the player's speed: in Canabalt the largest gap is "roughly two thirds the horizontal speed of the player", so a player slowed by one crate still makes the jump ([Saltsman](https://www.gamedeveloper.com/design/tuning-canabalt)).
-
-The demo below makes a run of rooftops that way, one building ahead of the runner: the gap, width and climb come from the speed, a countdown leaves two to seven plain buildings between special ones ([`PLAT-4`](#PLAT-4)), and step 8 draws the furthest jumps at full speed and at 70% of it over the widest gap ([`PLAT-3`](#PLAT-3); [Saltsman](https://www.gamedeveloper.com/design/tuning-canabalt), [Canabalt port, Sequence.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Sequence.hx)).
+Gaps and steps have to fit the way the player's character moves ([`PLAT-3`](#PLAT-3)). In the endless runner [Canabalt](../../examples/canabalt/README.md) the largest gap is "roughly two thirds the horizontal speed of the player", so a player slowed by one crate can usually still make the jump ([Saltsman](https://www.gamedeveloper.com/design/tuning-canabalt)). The demo makes a run of rooftops that way, one building ahead of the runner. Step 8 draws the furthest jumps over the widest gap, at full speed and at 70% of it ([Canabalt port, Sequence.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Sequence.hx)):
 
 <div class="demo" data-demo="rooftop-run" data-step="8" data-steps="3-8" markdown>
 
@@ -63,73 +29,23 @@ The demo below makes a run of rooftops that way, one building ahead of the runne
 
 </div>
 
-A path that turns while it grows can also shut itself in. [Worm Run](../../examples/worm-run/README.md) builds its tunnel ahead of the player on a small grid that moves along. A new pathway is placed only if its entrance faces the last exit, the openings meet, there is room for it, and some path still leads from its end to the edge of the grid. If nothing fits in time, a small room made for that case goes in ([Wallace, 2014](https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run)). The demo below shows the last two parts, and counts how many of its own runs are trapped without the look ahead, with a railway tunnel and a search of its own.
+### Rhythm and rest
 
-<div class="demo" data-demo="tunnel-way-out" data-step="10" data-steps="6-10" markdown>
+The generator Launchpad starts with what the player does: a rhythm of moves and jumps, 5 to 20 seconds long. A grammar turns moving, jumping and waiting into geometry, and a model of the avatar's physics makes sure that every piece can be played. Small rest platforms join these rhythm groups ([`PLAT-4`](#PLAT-4)). Rest areas "are especially important in difficult levels" ([Smith, Cha and Whitehead](https://expressiveintelligence.github.io/papers/smith-sandbox-08.pdf)).
 
-[Interactive demo: a tunnel that must not trap itself, steps 6 to 10](../../demos/tunnel-way-out.html#step=10&steps=6-10)
+A grammar captures local constraints but not global ones. So Launchpad builds 1000 candidate levels and keeps the one that two critics like best. One compares the level with a path that the designer draws, the other with the mix of components that the designer asked for ([Smith et al., 2009](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf); [Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)). Step 5 of the demo shows the grammar, step 7 the rests and step 11 the choice:
 
-</div>
+<div class="demo" data-demo="rhythm-levels" data-step="5" data-steps="1-13" markdown>
 
-Pieces that people have drawn and tested can still block each other when they stand in a row. Asked what prevents an impossible stretch in [Race the Sun](../../examples/race-the-sun/README.md#is-there-always-a-way-through), one of its makers points to the hand-made pieces ([Nintendo World Report TV, 2021](https://www.youtube.com/watch?v=9DObB5SgCIQ)). The next demo asks how far that goes, and compares seven ways to build such a course by two questions: is there a way, and does somebody who sees only a little ahead find it?
-
-<div class="demo" data-demo="around-not-through" data-step="7" data-steps="5-10" markdown>
-
-[Interactive demo: Around, not through, steps 5 to 10](../../demos/around-not-through.html#step=7&steps=5-10)
+[Interactive demo: rhythm-based platformer levels, steps 1 to 13](../../demos/rhythm-levels.html#step=5&steps=1-13)
 
 </div>
 
-A piece can fit and still leave no room for what the player does best ([`PLAT-27`](#PLAT-27)). The next demo sorts twelve hand-made pieces by how rich they look and by the room that they leave in play. Most of the rich ones leave the least. It also places tight pieces on purpose, and tests a rule that the next ledge must be in sight.
+[Sure Footing](../../examples/sure-footing/README.md) maps each action to a hand-made chunk instead ([Thompson](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing)), and gives each of the two steps its own budget ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf), [demo](../../demos/budget-sprints.html#step=6)). Sorenson and Pasquier evolve levels by a score. Fun as a match between challenge and a constant skill gives levels of nearly constant challenge. Fun that is gained while anxiety climbs, and then while it falls, gives clear rhythm groups ([Sorenson and Pasquier, The Evolution of Fun](https://computationalcreativity.net/iccc2010/papers/sorenson-pasquier.pdf), [demo](../../demos/challenge-rhythm.html#step=6)). Their entry to a contest scored each rhythm group against an ideal amount of challenge ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
 
-<div class="demo" data-demo="room-to-fall" data-step="6" data-steps="4-10" markdown>
+### Pieces in a row
 
-[Interactive demo: Room to fall, steps 4 to 10](../../demos/room-to-fall.html#step=6&steps=4-10)
-
-</div>
-
-Things that move and a pursuer that doesn't wait add time to the question. In the next demo every row of a floor can have a hole while the floor has no way, and a way can open too late. A search over place and time finds the hopeless floors, and one new row at a time mends them ([Crossy Road](../../examples/crossy-road/README.md#is-there-always-a-way) leaves open whether it checks).
-
-<div class="demo" data-demo="the-cat-doesnt-wait" data-step="4" data-steps="4-8" markdown>
-
-[Interactive demo: the cat doesn't wait, steps 4 to 8](../../demos/the-cat-doesnt-wait.html#step=4&steps=4-8)
-
-</div>
-
-A row of failed tries doesn't show that a level is impossible. In the next demo two places have been tried 2,599 times each, and only one of them can be done. A program that goes on from every spot until nothing new turns up can tell them apart. A hasty test is wrong now and then, for example if it stops at the edge of the picture ([Desert Golfing](../../examples/desert-golfing/README.md#the-holes-that-stopped-people) had such stories).
-
-<div class="demo" data-demo="the-pea-and-the-thimble" data-step="6" data-steps="3-9" markdown>
-
-[Interactive demo: the pea and the thimble, steps 3 to 9](../../demos/the-pea-and-the-thimble.html#step=6&steps=3-9)
-
-</div>
-
-Falling is easy and climbing isn't. So a level can let players in everywhere and still not let them out again. The next demo compares ten ways to help them, with what each costs ([`PLAT-29`](#PLAT-29)).
-
-<div class="demo" data-demo="nine-ledges-of-ten" data-step="10" data-steps="7-10" markdown>
-
-[Interactive demo: Nine ledges of ten, steps 7 to 10](../../demos/nine-ledges-of-ten.html#step=10&steps=7-10)
-
-</div>
-
-The next demo grows a level by occupancy-regulated extension, with a library of chunks of its own: it chooses an anchor, tests every chunk against the level at each of the chunk's anchors, picks one that fits by weight and pastes it, adds a free anchor when nothing fits, then extends the ground, fixes tiles that don't exist and thins out bonuses and creatures. Its last step adds what the method lacks, a reach check of the demo's own that marks the anchors a simple runner can never get to ([Mawhorter and Mateas](https://www.cs.hmc.edu/~pmawhorter/research/papers/procedural_level_generation_using_occupancy_regulated_extension-Mawhorter_Mateas-2010.pdf)).
-
-<div class="demo" data-demo="ore-levels" data-step="14" data-steps="1-14" markdown>
-
-[Interactive demo: a level grown from where the player might stand, steps 1 to 14](../../demos/ore-levels.html#step=14&steps=1-14)
-
-</div>
-
-The demo after it gets its guarantee the way Cloudberry Kingdom does, from a player AI, with a runner, physics and heuristics of its own. A depth-first search adds one block at a time and keeps it only if the player AI can still reach it from the start; after ten failed blocks at a node it deletes the last block and backs up. The AI's own run is the proof that the level can be finished, and obstacles are added last, only where they keep clear of that run ([Fisher](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels)).
-
-<div class="demo" data-demo="player-ai-levels" data-step="7" data-steps="4-10" markdown>
-
-[Interactive demo: a level searched block by block with a player AI, steps 4 to 10](../../demos/player-ai-levels.html#step=7&steps=4-10)
-
-</div>
-
-The 2010 Mario AI Championship compared six generators by asking players which of two levels was more fun. Ben Weber's multi-pass generator, which walks the level from left to right once for each kind of component, won by one vote, and the organisers noted that "the simplest solution won" ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
-
-The game those competitions modified, Infinite Mario Bros, has a generator simpler still ([Togelius et al., 2010](https://julian.togelius.com/Togelius2010The.pdf)). It builds a level in one pass from left to right out of five kinds of segment. Each segment's kind is drawn by weights that follow one number, the difficulty, and its sizes come from fixed ranges, with no test of the finished level ([Infinite Mario Bros](../../examples/infinite-mario-bros/README.md), [LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java)). The demo's first three steps show the weights, the pass and the five builders, with its own random numbers and plain blocks.
+A simpler generator puts one piece after another. [Infinite Mario Bros](../../examples/infinite-mario-bros/README.md) builds a level in one pass from left to right out of five kinds of segment ([Togelius et al., 2010](https://julian.togelius.com/Togelius2010The.pdf)). Each segment's kind is drawn by weights that follow one number, the difficulty, and its sizes come from fixed ranges. Nothing tests the finished level ([LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java)). Step 1 of the demo shows the weights, and step 2 the pass:
 
 <div class="demo" data-demo="segment-weights" data-step="2" data-steps="1-3" markdown>
 
@@ -137,15 +53,53 @@ The game those competitions modified, Infinite Mario Bros, has a generator simpl
 
 </div>
 
-When every piece is drawn alone, nothing watches over the level as a whole ([`PLAT-5`](#PLAT-5)). In [30XX](../../examples/30xx/README.md), levels are rows of pieces made in advance, each with a difficulty rating. Until 2022 each piece drew its rating alone, so a level could come out all hard, or with its hard pieces at the start. Since version 0.43 the generator looks at the entire level first: the ratings rise to a small boss, start lower after a rest, and rise again ([Batterystaple, 30XX 0.43, 2022](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)). The change was marked as experimental, and the notes don't say how the planning works. The demo shows one way to do it, on pieces of its own, and compares both ways in 1,000 levels:
+In the 2010 Mario AI Championship players compared six generators. The winner, by one vote, walks the level once for each kind of component, and the organisers noted that "the simplest solution won" ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
 
-<div class="demo" data-demo="level-difficulty-arc" data-step="5" data-steps="3-6" markdown>
+The order of the pieces can also come from levels that people made. Dahlskog and Togelius found 23 patterns in Super Mario Bros., and later patterns at three scales, from single vertical slices to sequences in which a feature "first appears in a simpler form and then in a more complex form" ([Dahlskog and Togelius, 2012](https://julian.togelius.com/Dahlskog2012Patterns.pdf); [2014](https://julian.togelius.com/Dahlskog2014Multi.pdf)). With Nelson, they rebuilt levels slice by slice from n-grams, which count what followed the slices before ([Dahlskog, Togelius and Nelson](https://www.kmjn.org/publications/NgramLevels_MT14.pdf)). Summerville and Mateas trained LSTM networks on single tiles ([Summerville and Mateas](https://arxiv.org/abs/1603.00930); more in [machine learning](../../general/machine-learning.md)). Step 5 of the demo picks each slice by the two before it:
 
-[Interactive demo: ratings drawn one by one or planned for the whole level, steps 3 to 6](../../demos/level-difficulty-arc.html#step=5&steps=3-6)
+<div class="demo" data-demo="ngram-levels" data-step="5" data-steps="1-11" markdown>
+
+[Interactive demo: levels from n-grams of vertical slices, steps 1 to 11](../../demos/ngram-levels.html#step=5&steps=1-11)
 
 </div>
 
-That demo plans the ratings of one level. The next one shows what happens when the player fails: a new level after each slip rewards a lucky draw, and the same level rewards practice ([Super Meat Boy Forever](../../examples/super-meat-boy-forever/README.md)).
+Pieces that people have drawn and tested can still block each other when they stand in a row. That question comes from [Race the Sun](../../examples/race-the-sun/README.md#is-there-always-a-way-through), and the demo asks it in an orchard. Step 6 puts an empty strip behind every piece, and step 7 tries rules for choosing the next one:
+
+<div class="demo" data-demo="around-not-through" data-step="7" data-steps="5-10" markdown>
+
+[Interactive demo: Around, not through, steps 5 to 10](../../demos/around-not-through.html#step=7&steps=5-10)
+
+</div>
+
+A piece can also fit and still leave no room for what the player does best ([`PLAT-27`](#PLAT-27), [demo](../../demos/room-to-fall.html#step=6)). And a level of one screen, as in [TowerFall](../../examples/towerfall/README.md)'s last tower, may be too small for pieces. There the game varies a whole layout drawn by hand ([`PLAT-23`](#PLAT-23), [demo](../../demos/one-shell-arenas.html#step=10)).
+
+### A way to the end
+
+Whatever builds the level, someone has to show that it can be finished ([`PLAT-2`](#PLAT-2)). Launchpad "can guarantee level playability by creating locally-playable components and connecting them with safe walking areas" ([Smith, 2012](https://escholarship.org/content/qt0fn558gq/qt0fn558gq.pdf)). Occupancy-regulated extension, which attaches hand-made chunks where the player might stand, "does not guarantee playability" ([Mawhorter and Mateas](https://www.cs.hmc.edu/~pmawhorter/research/papers/procedural_level_generation_using_occupancy_regulated_extension-Mawhorter_Mateas-2010.pdf), [demo](../../demos/ore-levels.html#step=14)).
+
+In [Cloudberry Kingdom](../../examples/cloudberry-kingdom/README.md) the proof comes from play: "The player AI directly proves the levels are possible by beating them". A search adds one block at a time and keeps it only if the player AI can still reach it from the start. Obstacles come last, only where they keep clear of the AI's run ([Fisher](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels)). In step 7 of the demo ten blocks have failed, so the search deletes the last one and backs up:
+
+<div class="demo" data-demo="player-ai-levels" data-step="7" data-steps="4-10" markdown>
+
+[Interactive demo: a level searched block by block with a player AI, steps 4 to 10](../../demos/player-ai-levels.html#step=7&steps=4-10)
+
+</div>
+
+A path that turns while it grows can shut itself in. [Worm Run](../../examples/worm-run/README.md) builds its tunnel ahead of the player on a small grid. It places a new pathway only if it fits and some path still leads from its end to the edge of the grid ([Wallace, 2014](https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run)). Step 6 of the demo shows this test, and step 10 the same runs with and without it:
+
+<div class="demo" data-demo="tunnel-way-out" data-step="10" data-steps="6-10" markdown>
+
+[Interactive demo: a tunnel that must not trap itself, steps 6 to 10](../../demos/tunnel-way-out.html#step=10&steps=6-10)
+
+</div>
+
+If things move, or a pursuer doesn't wait, every row can have a hole and there may still be no way in time ([Crossy Road](../../examples/crossy-road/README.md#is-there-always-a-way), [demo](../../demos/the-cat-doesnt-wait.html#step=7)). A row of failed tries doesn't show that a level is impossible, but a program that goes on from every spot until nothing new turns up can tell ([Desert Golfing](../../examples/desert-golfing/README.md#the-holes-that-stopped-people), [demo](../../demos/the-pea-and-the-thimble.html#step=4)). And falling is easy and climbing isn't, so a level can let players in everywhere and still not let them out again ([`PLAT-29`](#PLAT-29), [demo](../../demos/nine-ledges-of-ten.html#step=10)).
+
+### Difficulty
+
+When every piece is drawn alone, nothing watches over the level as a whole ([`PLAT-5`](#PLAT-5)). In [30XX](../../examples/30xx/README.md) a level could once come out all hard, or with its hard pieces at the start. Since version 0.43 the generator looks at the entire level first, as an experiment: the pieces get harder up to a small boss, start lower after a rest, and rise again ([Batterystaple, 30XX 0.43, 2022](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951), [`PLAT-19`](#PLAT-19), [demo](../../demos/level-difficulty-arc.html#step=5)).
+
+It also matters what happens when the player fails. A new level after each slip rewards a lucky draw, and the same level rewards practice ([Super Meat Boy Forever](../../examples/super-meat-boy-forever/README.md)). Step 4 of the demo brings a new path after each slip, step 5 keeps the same one, and step 6 counts the tries:
 
 <div class="demo" data-demo="the-same-path-again" data-step="6" data-steps="4-7" markdown>
 
@@ -153,29 +107,11 @@ That demo plans the ratings of one level. The next one shows what happens when t
 
 </div>
 
-A level of one screen may be too small for pieces. For [TowerFall](../../examples/towerfall/README.md)'s last tower, Thorson drew whole layouts by hand, left some areas open for the game to fill, and let it mirror the result ([Thorson, November 2014](https://towerfall.tumblr.com/post/102467865299/procedural-level-mutation), [`PLAT-23`](#PLAT-23)). The one big chest follows a stricter rule than the small ones ([`PLAT-24`](#PLAT-24)). The demo makes arenas in this way, in a greenhouse with layouts, objects and fill methods of its own. Its last steps show who reaches each place first, and compare arenas from one layout with arenas joined from pieces, at four level sizes:
+### Levels from music
 
-<div class="demo" data-demo="one-shell-arenas" data-step="10" data-steps="7-10" markdown>
+The rhythm can also come from the player's own music. In [Audiosurf](../../examples/audiosurf/README.md) a smooth measure of a song's volume becomes the slope and the speed of the track, and its sudden peaks become the blocks to catch ([Ars Technica, 2008](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/), [PC Games, 2008, in German](https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/), [demo](../../demos/track-from-a-song.html#step=6)). Peaks often come faster than a player can act, so some have to go, as in [Vib-Ribbon](../../examples/vib-ribbon/README.md) ([`PLAT-26`](#PLAT-26), [demo](../../demos/which-hits-may-stay.html#step=10)). [Another demo](../../demos/how-a-road-is-drawn-from-music.html#step=7) shows how that game's makers find the peaks.
 
-[Interactive demo: one hand-made shell, many arenas, steps 7 to 10](../../demos/one-shell-arenas.html#step=10&steps=7-10)
-
-</div>
-
-The rhythm can also come from the player's own music. [Audiosurf](../../examples/audiosurf/README.md) reads a song before the ride: a smooth measure of its volume becomes the slope and the speed of the track, and its sudden peaks become the blocks to catch ([Ars Technica, 2008](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/), [PC Games, 2008, in German](https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/)). The method itself was never published, so the demo below uses a song, limits and formulas of its own to show why the two measures should stay apart ([`PLAT-26`](#PLAT-26)). Vib-Ribbon (1999) made courses from any music CD while it played. Two patents by [its makers](../../examples/vib-ribbon/README.md) describe how: eight seconds are read ahead, and each moment is compared with the one just before it ([US patent 7,096,079](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7096079)).
-
-<div class="demo" data-demo="track-from-a-song" data-step="6" data-steps="5-8" markdown>
-
-[Interactive demo: a track from a song, steps 5 to 8](../../demos/track-from-a-song.html#step=6&steps=5-8)
-
-</div>
-
-Peaks often come faster than a player can act. The next demo compares ten ways to choose among them ([`PLAT-26`](#PLAT-26)), and shows how little it takes to choose well: a margin, or a look at the next four.
-
-<div class="demo" data-demo="which-hits-may-stay" data-step="10" data-steps="7-10" markdown>
-
-[Interactive demo: Which hits may stay?, steps 7 to 10](../../demos/which-hits-may-stay.html#step=10&steps=7-10)
-
-</div>
+More demos on this topic, best first: [all demos on platformer levels](../../demos/README.md#platformer-levels).
 
 ## Techniques
 
@@ -210,7 +146,7 @@ Only rules the adopted references don't already cover, or choices between option
 - `5` `PLAT-19` **Plan how the difficulty rises and falls over a whole level before you choose its pieces, instead of drawing each piece's difficulty alone.** Separate draws give the right mix on average, but one level can still come out all hard, or hard only at its start. Since 0.43, 30XX looks at the entire level and lets its pieces get harder up to the miniboss, start lower again and rise a second time; its notes mark this as experimental. Traichioiu, Bakkes and Roijers let a designer set the curve and evolve levels that follow it closely, but they didn't test how these levels play. ([30XX, notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951), [Traichioiu et al., 2015](https://pure.uva.nl/ws/files/2588068/168447_paper_20fdg2015_20mircea_short_1_.pdf))
 - `5` `PLAT-20` **Open a level with a piece that teaches what is new in it, and leave that piece out once the player has seen it a few times.** 30XX opens each level theme with an easy piece until the player has been given that theme three times or has finished it once. Cogmind replaces its first map with a short hand-made one in a player's first three games. Its developer shows it more than once so that the second game, which often starts soon after the first, doesn't begin in an unfamiliar place. For the safe opening itself, see [`PLAT-8`](#PLAT-8). ([30XX, notes for 0.18](https://steamcommunity.com/games/1029210/announcements/detail/3065238927486999561), [Ge, Tutorials and Help, 2016](https://www.gridsagegames.com/blog/2016/07/tutorials-help/))
 - `5` `PLAT-21` **Before you place a strong enemy, or turn one into a stronger kind, look at what already stands near it.** Several strong enemies together can leave the player no fair answer, even if each is fine alone. In 30XX an enemy near an upgraded one is less likely to be upgraded itself, and 20XX makes larger enemies much less likely to appear close to each other. Left 4 Dead spreads its boss events along the way to the exit, a set distance apart with some randomness, and never deals the same one twice in a row. For the total amount of danger, see [`DUNG-19`](../dungeons/README.md#DUNG-19). ([30XX, notes for 0.40](https://steamcommunity.com/games/1029210/announcements/detail/3390665855704119632), [20XX, notes for 0.982b](https://steamcommunity.com/games/322110/announcements/detail/1340234138048056159), [Booth, AIIDE 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf))
-- `5` `PLAT-27` **Judge a hand-made piece by the room it leaves for what the player does best, not by how interesting it looks on its own.** Downwell's first pieces were full of structures and "didn't have much empty space", so its gun boots had no room. With far fewer platforms and more floating enemies the game felt "a lot more dynamic". Warframe's studio changed an older set of rooms because it "didn't make use of the cool movement systems" that came later. Tight rooms are fine as an exception: the sewers of Dead Cells limit jumping and dodging on purpose. Time in the air alone isn't the measure. In the demo above, a tree with one ledge a piece keeps the seed in the air for 79 of 100 moves, but with a choice where to land in only 5. Half of the ledges left the most room. ([Fumoto, Downwell, GDC 2016](https://www.youtube.com/watch?v=M8SwpDKAWdg), [Warframe, Devstream 114](https://wiki.warframe.com/w/Devstream_114), [Bénard, 2017](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-))
+- `5` `PLAT-27` **Judge a hand-made piece by the room it leaves for what the player does best, not by how interesting it looks on its own.** Downwell's first pieces were full of structures and "didn't have much empty space", so its gun boots had no room. With far fewer platforms and more floating enemies the game felt "a lot more dynamic". Warframe's studio changed an older set of rooms because it "didn't make use of the cool movement systems" that came later. Tight rooms are fine as an exception: the sewers of Dead Cells limit jumping and dodging on purpose. Time in the air alone isn't the measure. In [the demo of the falling seed](../../demos/room-to-fall.html#step=4), a tree with one ledge a piece keeps the seed in the air for 79 of 100 moves, but with a choice where to land in only 5. Half of the ledges left the most room. ([Fumoto, Downwell, GDC 2016](https://www.youtube.com/watch?v=M8SwpDKAWdg), [Warframe, Devstream 114](https://wiki.warframe.com/w/Devstream_114), [Bénard, 2017](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-))
 - `5` `PLAT-9` **Let each piece of a level write plain tiles, and choose edge, corner and wall tiles from each tile's neighbours afterwards, in a last pass or when the map is drawn, so that pieces never have to agree on how they meet.** Infinite Mario Bros writes all ground as one tile and gives each its edge, corner or fill tile in a last pass, `fixWalls`; Shattered Pixel Dungeon's map stores only terrain such as wall and door, and its tilemaps choose each wall's raised, door or edge tile from the terrain to its right, below and left when they draw it. ([LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java), [Shattered Pixel Dungeon 4.0.3, DungeonWallsTilemap.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/DungeonWallsTilemap.java), [DungeonTileSheet.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/DungeonTileSheet.java))
 - `5` `PLAT-11` **Give jumps and landings a little more room than the picture shows, such as ledges slightly wider than they look, low boxes on obstacles or a wider window for a jump, so that near misses count for the player.** In Canabalt, buildings go on for 8 invisible pixels and obstacles are only 2 pixels tall to the game, which gave its designer room for harder challenges. Celeste, whose levels are made by hand, widens its timing and its positions in the same spirit: a wall jump works 2 pixels away from the wall. ([Saltsman, Tuning Canabalt](https://www.gamedeveloper.com/design/tuning-canabalt), [Thorson, Celeste and Forgiveness](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html))
 - `5` `PLAT-13` **Use a perfect simulated player only to show that a level can be finished, and one that reacts late and misses like a person to judge how hard it is.** Isaksen, Gopstein and Nealen give their player for a Flappy Bird-like game a reaction time and an error in its timing: without the error it tests whether a level can be solved, and with it, how hard the level is. Nielsen and colleagues found that many of the games they evolved with unlimited agents needed superhuman responses. A review of Cloudberry Kingdom, whose player AI can beat every level, found hard levels that asked for a perfect run. See [`PLAT-2`](#PLAT-2) and [`DESIGN-10`](../game-design/README.md#DESIGN-10). How large should the error be? People who tapped when a moving line met a mark were off by 36 to 61 milliseconds (standard deviation). Twenty people then agreed with the player's ranking of variants in 109 of 140 answers. Another study fitted the crashes of ten people with two values for the hand, and without the heights of the gaps. And let it play like your players. In [a toy with hills](../../examples/tiny-wings/README.md#which-days-are-bad-and-how-can-one-tell) five tries by a test player put the days in order far better for players of the same kind than anything measured on the line, and hardly better than the total climb for players of another kind. ([Isaksen, Gopstein and Nealen, 2015](http://www.fdg2015.org/papers/fdg2015_paper_02.pdf), [Nielsen et al., 2015](https://www.kmjn.org/publications/GeneratingVGDL_CIG15.pdf), [Digital Spy, 2013](https://www.digitalspy.com/videogames/a502264/cloudberry-kingdom-review-xbox-live-procedural-ambition-falls-short/), [Lee and Oulasvirta, 2016](https://aaltodoc.aalto.fi/items/835a0748-b86c-4592-ab67-ea03029972c7))
