@@ -22,9 +22,9 @@ Scope: the words a game produces while it runs, or drafts for its writers: barks
 
 ## How it works
 
-**Choosing a line by rules.** In Valve's games, each time a character might speak, the game sends a query: the concept, such as idle talk, the speaker, and every fact it tracks, as pairs of names and values. Writers write rules, each with criteria and a response, and "the database searches for the rule with criteria best matching the data in the query". The score that worked best "was the simplest one imaginable – the number of criteria in a rule", so the most specific rule wins; ties are broken at random, and a response can hold several recorded variants of a line. A rule can also write facts back, such as that a line has been said. In a conversation the reply is chosen only when the first line ends, so that if a zombie arrives meanwhile, "the conversation self-terminates because the criteria for its existence are no longer true". Coach, one of the survivors, has special lines for each of the others, which play only when a random number is under 30, and for a survivor he has no line for "it would automatically fall back to the general ones". Rules are put into buckets by speaker and concept, and with about fifty rules per bucket a lookup takes under a microsecond ([Ruskin](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf)).
+### A line that fits the moment
 
-The demo below builds a small rule database of its own, with four characters and 78 rules: a query, the rules that fit it, the most specific one winning, facts written back, replies chosen when a line ends, and the buckets that speed up the search.
+In Valve's games, such as [Left 4 Dead](../../examples/left-4-dead/README.md), the game sends a query each time a character might speak: the occasion, the speaker and every fact that it tracks. Writers write rules, each with criteria and a response. The rule with the most criteria that fit wins, and ties are broken at random ([`DIAL-1`](#DIAL-1)). A rule can write facts back, such as that a line has been said. A reply is chosen only when the first line ends, so a conversation stops by itself if a zombie arrives meanwhile ([`DIAL-5`](#DIAL-5)). If there is no special line for the case, the general ones are left ([Ruskin](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf), [`DIAL-3`](#DIAL-3)). The demo builds a small rule database of its own:
 
 <div class="demo" data-demo="dialogue-rules" data-step="3" data-steps="1-7" markdown>
 
@@ -32,11 +32,7 @@ The demo below builds a small rule database of its own, with four characters and
 
 </div>
 
-**More than one channel.** It is common to test everything about a generated character and then to pack the result into one line, such as the greeting. Tanya X. Short advises against it. A writer can end up with a thousand greetings, of which the player hears one, and it may be the one that the last character used. Letting the best lines come up more often doesn't help either, because then those are the ones that wear out. Short would rather let a character speak through several channels at once. In the Civilization games a leader's posture shows what they feel about the player, while their words are about what matters now. A greeting should mostly say what has changed ([Tanya X. Short, GDC 2018](https://www.youtube.com/watch?v=qX5-2D8SP5A)).
-
-**Choosing among valid lines.** Writing tools do the same at a smaller scale. Yarn Spinner gives each condition of a line a complexity score, and a saliency strategy picks one of the lines whose conditions pass; by default the least recently seen comes first, then the highest score, then a random choice ([Yarn Spinner, Saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/saliency)). ink has sequences, cycles, once-only lists and shuffles, and a shuffle is a "shuffled cycle" that plays through its content and then reshuffles ([Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md)). In [Heaven's Vault](../../examples/heavens-vault/README.md) every line says what it requires and what makes it redundant, and "a single redundancy is enough to fail"; lines whose triggers were set recently are raised ([Ingold, 2018](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault)).
-
-A demo follows Yarn Spinner's saliency with a lock-keeper's barks of its own: the complexity score of each condition, the four built-in strategies one at a time, and why asking which line would play is not the same as choosing it, since only a line that is chosen counts as seen ([Yarn Spinner, Saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/saliency)).
+The writing tool Yarn Spinner weighs this differently. It also scores the conditions of a line. But by default the line that was seen least recently comes first, then the highest score, then a random choice ([Yarn Spinner, Saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/saliency)). Valve treats "not said yet" as one more criterion ([Ruskin](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf)). The demo goes through Yarn Spinner's strategies with a lock-keeper's lines, and step 9 shows why asking for a line isn't the same as choosing it:
 
 <div class="demo" data-demo="saliency-barks" data-step="8" data-steps="4-9" markdown>
 
@@ -44,57 +40,21 @@ A demo follows Yarn Spinner's saliency with a lock-keeper's barks of its own: th
 
 </div>
 
-A second demo follows Heaven's Vault's knowledge model on an island of its own, with topics and lines of its own. A line is offered only while every state it requires is set and none of its redundancies is; one list for the whole game offers its first two valid topics; and the last ten states set push up the lines they trigger, with the plain list when nothing is relevant ([Ingold, 2018](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault)).
+A line can also say when it has become pointless. In [Heaven's Vault](../../examples/heavens-vault/README.md) every line names what it requires and what makes it redundant, and lines whose triggers were set recently are raised ([Ingold, 2018](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault), [`DIAL-19`](#DIAL-19), [`DIAL-20`](#DIAL-20), [demo](../../demos/knowledge-topics.html#step=7)).
 
-<div class="demo" data-demo="knowledge-topics" data-step="7" data-steps="2-9" markdown>
+No line has to carry everything that the game knows about a character. Tanya X. Short would rather use several channels at once. In the Civilization games a leader's posture shows what they feel about the player, while their words are about what matters now. A greeting should mostly say what has changed ([Tanya X. Short, GDC 2018](https://www.youtube.com/watch?v=qX5-2D8SP5A)).
 
-[Interactive demo: what the characters are thinking about, steps 2 to 9](../../demos/knowledge-topics.html#step=7&steps=2-9)
+### Templates with gaps
 
-</div>
+A template is a sentence with gaps. Templates "allow for full control over the quality of the output", but "do not scale well to applications which require considerable linguistic variation" ([Gatt and Krahmer](https://arxiv.org/abs/1703.09902), [`DIAL-9`](#DIAL-9)). The demo shows how far they go. Eight templates give over a thousand tellings of one evening, because person, tense, "a" or "the" and the words that mark a jump in time are filled in by rules:
 
-**Assembling text from grammars.** A text grammar expands symbols into phrases ([grammars](../../general/grammars.md)). Expressionist adds tags to the symbols, so that a game can ask for text with given tags, "targeted generation", and read the tags of what it got ([Ryan, section 12.2](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). Hammurabi gives each advisor a grammar of their own. A request names tags a fragment must have and tags it would be nice to have; output tags report what a line decided, such as to steal from the budget; and memory tags carry a fact to later turns. Its writers vary "at the higher level of phrases rather than words", because varying words alone still felt repetitive ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)). Bruno Dias's Improv, written for Voyageur, refers to a model of the thing it describes: filters score each group of phrases, the mismatch filter drops groups whose tags contradict the model, and the tags of each phrase used are added to the model, so that later sentences agree with earlier ones ([Dias](https://www.procjam.com/tutorials/en/improv/)).
+<div class="demo" data-demo="one-evening-many-tellers" data-step="7" data-steps="5-10" markdown>
 
-Two demos follow these grammars with text of their own. The first gives three advisors a report each year from tags that a fragment must have or would like to have, a grammar that decides instead of speaking, and a memory that later years pick up. The second describes planets from a model, drops phrases that would contradict it, and adds what each sentence says to the model.
-
-<div class="demo" data-demo="advisor-grammar" data-step="4" data-steps="1-7" markdown>
-
-[Interactive demo: an advisor's report from a tagged grammar, steps 1 to 7](../../demos/advisor-grammar.html#step=4&steps=1-7)
+[Interactive demo: one evening, many tellers, steps 5 to 10](../../demos/one-evening-many-tellers.html#step=7&steps=5-10)
 
 </div>
 
-<div class="demo" data-demo="improv-planets" data-step="4" data-steps="1-7" markdown>
-
-[Interactive demo: planet descriptions from a grammar backed by a model, steps 1 to 7](../../demos/improv-planets.html#step=4&steps=1-7)
-
-</div>
-
-**What a rhyme costs.** If a program joins lines that others wrote, a rhyme from one line to the next ties the two together. Then every pair that may meet needs lines that agree. A rhyme inside each line ties nothing. The makers of [Sea of Thieves](../../examples/sea-of-thieves/README.md) let each step of a riddle rhyme within itself ([Riddle Quests, 2017](https://www.youtube.com/watch?v=hDhX5abdGTo)). The demo counts the lines to write for each way, and how soon a reader meets a line again ([`DIAL-4`](#DIAL-4)):
-
-<div class="demo" data-demo="verses-that-fit-in-any-order" data-step="6" data-steps="3-6" markdown>
-
-[Interactive demo: Verses that fit in any order, steps 3 to 6](../../demos/verses-that-fit-in-any-order.html#step=6&steps=3-6)
-
-</div>
-
-**When a line may come back.** A shuffled deck brings each line once before any comes again. But the last lines of one shuffle can be the first of the next. The demo counts what that costs, and what a rest for each line does instead. It also asks what a listener takes for the same: the whole line, its news, or any part of it.
-
-<div class="demo" data-demo="you-said-that-on-tuesday" data-step="4" data-steps="3-6" markdown>
-
-[Interactive demo: You said that on Tuesday, steps 3 to 6](../../demos/you-said-that-on-tuesday.html#step=4&steps=3-6)
-
-</div>
-
-**How much does one play see?** If every word is written by hand, most of it is written for other plays ([`DIAL-15`](#DIAL-15)). In [80 Days](../../examples/80-days/README.md) one play shows about 5% of the text ([Humfrey, 2016](https://www.youtube.com/watch?v=KYBf6Ko1I2k)). The next demo counts it on small maps of its own, and compares stories for one town with stories for any town.
-
-<div class="demo" data-demo="the-miller-knows-a-boat" data-step="7" data-steps="7-10" markdown>
-
-[Interactive demo: the miller knows a boat, steps 7 to 10](../../demos/the-miller-knows-a-boat.html#step=7&steps=7-10)
-
-</div>
-
-**Templates and natural language generation.** Research on natural language generation divides the work into choosing what to say, ordering it, grouping it into sentences, choosing words, referring to things and producing the sentences. Templates "allow for full control over the quality of the output", but "do not scale well to applications which require considerable linguistic variation" ([Gatt and Krahmer](https://arxiv.org/abs/1703.09902)). Games have mostly kept to templates and grammars that writers write: Hammurabi's team found the research methods too complex for characters who need a recognisable voice ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)).
-
-Referring to things is a stage that a game can borrow on its own. A character who asks for one of several things must say enough to pick it out: "the black dog" when a large white dog and a small black cat are also there. Dale and Reiter compare ways to choose the words. Always finding the shortest description means trying combinations of properties, shortest first, and their number grows quickly. Their own algorithm goes once through a fixed list of preferred attributes and adds each one that rules out something else in view. It sometimes says a word too many, and the paper reports that people do too ([Dale and Reiter](https://arxiv.org/abs/cmp-lg/9504020)). The demo runs these methods on a shelf of toys, and shows what is said when nothing tells two of them apart:
+What goes into a gap can be a small problem of its own. A character who asks for one of several things must say enough to pick it out: "the black dog" when a large white dog and a small black cat are also there. Always finding the shortest description means trying many combinations. Dale and Reiter's algorithm goes once through a fixed list of attributes and adds each one that rules out something else in view. It sometimes says a word too many, and the paper reports that people do too ([Dale and Reiter](https://arxiv.org/abs/cmp-lg/9504020)):
 
 <div class="demo" data-demo="name-the-thing" data-step="6" data-steps="1-10" markdown>
 
@@ -102,7 +62,9 @@ Referring to things is a stage that a game can borrow on its own. A character wh
 
 </div>
 
-The simplest names are two draws from two lists. In [Blaseball](../../examples/blaseball/README.md) the work went into the lists: a target for how many names of ten may be absurd, batches read aloud, and words planted in the hope of a happy accident ([Trinidad, 2023](https://www.youtube.com/watch?v=9yFferxbrBU)). The next demo does it with geese ([`DIAL-24`](#DIAL-24)).
+### Names from lists and maps
+
+The simplest names are two draws from two lists. In [Blaseball](../../examples/blaseball/README.md) the work went into the lists: a target for how many names of ten may be absurd, batches read aloud, and words planted in the hope of a happy accident ([Trinidad, 2023](https://www.youtube.com/watch?v=9yFferxbrBU)). The demo does it with geese ([`DIAL-24`](#DIAL-24)):
 
 <div class="demo" data-demo="a-goose-called-stamp" data-step="3" data-steps="1-10" markdown>
 
@@ -110,35 +72,53 @@ The simplest names are two draws from two lists. In [Blaseball](../../examples/b
 
 </div>
 
-A name can also be taken from the map. [Battle for Wesnoth](../../examples/battle-for-wesnoth/README.md) names its woods, rivers and roads first, and a village then takes its word from the first named neighbour ([default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp)):
+A name can also be taken from the map. In [Battle for Wesnoth](../../examples/battle-for-wesnoth/README.md) a village takes its word from the first named neighbour, such as a wood or a river ([default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp), [`DIAL-32`](#DIAL-32), [demo](../../demos/roads-villages-names.html#step=9)).
 
-<div class="demo" data-demo="roads-villages-names" data-step="9" data-steps="9-10" markdown>
+### Grammars that know what they say
 
-[Interactive demo: winding roads, good spots and names that fit, steps 9 to 10](../../demos/roads-villages-names.html#step=9&steps=9-10)
+A text grammar expands symbols into phrases, and the phrases can hold symbols again ([grammars](../../general/grammars.md), [demo](../../demos/text-grammars.html#step=3)). With tags on the symbols, a game can ask for text with a given meaning, and read what it got ([Ryan, section 12.2](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf), [`DIAL-7`](#DIAL-7)). In [Hammurabi](../../examples/hammurabi/README.md) each advisor has a grammar. A request names tags that a phrase must have and tags that would be nice to have, and some tags are remembered in later turns ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)):
 
-</div>
+<div class="demo" data-demo="advisor-grammar" data-step="4" data-steps="1-7" markdown>
 
-**Generated writing and art.** Caves of Qud trains a Markov chain on its own text and on public-domain books for books, dreams, graffiti, engravings and one creature's speech ([Caves of Qud Wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain)). Since version 0.42 (2015), Dwarf Fortress generates poetic, musical and dance forms for each culture and describes them in text, but writes no poems: "we're not generating actual words for poems" ([Bay 12 Games, development log 2015](https://www.bay12games.com/dwarves/dev_2015.html), [early poetic forms](https://www.bay12games.com/dwarves/early_poetic_forms.html)).
-
-**Language models.** AI Dungeon 2 (2019) wrote its story with GPT-2, rewrote the player's input "to make sure it's in the second person", and had "to control repetition"; within days it had run up "over $20,000 in bandwidth charges" ([Game Developer, 2020](https://www.gamedeveloper.com/design/creating-the-ever-improvising-text-adventures-of-i-ai-dungeon-2-i-)). Today each request is built from required parts, trimmed if they would pass 70% of the context, and the rest is shared between story cards, recent history, a summary and a memory bank, with unused space passed on ([AI Dungeon, context](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai)), and the length of the context is capped by subscription tier "since the longer your context length is, the higher the cost" ([AI Dungeon, memory](https://help.voyage.io/faq/the-memory-system)). In 2021 a "rushed filtering solution" banned players "for content they didn't write" ([AI Dungeon, filters](https://help.voyage.io/faq/openai-and-filters)). Ubisoft's Ghostwriter works before release instead: it drafts barks, and writers choose and polish them ([Ubisoft](https://news.ubisoft.com/en-us/article/7Cm07zbBGy4Xml6WgYi25d/the-convergence-of-ai-and-creativity-introducing-ghostwriter)). Language-model characters are covered in [characters and NPCs](../characters/README.md).
-
-The demo packs one such request by AI Dungeon's rules, from a story of its own and with no language model in it: required parts, what is trimmed, flexible shares, notes called by trigger words, and old events that come back as short memories ([AI Dungeon, context](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai)).
-
-<div class="demo" data-demo="story-context" data-step="5" data-steps="3-8" markdown>
-
-[Interactive demo: what the storyteller gets to read, steps 3 to 8](../../demos/story-context.html#step=5&steps=3-8)
+[Interactive demo: an advisor's report from a tagged grammar, steps 1 to 7](../../demos/advisor-grammar.html#step=4&steps=1-7)
 
 </div>
 
-**From words to a scene.** A dialogue that is written and recorded still has to be staged: which camera shows whom, who moves, and who looks where. For [The Witcher 3](../../examples/the-witcher-3/README.md) a generator could make a first version of that. It read who takes part, a few rules from film, and markers that were found in the recorded voices, and it filled the scene's timeline with the same kinds of events that designers place by hand ([Tomsinski, GDC 2016](https://www.gdcvault.com/play/1023285)). A first version was always changed by hand, and many dialogues didn't use the generator at all ([PC Gamer, 2016](https://www.pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm/)). The demo cuts between cameras, picks gestures by their tags, sets their speed and weight, makes other versions, and lets you change the result:
+### Text that doesn't contradict itself
 
-<div class="demo" data-demo="scene-first-pass" data-step="5" data-steps="4-8" markdown>
+Bruno Dias's Improv, written for [Voyageur](../../examples/voyageur/README.md), keeps a model of the thing it describes. Phrases whose tags contradict the model are dropped. The tags of each phrase used are added to the model, so that later sentences agree with earlier ones ([Dias](https://www.procjam.com/tutorials/en/improv/), [`DIAL-8`](#DIAL-8)):
 
-[Interactive demo: cameras, gestures and changes by hand, steps 4 to 8](../../demos/scene-first-pass.html#step=5&steps=4-8)
+<div class="demo" data-demo="improv-planets" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: planet descriptions from a grammar backed by a model, steps 1 to 7](../../demos/improv-planets.html#step=4&steps=1-7)
 
 </div>
 
-**Where the sources disagree.** Valve lets the most specific rule win and treats "not said yet" as one more criterion ([Ruskin](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf)); Yarn Spinner's default puts the least recently seen line before the best-scoring one ([Yarn Spinner, Saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/saliency)). And grammar authors count a grammar's power in outputs, "a day of authoring can yield billions or more outputs" ([Osborn, Ryan and Mateas](https://cdn.aaai.org/ojs/13001/13001-52-16518-1-2-20201228.pdf)), while Hammurabi's team found that many outputs didn't make text feel varied ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)). The last step of the saliency demo runs Yarn Spinner's four strategies over the same day of boats, Best against the default ([demo, step 12](../../demos/saliency-barks.html#step=12)).
+### Text that doesn't wear out
+
+Many outputs don't have to feel varied. Grammar authors say that "a day of authoring can yield billions or more outputs" ([Osborn, Ryan and Mateas](https://cdn.aaai.org/ojs/13001/13001-52-16518-1-2-20201228.pdf)), but Hammurabi's team found that text still felt repetitive if only words varied, and varied whole phrases ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf), [`DIAL-6`](#DIAL-6)).
+
+A shuffled deck, like the shuffles of the writing tool ink, brings each line once before any comes again ([Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md), [`DIAL-4`](#DIAL-4)). But the last lines of one shuffle can be the first of the next. The demo counts what that costs, and what a rest for each line does instead. It also asks what a listener takes for the same: the whole line, its news, or any part of it:
+
+<div class="demo" data-demo="you-said-that-on-tuesday" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: You said that on Tuesday, steps 3 to 6](../../demos/you-said-that-on-tuesday.html#step=4&steps=3-6)
+
+</div>
+
+If a program joins lines that others wrote, a rhyme from one line to the next ties the two together. The makers of [Sea of Thieves](../../examples/sea-of-thieves/README.md) let each step of a riddle rhyme within itself ([Riddle Quests, 2017](https://www.youtube.com/watch?v=hDhX5abdGTo), [demo](../../demos/verses-that-fit-in-any-order.html#step=4)). And if every word is written by hand, most of it is written for other plays: one play of [80 Days](../../examples/80-days/README.md) shows about 5% of the text ([Humfrey, 2016](https://www.youtube.com/watch?v=KYBf6Ko1I2k), [`DIAL-15`](#DIAL-15), [demo](../../demos/the-miller-knows-a-boat.html#step=7)).
+
+### Text learned from other texts
+
+A Markov chain has no rules written by hand. It counts in examples what follows what, and draws new text from the counts ([grammars](../../general/grammars.md), [demo](../../demos/markov-names.html#step=2)). [Caves of Qud](../../examples/caves-of-qud/README.md) trains one on its own text and on public-domain books, for books, dreams and graffiti ([Caves of Qud Wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain)).
+
+With a language model, a game has to build each request. [AI Dungeon](../../examples/ai-dungeon/README.md) puts in the required parts first, and shares the rest between notes, recent history and memories ([AI Dungeon, context](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai), [`DIAL-12`](#DIAL-12), [demo](../../demos/story-context.html#step=5)). Ubisoft's Ghostwriter works before release instead: it drafts barks, and writers choose and polish them ([Ubisoft](https://news.ubisoft.com/en-us/article/7Cm07zbBGy4Xml6WgYi25d/the-convergence-of-ai-and-creativity-introducing-ghostwriter)). Language-model characters are covered in [characters and NPCs](../characters/README.md).
+
+### From words to a scene
+
+A dialogue that is written and recorded still has to be staged: which camera shows whom, who moves, and who looks where. For [The Witcher 3](../../examples/the-witcher-3/README.md) a generator could make a first version, which was always changed by hand ([Tomsinski, GDC 2016](https://www.gdcvault.com/play/1023285), [PC Gamer, 2016](https://www.pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm/), [`DIAL-26`](#DIAL-26), [demo](../../demos/scene-first-pass.html#step=5)).
+
+More demos on this topic, best first: [all demos on dialogue and text](../../demos/README.md#dialogue-and-text).
 
 ## Techniques
 
@@ -179,14 +159,6 @@ The demo packs one such request by AI Dungeon's rules, from a story of its own a
 - `5` `DIAL-32` **Name places after the land is finished, from what lies beside them.** Battle for Wesnoth names forests, rivers, lakes, roads and mountains first, so a village can take its name from the one next to it. OpenTTD calls a station Woods if enough trees stand around it, Lakeside if there is water, and Valley or Heights if it lies lower or higher than its town. For his fantasy maps, Turner would use "Harbor" only for a bay with a city on it. ([default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp), [OpenTTD 15.3, station_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/station_cmd.cpp), [Turner, The Naming of Places, part 5](https://heredragonsabound.blogspot.com/2018/06/the-naming-of-places-part-5-at-bay.html))
 - `5` `DIAL-23` **Choose a form for generated text in which readers accept the generator's weakness.** Readers expect a guidebook, such as The Annals of the Parrigues, to repeat itself and to add little with each entry; Weizenbaum let ELIZA play a psychotherapist because a therapist may seem to know almost nothing about the world. The form excuses a weakness and doesn't remove it, so [`DIAL-6`](#DIAL-6) still applies. Moon Hunters tells its heroes' deeds as a myth, where an exaggeration sounds right. In Robot Karaoke, people sing lines from car ads or tax forms to a known tune. A line that is hard to sing is no fault there, because hard singing is what the show is after. In Reigns the advisers repeat themselves, and the story gives a reason: the king is caught in a loop. ([Short, Parrigues Tarot (draft)](https://emshort.blog/2018/06/26/parrigues-tarot-draft/), [Weizenbaum, 1966](https://web.stanford.edu/class/linguist238/p36-weizenabaum.pdf), [Moon Hunters, Couture, 2016](https://www.gamedeveloper.com/design/the-importance-of-conversation-and-player-stories-in-i-moon-hunters-i-), [Brew, 2025](https://www.youtube.com/watch?v=685wpSUVw9s), [Reigns, Alliot in PC Gamer, 2017](https://www.pcgamer.com/how-reigns-and-its-forthcoming-sequel-make-their-tinderocracy-work/))
 - `4` `DIAL-22` **Limit the surprising elements in a generated sentence or passage to a few, and build the rest from what readers expect.** Too many odd details at once are hard to picture, and a single random slot soon stops surprising; Short suggests, as a hypothesis, at most two in a sentence and three or four in a longer passage. In an experiment, lists of mostly ordinary ideas with a few that break expectations were remembered better after a week than lists of only ordinary or mostly strange ones. ([Short, The Annals of the Parrigues, pp. 95 to 96](https://gwern.net/doc/ai/fiction/2015-short-theannalsoftheparrigues.pdf), [Norenzayan et al., 2006](https://www2.psych.ubc.ca/~schaller/Norenzayan2006CogSci.pdf))
-
-The demo shows how far a template with slots goes ([`DIAL-9`](#DIAL-9)). Eight templates give over a thousand tellings of one evening, because person, tense, "a" or "the" and the words that mark a jump in time are filled in by rules.
-
-<div class="demo" data-demo="one-evening-many-tellers" data-step="7" data-steps="5-10" markdown>
-
-[Interactive demo: one evening, many tellers, steps 5 to 10](../../demos/one-evening-many-tellers.html#step=7&steps=5-10)
-
-</div>
 
 ### Writers and tools
 

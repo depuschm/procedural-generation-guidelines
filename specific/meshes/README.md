@@ -20,67 +20,23 @@ Scope: 3D models that a program builds: meshes made by stacks of modelling opera
 
 ## How it works
 
-A program can build a 3D model in three main ways. It can run modelling operations as an artist would: start from a primitive, select some faces, then extrude, bevel, subdivide and bend them. Farbrausch's GenMesh built .kkrieger's models this way, from primitives that all grow out of one ring of edges ([Giesen, Half-edges: practice](https://fgiesen.wordpress.com/2012/03/24/half-edge-based-mesh-representations-practice/), [genmesh.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/genmesh.cpp)), and Blender's modifier stack is the same idea in a modelling tool ([Blender, Modifiers](https://docs.blender.org/manual/en/latest/modeling/modifiers/introduction.html)). It can define a field, a number at every point in space, and extract the surface where the field crosses a threshold, as voxel terrain does ([Lorensen and Cline](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf), [density functions](../../general/density-functions.md)). Or it can choose parts that people made and join them, as Spore and Borderlands do ([Choy et al., Rigblocks](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf), [Kill Screen, 2012](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/)). Buildings made by rules are in [grammars](../../general/grammars.md) and [cities](../cities/README.md).
+A program can build a 3D model in three main ways ([`MESH-1`](#MESH-1)). It can run modelling operations as an artist would, it can join parts that people made, or it can define a field, a number at every point in space, and draw the surface where the field crosses a threshold.
 
-The demo below builds small craft from a prism or a coarse ball, the way the published code of [Limit Theory](../../examples/limit-theory/README.md) builds its ships. It joins the parts without merging them and then runs one bevel over everything, but only if every edge has exactly two faces ([ShipFighter.lua](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/ShipFighter.lua), [Shape.lua](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/ShapeLib/Shape.lua)). One kind of side plate keeps an old face inside, so about one design in eight fails the check and stays unbevelled, which [`MESH-8`](#MESH-8) is there to catch.
+### Points, faces and operations
 
-<div class="demo" data-demo="whole-shape-bevel" data-step="8" data-steps="5-8" markdown>
+A mesh is a set of points with flat faces between them. Modelling starts from a simple shape and changes some of its faces at each step: it pulls them out, bevels their edges, divides or bends them. The models of [.kkrieger](../../examples/kkrieger/README.md) were made this way ([genmesh.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/genmesh.cpp)), and Blender's modifiers follow the same idea ([Blender](https://docs.blender.org/manual/en/latest/modeling/modifiers/introduction.html)). Buildings, whose rough shapes are split into floors and parts by rules, are in [grammars](../../general/grammars.md) and [cities](../cities/README.md).
 
-[Interactive demo: parts joined, bevelled, and checked for a closed surface, steps 5 to 8](../../demos/whole-shape-bevel.html#step=8&steps=5-8)
+[Limit Theory](../../examples/limit-theory/README.md) builds its ships from a prism or a coarse ball. It joins the parts without merging them and then runs one bevel over everything ([`MESH-23`](#MESH-23)), but only if the surface is closed, so that every edge has exactly two faces ([ShipFighter.lua](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/ShipFighter.lua), [Shape.lua](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/ShapeLib/Shape.lua), [`MESH-8`](#MESH-8)). Step 1 of the demo pulls out the ends of a prism, step 7 bevels the whole craft, and step 8 shows the check:
 
-</div>
+<div class="demo" data-demo="whole-shape-bevel" data-step="1" data-steps="1-8" markdown>
 
-**Surfaces from fields.** Marching cubes looks at each cube of eight samples, looks up which edges the surface crosses, and puts a vertex on each of them ([Lorensen and Cline](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf), [Bourke](https://paulbourke.net/geometry/polygonise/)). It is simple to run but hard to get right: some cases are ambiguous, and a table that treats a case and its inverse alike leaves holes ([Boris the Brave, Marching Cubes 3d](https://www.boristhebrave.com/2018/04/15/marching-cubes-3d-tutorial/)). Dual methods put one vertex inside each cell instead: surface nets at the average of the edge crossings, and dual contouring where the vertex best fits the surface's normals, which keeps sharp corners ([Lysenko, Smooth Voxel Terrain 2](https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/), [Ju et al.](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf)). In a blocky world, the mesher draws only the faces between solid and empty voxels and merges them into larger rectangles ([Lysenko, Meshing in a Minecraft Game](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/)). The [terrain demo](../../demos/terrain-pipeline.html) shows such a field and its threshold in a side view.
-
-<div class="demo" data-demo="meshing" data-step="5" data-steps="1-13" markdown>
-
-[Interactive demo: meshes from a field, and from voxels, steps 1 to 13](../../demos/meshing.html#step=5&steps=1-13)
+[Interactive demo: parts joined, bevelled, and checked for a closed surface, steps 1 to 8](../../demos/whole-shape-bevel.html#step=1&steps=1-8)
 
 </div>
 
-Space Engineers keeps each asteroid as the recipe for such a field: two filled and two removed noisy shapes drawn from the asteroid's seed. It saves the generator version, the seed and the size, plus the blocks that players changed; every other block is generated again from the recipe when it is read ([SpaceEngineers repository](https://github.com/KeenSoftwareHouse/SpaceEngineers), [`MESH-7`](#MESH-7)). The demo below shows the stored edits, the ores and the table of generator versions in two dimensions, with shapes of its own.
+### Which way a face looks
 
-<div class="demo" data-demo="recipe-asteroids" data-step="9" data-steps="9-11" markdown>
-
-[Interactive demo: asteroids kept as a recipe, edits, ores and versions, steps 9 to 11](../../demos/recipe-asteroids.html#step=9&steps=9-11)
-
-</div>
-
-**Models from parts.** Parts need rules for where they attach and which of them go together. Kalogerakis et al. mark slots on each part and learn from examples which parts combine ([Kalogerakis et al.](https://kalo-ai.github.io/papers/ShapeSynthesis/ShapeSynthesis.pdf)), and Borderlands 3's parts list the parts they need and those they exclude ([BLCMods, Borderlands 3 parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts)); the [gun demo](../../demos/borderlands-guns.html) shows weighted parts for each slot. A creature also needs a skeleton. Spore wraps a metaball skin around a spine that the player shapes, and tags each bone with what it can do, so that animations can find hands and mouths on any body ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf), [Hecker et al.](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf)). The [walking demo](../../demos/procedural-walk.html) ends with a creature built from a seed.
-
-Where two parts meet, three things must agree at each point: the place, the direction in which the surface faces, and the bones that move it. The next demo joins a borrowed tail to a plush lizard in ten ways and tries each of them on seven faults.
-
-<div class="demo" data-demo="the-lizard-with-the-borrowed-tail" data-step="6" data-steps="5-10" markdown>
-
-[Interactive demo: The lizard with the borrowed tail, steps 5 to 10](../../demos/the-lizard-with-the-borrowed-tail.html#step=6&steps=5-10)
-
-</div>
-
-A generator can make the skeleton too. No Man's Sky's animals start from "blueprints", templates based on the few kinds of skeleton that real animals share, with the length of limbs and the number of vertebrae left to vary, and parts, colours and markings that vary on each blueprint ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [`MESH-15`](#MESH-15)). The demo below builds animals that way from five templates of its own: proportions drawn within limits, a skin and parts hung on the bones, and a tag on every bone saying what it does, as Spore's bodies have ([Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626)).
-
-<div class="demo" data-demo="creature-blueprints" data-step="3" data-steps="1-4" markdown>
-
-[Interactive demo: animals from skeleton templates, steps 1 to 4](../../demos/creature-blueprints.html#step=3&steps=1-4)
-
-</div>
-
-Karl Sims made the skeleton part of what evolves. A body is written as a directed graph: each node describes a part and its joint, and each connection places a child on its parent, so that one node can grow several copies of a limb. A node that points to itself makes a chain up to its recursive limit, a reflected connection mirrors a whole limb, and a terminal-only connection adds a hand or a tail at the end of a chain ([Sims, 1994](https://www.karlsims.com/papers/siggraph94.pdf)). The second demo grows such graphs into bodies of boxes, then breeds them, with the reader choosing the parents in place of the paper's simulated fitness.
-
-<div class="demo" data-demo="creature-graphs" data-step="7" data-steps="1-8" markdown>
-
-[Interactive demo: bodies grown from a graph, steps 1 to 8](../../demos/creature-graphs.html#step=7&steps=1-8)
-
-</div>
-
-**When a body comes out as a stick.** Things that grow at open connectors can become long and thin for two reasons: too few connectors stay open, or the next part goes too often to the far end. They look alike and need different cures ([`MESH-34`](#MESH-34)). In the demo friends hang crates, baskets and jugs under a pelican, and more crates mend the first cause and worsen the second.
-
-<div class="demo" data-demo="the-load-that-grew-into-a-pole" data-step="4" data-steps="2-5" markdown>
-
-[Interactive demo: The load that grew into a pole, steps 2 to 5](../../demos/the-load-that-grew-into-a-pole.html#step=4&steps=2-5)
-
-</div>
-
-**Parts by direction.** A generated hull has no marks for what goes where, so the program can ask each face which way it looks. [Spaceship Generator](../../examples/spaceship-generator/README.md) gives engines to the back and guns to the sides and the bottom, and leaves long, thin faces alone ([spaceship_generator.py](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/spaceship_generator.py); [`MESH-24`](#MESH-24)). The demo does the same with water mills and parts of its own.
+A generated hull has no marks for what goes where, so the program can ask each face which way it looks. [Spaceship Generator](../../examples/spaceship-generator/README.md) gives engines to the back and guns to the sides and the bottom, and leaves long, thin faces alone ([spaceship_generator.py](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/spaceship_generator.py), [`MESH-24`](#MESH-24)). The demo does the same with water mills, and in step 6 each direction has its own chances for doors, wheels and chimneys:
 
 <div class="demo" data-demo="a-mill-by-its-faces" data-step="6" data-steps="4-7" markdown>
 
@@ -88,7 +44,27 @@ Karl Sims made the skeleton part of what evolves. A body is written as a directe
 
 </div>
 
-**Shapes from stored changes.** Many bodies can also come from one mesh. [MakeHuman](../../examples/makehuman/README.md) stores each change as a list of points and moves, and a slider adds a share of it ([algos3d.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/core/algos3d.py)). Two changes that work alone can clash when both are added. Then somebody makes the combined shape too, and the program weights it by the product of the two sliders ([Lewis et al., 2014](https://graphics.cs.uh.edu/wp-content/papers/2014/2014-EG-blendshape_STAR.pdf)). Clothes are tied to the points of the body, so one piece follows every body ([proxy.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/shared/proxy.py)). The demo shows this on the outline of a clay pot with a handle:
+### Models from parts
+
+Spore and Borderlands join parts that people made ([Rigblocks](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf), [Kill Screen, 2012](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/), [demo](../../demos/borderlands-guns.html)). Such parts need rules for where they attach and which of them go together. Slots on each part can say the first ([Kalogerakis et al.](https://kalo-ai.github.io/papers/ShapeSynthesis/ShapeSynthesis.pdf), [`MESH-11`](#MESH-11)), and a list of the parts that it needs or excludes the second ([BLCMods, Borderlands 3 parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts), [`MESH-12`](#MESH-12)).
+
+Where two parts meet, three things must agree at each point: the place, the direction in which the surface faces, and the bones that move it ([demo](../../demos/the-lizard-with-the-borrowed-tail.html#step=6)). Things that grow at open connectors can turn into long sticks for two reasons, and each needs its own cure ([`MESH-34`](#MESH-34), [demo](../../demos/the-load-that-grew-into-a-pole.html#step=4)).
+
+### Bodies that grow
+
+A creature also needs a skeleton. Spore wraps a skin around a spine that the player shapes, and tags each bone with what it can do, so that animations can find hands and mouths on any body ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf), [Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626), [`MESH-15`](#MESH-15)). The animals of [No Man's Sky](../../examples/no-mans-sky/README.md) start from "blueprints", templates of a few skeletons on which lengths, parts and colours vary ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [demo](../../demos/creature-blueprints.html#step=2)).
+
+Karl Sims grows the whole body from a small graph. Each node describes a part and its joint, and each connection places a child on its parent. A node that points to itself makes a chain, up to a limit. A reflected connection mirrors a whole limb, and another kind adds a hand or a tail only at the end of a chain ([Sims, 1994](https://www.karlsims.com/papers/siggraph94.pdf)). Steps 5 to 8 of the demo show these one by one:
+
+<div class="demo" data-demo="creature-graphs" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: bodies grown from a graph, steps 1 to 8](../../demos/creature-graphs.html#step=7&steps=1-8)
+
+</div>
+
+### Many shapes from one mesh
+
+[MakeHuman](../../examples/makehuman/README.md) makes every body from one mesh. It stores each change as a list of points and moves, and a slider adds a share of it ([algos3d.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/core/algos3d.py)). Two changes that work alone can clash when both are added. Then somebody makes the combined shape too, weighted by the product of the two sliders ([Lewis et al., 2014](https://graphics.cs.uh.edu/wp-content/papers/2014/2014-EG-blendshape_STAR.pdf), [`MESH-28`](#MESH-28)). Clothes are tied to the points of the body, so one piece follows every body ([`MESH-27`](#MESH-27)). Step 5 of the demo makes a combined pot, and step 8 ties a handle to it:
 
 <div class="demo" data-demo="one-outline-many-pots" data-step="8" data-steps="4-9" markdown>
 
@@ -96,9 +72,23 @@ Karl Sims made the skeleton part of what evolves. A body is written as a directe
 
 </div>
 
-**Finishing.** Nobody cleans up a generated model by hand, so the program must also make it cheap to draw. Spore bakes each creation into one mesh, one texture page and one material, with levels of detail ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf)), and simplifiers remove triangles in the order of least error ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf), [meshoptimizer](https://github.com/zeux/meshoptimizer)). When this runs on the player's machine it costs loading time: .kkrieger, which computes everything when it starts, gave up mesh optimisation for that reason ([Wen, 2005](https://www.gamedeveloper.com/design/interview-frugal-fragging-with-i-kkrieger-i-)).
+### From a field to a surface
 
-The demo below simplifies a generated terrain the way Garland and Heckbert describe: a plane for every triangle, a quadric for every vertex, the pairs that may be merged, a target and a cost for each pair, and the cheapest pair contracted first until the mesh is small enough. Later steps compare solved and fixed placement by an error measured from sampled points, and show folded triangles, planes that hold an open border, and separate parts that join ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf)).
+A field suits shapes that melt together or that players carve (see [density functions](../../general/density-functions.md)). Marching cubes looks at each cube of eight samples, looks up which edges the surface crosses, and puts a point on each of them ([Lorensen and Cline](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf)). Some cases are ambiguous, and a table that ignores this leaves holes ([Boris the Brave, Marching Cubes 3d](https://www.boristhebrave.com/2018/04/15/marching-cubes-3d-tutorial/), [`MESH-3`](#MESH-3)).
+
+Dual methods put one point inside each cell instead. Surface nets take the average of the crossings, and dual contouring the place that best fits the surface's directions, which keeps sharp corners ([Lysenko, Smooth Voxel Terrain 2](https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/), [Ju et al.](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf)). A blocky world needs only the faces between solid and empty blocks, merged into larger rectangles ([Lysenko, Meshing in a Minecraft Game](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/)). Step 5 of the demo shows the holes, step 7 the sharp corners and step 12 the rectangles:
+
+<div class="demo" data-demo="meshing" data-step="5" data-steps="1-13" markdown>
+
+[Interactive demo: meshes from a field, and from voxels, steps 1 to 13](../../demos/meshing.html#step=5&steps=1-13)
+
+</div>
+
+A field can be kept as a short recipe. [Space Engineers](../../examples/space-engineers/README.md) saves an asteroid's seed, size and generator version, plus only the blocks that players changed ([SpaceEngineers repository](https://github.com/KeenSoftwareHouse/SpaceEngineers), [`MESH-7`](#MESH-7), [demo](../../demos/recipe-asteroids.html#step=9)).
+
+### Fewer triangles
+
+Nobody cleans up a generated model by hand, so the program must also make it cheap to draw ([`MESH-18`](#MESH-18)). Simplifiers remove triangles in the order of least error ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf), [meshoptimizer](https://github.com/zeux/meshoptimizer)). Step 7 of the demo merges the cheapest pair of points, and step 8 goes on until the mesh is small enough:
 
 <div class="demo" data-demo="mesh-simplify" data-step="8" data-steps="5-9" markdown>
 
@@ -106,21 +96,19 @@ The demo below simplifies a generated terrain the way Garland and Heckbert descr
 
 </div>
 
-Dual contouring simplifies in a different way: it merges cells of the octree rather than edges of a finished mesh. A cell's least-squares error is kept as a small upper triangular matrix, so a parent's error comes from its children's matrices without going back to the samples, and the parent replaces its children when that error is under a tolerance. The mesh is then made in one walk of the tree, across the minimal edges where the sign changes, and optional checks refuse a merge that would change the topology. The demo below does this in 2D with a quadtree ([Ju et al.](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf)).
+Dual contouring can save them earlier, by merging neighbouring cells of its grid where the error stays under a tolerance. The error of a merged cell follows from its parts, without going back to the samples, and optional checks refuse a merge that would change the topology, such as one that tears a thin bar ([Ju et al.](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf), [demo](../../demos/adaptive-contours.html#step=5)).
 
-<div class="demo" data-demo="adaptive-contours" data-step="5" data-steps="1-8" markdown>
+### After an edit
 
-[Interactive demo: dual contouring on a quadtree, steps 1 to 8](../../demos/adaptive-contours.html#step=5&steps=1-8)
-
-</div>
-
-An edit rarely touches everything. In [Tiny Glade](../../examples/tiny-glade/README.md) a new path marks a few squares of the ground, and only the walls that these squares affect are worked out again ([Pounce Light, March 2024](https://store.steampowered.com/news/app/2198150/view/5970156536060713334)). The demo counts that on fences: how large the squares should be, what an edit wakes, and what goes wrong if the things that hang on a fence aren't woken too ([`MESH-20`](#MESH-20)).
+An edit rarely touches everything. In [Tiny Glade](../../examples/tiny-glade/README.md) a new path marks a few squares of the ground, and only the walls that these squares affect are worked out again ([Pounce Light, March 2024](https://store.steampowered.com/news/app/2198150/view/5970156536060713334), [`MESH-20`](#MESH-20)). Step 6 of the demo asks how large the squares should be, and step 7 what goes wrong if the vines on a fence aren't woken too:
 
 <div class="demo" data-demo="cut-the-fence-keep-the-vine" data-step="7" data-steps="6-7" markdown>
 
 [Interactive demo: cut the fence, keep the vine, steps 6 to 7](../../demos/cut-the-fence-keep-the-vine.html#step=7&steps=6-7)
 
 </div>
+
+More demos on this topic, best first: [all demos on meshes and models](../../demos/README.md#meshes-and-models).
 
 ## Techniques
 
@@ -163,7 +151,7 @@ An edit rarely touches everything. In [Tiny Glade](../../examples/tiny-glade/REA
 
 ### Operators and recipes
 
-- `7` `MESH-7` **Keep a model as the recipe that builds it, an ordered list or graph of operators with their parameters and seeds, and store the version of the operator code with it.** Blender's modifiers are non-destructive and run in stack order, and applying one that isn't first ignores that order; Spore stores a creation as a format version, parts with transforms, links, symmetry and handle values, and paint seeds; later changes to Farbrausch's main tool tree broke .kkrieger, so the README points to a branch that split off before them. See [`TEX-11`](../textures/README.md#TEX-11) and [`SEED-8`](../../general/randomness.md#SEED-8). ([Blender, Modifiers](https://docs.blender.org/manual/en/latest/modeling/modifiers/introduction.html), [Spore, sample creation file](https://www.spore.com/static/model/500/226/147/500226147573.xml), [fr_public](https://github.com/farbrausch/fr_public))
+- `7` `MESH-7` **Keep a model as the recipe that builds it, an ordered list or graph of operators with their parameters and seeds, and store the version of the operator code with it.** Blender's modifiers are non-destructive and run in stack order, and applying one that isn't first ignores that order; Spore stores a creation as a format version, parts with transforms, links, symmetry and handle values, and paint seeds; later changes to Farbrausch's main tool tree broke .kkrieger, so the README points to a branch that split off before them. See [`TEX-11`](../textures/README.md#TEX-11) and [`SEED-8`](../../general/randomness.md#SEED-8). In [the demo](../../demos/recipe-asteroids.html#step=11), each asteroid stores which version of the generator made it. ([Blender, Modifiers](https://docs.blender.org/manual/en/latest/modeling/modifiers/introduction.html), [Spore, sample creation file](https://www.spore.com/static/model/500/226/147/500226147573.xml), [fr_public](https://github.com/farbrausch/fr_public))
 - `6` `MESH-8` **Keep generated meshes closed and 2-manifold when a later step needs it, such as subdivision, shadow volumes, solid operations or physics, and check it after every operator that can break it.** GenMesh allowed only closed meshes in which at most two faces meet at an edge, which its shadow volumes also needed, and so made any defect obvious where it appeared; the Manifold library guarantees manifold results for its solid operations; dual contouring can leave non-manifold vertices. ([Giesen, Half-edges: theory](https://fgiesen.wordpress.com/2012/02/21/half-edge-based-mesh-representations-theory/), [Manifold](https://github.com/elalish/manifold), [Boris the Brave, Dual Contouring](https://www.boristhebrave.com/2018/04/15/dual-contouring-tutorial/))
 - `5` `MESH-9` **Let operators act on named selections that travel with the mesh, and let each operator mark what it creates, rather than picking elements by their number.** GenMesh keeps eight selection masks on every vertex, edge and face, its extrude writes the new faces into a target mask for later operators, and its random selection takes its own seed; Houdini's nodes act on groups, which other nodes can create as they go, and a deleted point leaves its groups. ([genmesh.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/genmesh.cpp), [Giesen, Half-edges: practice](https://fgiesen.wordpress.com/2012/03/24/half-edge-based-mesh-representations-practice/), [Houdini, Groups](https://www.sidefx.com/docs/houdini/model/groups.html))
 - `5` `MESH-10` **Change topology in a structure that knows each element's neighbours, such as half-edges, through a few small local operations, and convert to vertex and index buffers only for drawing.** Farbrausch's earlier arrays of vertices and indices made anything beyond primitives and deformations awkward, and Werkkzeug1's ad-hoc adjacency broke on hard edges and texture seams; half-edges have many invariants, so GenMesh builds its changes from two splitting operations; renderers and optimisers expect indexed buffers without duplicate vertices. ([Giesen, Half-edges: theory](https://fgiesen.wordpress.com/2012/02/21/half-edge-based-mesh-representations-theory/), [Giesen, Half-edges: practice](https://fgiesen.wordpress.com/2012/03/24/half-edge-based-mesh-representations-practice/), [meshoptimizer](https://github.com/zeux/meshoptimizer))
@@ -182,7 +170,7 @@ An edit rarely touches everything. In [Tiny Glade](../../examples/tiny-glade/REA
 
 ### Creatures and characters
 
-- `7` `MESH-15` **Build a creature's mesh around a skeleton that the generator makes at the same time, and tag each bone with what it does, so that animation and play can find the parts.** Spore meshes the body with metaballs around a spine that the player shapes, attaches parts to it, and tags its bones with capabilities such as grasper, mouth and spine for the animation system; Sims's bodies are graphs of rigid parts with typed joints. For animating such bodies, see [`ANIM-8`](../animation/README.md#ANIM-8). ([Choy et al., Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf), [Hecker et al.](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf), [Sims, 1994](https://www.karlsims.com/papers/siggraph94.pdf))
+- `7` `MESH-15` **Build a creature's mesh around a skeleton that the generator makes at the same time, and tag each bone with what it does, so that animation and play can find the parts.** Spore meshes the body with metaballs around a spine that the player shapes, attaches parts to it, and tags its bones with capabilities such as grasper, mouth and spine for the animation system; Sims's bodies are graphs of rigid parts with typed joints. For animating such bodies, see [`ANIM-8`](../animation/README.md#ANIM-8). In [the demo](../../demos/creature-blueprints.html#step=4), every bone and part has a tag that says what it does. ([Choy et al., Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf), [Hecker et al.](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf), [Sims, 1994](https://www.karlsims.com/papers/siggraph94.pdf))
 - `5` `MESH-30` **To vary an organic shape, describe it by a centre line, with lengths, angles, thickness and outline along it, and randomise those values instead of the points of the surface.** Infinigen takes the surface of a creature's head or body apart in this way, because it has too many numbers to randomise directly, changes each kind of value by its own amount and puts it together again. Weber and Penn describe a tree's stems by length, curve and taper, most of them with a random variation of their own. ([Raistrick et al., 2023](https://arxiv.org/abs/2306.09310), [generic_nurbs.py](https://github.com/princeton-vl/infinigen/blob/f5bcba8de47623da9b715348cf95822445e0e9a7/infinigen/assets/creatures/parts/generic_nurbs.py), [Weber and Penn, 1995](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf))
 - `5` `MESH-27` **Tie clothes and other parts to the surface of the body, point by point, so that one piece follows every body.** In MakeHuman each point of a garment knows three points of the body, a weight for each and an offset, and the offset is scaled by the size of the body. Blender's Surface Deform modifier binds one mesh to another in a similar way, and any later change of the one then moves the other. ([proxy.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/shared/proxy.py), [Clothes, hair and body parts](https://static.makehumancommunity.org/mpfb/docs/assets/concept_clothes_hair_bodyparts.html), [Blender manual, Surface Deform](https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/surface_deform.html))
 - `5` `MESH-28` **If two sliders change how each other should look, let artists make the combined case as a shape of its own, and weight it by the product of the two sliders. Count the shapes first.** Lewis et al. write that most shapes of a professional face model are such combinations: about 100 main shapes can need several hundred more. MakeHuman has a body for each combination of 2 genders, 4 ages, 3 degrees of muscle and 3 of weight, 72 in all, so that muscle can look different on a child and on an adult. ([Lewis et al., 2014](https://graphics.cs.uh.edu/wp-content/papers/2014/2014-EG-blendshape_STAR.pdf), [humanmodifier.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/apps/humanmodifier.py), [macrodetails folder](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails))

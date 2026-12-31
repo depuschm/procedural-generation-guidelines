@@ -20,25 +20,13 @@ Scope: trees, shrubs, grass and other plants: the model of a single plant, the p
 
 ## How it works
 
-A vegetation generator answers two questions: what does one plant look like, and where do the plants go? Horizon Zero Dawn answers the first by hand, with assets that artists make, and the second during play, with many copies of those assets ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079)). Deussen et al. split the problem the same way: plants are placed as simple circles and replaced by detailed models only for rendering, and similar plants share one model through approximate instancing ([Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf), [Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)).
+A vegetation generator answers two questions: what does one plant look like, and where do the plants go? The two can be solved apart. Horizon Zero Dawn answers the first by hand, with assets that artists make, and the second during play, with many copies of those assets ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [`VEG-4`](#VEG-4)). Deussen et al. place plants as simple circles and put in detailed models only for the picture ([Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf)).
 
-**One plant.** Three families of models are common. L-systems rewrite a string of symbols in parallel and draw the result with a turtle, and brackets make branches ([Prusinkiewicz and Lindenmayer, chapter 2](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf)); the [L-systems demo](../../demos/l-systems.html#step=6&steps=4-8) shows plants, chance and a forest. Parametric models, such as Weber and Penn's, describe a tree by the length, curve, angle and taper of the stems at each level of branching, plus a crown shape, and designers tune the trunk first and add one level at a time ([Weber and Penn](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf)). Growth models start from the space the tree must fill: in space colonization, branch tips grow toward attraction points scattered in the crown's envelope ([Runions et al.](https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf)), and in self-organizing trees, buds compete for light or space ([Pałubicki et al.](https://algorithmicbotany.org/papers/selforg.sig2009.small.pdf)). Tools such as SpeedTree link "generators" for the trunk, the branches and the leaves into a graph, and let artists draw or edit single branches by hand ([SpeedTree, Generators](https://docs.speedtree.com/doku.php?id=generators)).
+### A plant from rules
 
-<div class="demo" data-demo="space-colonization" data-step="6" data-steps="1-6" markdown>
+An L-system rewrites a row of symbols again and again, always all at once, and a pen that walks and turns draws the result. Brackets in the row make branches ([Prusinkiewicz and Lindenmayer, chapter 2](https://algorithmicbotany.org/papers/abop/abop-ch2.pdf), [demo](../../demos/l-systems.html#step=6&steps=4-8)).
 
-[Interactive demo: trees grown by space colonization, steps 1 to 6](../../demos/space-colonization.html#step=6&steps=1-6)
-
-</div>
-
-The second family describes each level of the tree with its own numbers. [Sapling Tree Gen](../../examples/sapling-tree-gen/README.md), an add-on for Blender after Weber and Penn, takes lists of four numbers: one for the trunk, one for the branches, and so on ([__init__.py](https://github.com/blender/blender-addons/blob/b42d68627734cb18af0e6f41537063984313a284/add_curve_sapling/__init__.py)). In the demo, each level is one column of a table ([`VEG-2`](#VEG-2), [`VEG-3`](#VEG-3)).
-
-<div class="demo" data-demo="a-tree-from-columns" data-step="7" data-steps="4-8" markdown>
-
-[Interactive demo: a tree from a few columns of numbers, steps 4 to 8](../../demos/a-tree-from-columns.html#step=7&steps=4-8)
-
-</div>
-
-**A plan inside the seed.** In [The Powder Toy](../../examples/the-powder-toy/README.md#a-seed-with-sixty-bits) each plant grows from sixty bits that its seed carries. They are four short programs that call each other, and the water that the seed has drunk is the strength that every branching uses up ([SEED.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/SEED.cpp), [PLNT.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PLNT.cpp)). So players can cross two plants and sow the children.
+A plant can also carry its rules. In [The Powder Toy](../../examples/the-powder-toy/README.md#a-seed-with-sixty-bits) each one grows from sixty bits in its seed. They are four short programs that call each other, and the water that the seed has drunk is the strength that every branching uses up ([SEED.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/SEED.cpp), [PLNT.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PLNT.cpp)). So players can cross two plants and sow the children. Step 3 of the demo reads the first program, and in step 8 you flip single bits:
 
 <div class="demo" data-demo="a-tree-that-carries-its-plan" data-step="3" data-steps="2-8" markdown>
 
@@ -46,15 +34,27 @@ The second family describes each level of the tree with its own numbers. [Saplin
 
 </div>
 
-**Ruffled leaves and petals.** Growth can shape a leaf as well as a tree. In papers on the long leaf and the blooming lily, Mahadevan proposed that the ruffles of rippled leaves and blooming flowers come from a surface that grows more at its edge. Nervous System's Floraform simulates such growth: a surface that grows fastest at its edge ruffles, while growth that is the same everywhere only wrinkles ([Nervous System, Floraform](https://n-e-r-v-o-u-s.com/blog/?p=6721)). Anders Hoff's differential line does the same with a line in 2D ([Hoff, Differential Line](https://inconvergent.net/generative/differential-line/)).
+### A plant from numbers
 
-<div class="demo" data-demo="differential-growth" data-step="6" data-steps="1-8" markdown>
+If artists are to shape the tree, a model with numbers suits better ([`VEG-1`](#VEG-1)). Weber and Penn describe a tree by the length, curve, angle and taper of the stems at each level of branching, plus a crown shape ([Weber and Penn](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf)). Designers tune the trunk first and add one level at a time ([`VEG-3`](#VEG-3)). [Sapling Tree Gen](../../examples/sapling-tree-gen/README.md), an add-on for Blender after this model, takes lists of four numbers: one for the trunk, one for the branches, and so on ([__init__.py](https://github.com/blender/blender-addons/blob/b42d68627734cb18af0e6f41537063984313a284/add_curve_sapling/__init__.py)). In the demo each level is one column of a table. Step 7 adds a column for the twigs, and step 8 changes a single cell:
 
-[Interactive demo: a line that grows until it ruffles, steps 1 to 8](../../demos/differential-growth.html#step=6&steps=1-8)
+<div class="demo" data-demo="a-tree-from-columns" data-step="7" data-steps="4-8" markdown>
+
+[Interactive demo: a tree from a few columns of numbers, steps 4 to 8](../../demos/a-tree-from-columns.html#step=7&steps=4-8)
 
 </div>
 
-**Climbing plants** need something to climb on, so they have to know the scene. There are two ways ([`VEG-27`](#VEG-27)). One proposes a branch at random and asks whether there is room and something to hold on to. If not, the branch is dropped ([Planter, Plant.cs](https://github.com/noio/games.noio.planter/blob/7de8ed4227a7189c10056971f86b9caacdcb7056/Runtime/Plant.cs)). The other pulls the shoot towards near things ([Luft, An Ivy Generator](https://graphics.uni-konstanz.de/~luft/ivy_generator/)). The demo compares them with a bean and counts of its own. The bean that asks lies on something everywhere, but needs over ten times as many looks at the scene for each piece. The one that is pulled gets over somewhat wider gaps and leaves more than half of its pieces in the air.
+### Growing towards space and light
+
+Growth can also start from the space that the plant must fill. In space colonization, branch tips grow towards points that are scattered in the outline of the crown ([Runions et al.](https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf)). In self-organizing trees, buds compete for light or space ([Pałubicki et al.](https://algorithmicbotany.org/papers/selforg.sig2009.small.pdf)). Step 1 of the demo scatters the points, step 5 grows the tree, and in step 10 several trees share one space:
+
+<div class="demo" data-demo="space-colonization" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: trees grown by space colonization, steps 1 to 10](../../demos/space-colonization.html#step=5&steps=1-10)
+
+</div>
+
+Climbing plants need something to climb on, so they have to know the scene ([`VEG-27`](#VEG-27)). One way proposes a branch at random, and drops it if there is no room or nothing to hold on to ([Planter, Plant.cs](https://github.com/noio/games.noio.planter/blob/7de8ed4227a7189c10056971f86b9caacdcb7056/Runtime/Plant.cs)). The other pulls the shoot towards near things ([Luft, An Ivy Generator](https://graphics.uni-konstanz.de/~luft/ivy_generator/)). Steps 3 and 4 of the demo show a bean that asks, and step 10 compares it with one that is pulled:
 
 <div class="demo" data-demo="the-bean-that-keeps-asking" data-step="10" data-steps="3-10" markdown>
 
@@ -62,9 +62,17 @@ The second family describes each level of the tree with its own numbers. [Saplin
 
 </div>
 
-**Many plants.** The global-to-local way starts from a density map, a value per point of how much of a species should grow there, and turns it into positions. Lane and Prusinkiewicz cite earlier work that did this with error diffusion and a small random jitter ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)). Horizon Zero Dawn builds a density map for each asset from maps of the world, such as painted forest areas, roads, water and rocks, multiplied together, and then compares each density with a pattern of thresholds laid out like a disc packing, scaled so that the points are one footprint apart: trees 6 m, undergrowth 1 m in the talk's example ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079)). Unreal Engine's PCG framework works in the same terms: points with a density from 0 to 1, a surface sampler with a number of points per square metre, filters, and mesh spawners that pick meshes by weight ([Epic, PCG overview](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine)). Placing points evenly is the subject of [sampling](../../general/sampling.md), which the [sampling demo](../../demos/sampling-and-voronoi.html#step=3&steps=1-3) illustrates.
+Growth shapes leaves and petals, too. Mahadevan proposed that their ruffles come from a surface that grows more at its edge. Nervous System's Floraform simulates this, and growth that is the same everywhere only wrinkles the surface ([Nervous System, Floraform](https://n-e-r-v-o-u-s.com/blog/?p=6721)). Anders Hoff does the same with a line ([Hoff, Differential Line](https://inconvergent.net/generative/differential-line/)). In step 6 of the demo one part of the line grows faster than the rest:
 
-The demo below follows the global-to-local way at toy size, on an island and with plants of its own: masks and a logic network make one density map per plant, a footprint sets each plant's spacing, a pattern of thresholds turns density into points, and IDs keep an edit to the river local.
+<div class="demo" data-demo="differential-growth" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: a line that grows until it ruffles, steps 1 to 8](../../demos/differential-growth.html#step=6&steps=1-8)
+
+</div>
+
+### Where plants stand
+
+One way to place many plants starts from a density map, which says for every point how much of a species should grow there, and turns it into positions in a second step ([`VEG-7`](#VEG-7)). Earlier work did this with error diffusion and a small random jitter ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)). Horizon Zero Dawn multiplies maps of the world, such as painted forest areas, roads, water and rocks. Then it compares the density with a pattern of points, one footprint apart, that each have a threshold ([`VEG-10`](#VEG-10); [van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079)). Placing points evenly is the subject of [sampling](../../general/sampling.md) ([demo](../../demos/sampling-and-voronoi.html#step=3&steps=1-3)). Step 3 of the demo makes a density map, step 8 turns it into plants, and step 11 moves a river:
 
 <div class="demo" data-demo="density-dithering" data-step="8" data-steps="3-11" markdown>
 
@@ -72,39 +80,13 @@ The demo below follows the global-to-local way at toy size, on an island and wit
 
 </div>
 
-Small plants can also be placed during play, a cell at a time, from the masks that texture the ground. Battlefield: Bad Company fills each 16 × 16 m cell near the player with undergrowth: a jittered grid for each kind of plant, a random test against the material's mask at each point, and a seed hashed from the cell's position, so that a cell comes back the same and every player sees the same plants ([Andersson, course notes](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf)).
+Small plants can be placed during play, from the masks that texture the ground. [Battlefield](../../examples/battlefield/README.md): Bad Company fills the cells near the player, with a seed hashed from each cell's position, so that a cell comes back the same ([Andersson, course notes](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf), [demo](../../demos/terrain-splatting.html#step=9)).
 
-<div class="demo" data-demo="terrain-splatting" data-step="9" data-steps="8-11" markdown>
+Plants can also be placed before the game ships and cleared afterwards. In [Ghost Recon Wildlands](../../examples/ghost-recon-wildlands/README.md) plants are placed without regard for roads or villages, and a later pass deletes what stands on them ([Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf), [demo](../../demos/placement-passes.html#step=7)). A path that is narrower than a cell of the map is best kept as a line ([`VEG-29`](#VEG-29)). Plants can also hide what matters for play: in [Pacific Drive](../../examples/pacific-drive/README.md) bushes must not cover the rocks and trees that stop a car ([demo](../../demos/what-the-bushes-hide.html#step=6)).
 
-[Interactive demo: undergrowth from the ground's masks, cell by cell, steps 8 to 11](../../demos/terrain-splatting.html#step=9&steps=8-11)
+### Plants that compete
 
-</div>
-
-Placement can also be baked offline and cleared afterwards. In Ghost Recon Wildlands, the rock and vegetation tools apply their rules for each biome to the bare terrain, without regard for roads or villages; the points of every tool are kept in a cache, and a later pass deletes what stands where a tool changed the ground, such as vegetation on roads, rivers and settlements, then settles overlaps by group: bridges delete rocks and rocks delete vegetation ([Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf)). Cleda describes the vegetation rules in layers and the trees as a cascade, in which big trees spawn medium trees, which spawn small trees and bushes ([Cleda, 80 Level](https://80.lv/articles/vegetation-generation-in-ghost-recon-wildlands)). The demo below follows that order on an island of its own, and compares it with rules that read the roads and rocks themselves, as [`VEG-9`](#VEG-9) asks.
-
-<div class="demo" data-demo="placement-passes" data-step="7" data-steps="6-9" markdown>
-
-[Interactive demo: a cached placement cleared in one later pass, steps 6 to 9](../../demos/placement-passes.html#step=7&steps=6-9)
-
-</div>
-
-Plants can also hide what matters for play. In [Pacific Drive](../../examples/pacific-drive/README.md) bushes that a car can drive through must not cover the rocks and trees that stop it. The next demo compares ways to check this from the eye of somebody who comes down a hill.
-
-<div class="demo" data-demo="what-the-bushes-hide" data-step="6" data-steps="5-10" markdown>
-
-[Interactive demo: what the bushes hide, steps 5 to 10](../../demos/what-the-bushes-hide.html#step=6&steps=5-10)
-
-</div>
-
-What if something is narrower than a cell of the map? In the next demo a partridge wants to lead her chicks through a wood on a path of 8 metres, and the map has cells of 16. One map stores the kind of each cell, the other the share of wood in it. The second draws the better edge and loses the path. The steps show how wide a path must be in each direction, what a lower limit and a wider stroke cost, and the path kept as a line ([`VEG-29`](#VEG-29)).
-
-<div class="demo" data-demo="the-path-that-grew-over" data-step="10" data-steps="6-10" markdown>
-
-[Interactive demo: The path that grew over, steps 6 to 10](../../demos/the-path-that-grew-over.html#step=10&steps=6-10)
-
-</div>
-
-Far Cry 5's biome tool gives each species a viability, a score for every spot made from curves over fields such as occlusion, slope and altitude. Where plants crowd each other, the higher priority wins, then the higher viability. The size of a tree comes from its viability or from its distance to the edge of the forest, and later species read the masks that earlier ones leave ([Carrier, GDC 2018](https://media.gdcvault.com/gdc2018/presentations/ProceduralWorldGeneration.pdf)). The demo below shows these steps with land and plants of its own.
+Plants can also settle among themselves who stands where. The tool of [Far Cry 5](../../examples/far-cry-5/README.md) gives each species a viability, a score for every spot made from fields such as slope and altitude ([`VEG-28`](#VEG-28)). Where plants crowd each other, the higher priority wins, then the higher viability. The size of a tree comes from its viability or from its distance to the edge of the forest, and later species read the masks that earlier ones leave ([Carrier, GDC 2018](https://media.gdcvault.com/gdc2018/presentations/ProceduralWorldGeneration.pdf)). Step 5 of the demo holds the contest, step 7 tapers the edge and step 8 adds the later species:
 
 <div class="demo" data-demo="forest-viability" data-step="6" data-steps="5-8" markdown>
 
@@ -112,23 +94,21 @@ Far Cry 5's biome tool gives each species a viability, a score for every spot ma
 
 </div>
 
-The local-to-global way simulates plants that grow, compete and die. In Deussen et al.'s ecosystem, the smaller of two overlapping plants is dominated and dies, which thins a dense random field into a natural distribution ([Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf)). Competition alone spreads plants out too evenly, so Lane and Prusinkiewicz sow new plants near their parents, which makes species form clusters ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)). Unreal Engine's experimental procedural foliage tool runs such a simulation for a set number of years, with a collision radius and a shade radius for each type, and a priority that decides which plant survives an overlap ([Epic, Procedural Foliage Tool](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine)).
+A simulation goes further, and lets plants grow, compete and die. In Deussen et al.'s ecosystem the smaller of two overlapping plants dies, which thins a dense random field into a natural distribution ([Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf)). Competition alone spreads plants out too evenly, so Lane and Prusinkiewicz sow new plants near their parents ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf), [`VEG-12`](#VEG-12)). Unreal Engine's experimental foliage tool runs such a simulation, with a collision radius and a shade radius for each type ([Epic, Procedural Foliage Tool](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine)).
 
-<div class="demo" data-demo="space-colonization" data-step="10" data-steps="7-10" markdown>
+### Forests and grass, drawn cheaply
 
-[Interactive demo: crowns, envelopes and trees that compete for space, steps 7 to 10](../../demos/space-colonization.html#step=10&steps=7-10)
+A tree close to the camera can need thousands of triangles, and a forest holds thousands of trees. So trees get simpler with distance, as smoothly as possible, because a switch between separate models makes "resolution waves" run through the canopy ([Weber and Penn](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf)). At the end SpeedTree fades to a flat picture, a billboard ([SpeedTree, level of detail overview](https://docs.speedtree.com/doku.php?id=overview_level-ofdetail), [`VEG-5`](#VEG-5)).
 
-</div>
-
-**Drawing them.** A tree close to the camera can need thousands of triangles, and a forest holds thousands of trees. Weber and Penn draw one stored geometry with fewer facets as distance grows, stems turning into lines and leaves into points, because switching between separate models makes "resolution waves" run through the canopy ([Weber and Penn](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf)). SpeedTree reduces segments, shrinks small branches and thins leaves, then fades to a billboard ([SpeedTree, level of detail overview](https://docs.speedtree.com/doku.php?id=overview_level-ofdetail)).
-
-Grass needs its own answer, because a field has far more blades than a forest has trees. [Ghost of Tsushima](../../examples/ghost-of-tsushima/README.md) doesn't store them. For every frame the graphics chip makes the blades again from a grid and a few maps, and drops at once those that can't be seen. Tiles further away are twice as wide but hold the same number of blades, so near tiles drop three of every four before the switch ([Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y)). In the demo below, thinning first draws about 7,800 blades, larger tiles alone about 10,500, and small tiles all the way about 20,300. The meadow and its numbers are the demo's own.
+A field has far more blades of grass than a forest has trees. [Ghost of Tsushima](../../examples/ghost-of-tsushima/README.md) doesn't store them. For every frame the graphics chip makes the blades again from a grid and a few maps, and drops at once those that can't be seen. Tiles further away are twice as wide but hold the same number of blades, so near tiles drop three of every four before the switch ([Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y)). Step 10 of the demo counts what this saves:
 
 <div class="demo" data-demo="grass-blades" data-step="10" data-steps="5-10" markdown>
 
 [Interactive demo: clumps, curves, wind and distance in a field of grass, steps 5 to 10](../../demos/grass-blades.html#step=10&steps=5-10)
 
 </div>
+
+More demos on this topic, best first: [all demos on vegetation](../../demos/README.md#vegetation).
 
 ## Techniques
 
@@ -170,7 +150,7 @@ Grass needs its own answer, because a field has far more blades than a forest ha
 
 - `8` `VEG-7` **Describe where each species grows with a density map computed from the world's maps, and turn density into positions in a separate step.** Horizon Zero Dawn computes a density map for each asset and then dithers it into points, Lane and Prusinkiewicz call this the global-to-local approach, and Unreal's PCG points carry a density used for filtering; for placing objects with noise, see [`NOISE-3`](../../general/noise.md#NOISE-3). ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf), [Epic, PCG overview](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine))
 - `8` `VEG-8` **Keep placement deterministic and local, so that changing one area moves only the plants near it.** Horizon Zero Dawn's art director wanted to move mountains, rivers and gameplay without redressing the world, so each density map is turned into points with a fixed pattern in world space, without reading back earlier placements; see [`SEED-5`](../../general/randomness.md#SEED-5) and [`SAMP-8`](../../general/sampling.md#SAMP-8). ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [Kopf et al., Recursive Wang Tiles](https://johanneskopf.de/publications/blue_noise/))
-- `7` `VEG-9` **Remove the places where nothing may grow before you place plants, such as water, roads, rocks and buildings.** Horizon Zero Dawn multiplies a tree map by maps of objects, water and roads, Minecraft filters candidate positions, for example by the depth of water, and Unreal has volumes that block foliage; place plants only after the ground is final, as in [`TERR-9`](../terrain/README.md#TERR-9). ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [Minecraft Wiki, Placed feature](https://minecraft.wiki/w/Placed_feature), [Epic, Procedural Foliage Tool](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine))
+- `7` `VEG-9` **Remove the places where nothing may grow before you place plants, such as water, roads, rocks and buildings.** Horizon Zero Dawn multiplies a tree map by maps of objects, water and roads, Minecraft filters candidate positions, for example by the depth of water, and Unreal has volumes that block foliage; place plants only after the ground is final, as in [`TERR-9`](../terrain/README.md#TERR-9). In [the demo](../../demos/placement-passes.html#step=9), you can compare rules that read the roads themselves with one pass that clears them afterwards. ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [Minecraft Wiki, Placed feature](https://minecraft.wiki/w/Placed_feature), [Epic, Procedural Foliage Tool](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine))
 - `7` `VEG-10` **Give each species a footprint, space its plants by it, and settle overlaps between species by priority.** Horizon Zero Dawn spaces trees 6 m and undergrowth 1 m apart by footprint, and Unreal's foliage simulation keeps the plant with the higher priority when two collide; for the point method, see [`SAMP-1`](../../general/sampling.md#SAMP-1) and [`SAMP-2`](../../general/sampling.md#SAMP-2). ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [Epic, Procedural Foliage Tool](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine))
 - `6` `VEG-11` **Choose species from the same fields that choose the biome, such as moisture, sunlight and the shape of the land.** Far Cry 5's biome recipes put grassland on exposed hills and thicker forest on the shaded northern side of mountains, and Horizon Zero Dawn's ecotopes set the assets, their distribution and their colours; see [`TERR-4`](../terrain/README.md#TERR-4). ([Carrier, Far Cry 5](https://blog.playstation.com/2018/03/22/the-procedural-world-generation-of-far-cry-5/), [van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [Red Blob Games, Tree placement](https://www.redblobgames.com/maps/terrain-from-noise/#trees))
 - `6` `VEG-28` **Write for each species how well a place suits it, not where it stands, and let a comparison decide.** A rule about places has to know all the other rules, or gaps and crowds appear. A score needs only the likings of one plant. In 2019 the makers of Star Citizen gave up rules by temperature and altitude as "too unwieldy", and painted finished mixtures into a table of climates. Then the far side of a planet looked like the near side. Since 2026 each plant has likings of its own, and the plants compete. Far Cry 5 had given its species such a score, called viability, by 2018. More data doesn't help as long as the mixtures are finished beforehand. In [our model](../../examples/star-citizen/README.md#what-brings-the-variety) six numbers for each place instead of two hardly change how often distant places look alike with twelve mixtures (6.0% against 6.8%). With competition two numbers are enough for 0.5%. For the simulation of a whole forest see [`VEG-13`](#VEG-13). ([Star Citizen, Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw), [Star Citizen, Brave New Worlds, 2024](https://www.youtube.com/watch?v=wYvPpQ25XGc), [Carrier, GDC 2018](https://media.gdcvault.com/gdc2018/presentations/ProceduralWorldGeneration.pdf))
@@ -187,15 +167,7 @@ Grass needs its own answer, because a field has far more blades than a forest ha
 
 ### Art direction
 
-- `7` `VEG-14` **Let artists paint over the generated inputs, and keep their paint as separate layers.** Horizon Zero Dawn's world maps are all generated and all paintable, with painted layers on top of baked ones, and SpeedTree lets artists edit single branches of a generated tree; for keeping edits apart from the generator, see [`DENS-1`](../../general/density-functions.md#DENS-1). In theHunter: Call of the Wild a tool places most plants. Then the makers paint with brushes and adjust by hand. ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [SpeedTree, Generators](https://docs.speedtree.com/doku.php?id=generators), [Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf), [theHunter: Call of the Wild, GamingBolt, 2017](https://gamingbolt.com/thehunter-call-of-the-wild-interview-hunting-beasts))
-
-Paint can lie on places or on climates. Paint on places can be changed anywhere, but it stays where it is when the inputs change. Paint on climates moves along with them, but one stroke reaches all places that are alike. The demo compares nine ways to paint a world, and patches laid over a painted table are one of them.
-
-<div class="demo" data-demo="one-stroke-paints-everywhere" data-step="10" data-steps="6-10" markdown>
-
-[Interactive demo: One stroke paints everywhere, steps 6 to 10](../../demos/one-stroke-paints-everywhere.html#step=10&steps=6-10)
-
-</div>
+- `7` `VEG-14` **Let artists paint over the generated inputs, and keep their paint as separate layers.** Horizon Zero Dawn's world maps are all generated and all paintable, with painted layers on top of baked ones, and SpeedTree lets artists edit single branches of a generated tree; for keeping edits apart from the generator, see [`DENS-1`](../../general/density-functions.md#DENS-1). In theHunter: Call of the Wild a tool places most plants. Then the makers paint with brushes and adjust by hand. In [the demo](../../demos/one-stroke-paints-everywhere.html#step=6), paint that lies on climates moves along with them, but one stroke reaches all places that are alike. ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [SpeedTree, Generators](https://docs.speedtree.com/doku.php?id=generators), [Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf), [theHunter: Call of the Wild, GamingBolt, 2017](https://gamingbolt.com/thehunter-call-of-the-wild-interview-hunting-beasts))
 
 ## How to check
 
