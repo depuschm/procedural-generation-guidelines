@@ -6,11 +6,12 @@ Plans that the maintainer has decided on but not scheduled. Read this before add
 
 There are enough demos to lose the overview, so for now the ones we have get better before new ones are added ([demo-review.md](demo-review.md) has the list):
 
-1. ~~Rebuild the weak ones on the real rules.~~ Done on 31 December 2026.
+1. ~~Rebuild the weak ones on the real rules.~~ Done on 31 December 2026. Seventeen more that had five points or fewer were rebuilt around one question each, and have 7 to 9 now ([RANKING.md](../RANKING.md#calibration)).
 2. Look through the game pages whose demos are all questions of our own, and show how the game does it wherever that is known.
 3. ~~Repair the texts on the list.~~ Done on 31 December 2026. Demos that ask two or three questions at once say so, and mark the extra steps.
 4. ~~Shorten the guideline pages that embed more than nine demos.~~ Done on 31 December 2026: 28 pages show 212 demos instead of 504, and link to the others.
 5. Say it in plain words. 86 demos had no point for ease ([RANKING.md](../RANKING.md#scoring-demos)), mostly older ones whose texts were written for programmers. Their pictures and models stay. Plain words weren't enough: the pictures had to hold back, too. In the eighteen that are done, a reader now loses the thread in one step at most, by one of two raters in two ([RANKING.md](../RANKING.md#calibration)). All on guideline pages are rewritten; so are the 53 on game pages. All have been tested. 26 of the 53 lose nobody any more, and only one still loses a visitor in three steps, by one of two raters.
+6. Explain in more detail. The steps are for anybody, and the notes of every demo get a paragraph "In more detail" with the exact rule, what its settings change and what it can't do. The newest demos have it, and the older ones get it topic by topic.
 
 New demos follow their sources, one idea per step ([demos/README.md](../demos/README.md)), and say what they are ([ADR-0008](decisions/0008-every-demo-says-what-it-is.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 
