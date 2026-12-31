@@ -760,7 +760,7 @@ const STEPS = [
   ["Circle", "A circle that is a square",
    "For programmers: is a shape too far away for a whole field? The computer measures once, from the middle. With the usual distance it has to allow for a circle around the field, and that sticks out. If only the longer way counts, across or up, “equally far” is a square and fits exactly. Programmers call this the max norm."],
   ["Points", "Points along the edge",
-   "Near the edge the computer now knows which small squares are clay and which are air. Wherever four neighbouring ones don't agree, the edge must run between them, so a point is set there. It takes its colour from the clay. From here on only these points are drawn, and no longer the shapes themselves."],
+   "Look into the magnifier: of the four small squares in the thick frame, some are clay and some are air. So the edge runs between them, and the computer sets a point there, in the clay's colour. From now on it draws only the points, not the shapes. In step 12 they become brush strokes, and the sculpture looks painted."],
   ["Strip", "Too narrow a strip leaves holes",
    "For programmers: how wide must the strip along the edge be? If it's too narrow, the computer hasn't looked at all the squares that a point needs, and points can go missing: the red dots are holes. If it's too wide, much of the work is for nothing. Move the slider to 0, then to 4."],
   ["Bundles", "Neighbours stay together",
@@ -949,7 +949,7 @@ function wrap(ctx, text, x, y, width, size, colour, bold) {
   return y;
 }
 
-const MAP = 768, STRIP_X = MAP + 16, STRIP_W = 416, WIDE = MAP + 16 + STRIP_W, LENS_VOXELS = 25, LENS_SIZE = 400, INSET_VOXELS = 20, INSET_SIZE = 260;
+const MAP = 768, STRIP_X = MAP + 16, STRIP_W = 416, WIDE = MAP + 16 + STRIP_W, QUAD_VOXELS = 7, LENS_VOXELS = 25, LENS_SIZE = 400, INSET_VOXELS = 20, INSET_SIZE = 260;
 const num = v => Math.round(v).toLocaleString("en");
 const pct = v => (v * 100).toFixed(v > 0.9995 || v < 0.0005 ? 2 : 1) + "%";
 const fix = v => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3).replace("-", "−");
@@ -1043,6 +1043,15 @@ function paintScene(ctx, V, s, D, P, pal, focus, tag) {
       else { ctx.strokeRect(cell.x, cell.y, cell.size, cell.size); ctx.beginPath(); ctx.arc(cx, cy, cell.bound, 0, TAU); ctx.stroke(); }
       dot(cx, cy, 3.5 * u, pal.mark);
     }
+  } else if (s === ST.POINTS && !full && close) {    // the small squares themselves, a point wherever four of them don't agree, and one such four framed
+    image(fieldImage("field", D.brute(P.r), pal, null, true));
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = u; ctx.beginPath();
+    for (let k = Math.floor(V.x0); k <= V.x0 + V.pw * u; k++) { ctx.moveTo(k, V.y0); ctx.lineTo(k, V.y0 + V.ph * u); }
+    for (let k = Math.floor(V.y0); k <= V.y0 + V.ph * u; k++) { ctx.moveTo(V.x0, k); ctx.lineTo(V.x0 + V.pw * u, k); }
+    ctx.stroke();
+    const four = D.four;
+    if (four) for (const [colour, w] of [[rgba(pal.bgRGB, 0.9), 11], [pal.mark, 6]]) { ctx.strokeStyle = colour; ctx.lineWidth = w * u; ctx.strokeRect(four.gx, four.gy, 2, 2); }
+    for (const p of points) if (seen(p.x, p.y, 1)) { dot(p.x, p.y, 0.26, rgba(pal.bgRGB, 1)); dot(p.x, p.y, 0.2, rgb([p.r, p.g, p.b])); ctx.strokeStyle = pal.ink; ctx.lineWidth = (p === four ? 5 : 3) * u; ctx.beginPath(); ctx.arc(p.x, p.y, 0.2, 0, TAU); ctx.stroke(); }
   } else if (s === ST.POINTS || s === ST.MARGIN) {
     image(full || s === ST.MARGIN ? bandImage("band", T, pal) : solidImage("solid", T, pal));
     if (close) {
@@ -1052,6 +1061,7 @@ function paintScene(ctx, V, s, D, P, pal, focus, tag) {
         if (f === f) dot(x + 0.5, y + 0.5, 1.6 * u, f < 0 ? pal.ink : pal.bg, pal.ink);
       }
     }
+    if (close && s === ST.POINTS && D.four) { ctx.strokeStyle = pal.mark; ctx.lineWidth = 4 * u; ctx.strokeRect(D.four.gx, D.four.gy, 2, 2); }
     if (s === ST.MARGIN) {
       for (const p of points) if (seen(p.x, p.y, 1)) dot(p.x, p.y, close ? 0.3 : 0.62, pal.ink);
       for (const p of missingPoints(D, P)) if (seen(p.x, p.y, 2)) dot(p.x, p.y, close ? 0.42 : 1.5, pal.missing, close ? pal.ink : null);
@@ -1127,6 +1137,11 @@ function draw(canvas, P, opt) {
   canvas.width = W; canvas.height = H;
   ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
   D.focus = focus; D.narrow = narrow;
+  if (s === ST.POINTS) {                 // the point nearest to the middle of the magnifier, whose four squares get a frame
+    const far = p => Math.max(Math.abs(p.x - focus[0]), Math.abs(p.y - focus[1]));
+    D.four = D.levels[0].points.reduce((b, p) => (!b || far(p) < far(b) ? p : b), null);
+    if (D.four && far(D.four) > QUAD_VOXELS / 2) D.four = null; else if (D.four && calm) focus = [D.four.gx + 1.5, D.four.gy + 1.5];
+  }
   const mapV = { px: 0, py: 0, pw: MAP, ph: MAP, x0: 0, y0: 0, s: MAP / N };
   let textTop = 10;
   if (s === ST.RECIPE) {
@@ -1142,7 +1157,7 @@ function draw(canvas, P, opt) {
     if (narrow && calm && s === ST.REFINE && P.depth > 1) plate(ctx, pal, num(D.T.work[P.depth - 1]) + " questions, not " + num(D.T.brute), MAP / 2, P.lens && focus[1] < N / 2 ? 14 : MAP - 62, 26, "center");
     if (P.lens) {
       const f_ = calm && s === ST.NORM ? D.field : null, small = calm && (s === ST.EDITS || s === ST.COARSE);   // f_: the magnifier shows one whole field; small: a small picture in place of the magnifier
-      const vox = small ? N : f_ ? Math.max(LENS_VOXELS, f_.size * 1.5) : narrow ? INSET_VOXELS : LENS_VOXELS, size = narrow ? INSET_SIZE : LENS_SIZE;
+      const quad = calm && s === ST.POINTS, vox = small ? N : quad ? QUAD_VOXELS : f_ ? Math.max(LENS_VOXELS, f_.size * 1.5) : narrow ? INSET_VOXELS : LENS_VOXELS, size = narrow ? (quad ? 340 : INSET_SIZE) : LENS_SIZE;
       const x0 = f_ ? f_.x + (f_.size - vox) / 2 : clamp(focus[0] - vox / 2, 0, N - vox), y0 = f_ ? f_.y + (f_.size - vox) / 2 : clamp(focus[1] - vox / 2, 0, N - vox);
       // On a narrow picture the magnifier sits in the corner furthest from what it magnifies.
       const lx = narrow ? (focus[0] < N / 2 ? MAP - size - 8 : 8) : STRIP_X + (STRIP_W - size) / 2, ly = narrow ? (focus[1] < N / 2 ? MAP - size - 8 : 8) : 8;
@@ -1192,7 +1207,7 @@ function calmStrip(ctx, pal, D, P, y) {
     bars("How many questions?", [["The slow way", T.brute, false], ["With these 16 lists", T.work[0], true]]);
   } else if (s === ST.REFINE) bars("How many questions?", [["The slow way", T.brute, false], [P.depth === 3 ? "With the shortest lists" : "If it stopped here", T.work[P.depth - 1], true]]);
   else if (s === ST.NORM) { line(D.mn ? "The square fits the field exactly" : "The circle sticks out on all sides", true); line(D.mn ? "Thick square: equally far from the dot, if only the longer way counts, across or up. Dashed: the usual circle." : "Thick line: equally far from the dot in the usual way, and far enough for the corners of the field."); }
-  else if (s === ST.POINTS) { line(num(pts) + " points", true); line("In the magnifier, filled dots are clay and empty dots are air."); }
+  else if (s === ST.POINTS) { line(num(pts) + " points along the edge", true); line(!P.lens ? "Turn on the magnifier to see the small squares." : D.four ? "Thick frame: four small squares, some of them clay, some air. So they get a point." : "Here all small squares are the same, so there is no point. Move the magnifier to the edge."); }
   else if (s === ST.MARGIN) {
     const wide = D.tree(P.norm, 4), sum = wide.tests.reduce((a, b) => a + b, 0) + wide.leafEvaluations;
     line(D.missing ? D.missing + " of " + (pts + D.missing) + " points are missing" : "No point is missing", true);
@@ -1440,7 +1455,7 @@ const SHORT = [
   "Each field lists only the shapes that could matter there. Click a field.",
   "Along the edge the fields are divided again, and their lists get shorter.",
   "For programmers: how to be sure that a shape is too far away for a whole field.",
-  "Wherever clay and air meet, a point is set.",
+  "Where four squares are partly clay, partly air (thick frame), a point is set.",
   "For programmers: too narrow a strip loses points (red), too wide a strip wastes work.",
   "For programmers: the points are sorted and bundled so that neighbours stay together.",
   "The further away the viewer is, the fewer points are drawn.",

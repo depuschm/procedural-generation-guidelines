@@ -222,7 +222,7 @@
       <input type="range" id="placed" min="0" max="42" step="1">
     </label>
     <label class="check"><input type="checkbox" id="low"> <span class="lx">Lowest species eats nothing (a rule from a later study; see the notes)</span><span class="ls">Lowest eats nothing</span></label>
-    <label class="check"><input type="checkbox" id="log"> <span class="lx">Magnify the rare cases (step 8): each line means ten times as many</span><span class="ls">Magnify rare cases</span></label>
+    <label class="check"><input type="checkbox" id="log"> <span class="lx">Step 8 as charts, with the rare cases magnified: each line means ten times as many</span><span class="ls">Charts of rare cases</span></label>
     <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (exact numbers, formulas, tables, and who stands beside which food)</span><span class="ls">Show the inside</span></label>
   </div>
 
@@ -729,12 +729,12 @@ function webPicture(ctx, pal, q, num, x, y, w, h, o) {
   const sel = o.sel == null ? -1 : o.sel;
   for (let i = 0; i < q.S; i++) for (const j of q.prey[i]) if (i !== j && i !== sel && j !== sel) curve(ctx, at[i], at[j], sel >= 0 ? pal.webSoft : pal.web, o.mini ? 0.7 : 1);
   if (sel >= 0) {
-    for (const i of q.pred[sel]) if (i !== sel) curve(ctx, at[i], at[sel], pal.hot, 1.7, [5, 3]);
-    for (const j of q.prey[sel]) if (j !== sel) curve(ctx, at[sel], at[j], pal.accent, 2);
+    if (o.only !== "prey") for (const i of q.pred[sel]) if (i !== sel) curve(ctx, at[i], at[sel], pal.hot, 1.7, [5, 3]);
+    if (o.only !== "pred") for (const j of q.prey[sel]) if (j !== sel) curve(ctx, at[sel], at[j], pal.accent, 2);
   }
   if (sh && strip.length && !ring) { seg(ctx, x0 - 6, y + h - sh + 4.5, x1, y + h - sh + 4.5, pal.edge, 1, [3, 3]); }
   for (let i = 0; i < q.S; i++) {
-    const on = sel < 0 || i === sel || q.prey[sel].includes(i) || q.pred[sel].includes(i);
+    const on = sel < 0 || i === sel || (o.only !== "pred" && q.prey[sel].includes(i)) || (o.only !== "prey" && q.pred[sel].includes(i));
     mark(ctx, pal, q.kind[i], at[i].x, at[i].y, r, { sel: i === sel, dim: !on, cannibal: !o.mini && !o.plain && !!q.M[i][i], loop: !o.mini && o.loops && q.loop[i], text: r >= 7.6 && !o.mini ? String(num[i]) : "" });
     if (!o.mini && num) hit(at[i].x, at[i].y, Math.max(r, 9), num[i]);
     if (!o.mini && !o.plain && q.level[i] > cap + 0.05) T(ctx, "▲", at[i].x, at[i].y - r - 6, { size: 11, color: pal.muted, align: "center" });
@@ -1166,6 +1166,31 @@ function pCount(ctx, pal, D, P, x, y, w, narrow) {
   return y;
 }
 
+// The picture of step 8: the species that eats the most others and the one eaten by the most, each with the menus that decide it.
+const others = (list, i) => list.filter(j => j !== i).length;
+function records(q) {
+  const best = a => a.reduce((b, v, i) => (others(v, i) > others(a[b], b) ? i : b), 0), e = best(q.prey), f = best(q.pred);
+  return { e, f, eats: others(q.prey[e], e), eaten: others(q.pred[f], f) };
+}
+const byCharts = P => P.inside || P.log;
+function pRecords(ctx, pal, D, P, x, y, w, narrow) {
+  const q = D.W.raw, R = records(q), num = q.prey.map((_, k) => k + 1), pw = narrow ? w : 334, ph = narrow ? 164 : 262, y0 = y;
+  if (!R.eats) return note(ctx, pal, "No species here eats another one. Ask for more links or more species.", x, y + 10, w, { color: pal.warn });
+  const one = (px, py, i, title, colour, menus, line) => {
+    T(ctx, title, px, py + 8, { size: 12.5, bold: true, color: colour, max: pw });
+    const g = webPicture(ctx, pal, q, num, px, py + 18, pw, ph, { sel: i, ring: true, plain: true, only: colour === pal.hot ? "pred" : "prey" }), a = g.at[i];
+    T(ctx, String(i + 1), a.x, a.y - g.r - 9, { size: 12, bold: true, color: pal.ink, align: "center", halo: pal.bg });
+    py = para(ctx, line, px, py + ph + 24, pw, { size: 12, color: pal.ink }) + 5;
+    const x0 = px + 26, slot = (pw - 36) / q.S, step = narrow ? Math.min(8, 68 / menus.length) : Math.min(13, 122 / menus.length), h = step > 4 ? step - 2.5 : step * 0.6, X = x0 + slot * (i + 0.5);
+    menus.forEach((k, n) => { const m = q.prey[k]; ctx.fillStyle = colour; ctx.fillRect(x0 + slot * m[0], py + n * step, slot * (m[m.length - 1] - m[0] + 1), h); });
+    if (colour === pal.hot) { seg(ctx, X, py - 3, X, py + menus.length * step + 1, pal.ink, 2); }
+    return py + menus.length * step + 6;
+  };
+  const a = one(x, y, R.e, "Species " + (R.e + 1) + " eats " + plural(R.eats, "other"), pal.accent, [R.e], "Its one menu covers all its food:");
+  const b = one(narrow ? x : x + w - pw, narrow ? a + 12 : y0, R.f, "Species " + (R.f + 1) + " is eaten by " + plural(R.eaten, "other"), pal.hot, q.pred[R.f].filter(j => j !== R.f), "Its place (the line) lies in " + (R.eaten === 1 ? "this one menu:" : "all these menus at once:"));
+  return Math.max(a, b);
+}
+
 // --- Plants and animals. Everything is drawn in a unit box, with the ground at y = 0 and the length L.
 function plantShape(ctx, pal, c, x, y, L) {
   const t = c.look, k = c.n < 1 / 3 ? 0 : c.n < 2 / 3 ? 1 : 2;
@@ -1285,7 +1310,7 @@ function mPlace(ctx, pal, D, P, x, y, w, narrow) {
 }
 
 const MAIN = [mNiche, mWidth, mRange, mWeb, mClean, mRandom, mShare, mCount, mLife, mPlace];      // with the inside: every number, table and formula
-const PLAIN = [mNiche, pWidth, mRange, pWeb, pClean, pRandom, pShare, pCount, mLife, mPlace];     // without: what the step's text speaks about
+const PLAIN = [mNiche, pWidth, mRange, pWeb, pClean, pRandom, pShare, (...a) => (a[3].log ? pCount : pRecords)(...a), mLife, mPlace];     // without: what the step's text speaks about
 const WIDE_H = 450;
 function draw(canvas, P, o) {
   const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 10;
@@ -1326,7 +1351,7 @@ const TEXT = [
       : "So loners go and doubles are joined. " + (D.W.web.S === P.s ? "Here there were none of either." : D.W.web.S ? "That's why you get fewer species than you asked for: here " + D.W.web.S + " of " + P.s + "." : "Here nothing is left.")),
   (P, D) => "Both webs have the same number of species and links, but in the second one the links are thrown at random. " + (D.pair.R.basal < D.pair.N.basal && D.pair.R.loops > D.pair.N.loops ? "There, on average, fewer species eat nothing and more eat in circles: A eats B, B eats C, C eats A. So the two numbers aren't enough: it's the order on the line that gives a web its layers." : "At these settings that makes little difference. Ask for more species or more links, and the second web turns into a tangle."),
   P => "For programmers: how many species will eat nothing? For huge webs there's a formula (green), and webs of 1,000 species (rings) keep close to it. Webs of a game's size (black dots) don't: the more links, the further they fall below it. So count in webs of your own size instead of trusting the formula.",
-  P => "A few species eat very many others: that's the long tail of the first chart. The second chart ends sooner. How much a species eats hangs on its own menu alone, on one stroke of luck. How many eat it hangs on the menus of all the others, and that evens out.",
+  (P, D) => { const R = records(D.W.raw); return !byCharts(P) ? "The first web marks the species that eats the most others, here " + R.eats + "; the second the one eaten by the most, here " + R.eaten + ". Eating many takes luck once: one wide menu. Being eaten by many takes luck again and again: a species must stand in many menus. " + (R.eats > R.eaten ? "It's like dice: one six is no surprise, five in a row are." : "In a web with few links it can still come out even or the other way round, as here.") : "A few species eat very many others: that's the long tail of the first chart. The second chart ends sooner. How much a species eats hangs on its own menu alone, on one stroke of luck. How many eat it hangs on the menus of all the others, and that evens out."; },
   P => "Whoever eats nothing becomes a plant. The others become plant eaters, meat eaters or both, " + (P.size ? "and a higher place on the line makes a bigger creature. " : "all of one size at this setting. ") + "A species whose food never leads down to a plant is left out, because nothing would feed it. The recipe knows only who eats whom; looks and names are this page's own.",
   P => "Drag the slider “Placed”. The plants come first. Then the species move in level by level, each beside something it eats that is already there. That always works: whoever stands above the average of its food has some food on a lower level, and the lower levels are there already.",
 ];
@@ -1363,7 +1388,8 @@ function renderSide(D) {
   if (s === S.CLEAN && !inside) { add((ctx, pal) => { seg(ctx, 9, 4, 19, 14, pal.hot, 2.2); seg(ctx, 9, 14, 19, 4, pal.hot, 2.2); }, "Loner"); add((ctx, pal) => { dot(ctx, 9, 9, 4, null, pal.hot, 2); dot(ctx, 19, 9, 4, null, pal.hot, 2); }, "Doubles"); }
   if (s === S.CLEAN && inside) { add((ctx, pal) => box(ctx, 9, 4, 10, 10, pal.mid, null, 0, 0), "Row eats column"); add((ctx, pal) => box(ctx, 9, 4, 10, 10, pal.hot, null, 0, 0), "Eats itself"); add((ctx, pal) => box(ctx, 2, 5, 24, 8, pal.bandTop, null, 0, 0), "Doubles"); add((ctx, pal) => box(ctx, 2, 5, 24, 8, pal.soft, pal.edge, 0.6, 0), "Loner"); }
   if (s === S.SHARE) { add((ctx, pal) => { box(ctx, 2, 4, 24, 10, pal.band, null, 0, 0); seg(ctx, 2, 4, 26, 4, pal.basal, 2); seg(ctx, 2, 14, 26, 14, pal.basal, 1.4, inside ? [5, 3] : null); }, inside ? "Formulas and bounds" : "The formula"); add((ctx, pal) => { seg(ctx, 2, 9, 26, 9, pal.ink, 1.4); dot(ctx, 14, 9, 3, pal.ink); }, "Webs of " + P.s + " species"); add((ctx, pal) => dot(ctx, 14, 9, 5, pal.face, pal.accent, 2), "Webs of 1,000 species"); add((ctx, pal) => dot(ctx, 14, 9, 5.5, pal.hot), "Your settings"); if (inside) add((ctx, pal) => tri(ctx, [[14, 3], [20, 9], [14, 15], [8, 9]], pal.ink), "This web"); }
-  if (s === S.COUNT) { add((ctx, pal) => box(ctx, 8, 3, 6, 14, pal.mid, null, 0, 0), "How many it eats"); add((ctx, pal) => box(ctx, 8, 3, 6, 14, pal.top, null, 0, 0), "How many eat it"); if (inside) add(line("ink", 2), "The formulas"); }
+  if (s === S.COUNT && !byCharts(P)) { add(line("accent", 2), "Its food"); add(line("hot", 1.8, [5, 3]), "Its eaters"); add((ctx, pal) => box(ctx, 3, 6, 22, 6, pal.accent, null, 0, 0), "A menu"); kinds(); }
+  if (s === S.COUNT && byCharts(P)) { add((ctx, pal) => box(ctx, 8, 3, 6, 14, pal.mid, null, 0, 0), "How many it eats"); add((ctx, pal) => box(ctx, 8, 3, 6, 14, pal.top, null, 0, 0), "How many eat it"); if (inside) add(line("ink", 2), "The formulas"); }
   if (s === S.LIFE || s === S.PLACE) {
     const c = (diet, n, look) => (ctx, pal) => creature(ctx, pal, { plant: diet === "plant", diet, n, look }, 13, 17, 20, false), look = [0.3, 0.4, 0.5, 0.5, 0.6, 0];
     add(c("plant", 0.5, look), "Plant"); add(c("herb", 0.5, look), "Eats plants (horns)"); add(c("omni", 0.5, look), "Eats both (stripes)"); add(c("meat", 0.5, look), "Eats animals (snout)");
@@ -1477,12 +1503,12 @@ const SHORT = [
   P => (P.fill ? "Species without links and doubles are drawn again until none is left." : "Species without links leave the web, and two with the same food and the same eaters are joined."),
   () => "In the second web, on average, fewer species eat nothing and more eat in circles.",
   P => "For programmers: webs of " + P.s + " species (dots) fall below the formula (green), so count your own webs.",
-  () => "How much it eats is one stroke of luck; how many eat it depends on all the others.",
+  P => (byCharts(P) ? "How much it eats is one stroke of luck; how many eat it depends on all the others." : "One wide menu is enough to eat many; being eaten by many takes many menus."),
   (P, D) => nobody(D) || D.eco.list.filter(c => c.plant).length + " plants, " + D.eco.list.filter(c => !c.plant).length + " animals" + (D.eco.left.length ? "; " + D.eco.left.length + " left out, because their food never leads down to a plant." : ". The food of each leads down to a plant."),
   (P, D) => nobody(D) || "Drag the slider: each species moves in beside something it eats that is already there.",
 ];
 // The controls that matter most at each step, most important first (at most two).
-const KEYS = [["s", "sp"], ["c", "sp"], ["sp", "c"], ["sp", "c"], ["fill", "c"], ["c", "s"], ["s", "c"], ["log", "s"], ["sp", "size"], ["placed", "inside"]];
+const KEYS = [["s", "sp"], ["c", "sp"], ["sp", "c"], ["sp", "c"], ["fill", "c"], ["c", "s"], ["s", "c"], ["c", "s"], ["sp", "size"], ["placed", "inside"]];
 const CREDIT = "Camacho, Guimerà and Amaral, 2002";   // short, so that it fits beside "More" in wide fonts too
 const LAY = { order: [], placed: -1 };
 function applyLayout() {
@@ -1594,7 +1620,7 @@ function update() {
     () => (P.inside ? "The web as a table of eaters and eaten" : "The web") + ", before and after the clean-up: " + P.s + " species become " + q.S + ", " + r.L + " links become " + q.L,
     () => (q.S ? "A web from the line and a random web with " + q.S + " species and " + q.L + " links each. From the line: " + kinds(q) + ". Random: " + kinds(D.R) : "No species is left to compare"),
     () => (!P.inside ? "A chart of how many species eat nothing, from few links to many: the formula for huge webs, webs of 1,000 species and webs of " + P.s + " species. At your settings " + pc(D.now.B) + " eat nothing; the formula gives " + bounds(basalShare, topShare, D.now.z) : "Two charts of the shares of top and basal species against z, with the formulas for large webs, webs of 1,000 species and webs of " + P.s + " species. At z " + D.now.z.toFixed(1) + " webs of this size have " + pc1(D.now.T) + " top and " + pc1(D.now.B) + " basal species; the formulas give " + pc1(topShare(D.now.z)) + " and " + pc1(basalShare(D.now.z))),
-    () => (P.inside ? "Four bar charts: the numbers of prey and of predators in webs of " + P.s + " and of 1,000 species, each with the formula as a line" : "Two bar charts for webs of " + P.s + " species: how many others a species eats, and how many eat it") + (P.log ? ", with the rare cases magnified" : ""),
+    () => (!byCharts(P) ? (R => "The web twice. First with the species that eats the most others: species " + (R.e + 1) + " eats " + R.eats + ", all in its one menu. Then with the one eaten by the most: species " + (R.f + 1) + " stands in the menus of " + R.eaten + " others")(records(r)) : P.inside ? "Four bar charts: the numbers of prey and of predators in webs of " + P.s + " and of 1,000 species, each with the formula as a line" : "Two bar charts for webs of " + P.s + " species: how many others a species eats, and how many eat it") + (P.log ? ", with the rare cases magnified" : ""),
     () => "The web as plants and animals in rows by level: " + (D.eco.list.map(c => c.name).join(", ") || "nobody") + "; " + D.eco.left.length + " left out",
     () => "An island with " + D.placed + " of " + D.eco.list.length + " species placed after what they eat" + (D.placed ? "; the last is " + D.eco.list[D.placed - 1].name : ""),
   ][s]();
