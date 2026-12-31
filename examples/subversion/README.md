@@ -82,6 +82,14 @@ Readers saw more in the pictures and the video. On the same day three of them mi
 
 Three months later a second reason was found. Delay had tried to invent the way to store a building and the program that fills it at the same time, and each needed the other first. So the storage came first, with an editor, and with imported maps of Doom to test it ([Delay, part 5, April 2007](https://forums.introversion.co.uk/viewtopic.php?t=40480)). These maps brought up a problem that the plain test rooms hadn't: many see-through walls were drawn far too slowly ([Delay, part 5, April 2007](https://forums.introversion.co.uk/viewtopic.php?t=40480)).
 
+The demo runs one such rule at three sizes, in a town of its own. As streets the lines reach every block. As walls, with a door between any two neighbours, they shut rooms in: only 30 of 100 tortoises get to the kitchen without crossing somebody else's room. Giving the rooms a use first doesn't change that, and corridors do.
+
+<div class="demo" data-demo="nobody-walks-on-a-wall" data-step="3" data-steps="1-5" markdown>
+
+[Interactive demo: nobody walks on a wall, steps 1 to 5](../../demos/nobody-walks-on-a-wall.html#step=3&steps=1-5)
+
+</div>
+
 ### What is in the file of a building
 
 Researchers of Imperial College London, where the studio had begun, wrote a tool for the program, and their paper says how a building was written down ([Martin et al., 2010](http://ccg.doc.gold.ac.uk/wp-content/uploads/2016/10/martin_evogames10.pdf), [Delay, part 6, May 2007](https://forums.introversion.co.uk/viewtopic.php?t=40530)). It was a text file that people can read. It has a base shape, such as a circle, a square, a rectangle or a list of corners. Then come commands that pull this shape upwards, turn it, or draw it in, so that walls lean. A building can also carry another file on top of it. So a round hall with a square tower is two files. The program reads them into a tree, and the tree becomes triangles ([Martin et al., 2010](http://ccg.doc.gold.ac.uk/wp-content/uploads/2016/10/martin_evogames10.pdf)).
@@ -177,6 +185,14 @@ Now corridors. Each room keeps only one door, the one with the shortest way out.
 **What this can't say.** The toy has no desks, no wires, no guards and one floor. It shows that zones with locks can be put on a believable plan after the fact, not that the result is a good level. The bank had more than locks: queues, tellers, a reason for each room. "There's a human design to this space", as Delay says in 2021 ([Delay and Morris, September 2021](https://www.youtube.com/watch?v=1giu6sMnAxY)).
 
 **Settings.** All lengths are whole metres. The first cut runs along the building, all others across the longer side of the part (at equal sides a coin decides). A part of 40 square metres or less is a room. The place of a cut is drawn evenly between one third and two thirds of what is left to share, at least 3 metres from both ends. Cuts at the first one, two, three or four levels leave a corridor 2 metres wide, and the others a wall. Corridors that touch are open to each other. The entrance is at the left end of the first corridor. Without corridors it's in the room above the left end of the first wall, and this room counts as a lobby. "One door each" draws the place evenly from all metres of a room's inner walls. In the second table each room has one door, to a neighbour from which the way out passes the fewest rooms, drawn among equal ones and at a drawn metre of the shared wall. The two lines stand at one third and two thirds of the length. Each may move by up to 4 metres to where corridors cross it on the fewest metres. Doors at a crossing count once for each corridor. The entrance of the house counts as no lock, but as the first of the two walls. The best prize is the room behind three locks with the most walls between it and the street, on the way through the fewest walls. A second program, written apart from the first, gave the same shares within half a point on 3,000 floors for each row. So did a third, written for a last check from this text alone, on 20,000 floors. We also changed the size of the floor (30 by 20, 60 by 40), of the largest room (25, 80 square metres), the width of the corridors (1, 3 metres) and the place of the cuts (anywhere). The numbers move: with small rooms on a large floor 41% still pass through another room at three levels of corridors. The picture stays. Without corridors it is always more than 60%. Three locks always cost 2 to 5 extra doors on average. Only on the smallest floor with the largest rooms, about eight in all, one or two floors in a hundred had no room behind three locks.
+
+The demo turns the question round: how many doors let a thief choose between two ways? With two corridors none of its floors has a second way. Two new doors in the best walls are enough on 59 of 100, and three on 97. Its last steps have the saw, against which no door helps, and a floor to try.
+
+<div class="demo" data-demo="nobody-walks-on-a-wall" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: nobody walks on a wall, steps 6 to 10](../../demos/nobody-walks-on-a-wall.html#step=7&steps=6-10)
+
+</div>
 
 ## How others solved it
 

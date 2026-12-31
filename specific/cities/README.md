@@ -146,6 +146,14 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 
 </div>
 
+**Streets for people, walls for a purpose.** The same routine that draws a good town can draw a bad office. Chris Delay found that in 2007 while working on [Subversion](../../examples/subversion/README.md) ([diary, part 4](https://forums.introversion.co.uk/viewtopic.php?t=40397)). The next demo shows the difference with a town hall of tortoises, and what corridors and a few more doors change.
+
+<div class="demo" data-demo="nobody-walks-on-a-wall" data-step="5" data-steps="2-7" markdown>
+
+[Interactive demo: nobody walks on a wall, steps 2 to 7](../../demos/nobody-walks-on-a-wall.html#step=5&steps=2-7)
+
+</div>
+
 **A house on uneven ground.** A building needs a flat floor, and the land rarely has one. The entries of the [GDMC](../../examples/gdmc/README.md) contest show three answers: look for even ground first, choose the floor height from the heights below the house and at its door, and build an edge that leads back to the land around it ([Skwarski, 2018](https://gendesignmc.wikidot.com/wiki:2018-settlement-generation-results), [Merge Conflict report](https://github.com/Merge-Conflict-Leiden/GDMC-2026/blob/72218b813c83434d7fd53b92dd55f638cdf5cd63/docs/technical-report.pdf)).
 
 <div class="demo" data-demo="a-house-that-fits-its-hill" data-step="7" data-steps="6-8" markdown>
