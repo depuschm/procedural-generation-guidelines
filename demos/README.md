@@ -793,15 +793,15 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ## Archive
 
-Demos that no page shows any more. They still work, and each says why it is here.
+Demos that no page shows any more. They still work, and each says why it is here. The number behind the demo to see instead is its score.
 
-| Demo | Game page | Since | Why it is here | See instead |
-| --- | --- | --- | --- | --- |
-| [A tree from sixty bits](a-tree-from-sixty-bits.html) | [The Powder Toy](../examples/the-powder-toy/README.md) | 31 December 2026 | It puts growth rules of its own in place of the game's public ones, so its counts differ from the game's. Its second half, on crossing two seeds and breeding towards a goal, is still worth a look. | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) |
-| [Four boxes, then the windmill](four-boxes-then-the-windmill.html) | [Minecraft Dungeons](../examples/minecraft-dungeons/README.md) | 31 December 2026 | Its results follow from habits that we gave the caterpillars, and seven questions leave no room for one. What a single bad join does, in step 8, is still worth a look. | [A mission from rooms in order](a-mission-from-rooms-in-order.html) |
-| [Plain rooms, better tools](plain-rooms-better-tools.html) | [Heat Signature](../examples/heat-signature/README.md) | 31 December 2026 | It counts how invented tools do in an invented cellar, although the designer's real rules for building ships are known. Its last step is hard to follow and takes back part of the main idea. | [How a ship is put together from rooms](a-ship-from-rooms.html) |
-| [Room for one more tent](room-for-one-more-tent.html) | [Populous](../examples/populous/README.md) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) |
-| [Which market shall we open?](which-market-shall-we-open.html) | [Populous](../examples/populous/README.md), [Anno](../examples/anno/README.md) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [A place for the tea house](a-place-for-the-tea-house.html) |
+| Score | Demo | Game page | Since | Why it is here | See instead |
+| --- | --- | --- | --- | --- | --- |
+| 5 | [Room for one more tent](room-for-one-more-tent.html) | [Populous](../examples/populous/README.md) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) (9) |
+| 5 | [Which market shall we open?](which-market-shall-we-open.html) | [Populous](../examples/populous/README.md), [Anno](../examples/anno/README.md) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [A place for the tea house](a-place-for-the-tea-house.html) (5) |
+| 4 | [A tree from sixty bits](a-tree-from-sixty-bits.html) | [The Powder Toy](../examples/the-powder-toy/README.md) | 31 December 2026 | It puts growth rules of its own in place of the game's public ones, so its counts differ from the game's. Its second half, on crossing two seeds and breeding towards a goal, is still worth a look. | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) (10) |
+| 4 | [Plain rooms, better tools](plain-rooms-better-tools.html) | [Heat Signature](../examples/heat-signature/README.md) | 31 December 2026 | It counts how invented tools do in an invented cellar, although the designer's real rules for building ships are known. Its last step is hard to follow and takes back part of the main idea. | [How a ship is put together from rooms](a-ship-from-rooms.html) (9) |
+| 3 | [Four boxes, then the windmill](four-boxes-then-the-windmill.html) | [Minecraft Dungeons](../examples/minecraft-dungeons/README.md) | 31 December 2026 | Its results follow from habits that we gave the caterpillars, and seven questions leave no room for one. What a single bad join does, in step 8, is still worth a look. | [A mission from rooms in order](a-mission-from-rooms-in-order.html) (8) |
 
 <!-- /overview -->
 
@@ -837,7 +837,7 @@ The box has the class `demo-label` and the attribute `data-demo-label`. Don't us
 
 No demo is deleted, because we may need it, or a part of it, later. One that no longer teaches enough goes into the archive ([ADR-0009](../docs/decisions/0009-weak-demos-go-to-an-archive.md)): *(tested)*
 
-1. Add a row to [`archive.csv`](archive.csv): the demo, the game pages it was on (folders in `examples/`, may be empty), the day (`2026-12-31`), why it goes there in one or two sentences, and which demos to see instead (file names, separated by spaces; may be empty). Its row in `demos.csv` stays.
+1. Add a row to [`archive.csv`](archive.csv): the demo, the game pages it was on (folders in `examples/`, may be empty), the day (`2026-12-31`), why it goes there in one or two sentences, and which demos to see instead (file names, separated by spaces; may be empty). Its row in `demos.csv` stays, with its points.
 2. Take its embeds out of the pages in `general/`, `specific/` and `examples/`, with the text around them. A plain link may stay.
 3. Run `python3 scripts/demos.py fix`. It moves the demo to the end of the overview and writes the reason into its label box.
 

@@ -167,10 +167,12 @@ def overview(everything, archive):
         out.append("")
     if archive:
         link = lambda name: f"[{everything[name]['title']}]({name}.html)"
-        out += ["## Archive", "", "Demos that no page shows any more. They still work, and each says why it is here.", "",
-                "| Demo | Game page | Since | Why it is here | See instead |", "| --- | --- | --- | --- | --- |"]
-        out += [f"| {link(name)} | {game_links(row['pages'].split())} | {day(row['since'])} | {row['why']} | {', '.join(map(link, row['instead'].split()))} |"
-                for name, row in sorted(archive.items(), key=lambda item: (item[1]["since"], item[0]))]
+        out += ["## Archive", "", "Demos that no page shows any more. They still work, and each says why it is here. "
+                "The number behind the demo to see instead is its score.", "",
+                "| Score | Demo | Game page | Since | Why it is here | See instead |", "| --- | --- | --- | --- | --- | --- |"]
+        out += [f"| {score(everything[name])} | {link(name)} | {game_links(row['pages'].split())} | {day(row['since'])} | {row['why']} | "
+                f"{', '.join(f'{link(other)} ({score(everything[other])})' for other in row['instead'].split())} |"
+                for name, row in sorted(archive.items(), key=lambda item: (-score(everything[item[0]]), everything[item[0]]["title"].lower()))]
         out.append("")
     return "\n".join(out) + "\n"
 
@@ -183,9 +185,8 @@ def problems(data, archive):
     found += [f"{name}: a row in demos/demos.csv, but no demo" for name in sorted(set(data) - files)]
     for name, row in data.items():
         found += [f"{name}: {field} is empty" for field in FIELDS if not row[field].strip()]
-        if name not in archive:
-            found += [f"{name}: {field} must be a number from 0 to {most}" for field, most in POINTS.items()
-                      if row[field] not in map(str, range(most + 1))]
+        found += [f"{name}: {field} must be a number from 0 to {most}" for field, most in POINTS.items()
+                  if row[field] not in map(str, range(most + 1))]
         if bool(row["extra"].strip()) != bool(row["about"].strip()):
             found.append(f"{name}: extra and about belong together")
         if row["extra"].split() != [str(step) for step in sorted({int(step) for step in re.findall(r"\d+", row["extra"])})]:

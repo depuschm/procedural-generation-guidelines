@@ -91,7 +91,7 @@ A demo gets points for four things, and its score is their sum. Points for one t
 | **Insight**: what does a reader take away? | 0–3 | 3: something happens on the screen that you wouldn't have guessed, and that helps with other generators too. 2: you see how something works that is hard to get from reading. 1: most of it is what you'd expect, or a sentence would say as much. 0: it teaches nothing, or something doubtful |
 | **Ease**: can everybody use and read it? | 0–2 | 2: the first step is clear at once, there is something to do in nearly every step, and the picture itself shows the point. 1: one or two steps are hard to follow, or the pictures are mostly tables and bars. 0: several steps are hard to follow |
 
-So a question of our own reaches 8 at most, however good it is, because it tells little about a real generator. Judge focus, insight and ease from what a visitor sees, not from the work behind it, and use the whole range. Demos in the [archive](demos/README.md#archive) have no score.
+So a question of our own reaches 8 at most, however good it is, because it tells little about a real generator. Judge focus, insight and ease from what a visitor sees, not from the work behind it, and use the whole range. Demos in the [archive](demos/README.md#archive) are scored in the same way. Their table also names the score of the demo to see instead. A low score alone doesn't put a demo there. It needs a reason, and the table gives it.
 
 ## How scores are used
 
@@ -104,6 +104,7 @@ So a question of our own reaches 8 at most, however good it is, because it tells
 Scores are judgements, so they are checked with blind second opinions, as in the sister project: after large additions, sample entries across files and score bands, have someone score them blind against this file, and re-check any band where the difference is systematic. The results of each round are recorded here.
 
 - **Demos, 31 December 2026.** Seven raters (AI agents) shared 536 demos in random order, with the criteria above and six demos rated beforehand as a scale. They saw the texts and pictures, but neither the labels nor each other's points. 84 demos were rated by two of them: 71 got the same points for focus, 63 for insight and 75 for ease, and no pair was more than one point apart on any of the three. The sums were equal for 48 demos, one point apart for 33 and two points apart for 3, which were looked at again. No rater was stricter than the others by more than a fifth of a point. So a difference of one point between two demos means little, and one of two or more means something.
+- **Archived demos, 31 December 2026.** The five demos in the archive were scored afterwards by one rater, who knew why they are there. So their scores (3 to 5) weren't blind.
 
 No round has been run yet for sources and rules.
 
