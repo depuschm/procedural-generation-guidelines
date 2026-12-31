@@ -152,6 +152,14 @@ A picture can also be nothing but counts. In a fractal flame, as in [Electric Sh
 
 </div>
 
+A few pictures can also dress many things, if each starts at another place ([`TEX-21`](#TEX-21)). In [Pixel City](../../examples/pixel-city/README.md#nine-pictures-for-the-whole-city) nine pictures of windows serve a whole city ([Young, 2009](https://github.com/skeeto/pixelcity/blob/ea90760535dd14b0a55d097d0bbfc5264bd30520/Building.cpp)). The next demo cuts a hundred deckchairs from nine rolls, and lets three animals look for twins, each in its own way.
+
+<div class="demo" data-demo="thats-my-deckchair" data-step="5" data-steps="3-9" markdown>
+
+[Interactive demo: that's my deckchair, steps 3 to 9](../../demos/thats-my-deckchair.html#step=5&steps=3-9)
+
+</div>
+
 Pixel sprites are small enough to generate cell by cell. Dave Bollinger's method, as ported to JavaScript, starts from a hand-made mask that marks each cell as always empty, always outline, or a random choice, fills the random cells, mirrors the result and draws an outline around the body ([zfedoran, pixel-sprite-generator](https://github.com/zfedoran/pixel-sprite-generator)). Sprator instead runs a cellular automaton on 4 × 8 cells of noise, then mirrors and outlines it ([Sprator](https://github.com/yurkth/sprator)).
 
 ### Patterns that stand for shades
