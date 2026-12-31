@@ -93,6 +93,14 @@ Where a new candidate may land in the population decides how fast one success ta
 
 A search that changes one thing at a time can only reach a part that needs several changes if the forms on the way survive ([`SBS-24`](#SBS-24), [`SBS-25`](#SBS-25)). A new body is often worse at first, only because nothing else has got used to it yet ([`SBS-41`](#SBS-41)). And a climb that keeps only what is better can miss the summit: in a small model of [Rush Hour](../examples/rush-hour/README.md), new starts help more than patience ([`SBS-21`](#SBS-21), [demo](../demos/the-lonely-summit.html#step=8)).
 
+In the demo a program changes the letters of a [Boggle](../examples/boggle/README.md) board until no other letter gives more words. Then it does what Dan Vanderkam did in 2009: it sometimes keeps a poorer board, often at first and hardly ever at the end ([Vanderkam, 2009](https://www.danvk.org/wp/2009-02-19/sky-high-boggle-scores-with-simulated-annealing/index.html), [`SBS-26`](#SBS-26)). This is called simulated annealing:
+
+<div class="demo" data-demo="sixteen-dice-full-of-words" data-step="7" data-steps="5-8" markdown>
+
+[Interactive demo: sixteen dice full of words, steps 5 to 8](../demos/sixteen-dice-full-of-words.html#step=7&steps=5-8)
+
+</div>
+
 ### When the score is not what you meant
 
 A search for towers whose blocks move slowly soon laid its blocks flat on the ground ([Calle et al., 2019](https://www.scitepress.org/Papers/2019/83655/83655.pdf), [`SBS-1`](#SBS-1)). [Ecosystem](../examples/ecosystem/README.md#two-schools) first scores its creatures for swimming, and later they have to find food. In our small model of this, only the way counts, in any direction. Step 2 of the demo shows two swimmers with the same points, and step 5 how such families do when they need food:

@@ -158,6 +158,14 @@ Read row by row, the letters of the best board are PERS, LATG, SINE, TERS. It is
 | 50 | 40 | 369,000 | 3,625 points | 21 | this page's own model, after [Vanderkam, 2025](https://arxiv.org/pdf/2507.02117) |
 | 500 | 100 | | | 95 | [Vanderkam, 2025](https://arxiv.org/pdf/2507.02117) |
 
+The demo shows the whole way with everyday words of our own: how a program finds all words of a board at once, how a climb with a single board gets stuck, and how Vanderkam's method of 2009, simulated annealing, gets away again by sometimes keeping a poorer board. It counts words instead of points. In our runs annealing was no better than climbing again from new rolls with as many tries.
+
+<div class="demo" data-demo="sixteen-dice-full-of-words" data-step="8" data-steps="2-8" markdown>
+
+[Interactive demo: Sixteen dice full of words, steps 2 to 8](../../demos/sixteen-dice-full-of-words.html#step=8&steps=2-8)
+
+</div>
+
 **How it was proved.** Testing one board after the other would take about 900 million years. So the letters are sorted into two or three groups, and each place gets a group instead of a letter. That leaves about a million classes of boards. For each class the program works out a limit that no board in it can pass. If the limit is below 3,500 points, all boards of the class are done with. If not, one place is split up into its letters, and the program looks again. At the end 32 boards with 3,500 points or more were left. Climbing had found every one of them before. The run with ENABLE2K took 23,000 hours of computing time ([Vanderkam, 2025](https://arxiv.org/pdf/2507.02117)). On boards small enough for testing every one, the method gives the same best boards ([Vanderkam, April 2025](https://www.danvk.org/2025/04/23/boggle-solved.html)).
 
 **Why climbing works here.** Vanderkam's answer is that boards that differ in one letter have similar scores, so the best board stands among other good ones. "There's nowhere for a great board to 'hide'" ([Vanderkam, 2025](https://arxiv.org/pdf/2507.02117)). We looked at the 512 boards that are one change away from the best. The best of them has 3,488 points, 96% of the summit (this page's own count, after [Vanderkam, 2025](https://arxiv.org/pdf/2507.02117)). The hardest puzzle of [Rush Hour](../rush-hour/README.md#what-a-climb-misses) is a contrast. There every neighbour is far below the summit, and our climbs never found it.

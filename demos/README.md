@@ -8,7 +8,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (158 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
-- **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
+- **A known method** (106 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
@@ -767,11 +767,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Search-based and evolutionary generation
 
-20 demos. The guidelines: [Search-based and evolutionary generation](../general/search-based.md).
+21 demos. The guidelines: [Search-based and evolutionary generation](../general/search-based.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A house that follows your fear](a-house-that-follows-your-fear.html) | How a program finds a house for a feeling: change by chance, count points, and let the better ones multiply. | How the game does it | [Sonancia](../examples/sonancia/README.md) |
+| 10 | [Sixteen dice full of words](sixteen-dice-full-of-words.html) | How a program finds all words at once, and why accepting a poorer board can lead to a better one. | A known method | [Boggle](../examples/boggle/README.md) |
 | 9 | [Genes that can only grow](genes-that-only-grow.html) | If changes can only make a gene longer, everything drifts to extremes, even when nobody chooses. | How the game does it, in outline | [Wobbledogs](../examples/wobbledogs/README.md) |
 | 9 | [Levels by search: one winner, or the best of every kind](map-elites.html) | How a search improves levels bit by bit, and how a map keeps the best of every kind. | A known method |  |
 | 9 | [Two groups in every cell: what broken scripts are good for](two-groups-per-cell.html) | Why a search should keep broken candidates: two broken parents can have a child that works. | A known method | [Talakat](../examples/talakat/README.md) |
