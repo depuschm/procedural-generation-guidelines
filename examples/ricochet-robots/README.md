@@ -42,7 +42,15 @@ The game is a generator made of cardboard. Four quarter boards, a shuffled heap 
 
 ## How it works: from the box to the next round
 
-The steps follow the rules of 2013.
+The demo puts such a board together, on four boards of its own. In step 3 you play a round. Step 5 deals a hundred rounds that nobody has checked and solves them all, and step 8 shows why that works:
+
+<div class="demo" data-demo="a-new-puzzle-every-round" data-step="3" data-steps="1-9" markdown>
+
+[Interactive demo: a new puzzle every round, steps 1 to 9](../../demos/a-new-puzzle-every-round.html#step=3&steps=1-9)
+
+</div>
+
+The steps in the table follow the rules of 2013.
 
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |

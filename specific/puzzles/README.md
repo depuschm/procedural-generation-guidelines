@@ -34,6 +34,16 @@ Start from a solved position and make moves in reverse. Every position that you 
 
 A fixed number of random moves doesn't make every position equally likely ([`PUZZ-21`](#PUZZ-21), [demo](../../demos/fair-scrambles.html#step=3)). And moves can't be taken back if they change what earlier or later moves do. Then play forwards without a goal, and make the goal from whatever comes out ([`PUZZ-41`](#PUZZ-41), [Puzzle generation, 2024](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/), [demo](../../demos/spill-first-gather-afterwards.html#step=4)). Or list what the player will do, and set each thing down where it is needed. That leaves a way, but perhaps also a shorter one ([`PUZZ-2`](#PUZZ-2), [demo](../../demos/a-garden-for-one-flight.html#step=6)).
 
+### Parts that need no check
+
+A generator can also do without a check, if its parts leave little that can go wrong. In [Ricochet Robots](../../examples/ricochet-robots/README.md) chance alone makes each round, from loose boards, a shuffled chip and pieces that run until something stops them ([rules, 2013](https://www.riograndegames.com/wp-content/uploads/2013/02/RicochetRobots.pdf)). Every goal stands in a corner of two walls, where a piece can come to rest ([`PUZZ-47`](#PUZZ-47)). Step 5 of the demo deals a hundred rounds and solves them all, and in step 8 you move a goal out of its corner:
+
+<div class="demo" data-demo="a-new-puzzle-every-round" data-step="3" data-steps="1-9" markdown>
+
+[Interactive demo: a new puzzle every round, steps 1 to 9](../../demos/a-new-puzzle-every-round.html#step=3&steps=1-9)
+
+</div>
+
 ### Checking with a solver
 
 Here a program makes a random puzzle, or a full solution with all its clues, and runs a solver on it. Then it keeps the puzzle, throws it away, changes the part where the solver got stuck, or removes clues for as long as the solver still succeeds ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). The demo tries all of this, with hidden rocks and with a square of numbers:

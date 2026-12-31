@@ -6,7 +6,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (160 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (161 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (131 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
@@ -495,10 +495,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Puzzles
 
-25 demos. The guidelines: [Puzzles](../specific/puzzles/README.md).
+26 demos. The guidelines: [Puzzles](../specific/puzzles/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [A new puzzle every round](a-new-puzzle-every-round.html) | If every goal stands in a corner that stops pieces, puzzles dealt by chance can nearly always be solved. | How the game does it | [Ricochet Robots](../examples/ricochet-robots/README.md) |
 | 9 | [A garden for one flight](a-garden-for-one-flight.html) | Three ways to get solvable physics levels: score them, play them, or start from the actions. | How the game does it | [Ropossum](../examples/ropossum/README.md) |
 | 9 | [Leaves that always get home](leaves-that-always-get-home.html) | How one search finds every position of a puzzle and shows where the player can no longer win. | How the game does it | [Skiddy](../examples/skiddy/README.md) |
 | 9 | [Stacked on the quay](stacked-on-the-quay.html) | A puzzle built from its solution can be solved, but the building decides how often careless players win. | How the game does it | [Mahjong solitaire](../examples/mahjong-solitaire/README.md) |
