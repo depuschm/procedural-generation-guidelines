@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A monster in every packet: how a toy finds it in the barcode</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 480px; } .ckey .ctl output, .controls .ctl output { min-width: 3.2em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; } .ckey .ctl:has(input[type="range"]) .line { flex-wrap: nowrap; } .ckey input[type="range"] { min-height: 34px; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons. A tap goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 8px; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 5.8em; }
+  /* ---- This demo: no grips, and a legend with two columns ---- */
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .side p { max-width: 60ch; }
+  .embed.narrow .ccap { min-height: 5.8em; } .embed.narrow .ckey { min-height: 92px; }
+  .embed.narrow .xt { display: none; } .embed.narrow .tog .btn { min-width: 48px; }  /* ---- This demo ---- */
+  .own .line input { font: inherit; font-size: .95rem; padding: 5px 9px; min-height: 38px; width: 12.5em; min-width: 0; flex: 0 1 12.5em; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-variant-numeric: tabular-nums; }
+  .ckey .ctl.own { flex: 0 1 auto; max-width: 100%; } .ckey .ctl.own .line { flex-wrap: nowrap; } .embed.narrow .ctl.own { flex: 1 1 100%; flex-wrap: wrap; gap: 0 8px; } .embed.narrow .ctl.own .ls { flex: 1 0 100%; } .embed.narrow .ctl.own .line input { flex: 0 1 13em; width: 13em; }
+  .ckey .ctl .btn { min-height: 38px; } .legend { grid-template-columns: minmax(0, 1fr) !important; }
+  #cOut { min-width: 4.6em; } .embed.narrow .ckey { min-height: 110px; }
+  .embed.narrow .ckey .btn { padding: 3px 9px; } .embed.narrow .ckey .tog .btn { min-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A monster in every packet: how a toy finds it in the barcode</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>Skannerz, a toy of about 2000, read the barcode on any packet and found one of 126 monsters in it. In its story they had fallen from space into the stripes. In truth nobody had put one there, so how does it get into the packet? The toy’s patent tells one way, and here it runs on a small shop with creatures of our own. <a href="../examples/found-numbers/">Our page on found numbers</a> tells more about such toys, and the guideline behind the first digit is <a href="../general/randomness/#SEED-33">SEED-33</a>.</p>
+  <div class="demo-label" data-full-only data-demo-label="game" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2f6f3e; color: #fff; border: 1.5px solid #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it</strong><b>From the sources:</b> Radica’s patent for Skannerz, as one example: which digits count, creature or thing, eight numbers for each of 126 monsters, 40 for each of 25 things. <b>Our own:</b> the creatures, the things, the shop and its numbers, and how to read 13 digits.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="470" role="img" aria-label="Packets on a shop counter"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl own"><span class="lx">A packet from your kitchen</span><span class="ls">From your kitchen</span><div class="line"><input type="text" id="own" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="20" placeholder="12 or 13 digits" aria-label="The number under the stripes of a packet of your own, 12 or 13 digits"><button class="btn" id="ownGo" type="button">Scan yours</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="all" type="button">Scan all five</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="part1" data-part="1" type="button">Sort</button><button class="btn" data-part="2" type="button">Company</button><button class="btn" data-part="3" type="button">Item</button><button class="btn" data-part="4" type="button">Check</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="nextDigit" type="button">Next digit</button><button class="btn" id="tryAll" type="button">Try them all</button></div></div>
+    <div class="ctl"><span class="lx">The digit that decides first. Or tap one in the picture</span><span class="ls">Digit</span><div class="line"><input type="range" id="kind" min="0" max="9" step="1" aria-label="The digit that says creature or thing"><output id="kindOut"></output></div></div>
+    <div class="ctl"><span class="lx">The three digits as a number. Or tap a creature</span><span class="ls">Number</span><div class="line"><input type="range" id="v" min="0" max="999" step="1" aria-label="The three digits as a number"><output id="vOut"></output></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="openAll" type="button">Scan all twenty</button></div></div>
+    <div class="ctl"><span class="lx">Which creature are you looking for? Or tap one</span><span class="ls">Look for</span><div class="line"><input type="range" id="c" min="1" max="126" step="1" aria-label="Which creature you are looking for"><output id="cOut"></output></div></div>
+    <label><span class="lx">Packet in hand</span><span class="ls">Packet</span><select id="p" aria-label="Packet in hand"></select></label>
+    <label><span class="lx">Name of the shop. It decides the packets and who owns which numbers</span><span class="ls">Shop</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the shop, which decides the packets and who owns which numbers"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers and how they are worked out)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the patent says.</strong> The first digit of the item number decides between monster and item. The other three that count are its third to fifth digits, with eight numbers for each of 126 monsters, four for the last two, and 40 for each of 25 items. The monsters form three tribes of 42, which take turns in the list, and each version of the toy keeps only its own tribe. The patent calls all this one example and names other ways, such as adding up digits. We found nobody who says that the toy in the shops used these ranges.</p>
+    <p><strong>What is ours.</strong> The creatures, the things, the shop with its companies and goods, and who stands where in the list. All packets on our shelves hold creatures, and the tea company leaves no gaps. The shop is arranged so that the lemon tea stands where its creature’s numbers end, and that one other packet on the counter shares this creature. All invented numbers begin with 4, which is kept for use inside one company, so they belong to no product that is sold everywhere.</p>
+    <p><strong>Numbers with 13 digits.</strong> They are usual outside North America. The patent names them, but doesn’t say which digits to read. Here the demo counts from the right, as with 12: the last digit is the check, and the five before it are taken for the item number. That is our choice.</p>
+    <p><strong>In more detail.</strong> The rule is a look-up table with ranges: divide the number by 8, round down, and read that line. The same packet gives the same creature to everybody, and only a few digits have to be read. But a found number isn’t a fair die. GS1 Australia, for example, advises companies to count up from zero, so low numbers are common. In a public list of 224,421 real barcodes the first line of the list, 000 to 007, comes up 4.9 times as often as its fair share. And ranges keep neighbours together: of two numbers that differ by one, 88 of 100 pairs hold the same creature. Dealing the numbers out in turn would part them.</p>
+    <p><strong>Creature or thing in real shops.</strong> With six digits of ten, 60 of 100 packets should hold a creature. In the same list it’s 84, because the item numbers of real goods mostly begin with a low digit.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6709336" target="_blank" rel="noopener">Siegel and Riggs, US 6,709,336</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-monster-in-every-packet.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rule is told in <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6709336">US patent 6,709,336</a> by Mark David Siegel and Andrew John Riggs for Radica, filed in 2001, columns 5, 6, 13 and 14 and figure 13. How the check digit and the stripes are made, and that numbers with a 4 in front are kept for use inside a company, is in the <a href="https://ref.gs1.org/standards/genspecs/">GS1 General Specifications</a>. The advice to count up from zero is by <a href="https://www.gs1au.org/what-we-do/standards/global-trade-item-number-gtin">GS1 Australia</a>. The real barcodes are from the <a href="https://fdc.nal.usda.gov/fdc-datasets/BFPD_csv_07132018.zip">list of branded food of July 2018</a> by the US Department of Agriculture. Nothing from the toy is used here but the rule, and the demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in Python, built the same 1,000 shops with the same packets and creatures, found exactly one equal pair on every counter, and made the same stripes for 2,000 numbers. The figures from real barcodes, 4.9, 88 and 84, were counted by two programs as well. That ten packets hold about six creatures if they stand in a row, and more than nine if they come from everywhere, is our page’s count.</p>
+    <p>
+      The name of the shop and all choices are in the page’s address, also a number that you type in, so a copied link brings back the same picture. Nothing is sent anywhere. See also <a href="a-newt-in-every-tea-tin.html">A newt in every tea tin</a>, on how neighbours could be made to differ, and <a href="a-crest-from-a-number.html">A crest from a number</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a text, so the same address gives the same shop ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (...key) => hash(key.join("|")) / 4294967296, whole = (n, ...key) => Math.floor(n * lot(...key));      // a number from 0 up to 1, and one of 0 to n - 1
+function deal(list, ...key) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = whole(i + 1, ...key, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }      // a fair shuffle
+
+// ---------------------------------------------------------------------------
+// The rule, as the patent works it out: columns 13 and 14 of US 6,709,336
+// ---------------------------------------------------------------------------
+const CREATURES = 126, THINGS = 25;
+const isCreature = kind => kind <= 5;                                         // the first item digit: 0 to 5 is a creature, 6 to 9 a thing
+const ownerOf = v => (v < 992 ? Math.floor(v / 8) : v < 996 ? 124 : 125);      // eight numbers for each creature, and four for the last two
+const thingOf = v => Math.floor(v / 40);                                      // forty numbers for each thing
+const numbersOf = k => (k < 124 ? [8 * k, 8 * k + 7] : k === 124 ? [992, 995] : [996, 999]);
+function checkOf(digits) { let s = 0; for (let i = 0; i < digits.length; i++) s += +digits[digits.length - 1 - i] * (i % 2 ? 1 : 3); return (10 - s % 10) % 10; }      // digits: all but the last one
+const withCheck = t => t + checkOf(t), fits = t => checkOf(t.slice(0, -1)) === +t.slice(-1);
+function read(t) {      // the item number is the five digits before the check digit, so it’s counted from the right. That is ours for numbers of 13 digits
+  const item = t.slice(-6, -1), kind = +item[0], v = +item.slice(2), creature = isCreature(kind); return { t, item, kind, v, creature, k: creature ? ownerOf(v) : thingOf(v) };
+}
+const same = (a, b) => a.creature === b.creature && a.k === b.k;
+
+// ---------------------------------------------------------------------------
+// The shop: ten teas of one company, and ten packets of ten other companies. All numbers begin with 4, which is kept for use inside one company
+// ---------------------------------------------------------------------------
+const GOODS = [
+  { name: "soap", form: "bar", tint: "#e79ab4" }, { name: "crackers", form: "box", tint: "#e2a04a" }, { name: "beans", form: "tin", tint: "#c9634a" }, { name: "matches", form: "bar", tint: "#d8574c" }, { name: "candles", form: "box", tint: "#8f86c9" }, { name: "jam", form: "jar", tint: "#c4476a" },
+  { name: "oats", form: "bag", tint: "#d9b77a" }, { name: "salt", form: "tin", tint: "#6aa6cf" }, { name: "noodles", form: "bag", tint: "#e6c14e" }, { name: "buttons", form: "jar", tint: "#7fa9a0" }, { name: "string", form: "bar", tint: "#b08a5e" }, { name: "peas", form: "tin", tint: "#79b159" },
+];
+const FLAVOURS = [["ginger", "#e0a050"], ["rose", "#e08aa6"], ["plum", "#9a6fb0"], ["apple", "#a8c65a"], ["orange", "#ee9440"], ["fennel", "#b9c98a"], ["nettle", "#6d9a62"], ["vanilla", "#ead9a4"], ["honey", "#d9a92e"], ["camomile", "#f0d98a"], ["elder", "#8f9fc4"]], LEMON = ["lemon", "#ecd23f"], MINT = ["mint", "#79c9a6"];
+const BRANDS = ["Late Goose", "Loud Duck", "Sir Button", "Wet Otter", "Cousin Pear", "Old Umbrella", "Quarter Past", "Upstairs", "Two Spoons", "Dear Snail", "Moon & Mop", "Left Boot", "Aunt Ladle", "Tin Whistle"];
+const COUNTERS = ["LMXTY", "TXLMY", "LMXYT", "XLMYT", "TYXLM", "XTYLM"], three = v => String(v).padStart(3, "0"), kept = new Map();
+function shopOf(seed) {
+  if (kept.has("shop" + seed)) return kept.get("shop" + seed); const L = (n, ...k) => whole(n, seed, ...k), codes = new Set(), brands = deal(BRANDS, seed, "brands");
+  const code = i => { let c, n = 0; do c = String(L(100000, "company", i, n++)).padStart(5, "0"); while (codes.has(c)); codes.add(c); return c; };
+  // the teas are numbered one after the other. The lemon tea is the last one of its creature, the mint tea comes next
+  const home = 2 + L(100, "tea"), off = L(4, "first tea"), start = 8 * home + off, teaCode = code(0), others = deal(FLAVOURS, seed, "flavours"), lemon = 7 - off;
+  const teas = range(10).map(i => { const [f, tint] = i === lemon ? LEMON : i === lemon + 1 ? MINT : others[i]; return { name: f + " tea", short: f, form: "tea", tint, brand: brands[0], ...read(withCheck("4" + teaCode + "00" + three(start + i))) }; });
+  // ten other companies. The first holds the creature of the lemon tea again, the next two stand on the counter and hold two others
+  const goods = deal(GOODS, seed, "goods").slice(0, 10), made = [];
+  goods.forEach((g, i) => { const c = code(i + 1); let q, n = 0; do { const v = i ? L(1000, "item", i, n) : 8 * home + L(7, "item", 0); q = read(withCheck("4" + c + (i ? L(6, "kind", i, n) : 1 + L(5, "kind", 0)) + L(10, "second", i, n) + three(v))); n++; } while (i && i < 3 && (same(q, teas[lemon]) || same(q, teas[lemon + 1]) || i === 2 && same(q, made[1]))); made.push({ ...g, short: g.name, brand: brands[i + 1], ...q }); });
+  const by = { L: teas[lemon], M: teas[lemon + 1], T: made[0], X: made[1], Y: made[2] }, plan = COUNTERS[L(COUNTERS.length, "counter")], shop = { teas, lemon, tea: teas[lemon], mint: teas[lemon + 1], twin: made[0], many: deal(made, seed, "shelf"), counter: [...plan].map(c => by[c]), lemonAt: plan.indexOf("L"), home };
+  kept.set("shop" + seed, shop); return shop;
+}
+// ---- Who owns which numbers: names and looks. Three families of 42 take turns, as the patent’s tribes do ----
+const NAME_1 = ["Bim", "Dap", "Fen", "Gom", "Hob", "Jip", "Kib", "Lum", "Mop", "Nib", "Pol", "Rol", "Tam", "Wob"], NAME_2 = ["del", "ra", "kin", "lo", "nik", "wick", "ta", "zel", "mo"];
+const KIND_OF_THING = ["key", "lantern", "umbrella", "teapot", "boot"], COLOUR = ["red", "yellow", "green", "blue", "purple"];
+function listOf(seed) {
+  if (kept.has("list" + seed)) return kept.get("list" + seed); const names = deal(range(CREATURES), seed, "names"), looks = range(3).map(f => deal(range(42), seed, "looks", f)), L = (n, k, what) => whole(n, seed, what, k);
+  const creatures = range(CREATURES).map(k => { const c = looks[k % 3][Math.floor(k / 3)]; return { k, name: NAME_1[Math.floor(names[k] / 9)] + NAME_2[names[k] % 9], family: k % 3, tint: c % 7, gear: Math.floor(c / 7), eyes: L(4, k, "eyes"), mouth: L(4, k, "mouth"), coat: L(4, k, "coat") }; });
+  const things = deal(range(THINGS), seed, "things").map((c, k) => ({ k, kind: c % 5, tint: Math.floor(c / 5), name: "a " + COLOUR[Math.floor(c / 5)] + " " + KIND_OF_THING[c % 5] })), list = { creatures, things }; kept.set("list" + seed, list); return list;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: colours and small tools
+// ---------------------------------------------------------------------------
+const PALETTES = {
+  light: { bg: "#f6f1e6", panel: "#fffdf7", ink: "#25282e", muted: "#5a5f69", line: "#d5cebd", wood: "#d9b98a", wood2: "#c49f6c", woodInk: "#3b2c18", tile: "#fffaf0", tile2: "#eee6d5", accent: "#2b6cb0", good: "#2f7048", goodP: "#d9ecd9", thing: "#a85a12", thingP: "#f8e2c6", pale: "#ebe5d8", ring: "#b3261e" },
+  dark: { bg: "#1b1d23", panel: "#252830", ink: "#e9e9ea", muted: "#b0b5bf", line: "#454a56", wood: "#5b4630", wood2: "#463623", woodInk: "#f3e6d2", tile: "#343843", tile2: "#2a2d36", accent: "#7fb2f2", good: "#7fcf95", goodP: "#23392a", thing: "#f0b070", thingP: "#46341f", pale: "#30343d", ring: "#ff8f7d" },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', DARK = "#2b2622", PAPER = "#fffefa", BAR = "#17181b";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, hits = [], labels = null;      // shape: the layout in use, hits: what can be tapped, labels: for the check that no two texts overlap
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "", max = 0 } = {}) {      // one line of text, y is its middle
+  setFont(ctx, size, bold); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); setFont(ctx, size, bold); w = ctx.measureText(text).width; }
+  ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+function para(ctx, text, x, y, room, o = {}) {      // text broken into lines, y is the middle of the first one. Gives back how many lines it took
+  const size = o.size || 15, step = o.step || size * 1.35, out = [""]; setFont(ctx, size, o.bold); for (const w of text.split(" ")) { const t = out[out.length - 1]; if (t && ctx.measureText(t + " " + w).width > room) out.push(w); else out[out.length - 1] = t ? t + " " + w : w; }
+  const y0 = o.middle ? y - (out.length - 1) * step / 2 : y; out.forEach((t, i) => say(ctx, t, x, y0 + i * step, { ...o, size })); return out.length;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { oval(ctx, x, y, r, r, fill, stroke, w); }
+function oval(ctx, x, y, a, b, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function poly(ctx, p, fill, stroke, w = 1) { trace(ctx, p, true); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); } }
+function line(ctx, p, c, w = 1) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt"; }
+function curve(ctx, d, fill, stroke, w = 1) { const p = new Path2D(d); if (fill) { ctx.fillStyle = fill; ctx.fill(p); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(p); ctx.lineCap = "butt"; } }
+
+// ---------------------------------------------------------------------------
+// The creatures: three bodies, seven colours, six things on the head, and a few details. Radius about 1 round (0, 0)
+// ---------------------------------------------------------------------------
+const TINT = ["#e8705f", "#f0a23e", "#ecd050", "#84c063", "#5bb9b4", "#7f97e0", "#bb86cb"], SHADE = ["#b94a3d", "#c27a1d", "#bd9f26", "#5a9540", "#37908b", "#5870bb", "#925da3"], LIGHT = ["#f8b9ae", "#fad6a3", "#f8ecab", "#c6e4b2", "#b4e2df", "#c5d0f6", "#e2c9ea"];
+function headgear(ctx, type, y, half, c, d, w) {
+  const two = f => { f(-1); f(1); };
+  if (type === 0) two(s => { disc(ctx, s * half, y - 0.02, 0.2, c, DARK, w); disc(ctx, s * half, y - 0.02, 0.09, d); });
+  if (type === 1) two(s => oval(ctx, s * half * 0.62, y - 0.22, 0.11, 0.33, c, DARK, w, s * 0.28));
+  if (type === 2) two(s => curve(ctx, `M${s * half * 0.55} ${y + 0.08} Q${s * (half + 0.3)} ${y - 0.02} ${s * (half + 0.16)} ${y - 0.42} Q${s * half} ${y - 0.16} ${s * half * 0.2} ${y - 0.04} Z`, PAPER, DARK, w));
+  if (type === 3) two(s => { line(ctx, [[s * half * 0.35, y + 0.06], [s * half * 0.75, y - 0.36]], DARK, w * 1.3); disc(ctx, s * half * 0.78, y - 0.4, 0.1, d, DARK, w); });
+  if (type === 4) poly(ctx, [[-half * 0.8, y + 0.16], [-half * 0.72, y - 0.26], [-half * 0.3, y - 0.05], [0, y - 0.42], [half * 0.3, y - 0.05], [half * 0.72, y - 0.26], [half * 0.8, y + 0.16]], d, DARK, w);
+  if (type === 5) { line(ctx, [[0, y + 0.08], [0, y - 0.24]], "#4d7a34", w * 1.6); two(s => oval(ctx, s * 0.17, y - 0.31, 0.19, 0.1, "#7dbb55", DARK, w, -s * 0.45)); }
+}
+function eye(ctx, x, y, r, w) { disc(ctx, x, y, r, "#fff", DARK, w); disc(ctx, x, y + r * 0.08, r * 0.52, DARK); }
+function creature(ctx, q, x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(r, r); const w = Math.max(0.045, 0.8 / r), c = TINT[q.tint], d = SHADE[q.tint], l = LIGHT[q.tint], f = q.family; let ey, mo, belly, top, half;
+  if (f === 0) { top = -0.4; half = 0.4; ey = -0.02; mo = 0.3; belly = [0, 0.42, 0.34, 0.24]; for (const s of [-1, 1]) oval(ctx, s * 0.28, 0.78, 0.2, 0.11, d, DARK, w); headgear(ctx, q.gear, top, half, c, d, w); disc(ctx, 0, 0.16, 0.62, c, DARK, w); }
+  if (f === 1) { top = -0.46; half = 0.27; ey = -0.14; mo = 0.14; belly = [0, 0.48, 0.23, 0.25]; for (const s of [-1, 1]) { oval(ctx, s * 0.47, 0.22, 0.1, 0.24, c, DARK, w, -s * 0.6); oval(ctx, s * 0.2, 0.86, 0.16, 0.09, d, DARK, w); } headgear(ctx, q.gear, top, half, c, d, w); box(ctx, -0.4, -0.5, 0.8, 1.36, c, DARK, w, 0.39); }
+  if (f === 2) { top = -0.24; half = 0.44; ey = 0.12; mo = 0.4; belly = [0, 0.52, 0.36, 0.13]; headgear(ctx, q.gear, top, half, c, d, w); curve(ctx, "M-.86 .66 C-.86 -.56 .86 -.56 .86 .66 Q.7 .95 .52 .7 Q.34 .95 .17 .7 Q0 .95 -.17 .7 Q-.34 .95 -.52 .7 Q-.7 .95 -.86 .66 Z", c, DARK, w); }
+  if (q.coat === 1) oval(ctx, ...belly, l); if (q.coat === 2) { const by = f === 1 ? 0.5 : 0.52; for (const [a, b] of [[-0.24, by], [0.02, by + 0.12], [0.24, by - 0.03]]) disc(ctx, a, b, 0.07, d); } if (q.coat === 3) for (const s of [-1, 1]) disc(ctx, s * (f === 1 ? 0.25 : 0.4), mo - 0.06, 0.09, "#f59a9a");
+  const near = f === 1 ? 0.17 : 0.22; if (q.eyes === 0) for (const s of [-1, 1]) eye(ctx, s * near, ey, 0.15, w); if (q.eyes === 1) eye(ctx, 0, ey - 0.03, 0.24, w); if (q.eyes === 2) { for (const s of [-1, 1]) eye(ctx, s * near * 1.15, ey + 0.03, 0.12, w); eye(ctx, 0, ey - 0.1, 0.12, w); } if (q.eyes === 3) for (const s of [-1, 1]) { eye(ctx, s * near, ey, 0.15, w); box(ctx, s * near - 0.16, ey - 0.17, 0.32, 0.14, d); line(ctx, [[s * near - 0.15, ey - 0.03], [s * near + 0.15, ey - 0.03]], DARK, w); }
+  if (q.mouth === 0) curve(ctx, `M-.13 ${mo} Q0 ${mo + 0.13} .13 ${mo}`, "", DARK, w * 1.1); if (q.mouth === 1) { curve(ctx, `M-.15 ${mo} Q0 ${mo + 0.12} .15 ${mo}`, "", DARK, w * 1.1); box(ctx, 0.0, mo + 0.05, 0.08, 0.09, "#fff", DARK, w * 0.7); } if (q.mouth === 2) oval(ctx, 0, mo + 0.03, 0.07, 0.085, DARK); if (q.mouth === 3) curve(ctx, `M-.15 ${mo + 0.04} L-.07 ${mo - 0.02} L0 ${mo + 0.04} L.07 ${mo - 0.02} L.15 ${mo + 0.04}`, "", DARK, w * 1.1);
+  ctx.restore();
+}
+const HUE = ["#d9564a", "#e8c23c", "#69ad55", "#5b87d6", "#9a68b8"];
+function thing(ctx, q, x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(r, r); const w = Math.max(0.05, 0.9 / r), c = HUE[q.tint];
+  if (q.kind === 0) { ctx.rotate(-0.6); disc(ctx, -0.42, 0, 0.32, c, DARK, w); disc(ctx, -0.42, 0, 0.13, palette().tile, DARK, w); box(ctx, -0.12, -0.09, 0.92, 0.18, c, DARK, w); box(ctx, 0.42, 0.09, 0.13, 0.22, c, DARK, w); box(ctx, 0.64, 0.09, 0.13, 0.28, c, DARK, w); }
+  if (q.kind === 1) { curve(ctx, "M-.3 -.5 Q0 -1.05 .3 -.5", "", DARK, w * 1.4); box(ctx, -0.36, -0.52, 0.72, 0.16, c, DARK, w, 0.05); box(ctx, -0.3, -0.36, 0.6, 0.84, "#fff3b8", DARK, w); curve(ctx, "M0 -.12 Q.22 .16 0 .34 Q-.22 .16 0 -.12 Z", "#f0a03c"); box(ctx, -0.4, 0.48, 0.8, 0.2, c, DARK, w, 0.05); }
+  if (q.kind === 2) { curve(ctx, "M0 -.1 L0 .62 Q.02 .84 .2 .8 Q.32 .76 .3 .62", "", DARK, w * 1.7); curve(ctx, "M-.84 .06 Q-.72 -.78 0 -.8 Q.72 -.78 .84 .06 Q.64 -.1 .5 .04 Q.26 -.12 0 .04 Q-.26 -.12 -.5 .04 Q-.64 -.1 -.84 .06 Z", c, DARK, w); line(ctx, [[0, -0.8], [0, -0.94]], DARK, w * 1.4); }
+  if (q.kind === 3) { curve(ctx, "M.42 .08 Q.72 0 .82 -.32", "", DARK, w * 4.6); curve(ctx, "M.42 .08 Q.72 0 .82 -.32", "", c, w * 2.8); disc(ctx, -0.56, 0.1, 0.24, "", DARK, w * 3.4); disc(ctx, -0.56, 0.1, 0.24, "", c, w * 1.6); oval(ctx, 0, 0.16, 0.56, 0.48, c, DARK, w); oval(ctx, 0, -0.27, 0.3, 0.09, c, DARK, w); disc(ctx, 0, -0.42, 0.08, c, DARK, w); }
+  if (q.kind === 4) { curve(ctx, "M-.4 -.72 L.14 -.72 L.14 .06 Q.76 .12 .76 .52 L-.4 .52 Z", c, DARK, w); box(ctx, -0.44, 0.52, 1.24, 0.17, DARK, "", 0, 0.05); box(ctx, -0.44, -0.8, 0.62, 0.18, "#fff", DARK, w, 0.05); }
+  ctx.restore();
+}
+function portal(ctx, what, x, y, r, o = {}) {      // a round window with what comes out of the packet: a creature, a thing, a question mark or nothing
+  const c = palette(), L = listOf(state.seed); disc(ctx, x, y, r, what ? c.tile : c.tile2, o.ring || c.line, o.ring ? 4 : 1.5); if (o.ring) disc(ctx, x, y, r, "", c.panel, 1);
+  if (!what) { say(ctx, "?", x, y, { size: Math.max(14, r * 0.8), bold: true, align: "center", color: c.muted }); return; } if (what.wrong) { const a = r * 0.3; line(ctx, [[x - a, y - a], [x + a, y + a]], c.ring, 3); line(ctx, [[x - a, y + a], [x + a, y - a]], c.ring, 3); return; }
+  const s = o.grow ?? 1; if (what.creature) creature(ctx, L.creatures[what.k], x, y, r * 0.8 * s); else thing(ctx, L.things[what.k], x, y, r * 0.7 * s);
+}
+const nameOf = what => (what.creature ? listOf(state.seed).creatures[what.k].name : listOf(state.seed).things[what.k].name), plain = what => (what.creature ? nameOf(what) : nameOf(what).slice(2));      // plain: without “a”
+function pill(ctx, text, x, y, o = {}) { const c = palette(), size = o.size || 14; setFont(ctx, size, true); const w = ctx.measureText(text).width + size; box(ctx, x - w / 2, y - size * 0.75, w, size * 1.5, o.fill || c.panel, o.edge || c.line, 1, size * 0.75); say(ctx, text, x, y, { size, bold: true, align: "center", color: o.color }); }
+
+// ---------------------------------------------------------------------------
+// The packets, and the mouse who keeps the shop
+// ---------------------------------------------------------------------------
+const ICON = {      // about 1 round (0, 0)
+  tea(ctx, w, t) { curve(ctx, "M.4 -.02 Q.86 -.04 .72 .24 Q.62 .42 .34 .36", "", DARK, w * 1.6); curve(ctx, "M-.56 -.14 L.46 -.14 Q.44 .62 -.05 .62 Q-.54 .62 -.56 -.14 Z", t, DARK, w); for (const a of [-0.24, 0.12]) curve(ctx, `M${a} -.3 Q${a - 0.16} -.48 ${a} -.62 Q${a + 0.16} -.76 ${a} -.92`, "", DARK, w); },
+  soap(ctx, w) { box(ctx, -0.7, -0.1, 1.4, 0.62, "#f6b8cd", DARK, w, 0.22); for (const [x, y, r] of [[-0.3, -0.42, 0.17], [0.12, -0.6, 0.24], [0.48, -0.32, 0.12]]) disc(ctx, x, y, r, "#e8f5fb", DARK, w); },
+  crackers(ctx, w) { box(ctx, -0.6, -0.6, 1.2, 1.2, "#f0c47c", DARK, w, 0.12); for (const x of [-0.3, 0, 0.3]) for (const y of [-0.3, 0, 0.3]) disc(ctx, x, y, 0.06, "#8a5a24"); },
+  beans(ctx, w) { oval(ctx, -0.26, -0.16, 0.46, 0.28, "#b2543c", DARK, w, -0.5); oval(ctx, 0.3, 0.3, 0.46, 0.28, "#d9785c", DARK, w, 0.5); },
+  matches(ctx, w) { for (const [a, x] of [[-0.35, -0.2], [0.3, 0.2]]) { ctx.save(); ctx.translate(x, 0.1); ctx.rotate(a); box(ctx, -0.07, -0.5, 0.14, 1.1, "#ecd3a1", DARK, w); oval(ctx, 0, -0.56, 0.14, 0.2, "#c8372c", DARK, w); ctx.restore(); } },
+  candles(ctx, w) { for (const [x, y] of [[-0.3, 0], [0.3, 0.2]]) { box(ctx, x - 0.16, y - 0.2, 0.32, 0.86 - y, "#fbf1cf", DARK, w); curve(ctx, `M${x} ${y - 0.72} Q${x + 0.22} ${y - 0.4} ${x} ${y - 0.28} Q${x - 0.22} ${y - 0.4} ${x} ${y - 0.72} Z`, "#f0a03c", DARK, w); } },
+  jam(ctx, w) { curve(ctx, "M0 .7 Q-.72 .1 -.5 -.26 Q-.2 -.5 0 -.26 Q.2 -.5 .5 -.26 Q.72 .1 0 .7 Z", "#d5384f", DARK, w); poly(ctx, [[-0.3, -0.42], [0, -0.22], [0.3, -0.42], [0, -0.62]], "#69ad55", DARK, w); for (const [x, y] of [[-0.2, 0.04], [0.18, 0], [0, 0.3]]) disc(ctx, x, y, 0.05, "#fbe3a0"); },
+  oats(ctx, w) { line(ctx, [[0, 0.8], [0, -0.3]], "#8a6a24", w * 1.8); for (const [x, y] of [[0, -0.55], [-0.24, -0.26], [0.24, -0.26], [-0.24, 0.12], [0.24, 0.12]]) oval(ctx, x, y, 0.13, 0.24, "#f0cd74", DARK, w, x * 1.8); },
+  salt(ctx, w) { poly(ctx, [[-0.4, 0.66], [-0.28, -0.3], [0.28, -0.3], [0.4, 0.66]], "#fff", DARK, w); curve(ctx, "M-.3 -.3 Q0 -.86 .3 -.3 Z", "#9db8c9", DARK, w); for (const x of [-0.1, 0.1]) disc(ctx, x, -0.44, 0.045, DARK); },
+  noodles(ctx, w) { for (const y of [-0.42, -0.14, 0.14, 0.42]) curve(ctx, `M-.62 ${y} Q-.42 ${y - 0.26} -.2 ${y} T.2 ${y} T.62 ${y}`, "", "#c08a1e", w * 2.4); },
+  buttons(ctx, w) { disc(ctx, -0.18, -0.12, 0.46, "#e8705f", DARK, w); for (const [x, y] of [[-0.3, -0.24], [-0.06, -0.24], [-0.3, 0], [-0.06, 0]]) disc(ctx, x, y, 0.06, DARK); disc(ctx, 0.38, 0.4, 0.27, "#7f97e0", DARK, w); for (const x of [0.3, 0.46]) disc(ctx, x, 0.4, 0.045, DARK); },
+  string(ctx, w) { disc(ctx, 0, 0, 0.58, "#dcc08c", DARK, w); for (const a of [-0.3, 0, 0.3]) curve(ctx, `M-.5 ${a} Q0 ${a - 0.34} .5 ${a}`, "", "#8a6a3a", w); curve(ctx, "M.4 .4 Q.7 .74 .9 .5", "", "#8a6a3a", w * 1.4); },
+  peas(ctx, w) { curve(ctx, "M-.86 -.1 Q0 .98 .86 -.1 Q0 .34 -.86 -.1 Z", "#69ad55", DARK, w); for (const x of [-0.42, 0, 0.42]) disc(ctx, x, 0.12 + (x ? 0 : 0.08), 0.21, "#a4d67f", DARK, w); },
+  yours(ctx, w) { curve(ctx, "M0 .62 Q-.78 .02 -.5 -.36 Q-.2 -.62 0 -.26 Q.2 -.62 .5 -.36 Q.78 .02 0 .62 Z", "#d9564a", DARK, w); },
+};
+function packet(ctx, g, x, low, w, h) {      // x: the middle, low: where it stands
+  const lw = Math.max(1, w / 48), form = g.form, t = g.tint; let bw = w, bh = h, ty; ctx.save(); ctx.lineJoin = "round"; if (form === "bar") bh = h * 0.6;
+  const x0 = x - bw / 2, y0 = low - bh;
+  if (form === "tin") { box(ctx, x0, y0 + 4, bw, bh - 4, t, DARK, lw, 4); oval(ctx, x, y0 + 4, bw / 2, Math.max(2.5, bh * 0.06), "#d5dade", DARK, lw); }
+  else if (form === "jar") { box(ctx, x0, y0 + bh * 0.14, bw, bh * 0.86, t, DARK, lw, bw * 0.16); box(ctx, x0 + bw * 0.08, y0, bw * 0.84, bh * 0.16, "#f4ead2", DARK, lw, 2); }
+  else if (form === "bag") { poly(ctx, [[x0 + bw * 0.1, y0 + bh * 0.1], [x0 + bw * 0.9, y0 + bh * 0.1], [x0 + bw, low], [x0, low]], t, DARK, lw); poly(ctx, range(9).map(i => [x0 + bw * (0.08 + 0.105 * i), y0 + (i % 2 ? 0 : bh * 0.05)]).concat([[x0 + bw * 0.92, y0 + bh * 0.14], [x0 + bw * 0.08, y0 + bh * 0.14]]), "#fbf3df", DARK, lw); }
+  else { box(ctx, x0, y0, bw, bh, form === "yours" ? "#c9a06c" : t, DARK, lw, 3); if (form === "yours") { line(ctx, [[x, y0], [x, low]], "#fff6e0", lw * 2.2); line(ctx, [[x0, y0 + bh * 0.24], [x0 + bw, y0 + bh * 0.24]], "#fff6e0", lw * 2.2); } else if (form !== "bar") { box(ctx, x0, y0, bw, bh * 0.13, "rgba(255,255,255,.42)"); line(ctx, [[x0, y0 + bh * 0.13], [x0 + bw, y0 + bh * 0.13]], DARK, lw * 0.8); } }
+  const ph = form === "bar" ? bh * 0.76 : bh * 0.44, pw = form === "bar" ? bw * 0.5 : bw * 0.76, px = form === "bar" ? x0 + bw * 0.07 : x - pw / 2; ty = form === "bar" ? low - bh * 0.88 : y0 + bh * (form === "yours" ? 0.32 : 0.21); box(ctx, px, ty, pw, ph, PAPER, DARK, lw * 0.8, 3);
+  const r = Math.min(pw, ph) * 0.46; ctx.save(); ctx.translate(px + pw / 2, ty + ph / 2); ctx.scale(r, r); ICON[form === "tea" ? "tea" : g.short](ctx, Math.max(0.07, 0.8 / r), t); ctx.restore();
+  const bx = form === "bar" ? x0 + bw * 0.66 : x0 + bw * 0.42, by = form === "bar" ? low - bh * 0.62 : low - bh * 0.27, sw = form === "bar" ? bw * 0.26 : bw * 0.48, sh = form === "bar" ? bh * 0.42 : bh * 0.19; box(ctx, bx, by, sw, sh, "#fff", DARK, lw * 0.6); ctx.fillStyle = BAR; for (const [a, b] of [[0.1, 0.05], [0.2, 0.1], [0.37, 0.05], [0.47, 0.05], [0.58, 0.12], [0.76, 0.05], [0.86, 0.05]]) ctx.fillRect(bx + a * sw, by + sh * 0.16, b * sw, sh * 0.68); ctx.restore();
+}
+function mouse(ctx, x, y, r, lit) {      // head and paws, y: the middle of the head. The scanner is in the right paw
+  ctx.save(); ctx.translate(x, y); ctx.scale(r, r); const w = Math.max(0.05, 1 / r), f = "#a9a4b4";
+  curve(ctx, "M-.8 2.4 Q-.86 .7 0 .66 Q.86 .7 .8 2.4 Z", "#5d8a7a", DARK, w); for (const s of [-1, 1]) { disc(ctx, s * 0.72, -0.62, 0.46, f, DARK, w); disc(ctx, s * 0.72, -0.62, 0.27, "#efb9c0"); }
+  oval(ctx, 0, 0.1, 0.86, 0.78, f, DARK, w); oval(ctx, 0, 0.42, 0.44, 0.34, "#d8d4de"); for (const s of [-1, 1]) { disc(ctx, s * 0.32, -0.08, 0.1, DARK); disc(ctx, s * 0.32 + 0.03, -0.12, 0.035, "#fff"); line(ctx, [[s * 0.3, 0.36], [s * 0.86, 0.28]], DARK, w * 0.7); line(ctx, [[s * 0.3, 0.44], [s * 0.86, 0.5]], DARK, w * 0.7); } oval(ctx, 0, 0.26, 0.13, 0.1, "#e2798a", DARK, w); curve(ctx, "M-.16 .46 Q0 .62 .16 .46", "", DARK, w);
+  ctx.translate(1.14, 0.62); box(ctx, -0.13, -0.1, 0.3, 0.86, "#3a4a63", DARK, w, 0.1); box(ctx, -0.34, -0.5, 0.72, 0.46, "#4c6286", DARK, w, 0.12); box(ctx, -0.24, -0.62, 0.52, 0.14, lit ? "#ff5a48" : "#7a2f2a", DARK, w, 0.04); if (lit) poly(ctx, [[-0.24, -0.66], [0.28, -0.66], [0.6, -1.5], [-0.56, -1.5]], "rgba(255,90,72,.28)"); disc(ctx, 0, 0.42, 0.24, f, DARK, w); ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// The stripes: UPC-A for 12 digits, EAN-13 for 13. Each digit is seven modules wide, with two bars and two spaces
+// ---------------------------------------------------------------------------
+const LEFT = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"], flip = t => [...t].map(b => (b === "1" ? "0" : "1")).join(""), RIGHT = LEFT.map(flip), GREY = RIGHT.map(t => [...t].reverse().join(""));      // the three ways to write a digit
+const LEAD = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];      // the first of 13 digits has no stripes of its own: it’s told by how the next six are written
+function stripes(t) { const e = t.length === 13 ? t : "0" + t, way = LEAD[+e[0]]; return "101" + [...e.slice(1, 7)].map((d, i) => (way[i] === "L" ? LEFT : GREY)[+d]).join("") + "01010" + [...e.slice(7)].map(d => RIGHT[+d]).join("") + "101"; }
+const moduleOf = (t, i) => { const j = t.length === 13 ? i : i + 1; return j < 1 ? null : j < 7 ? 3 + 7 * (j - 1) : 50 + 7 * (j - 7); };      // where the stripes of digit i begin
+
+// ---------------------------------------------------------------------------
+// State and address
+// ---------------------------------------------------------------------------
+const N_STEPS = 7, HOME = "The Open Tin", OWN = 6;
+const DEFAULTS = { seed: HOME, p: 0, seen: 0, part: 2, dig: 2, tried: 2, kind: -1, v: -1, open: 1, c: 0, inside: false };
+// p: the packet in hand, 1 to 5 from the counter, 6 the reader’s own, 0 the lemon tea. seen: the packets scanned in step 1, one bit each. part: which part of the number step 2 speaks about. dig: the digit tried in step 3, tried: all that were tried, one bit each
+// kind, v: the digit of step 4 and the number of step 5, -1 for those of the packet. open: the packets scanned in step 6, one bit each. c: the creature looked for in step 7, 0 is the one of the lemon tea
+const NUMBERS = { p: [0, 6], seen: [0, 31], part: [1, 4], dig: [1, 13], tried: [0, 8191], kind: [-1, 9], v: [-1, 999], open: [1, 1048575], c: [0, 126] }, TICKBOX = ["inside"];
+const SHOWN = { own: [0], all: [0], part1: [1], nextDigit: [2], kind: [3], v: [4], openAll: [5], c: [6], p: [1, 2, 3, 4], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["own", "all"], ["part1", "p"], ["nextDigit", "p"], ["kind", "p"], ["v", "p"], ["openAll"], ["c"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, own: "", step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };      // own: the number that the reader has typed
+const onlyDigits = t => String(t || "").replace(/[\s-]/g, "");
+const cleanOwn = t => { let d = onlyDigits(t); if (!/^\d{12,13}$/.test(d) || !fits(d)) return ""; return d.length === 13 && d[0] === "0" ? d.slice(1) : d; };      // 13 digits with a zero in front are the same number as the 12 without it
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), int = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((int(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = int(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1"; state.own = cleanOwn(q.get("own")); if (state.p === OWN && !state.own) state.p = 0;
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  if (state.own) q.set("own", state.own); for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+
+// ---------------------------------------------------------------------------
+// What the program works out for the present state
+// ---------------------------------------------------------------------------
+const ONES = n => [...n.toString(2)].filter(b => b === "1").length, kinds = list => new Set(list.map(q => (q.creature ? "c" : "t") + q.k)).size;
+const roleOf = (t, i) => { const r = t.length - 1 - i; return r === 0 ? "check" : r === 5 ? "kind" : r <= 3 ? "which" : "none"; };      // what the toy does with digit i
+function ifDigit(t, i, d) {      // what would come out if digit i were d. The check digit follows the others. If it’s changed alone, the number is a misreading
+  if (i === t.length - 1) return d === +t[i] ? read(t) : { wrong: true }; return read(withCheck(t.slice(0, i) + d + t.slice(i + 1, -1)));
+}
+function measure(P) {
+  const S = shopOf(P.seed), D = { P, s: P.step, S }; D.list = S.counter.map((g, i) => ({ ...g, id: i + 1 })); if (P.own) D.list.push({ name: "your packet", short: "yours", form: "yours", tint: "#c9a06c", brand: "", ...read(P.own), id: OWN });
+  D.id = P.p || S.lemonAt + 1; D.g = D.list.find(g => g.id === D.id) || D.list[S.lemonAt]; D.t = D.g.t; D.n = D.t.length; D.isSeen = g => g.id === OWN || P.seen >> g.id - 1 & 1; D.found = [S.tea, S.twin].every(g => D.isSeen(D.list.find(q => q.t === g.t)));
+  if (D.s === 2) { D.i = Math.min(P.dig, D.n) - 1; D.role = roleOf(D.t, D.i); D.ten = range(10).map(d => ifDigit(D.t, D.i, d)); D.tried = i => P.tried >> i & 1; D.done = range(D.n).every(D.tried); }
+  if (D.s === 3) { D.kind = P.kind < 0 ? D.g.kind : P.kind; D.out = { creature: isCreature(D.kind), v: D.g.v }; D.out.k = D.out.creature ? ownerOf(D.g.v) : thingOf(D.g.v); }
+  if (D.s === 4) { D.v = P.v < 0 ? D.g.v : P.v; D.k = ownerOf(D.v); D.span = numbersOf(D.k); }
+  if (D.s === 5) { D.all = [...S.teas, ...S.many]; D.isOpen = i => P.open >> i & 1; D.got = D.all.filter((g, i) => D.isOpen(i)); D.met = kinds(D.got); D.done = D.got.length === 20; D.up = kinds(S.teas); D.low = kinds(S.many); D.again = S.many.filter(g => same(g, S.tea)); }
+  if (D.s === 6) { D.k = P.c ? P.c - 1 : S.tea.k; D.span = numbersOf(D.k); D.hold = D.list.filter(g => g.creature && g.k === D.k); }
+  return D;
+}
+const cap = t => t[0].toUpperCase() + t.slice(1), and = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]), WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], word = n => WORDS[n] || String(n);
+
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const SIZE = { big: [700, 470], emb: [700, 440], phone: [360, 480] };
+const hit = (id, x, y, w, h, label, go, on) => hits.push({ id, x, y, w, h, label, go, on });      // without a label: for the pointer only, because a slider does the same for the keyboard
+function plank(ctx, x, y, w, h) { const c = palette(); box(ctx, x, y, w, h, c.wood); box(ctx, x, y, w, 5, c.wood2); }
+// ---- Step 1: the counter ----
+function sceneCounter(D, F, ctx, o) {
+  const c = palette(), phone = F.form === "phone", n = D.list.length, last = D.list.find(g => g.id === D.P.p && D.isSeen(g));
+  const cells = D.list.map((g, i) => { if (phone) { const x = 60 + 120 * (i % 3), y = 236 * Math.floor(i / 3); return { x, w: 118, py: y + 62, r: 40, low: y + 192, pw: 62, ph: 70, name: y + 209, brand: y + 225 }; } const w = 680 / n, low = 312; return { x: 10 + w * (i + 0.5), w, py: 116, r: 50, low, pw: 78, ph: 102, name: low + 22, brand: low + 42 }; });
+  if (phone) { plank(ctx, 0, 192, 360, 44); plank(ctx, 0, 428, 360, 52); } else { for (const y of [0, 1, 2, 3, 4]) box(ctx, 0, y * 66, 700, 1, c.line); plank(ctx, 0, 312, 700, F.h - 312); }
+  const here = last ? cells[D.list.indexOf(last)].x : phone ? 0 : 350; if (phone) { if (n < 6) mouse(ctx, 292, 372, 30, !!last); } else mouse(ctx, clamp(here - 30, 40, 640), F.h - 38, 27, !!last);
+  D.list.forEach((g, i) => {
+    const q = cells[i], open = D.isSeen(g), twin = D.found && (g.t === D.S.tea.t || g.t === D.S.twin.t); line(ctx, [[q.x, q.py + q.r], [q.x, q.low - q.ph * (g.form === "bar" ? 0.6 : 1)]], c.line, 2); portal(ctx, open ? g : null, q.x, q.py, q.r, { ring: twin ? c.ring : "", grow: o.pop === g.id ? o.t : 1 });
+    if (open) pill(ctx, plain(g), q.x, q.py + q.r + (phone ? 6 : 8), { size: phone ? 12 : 14 }); if (twin) pill(ctx, "the same", q.x, q.py - q.r - (phone ? 2 : 18), { size: phone ? 12 : 14, fill: c.ring, edge: c.ring, color: themeName() === "dark" ? "#1b1d23" : "#fff" });
+    packet(ctx, g, q.x, q.low, q.pw, q.ph); say(ctx, cap(g.name), q.x, q.name, { size: phone ? 13 : 15, bold: true, align: "center", color: c.woodInk, max: q.w - 4 }); if (g.brand) say(ctx, g.brand, q.x, q.brand, { size: phone ? 12 : 13, align: "center", color: c.woodInk, max: q.w - 4 });
+    if (g.id !== OWN) hit("p" + g.id, q.x - q.w / 2, q.py - q.r - 4, q.w, q.brand + 9 - q.py + q.r + 4, "Scan the " + g.name + (open ? ": " + nameOf(g) : ""), () => scan(g.id), !!open);
+  });
+}
+// ---- Step 2: the number and its stripes ----
+const PART_INK = ["#8a4b12", "#2563a8", "#2f7048", "#8a3a8f"], PART_BAND = ["#fbe3c4", "#d6e6fa", "#d4ecd8", "#f0daf2"];
+const partOf = (t, i) => (i === t.length - 1 ? 3 : i >= t.length - 6 ? 2 : t.length === 12 ? (i ? 1 : 0) : i < 2 ? 0 : 1), partName = (t, k) => [t.length === 12 ? "sort" : "office", "company", "item", "check"][k];
+function partText(D, k) {
+  const t = D.t, own = D.id === OWN, of = i => range(D.n).filter(j => partOf(t, j) === i).map(j => t[j]).join("");
+  if (k === 0) return D.n === 13 ? of(0) + ": in which country the number was given out." : own ? of(0) + ": what sort of number it is. In the patent’s time 0 stood for groceries, for example." : "4: what sort of number it is. This sort is kept for use inside one company.";
+  if (k === 1) return of(1) + ": the company. " + (D.n === 13 ? "In reality it can have more digits or fewer." : own ? "" : "It’s " + D.g.brand + ", and all of its packets begin like this."); if (k === 2) return of(2) + ": the company’s own number for this sort of goods" + (own ? "." : ". The next sort gets the next number.");
+  return of(3) + ": worked out from the digits before it. If one digit is misread, this one no longer fits.";
+}
+function sceneNumber(D, F, ctx) {
+  const c = palette(), phone = F.form === "phone", m = phone ? 3 : 5, t = D.t, bits = stripes(t), sel = D.P.part - 1, cw = 95 * m, x0 = Math.round((F.W - cw) / 2), y0 = phone ? 36 : 44, tall = phone ? 150 : 176, size = phone ? 19 : 27, long = phone ? 8 : 12, dy = y0 + tall + (phone ? 15 : 20), by = dy + (phone ? 16 : 21);
+  box(ctx, phone ? 6 : 62, y0 - 24, F.W - (phone ? 12 : 124), by + 34 - y0 + 24, PAPER, c.line, 1.5, 10); const span = i => { const a = moduleOf(t, i); return a === null ? null : [x0 + a * m, x0 + (a + 7) * m]; }, outer = i => i === 0 || t.length === 12 && i === 11, spot = i => { if (outer(i)) return i ? x0 + cw + (phone ? 13 : 24) : x0 - (phone ? 13 : 24); const [a, b] = span(i); return (a + b) / 2; };
+  range(4).forEach(k => {
+    const ids = range(D.n).filter(i => partOf(t, i) === k), on = k === sel, wide = size * 0.42, a = spot(ids[0]) - wide, b = spot(ids[ids.length - 1]) + wide;
+    if (on) { for (const i of ids) { const q = span(i); if (q) box(ctx, q[0], y0 - 8, q[1] - q[0], tall + 8, PART_BAND[k]); } box(ctx, a, dy - size * 0.62, b - a, size * 1.2, PART_BAND[k], "", 0, 4); }
+    line(ctx, [[a, by - 5], [a, by], [b, by], [b, by - 5]], PART_INK[k], on ? 3 : 1.5); const mid = clamp((a + b) / 2, phone ? 28 : 0, phone ? 332 : 700); say(ctx, partName(t, k), mid, by + 14, { size: phone ? 13 : 15, bold: on, align: "center", color: PART_INK[k] });
+    hit("part" + (k + 1), Math.min(a, span(ids[ids.length - 1]) ? span(ids[0])?.[0] ?? a : a), y0, Math.max(b - a, 40), by + 28 - y0, partName(t, k) + ": " + ids.map(i => t[i]).join(""), () => set("part", k + 1), on);
+  });
+  ctx.fillStyle = BAR; for (let i = 0; i < 95; i++) if (bits[i] === "1") { const guard = i < 3 || i > 91 || i > 44 && i < 50 || t.length === 12 && (i < 10 || i > 84); ctx.fillRect(x0 + i * m, y0, m, tall - (guard ? 0 : long)); }
+  range(D.n).forEach(i => say(ctx, t[i], spot(i), dy, { size, bold: partOf(t, i) === sel, align: "center", color: partOf(t, i) === sel ? PART_INK[sel] : BAR }));
+  const top = by + 34, mid = (top + F.h) / 2, w = phone ? 54 : 74, h = phone ? 70 : 96, px = phone ? 42 : 116; packet(ctx, D.g, px, mid + h / 2 - 2, w, h); para(ctx, partText(D, sel), px + w / 2 + (phone ? 14 : 24), mid, F.W - px - w / 2 - (phone ? 26 : 90), { size: phone ? 14 : 17, middle: true });
+}
+// ---- Step 3: what every digit would do ----
+function digits(ctx, D, x, y, w, h, o) {      // the number as a row of boxes
+  const c = palette(); [...D.t].forEach((d, i) => { const q = o.look(i); box(ctx, x + i * w + 1.5, y, w - 3, h, q.fill || c.panel, q.edge || c.line, q.on ? 3 : 1, 5); say(ctx, d, x + (i + 0.5) * w, y + h / 2, { size: h * 0.56, bold: q.on || q.bold, align: "center", color: q.ink || c.ink }); });
+}
+function lens(ctx, x, y, r, c) { curve(ctx, `M${x - r} ${y} Q${x} ${y - r * 1.15} ${x + r} ${y} Q${x} ${y + r * 1.15} ${x - r} ${y} Z`, "#fff", c, 2); disc(ctx, x, y, r * 0.42, c); }      // an eye: the toy looks at this digit
+function sceneTry(D, F, ctx) {
+  const c = palette(), phone = F.form === "phone", w = Math.min(50, (F.W - (phone ? 12 : 40)) / D.n), h = phone ? 36 : 48, x0 = (F.W - w * D.n) / 2, y0 = phone ? 74 : 78, base = read(D.t);
+  packet(ctx, D.g, phone ? 32 : 60, phone ? 62 : 66, phone ? 40 : 46, phone ? 52 : 58); portal(ctx, base, phone ? 92 : 132, 36, phone ? 26 : 29); para(ctx, (D.id === OWN ? "Your packet" : cap(D.g.name)) + ": " + plain(base), phone ? 130 : 178, 36, phone ? 220 : 400, { size: phone ? 15 : 18, bold: true, middle: true });
+  digits(ctx, D, x0, y0, w, h, { look: i => { const r = D.tried(i) ? roleOf(D.t, i) : "", on = i === D.i; return { on, edge: on ? c.accent : "", fill: r === "kind" || r === "which" ? c.goodP : r === "none" ? c.pale : "", ink: r === "none" && !on ? c.muted : "" }; } });
+  range(D.n).forEach(i => { const x = x0 + (i + 0.5) * w, y = y0 + h + 13, r = roleOf(D.t, i); if (D.tried(i)) { if (r === "none") line(ctx, [[x - 6, y], [x + 6, y]], c.muted, 2.5); else if (r === "check") line(ctx, [[x - 6, y], [x - 1, y + 5], [x + 7, y - 6]], c.accent, 2.5); else lens(ctx, x, y, phone ? 9 : 11, c.good); } hit("d" + (i + 1), x0 + i * w, y0 - 4, w, h + 28, "Digit " + (i + 1) + " of " + D.n + ", now " + D.t[i], () => tryDigit(i + 1), i === D.i); });
+  const py = y0 + h + 34, sx = x0 + (D.i + 0.5) * w, L = phone ? 6 : 14, ph = F.h - py - (phone ? 6 : 12); poly(ctx, [[sx - 10, py + 1], [sx + 10, py + 1], [sx, py - 11]], c.panel, c.accent, 1.5); box(ctx, L, py, F.W - 2 * L, ph, c.panel, c.accent, 1.5, 10); box(ctx, sx - 9, py - 1, 18, 4, c.panel);
+  say(ctx, "What comes out if this digit is …", F.W / 2, py + (phone ? 18 : 24), { size: phone ? 14 : 16, align: "center", color: c.muted }); const per = phone ? 5 : 10, cell = (F.W - 2 * L - 8) / per, r = phone ? 25 : 28, now = +D.t[D.i];
+  D.ten.forEach((what, d) => { const x = L + 4 + (d % per + 0.5) * cell, y = py + (phone ? 72 + 94 * Math.floor(d / 5) : 62 + ph * 0.17), on = d === now; if (on) box(ctx, x - cell / 2 + 2, y - r - 8, cell - 4, 2 * r + 38, c.pale, c.accent, 2, 8); say(ctx, String(d), x, y + r + 15, { size: phone ? 16 : 19, bold: true, align: "center" }); portal(ctx, what, x, y, r); });
+  const ty = py + (phone ? 226 : 110 + ph * 0.2), room = F.W - 2 * L - 20; para(ctx, triedText(D), F.W / 2, (ty + py + ph) / 2 - 2, room, { size: phone ? 14 : 17, bold: true, align: "center", middle: true });
+}
+function triedText(D) {
+  const base = plain(read(D.t)), k = kinds(D.ten.filter(q => !q.wrong)); if (D.role === "check") return "Only " + D.t[D.i] + " fits the other digits. Any other one means: read it again."; if (D.role === "none") return "Ten times " + base + ". The toy doesn’t look at this digit.";
+  if (D.role === "kind") return "0 to 5: " + plain(D.ten[0]) + ". 6 to 9: no creature, but " + nameOf(D.ten[9]) + ". The toy looks here."; return k === 10 ? "Ten different " + (read(D.t).creature ? "creatures" : "things") + ". The toy looks here." : cap(word(k)) + (k === 1 ? " " : " different ") + (read(D.t).creature ? "creature" : "thing") + (k === 1 ? "" : "s") + ". The toy looks here, too.";
+}
+// ---- Step 4: one digit decides between two cabinets ----
+function cells(ctx, x, y, cols, w, h, n, paint) { const c = palette(); for (let k = 0; k < n; k++) { const a = x + k % cols * w, b = y + Math.floor(k / cols) * h; box(ctx, a + 1, b + 1, w - 2, h - 2, c.tile, "", 0, Math.min(5, w / 6)); paint(k, a + w / 2, b + h / 2, Math.min(w, h) * 0.45); } }
+function sceneKind(D, F, ctx) {
+  const c = palette(), phone = F.form === "phone", L = listOf(D.P.seed), at = D.n - 6, w = Math.min(phone ? 27 : 34, (F.W - 12) / D.n), h = phone ? 30 : 34, x0 = (F.W - w * D.n) / 2, sx = x0 + (at + 0.5) * w; digits(ctx, D, x0, 10, w, h, { look: i => (i === at ? { on: true, fill: c.goodP, edge: c.good } : { ink: c.muted }) });
+  const tw = phone ? 34 : 60, th = phone ? 56 : 62, tx = (F.W - 10 * tw) / 2, ty = h + 34; line(ctx, [[sx, h + 11], [sx, ty - 9], [tx + tw * (D.kind + 0.5), ty - 9], [tx + tw * (D.kind + 0.5), ty]], c.good, 3);
+  range(10).forEach(d => { const yes = isCreature(d), on = d === D.kind, x = tx + d * tw; box(ctx, x + 2, ty, tw - 4, th, yes ? c.goodP : c.thingP, on ? (yes ? c.good : c.thing) : c.line, on ? 3 : 1, 7); say(ctx, String(d), x + tw / 2, ty + 13, { size: 16, bold: on, align: "center" }); if (yes) creature(ctx, L.creatures[D.g.v < 0 ? 0 : ownerOf(D.g.v)], x + tw / 2, ty + th - (phone ? 18 : 23), phone ? 13 : 18); else thing(ctx, L.things[thingOf(D.g.v)], x + tw / 2, ty + th - (phone ? 18 : 22), phone ? 12 : 16); hit("k" + d, x, ty - 2, tw, th + 4, "Digit " + d + ": " + (yes ? "a creature" : "a thing"), () => set("kind", d), on); });
+  const y1 = ty + th + (phone ? 58 : 56), H = F.h - y1 - 10, cols = phone ? 9 : 14, rows = CREATURES / cols, cw = phone ? 20 : Math.min(28, H / rows), ch = phone ? 20 : cw, tc = phone ? 30 : Math.min(44, H / 5), xa = phone ? 8 : 24, xb = phone ? 202 : 455, yes = D.out.creature, from = tx + tw * (D.kind + 0.5), titleY = y1 - (phone ? 26 : 18), to = yes ? xa + cols * cw / 2 : xb + 2.5 * tc;
+  line(ctx, [[from, ty + th], [from, ty + th + 9], [to, ty + th + 9], [to, titleY - (phone ? 18 : 12)]], yes ? c.good : c.thing, 3);
+  const cabinet = (on, x, wd, hg, title, out, draw_) => { ctx.save(); ctx.globalAlpha = on ? 1 : 0.3; box(ctx, x - 5, y1 - 5, wd + 10, hg + 10, c.wood, c.wood2, 2, 6); draw_(); ctx.restore(); say(ctx, title, x + wd / 2, titleY - (phone ? 9 : 0), { size: phone ? 14 : 16, bold: on, align: "center", color: on ? c.ink : c.muted }); if (phone && on) say(ctx, out, x + wd / 2, titleY + 9, { size: 13, align: "center" }); };
+  cabinet(yes, xa, cols * cw, rows * ch, "126 creatures" + (phone || !yes ? "" : ", and out comes " + nameOf(D.out)), nameOf(D.out), () => cells(ctx, xa, y1, cols, cw, ch, CREATURES, (k, x, y, r) => { creature(ctx, L.creatures[k], x, y, r); if (yes && k === D.out.k) box(ctx, x - cw / 2, y - ch / 2, cw, ch, "", c.ring, 3, 4); }));
+  cabinet(!yes, xb, 5 * tc, 5 * tc, "25 things" + (phone || yes ? "" : ": " + nameOf(D.out)), nameOf(D.out), () => cells(ctx, xb, y1, 5, tc, tc, THINGS, (k, x, y, r) => { thing(ctx, L.things[k], x, y, r * 0.85); if (!yes && k === D.out.k) box(ctx, x - tc / 2, y - tc / 2, tc, tc, "", c.ring, 3, 4); }));
+}
+// ---- Steps 5 and 7: the whole list ----
+function board(ctx, F, top, bottom, sel, tap) {      // all 126, in the order of their numbers. Gives back where each one is
+  const c = palette(), L = listOf(state.seed), phone = F.form === "phone", cols = phone ? 9 : 14, rows = CREATURES / cols, w = (F.W - (phone ? 12 : 24)) / cols, h = (bottom - top) / rows, x0 = phone ? 6 : 12, at = k => [x0 + (k % cols + 0.5) * w, top + (Math.floor(k / cols) + 0.5) * h]; box(ctx, x0 - 3, top - 3, cols * w + 6, rows * h + 6, c.wood, c.wood2, 1.5, 6);
+  cells(ctx, x0, top, cols, w, h, CREATURES, (k, x, y, r) => { creature(ctx, L.creatures[k], x, y, r); hit("c" + k, x - w / 2, y - h / 2, w, h, "", () => tap(k)); }); const [x, y] = at(sel); box(ctx, x - w / 2, y - h / 2, w, h, "", c.ring, 3.5, 5); return { at, w, h };
+}
+function sceneList(D, F, ctx) {
+  const c = palette(), phone = F.form === "phone", [a, b] = D.span, n = b - a + 1, name = nameOf({ creature: true, k: D.k }), txt = three(D.v); const bw = phone ? 27 : 38, bh = phone ? 36 : 48, bx = phone ? 8 : 18, by = phone ? 30 : 34;
+  say(ctx, "digits " + (D.n - 3) + " to " + (D.n - 1), bx + bw * 1.5, by - 14, { size: phone ? 12 : 14, align: "center", color: c.muted }); range(3).forEach(i => { box(ctx, bx + i * bw + 1.5, by, bw - 3, bh, c.goodP, c.good, 2, 5); say(ctx, txt[i], bx + (i + 0.5) * bw, by + bh / 2, { size: bh * 0.6, bold: true, align: "center" }); });
+  const cx = phone ? 102 : 166, cw = phone ? 47 : 46, per = phone ? 4 : 8, chH = phone ? 25 : 34; say(ctx, cap(word(n)) + " numbers belong to " + name, phone ? cx + 2 * cw : cx + 4 * cw, by - 14, { size: phone ? 13 : 16, bold: true, align: "center", max: phone ? 200 : 380 });
+  range(n).forEach(i => { const x = cx + i % per * cw + (phone || n === 8 ? 0 : 2 * cw), y = by + (phone ? -2 : 7) + Math.floor(i / per) * (chH + 3), on = a + i === D.v; box(ctx, x + 1.5, y, cw - 3, chH, on ? c.accent : c.panel, on ? c.accent : c.line, 1, 5); say(ctx, three(a + i), x + cw / 2, y + chH / 2, { size: phone ? 14 : 17, bold: on, align: "center", color: on ? (themeName() === "dark" ? "#0d1117" : "#fff") : "" }); });
+  const pr = phone ? 28 : 42, px = phone ? 326 : 618, py = phone ? 40 : 48; portal(ctx, { creature: true, k: D.k }, px, py, pr, { ring: c.ring }); const top = phone ? 104 : 106, g = board(ctx, F, top, F.h - (phone ? 8 : 9), D.k, k => set("v", numbersOf(k)[0]));
+  void g; pill(ctx, name, px, py + pr + (phone ? 6 : 2), { size: phone ? 12 : 14 });
+}
+// ---- Step 6: ten teas of one company, ten packets of ten companies ----
+function sceneShelves(D, F, ctx, o) {
+  const c = palette(), phone = F.form === "phone", cols = phone ? 5 : 10, cw = (F.W - (phone ? 8 : 20)) / cols, x0 = phone ? 4 : 10, half = F.h / 2, r = phone ? 21 : 31, pw = phone ? 30 : 48, ph = phone ? 36 : 68;
+  [[D.S.teas, phone ? "Ten teas of one company" : "Ten teas of one company, numbered one after the other", D.up], [D.S.many, phone ? "Ten packets of ten companies" : "Ten packets of ten different companies", D.low]].forEach(([list, title, met], s) => {
+    const y0 = s * half, done = list.every((g, i) => D.isOpen(10 * s + i)), rowH = phone ? 107 : half - 26; say(ctx, title + (done ? ": " + met + (phone ? "" : " creatures") : ""), x0 + 4, y0 + (phone ? 12 : 16), { size: phone ? 14 : 16, bold: true, max: F.W - 16, color: done ? c.ring : "" });
+    for (let k = 0; k < 10 / cols; k++) { const low = y0 + (phone ? 22 : 26) + k * rowH + (phone ? 85 : rowH - 26); plank(ctx, 0, low, F.W, phone ? 20 : 24); }
+    list.forEach((g, i) => {
+      const id = 10 * s + i, open = D.isOpen(id), x = x0 + (i % cols + 0.5) * cw, top = y0 + (phone ? 22 : 26) + Math.floor(i / cols) * rowH, low = top + (phone ? 85 : rowH - 26), py = phone ? top + r + 1 : low - ph - r - 12, mine = open && same(g, D.S.tea); portal(ctx, open ? g : null, x, py, r, { ring: mine ? c.ring : "", grow: o.pop === id + 100 ? o.t : 1 }); packet(ctx, g, x, low, pw, ph);
+      if (open) { const tw = phone ? 32 : 38, th = phone ? 15 : 19, y = (py + r + low - (g.form === "bar" ? 0.6 : 1) * ph) / 2; box(ctx, x - tw / 2, y - th / 2, tw, th, c.goodP, c.good, 1, 5); say(ctx, three(g.v), x, y, { size: phone ? 12 : 13, bold: true, align: "center" }); } say(ctx, g.short, x, low + (phone ? 12 : 15), { size: phone ? 12 : 13, align: "center", color: c.woodInk, max: cw + 2 }); hit("s" + id, x - cw / 2, top, cw, low + (phone ? 20 : 24) - top, "Scan the " + g.name + (open ? ": " + nameOf(g) : ""), () => openShelf(id), !!open);
+    });
+  });
+}
+// ---- Step 7: from the packets into the list ----
+function sceneThreads(D, F, ctx) {
+  const c = palette(), phone = F.form === "phone", n = D.list.length, cw = (F.W - 12) / n, pw = phone ? 32 : 46, ph = phone ? 40 : 58, low = phone ? 52 : 66, top = phone ? 130 : 142, foot = phone ? 40 : 34, g = board(ctx, F, top, F.h - foot, D.k, k => set("c", k + 1));
+  const ends = D.list.map((q, i) => ({ q, x: 6 + (i + 0.5) * cw })); plank(ctx, 0, low, F.W, phone ? 36 : 40);
+  ends.forEach(({ q, x }) => { packet(ctx, q, x, low, pw, ph); say(ctx, phone && q.id === OWN ? "yours" : phone ? q.short : q.name, x, low + (phone ? 12 : 13), { size: phone ? 12 : 13, align: "center", color: c.woodInk, max: cw + 1 }); say(ctx, q.kind + " · " + three(q.v), x, low + (phone ? 27 : 29), { size: phone ? 12 : 14, bold: true, align: "center", color: c.woodInk }); });
+  ends.forEach(({ q, x }) => { const y0 = low + (phone ? 36 : 40); if (!q.creature) { say(ctx, "a thing", x, y0 + 12, { size: 12, align: "center", color: c.muted }); return; } const [ex, ey] = g.at(q.k), yy = ey - g.h * 0.44, d = `M${x} ${y0} C${x} ${y0 + 34} ${ex} ${Math.max(y0 + 6, yy - 46)} ${ex} ${yy}`, on = q.k === D.k; curve(ctx, d, "", c.panel, on ? 7 : 5); curve(ctx, d, "", on ? c.ring : c.accent, on ? 4 : 2.2); disc(ctx, ex, yy, on ? 5 : 3.5, on ? c.ring : c.accent, c.panel, 1); });
+  const name = nameOf({ creature: true, k: D.k }), y = F.h - foot / 2, t = name + ": " + (phone ? "digit " + (D.n - 5) + " from 0 to 5, digits " + (D.n - 3) + " to " + (D.n - 1) : "the " + seventh(D) + " digit from 0 to 5, the " + lastThree(D)) + " from " + three(D.span[0]) + " to " + three(D.span[1]); if (phone) t.split(", ").forEach((l, i) => say(ctx, l + (i ? "" : ","), 180, y - 8 + 17 * i, { size: 14, bold: true, align: "center" })); else say(ctx, t, 350, y, { size: 16, bold: true, align: "center", max: 680 });
+}
+const SCENES = [sceneCounter, sceneNumber, sceneTry, sceneKind, sceneList, sceneShelves, sceneThreads];
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), D = measure(P), [W, h] = SIZE[P.form], F = { form: P.form, W, h }; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(W * sharp) || canvas.height !== Math.round(h * sharp)) { canvas.width = Math.round(W * sharp); canvas.height = Math.round(h * sharp); }
+  const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, h, palette().bg); hits = []; shape = F; ctx.save(); SCENES[D.s](D, F, ctx, o); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four or five short sentences), caption
+// ---------------------------------------------------------------------------
+const stop_ = t => (/[.?!”]$/.test(t) ? "" : "."), her = D => nameOf(D.S.tea), pairOf = D => "lemon tea and " + D.S.twin.name, seventh = D => (D.n === 13 ? "eighth" : "seventh"), lastThree = D => (D.n === 13 ? "tenth to twelfth" : "ninth to eleventh");
+const ownWord = D => (D.id === OWN ? "your packet" : "the " + D.g.name), HELD = q => (q.creature ? nameOf(q) : "no creature, but " + nameOf(q));
+const STEPS = [
+  ["Guess", D => (D.found ? cap(pairOf(D)) + " hold the same creature" : "Two of these five packets hold the same creature"),
+    D => (state.ownBad ? state.ownBad + " " : D.P.own ? "In your packet: " + HELD(read(D.P.own)) + ". " : "") + (D.found ? "Did you expect the two teas? They come from one company and stand side by side on its shelf, and still they differ. The lemon tea shares " + her(D) + " with the " + D.S.twin.name + ", a packet from another company with quite another number. How does a creature get into a packet at all?" : "A toy reads the stripes on any packet and finds a creature in it, although nobody put one there. In two of these five it’s the same one. Make a guess, then tap the packets to scan them."),
+    D => state.ownBad || (D.found ? "Not the two teas, although they stand side by side in the shop. " + (D.P.own ? "In your packet: " + HELD(read(D.P.own)) + "." : "Why?") : D.P.own ? "In your packet: " + HELD(read(D.P.own)) + ". Which two of the others are the same?" : "Nobody put a creature in them. Guess which two are the same, then tap the packets.")],
+  ["The number", () => "The number was made for the shop’s till",
+    D => "The stripes tell a machine the " + (D.n === 13 ? "thirteen" : "twelve") + " digits below them. " + (D.n === 13 ? "The first ones say in which country the number was given out, the next ones name the company, five are the company’s own number for the goods" : "The first says what sort of number it is, five name the company, five are the company’s own number for the goods") + ", and the last is a check on all the others. No digit was meant for creatures. " + (D.n === 13 ? "The patent doesn’t say which of thirteen digits to read, so this demo counts from the right, as with twelve." : "Tap a part to see what it says about " + ownWord(D) + "."),
+    () => "Each part tells something about the goods. No digit was meant for creatures."],
+  ["Which digits?", D => (D.done ? "Four digits choose, and " + word(D.n - 5) + " are never looked at" : "Which digits does the toy look at?"),
+    D => (D.done ? "The toy gives a second meaning to four digits only: the " + seventh(D) + " and the " + lastThree(D) + ". The company doesn’t matter at all. The last digit tells whether the number was read correctly, and chooses nothing." : "The toy gives some of these digits a second meaning. Tap a digit, and see what would come out if it were 0, 1, 2 and so on up to 9. If all ten are the same, the toy doesn’t look there."),
+    D => (D.done ? "Only the digits with an eye count. The company doesn’t matter at all." : "Tap a digit to see what would come out if it were 0, 1, 2 and so on up to 9.")],
+  ["Creature or thing", () => "One digit says whether it’s a creature or a thing",
+    D => "First the toy looks at the " + seventh(D) + " digit. From 0 to 5 the packet holds a creature, from 6 to 9 a thing that creatures can use. " + (D.kind === D.g.kind ? "In " + ownWord(D) + " it’s " + D.kind : "Now it’s " + D.kind) + ", so out comes " + (D.out.creature ? "one of the 126 creatures" : "one of the 25 things") + ". Which one? That’s up to three more digits.",
+    D => "0 to 5 is a creature, 6 to 9 a thing. Tap another digit. Now it’s " + D.kind + ", so out comes " + nameOf(D.out) + "."],
+  ["Eight in a row", () => "Three digits choose one of 126, and each owns eight numbers in a row",
+    D => "The " + lastThree(D) + " digits together make a number from 000 to 999. That’s far more numbers than creatures, so the toy keeps a list of who owns which, a look-up table. In the patent’s example 000 to 007 belong to the first creature, 008 to 015 to the second, and so on. Slide the number and watch when somebody else comes out." + (D.k > 123 ? " For eight each it would take 1,008 numbers, but there are only 1,000. So the last two creatures get four each." : ""),
+    D => (D.k > 123 ? "For eight each it would take 1,008 numbers, and there are 1,000. So the last two get four." : "Slide the number: the same creature stays for up to eight numbers in a row.")],
+  ["Hunt", D => (D.done ? "Ten teas: " + word(D.up) + " creatures. Ten companies: " + word(D.low) : "Where will you meet somebody else?"),
+    D => (D.done ? "A company counts its goods one after the other, so these teas run from " + three(D.S.teas[0].v) + " to " + three(D.S.teas[9].v) + ", and eight numbers in a row have one owner. Whoever wants somebody new has to go to other companies’ shelves" + (D.again.length ? ", though " + her(D) + " waits there, too, in the " + and(D.again.map(g => g.name)) : "") + ". In a list of real barcodes it’s about six against more than nine, because companies leave gaps." : "The first tea holds " + her(D) + ", and you’d like to meet somebody else. Which packet do you scan next: another tea from the same company, or something from the shelf below?" + (D.got.length > 1 ? " So far: " + D.got.length + " packets scanned, " + (D.met === 1 ? "always " + her(D) : D.met + " different creatures") + "." : "")),
+    D => (D.done ? "The teas have numbers in a row, and eight in a row have one owner. So look for somebody new at other companies." : D.got.length > 1 ? D.got.length + " packets scanned, " + (D.met === 1 ? "and always " + her(D) + "." : D.met + " different creatures.") + " Where would you go next?" : "The first tea holds " + her(D) + ". You’d like somebody else: which packet do you scan next?")],
+  ["In the list", () => "The creature was never in the packet. It’s in the toy’s list",
+    D => { const home = !D.P.c || D.k === D.S.tea.k, nm = nameOf({ creature: true, k: D.k }), here = D.hold.map(g => g.name); return "Four digits say which line of the list to read. " + cap(pairOf(D)) + " have different companies, but both point at " + her(D) + "’s eight numbers. The two teas have " + three(D.S.tea.v) + " and " + three(D.S.mint.v) + ", and just there the next creature begins. " + (home ? "Tap a creature to see which digits to look for in your kitchen." + (D.n === 12 ? " On a packet with thirteen digits, count one further." : "") : "For " + nm + " look for the digits below the list, whatever the packet is made for." + (here.length ? " Here " + (here.length === 1 ? "it’s" : "they’re") + " on the " + and(here) + "." : "")); },
+    D => cap(pairOf(D)) + " point at the same eight numbers. Tap a creature to see which packets hold it."],
+], titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "Scan a packet as often as you like: the same creature comes out each time.", D => (D.n === 13 ? "The first of thirteen digits has no stripes of its own. It’s told by how the next six are written." : "Each digit has two bars and two spaces, seven units wide together. The first and the last digit stand outside, but their stripes are there, too."),
+  () => "Whenever a digit changes, the last one is worked out anew. Otherwise the toy would take the number for a misreading.", () => "Six of the ten digits mean a creature, four a thing. Each thing owns 40 numbers.", () => "Tap a creature to jump to its first number.",
+  () => "The small signs show the three digits that choose.", D => "Under each packet: the digit that says creature or thing, and the three that choose. Company and goods don’t count.",
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, S } = D, c = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend"); const lg = el("ul", null, "legend"), row = (draw_, t) => { const li = el("li", null, "long-item"), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = c.panel; ctx.fillRect(0, 0, 28, 28); draw_(ctx); li.append(q, el("span", t)); lg.append(li); }, keep = labels; labels = null;
+  if (s === 0) { row(ctx => portal(ctx, null, 14, 14, 11), "not scanned yet"); row(ctx => portal(ctx, S.tea, 14, 14, 11, { ring: c.ring }), "the same creature twice"); }
+  if (s === 1) range(4).forEach(k => row(ctx => { box(ctx, 0, 0, 28, 28, PART_BAND[k]); box(ctx, 4, 19, 20, 3, PART_INK[k]); }, [D.n === 13 ? "where the number was given out" : "what sort of number", "the company", "its number for the goods", "the check"][k]));
+  if (s === 2) { row(ctx => lens(ctx, 14, 14, 10, c.good), "the toy looks here"); row(ctx => line(ctx, [[8, 14], [20, 14]], c.muted, 2.5), "it doesn’t look here"); row(ctx => line(ctx, [[8, 14], [13, 19], [21, 8]], c.accent, 2.5), "only a check"); }
+  if (s === 3) { row(ctx => { box(ctx, 0, 0, 28, 28, c.goodP); creature(ctx, listOf(D.P.seed).creatures[ownerOf(D.g.v)], 14, 14, 11); }, "a creature, 0 to 5"); row(ctx => { box(ctx, 0, 0, 28, 28, c.thingP); thing(ctx, listOf(D.P.seed).things[thingOf(D.g.v)], 14, 14, 10); }, "a thing, 6 to 9"); }
+  if (s === 4) row(ctx => box(ctx, 4, 4, 20, 20, c.tile, c.ring, 3, 4), "who owns the number"); if (s === 5) row(ctx => portal(ctx, S.tea, 14, 14, 11, { ring: c.ring }), her(D) + ", from the first tea"); if (s === 6) { row(ctx => line(ctx, [[3, 5], [14, 14], [24, 24]], c.ring, 4), "to the creature you look for"); row(ctx => line(ctx, [[3, 5], [14, 14], [24, 24]], c.accent, 2.2), "to another creature"); }
+  box_.append(lg); labels = keep; h3("Good to know"); p(GOOD[s](D)); if (!D.P.inside) return; h3("The inside"); const show = g => g.t.slice(0, -6) + " " + g.kind + " " + g.item[1] + " " + three(g.v) + " " + g.t.slice(-1), pre = t => box_.append(el("pre", t)), lineOf = g => (g.creature ? "line " + (g.k + 1) + " of 126" : "line " + (g.k + 1) + " of 25");
+  if (s === 0 || s === 6) { p("The numbers, with the four digits that count set apart:"); pre(D.list.map(g => show(g) + "  " + g.short).join("\n")); }
+  if (s === 1 || s === 2) { const d = [...D.t.slice(0, -1)].map(Number), a = d.filter((x, i) => (d.length - i) % 2), b = d.filter((x, i) => (d.length - i) % 2 === 0), sum = l => l.reduce((u, x) => u + x, 0), tot = 3 * sum(a) + sum(b); p("The check digit: from the right, every second digit counts three times. 3 × (" + a.join(" + ") + ") + " + b.join(" + ") + " = " + tot + ". Up to the next full ten it takes " + checkOf(D.t.slice(0, -1)) + "."); }
+  if (s === 3) p("The thing: " + three(D.g.v) + " divided by 40, rounded down, is " + thingOf(D.g.v) + ", so it’s line " + (thingOf(D.g.v) + 1) + " of 25. The creature: divided by 8 it’s line " + (ownerOf(D.g.v) + 1) + " of 126.");
+  if (s === 4) p(D.k < 124 ? D.v + " divided by 8, rounded down, is " + D.k + ". So it’s line " + (D.k + 1) + " of the list: number " + (Math.floor(D.k / 3) + 1) + " of family " + (D.k % 3 + 1) + "." : "From 992 on the rule changes: 992 to 995 are line 125, 996 to 999 line 126.");
+  if (s === 5) pre(D.all.map((g, i) => (i === 10 ? "\n" : "") + three(g.v) + "  " + lineOf(g).padEnd(16) + g.short).join("\n")); if (s === 6) p("A company can number 100,000 sorts of goods. By this rule " + big(6 * 10 * (D.span[1] - D.span[0] + 1)) + " of its numbers hold " + nameOf({ creature: true, k: D.k }) + ": six first digits, ten second ones, " + word(D.span[1] - D.span[0] + 1) + " endings.");
+}
+const big = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+const afresh = () => { for (const k of ["seen", "part", "dig", "tried", "kind", "v", "open", "c"]) state[k] = DEFAULTS[k]; state.ownBad = ""; };
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); afresh(); state.step = to; update(); }      // each step begins as it’s meant to be seen first
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---------------------------------------------------------------------------
+// What the buttons and taps do. A creature pops out of the packet that was tapped, unless the reader prefers calm
+// ---------------------------------------------------------------------------
+let film = 0, renderCount = 0, shown = null;
+function halt() { cancelAnimationFrame(film); film = 0; }
+function play(ms, frame, done) { if (calm.matches) { done(); return; } let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else { film = 0; done(); } }; film = requestAnimationFrame(go); }
+const pop = id => { update(); play(260, t => draw(view, state, { pop: id, t: 0.35 + 0.65 * Math.sin(t * Math.PI * 0.62) / Math.sin(Math.PI * 0.62) }), () => update()); };
+function scan(id) { halt(); state.ownBad = ""; const fresh = !(state.seen >> id - 1 & 1); state.seen |= 1 << id - 1; state.p = id; if (fresh) pop(id); else update(); }
+function scanAll() { halt(); state.ownBad = ""; state.seen = 31; update(); }
+function tryDigit(i) { halt(); state.dig = i; state.tried |= 1 << i - 1; update(); }
+function openShelf(id) { halt(); const fresh = !(state.open >> id & 1); state.open |= 1 << id; if (fresh) pop(id + 100); else update(); }
+function takeOwn() {      // the reader’s own number: 12 or 13 digits, and the last one has to fit
+  halt(); const d = onlyDigits($("own").value), good = cleanOwn(d); state.ownBad = "";
+  if (!d) { state.own = ""; if (state.p === OWN) state.p = 0; } else if (good) { state.own = good; state.p = OWN; } else state.ownBad = /\D/.test(d) ? "Please type digits only." : d.length < 12 ? "That’s " + d.length + (d.length === 1 ? " digit" : " digits") + ". Look for a packet with 12 or 13; a short number has no room for all the parts." : d.length > 13 ? "That’s " + d.length + " digits. Look for a number with 12 or 13." : "The last digit doesn’t fit the others, so a digit must have been misread. Please look again.";
+  update();
+}
+const NAME_A = ["Open", "Crooked", "Lucky", "Quiet", "Round", "Tall", "Little", "Green", "Sleepy", "Honest", "Rusty", "Merry"], NAME_B = ["Tin", "Shelf", "Basket", "Teapot", "Ladder", "Bell", "Pantry", "Corner", "Spoon", "Lantern", "Scales", "Broom"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["Packets on a shop counter. Above each one is a round window that shows who is in it once it’s scanned", "The stripes of one packet with the digits below them, in four parts", "The digits of one packet, and the ten things that would come out if one digit were 0 to 9", "Ten tiles with the digits 0 to 9 above two cabinets, one with 126 creatures and one with 25 things", "The list of all 126 creatures, and above it the numbers that belong to one of them", "Two shelves with ten packets each. Above each packet is a round window that shows who is in it once it’s scanned", "The packets from the counter, with threads to their creatures in the list of 126"];
+const heard = D => (D.s === 0 ? D.list.filter(D.isSeen).map(g => cap(g.name) + ": " + nameOf(g) + ".").join(" ") : D.s === 2 ? triedText(D) : D.s === 3 ? "Out comes " + nameOf(D.out) + "." : D.s === 4 ? three(D.v) + " belongs to " + nameOf({ creature: true, k: D.k }) + "." : D.s === 5 ? D.got.map(g => cap(g.name) + ": " + nameOf(g) + ".").join(" ") : D.s === 6 ? D.list.map(g => cap(g.name) + ": " + nameOf(g) + ".").join(" ") : D.P.part ? partText(D, D.P.part - 1) : "");
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const holder_ = $("hots"), W = [shape.W, shape.h], list = hits.filter(h => h.label), old = new Map([...holder_.children].map(b => [b.dataset.id, b])); for (const [id, b] of old) if (!list.some(h => h.id === id)) b.remove();
+  list.forEach((h, i) => {
+    let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => { const q = hits.find(k => k.id === h.id); if (q) q.go(); }); }
+    if (b.textContent !== h.label) { b.textContent = h.label; b.setAttribute("aria-label", h.label); } if (h.on === undefined) b.removeAttribute("aria-pressed"); else b.setAttribute("aria-pressed", String(h.on)); b.style.cssText = "left:" + h.x / W[0] * 100 + "%;top:" + h.y / W[1] * 100 + "%;width:" + h.w / W[0] * 100 + "%;height:" + h.h / W[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null);
+  });
+}
+function update(o = {}) {      // quiet: a slider is being moved, so the address waits until it’s let go
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; if (document.activeElement !== $("own") && !state.ownBad) $("own").value = state.own; if (!o.quiet) { syncLayout(); writeHash(); }
+  const { D, ms } = draw(view, state, o), title_ = titleOf(D); shown = { D };
+  const pick = $("p"), names = D.list.map(g => [g.id, cap(g.name)]), sig = JSON.stringify(names); if (pick.dataset.sig !== sig) { pick.dataset.sig = sig; pick.textContent = ""; for (const [v, t] of names) { const q = el("option", t); q.value = v; pick.append(q); } } pick.value = D.id;
+  if (s === 3) { $("kind").value = D.kind; $("kindOut").textContent = D.kind; $("kind").setAttribute("aria-valuetext", D.kind + ": " + (D.out.creature ? "a creature" : "a thing")); } if (s === 4) { $("v").value = D.v; $("vOut").textContent = three(D.v); $("v").setAttribute("aria-valuetext", three(D.v) + ", " + nameOf({ creature: true, k: D.k })); } if (s === 6) { $("c").value = D.k + 1; $("cOut").textContent = nameOf({ creature: true, k: D.k }); $("c").setAttribute("aria-valuetext", nameOf({ creature: true, k: D.k })); }
+  document.querySelectorAll("[data-part]").forEach(b => { b.setAttribute("aria-pressed", String(+b.dataset.part === state.part)); b.textContent = cap(partName(D.t, +b.dataset.part - 1)); }); $("all").disabled = state.seen === 31; $("openAll").disabled = !!D.done && s === 5; $("tryAll").disabled = !!D.done && s === 2;
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "The shop “" + state.seed + "”"; view.setAttribute("aria-label", SEEN_AS[s] + ". " + heard(D) + " Step " + (s + 1) + ": " + title_ + stop_(title_));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- Tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.h / r.height]; }, under_ = (x, y) => hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("all", scanAll); on("ownGo", takeOwn); $("own").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); takeOwn(); } });
+  on("nextDigit", () => tryDigit(shown.D.i + 1 >= shown.D.n ? 1 : shown.D.i + 2)); on("tryAll", () => set("tried", 2 ** shown.D.n - 1)); on("openAll", () => set("open", 1048575)); document.querySelectorAll("[data-part]").forEach(b => b.addEventListener("click", () => set("part", +b.dataset.part)));
+  for (const k of ["kind", "v", "c"]) { $(k).addEventListener("input", e => { halt(); state[k] = +e.target.value; update({ quiet: true }); }); $(k).addEventListener("change", () => update()); } $("p").addEventListener("change", e => { halt(); state.p = +e.target.value; for (const k of ["kind", "v", "dig", "tried"]) state[k] = DEFAULTS[k]; update(); }); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = seed => { afresh(); if (state.p !== OWN) state.p = 0; set("seed", seed); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(2)); fresh("The " + NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under_(...placeAt(e)) ? "pointer" : ""; }); view.addEventListener("click", e => { if (film) { halt(); update(); } const at = placeAt(e), h = under_(...at); if (h) h.go(...at); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); else if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

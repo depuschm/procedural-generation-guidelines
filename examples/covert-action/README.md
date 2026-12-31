@@ -91,7 +91,15 @@ Steps 4 and 7 turn the investigation round. In Murder on the Zinderneuf one want
 
 The first way has a strength that the others lack. No false lead can be recognised by its poor quality, because it was written as a possible truth. That is this page's conclusion from the method. A long-time player confirms the effect: even after many games they were sometimes led to a story that was going on aboard but had nothing to do with the murder ([Maher, 2013](https://www.filfre.net/2013/02/free-fall-part-2-murder-on-the-zinderneuf/), in the comments).
 
-The demo puts it to the test with a winter fair, where a big gingerbread heart is missing. For a detective who knows the stock of stories, 67 of 100 things invented at random are out at the first look, but only 7 of 100 that belong to another story. Things copied one by one from the stories are just as hard to spot, though. A newcomer who doesn't know the stories is misled by all kinds alike.
+The first demo shows the draw itself, on a night train where somebody has been painted blue. Three stories are aboard, and a die says which of them really happened. The same ace of hearts leads to the painter in 6 of 18 nights and astray in the other 12, though nobody has moved it. The train and its stories are ours.
+
+<div class="demo" data-demo="the-true-story-makes-the-others-false" data-step="1" data-steps="1-6" markdown>
+
+[Interactive demo: The true story makes the others false, steps 1 to 6](../../demos/the-true-story-makes-the-others-false.html#step=1&steps=1-6)
+
+</div>
+
+The second demo puts the false leads to the test with a winter fair, where a big gingerbread heart is missing. For a detective who knows the stock of stories, 67 of 100 things invented at random are out at the first look, but only 7 of 100 that belong to another story. Things copied one by one from the stories are just as hard to spot, though. A newcomer who doesn't know the stories is misled by all kinds alike.
 
 <div class="demo" data-demo="who-took-the-gingerbread" data-step="5" data-steps="2-10" markdown>
 

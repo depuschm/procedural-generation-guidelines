@@ -6,8 +6,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (170 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (173 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it** (171 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it, in outline** (175 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (151 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -447,7 +447,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Quests, stories and histories
 
-30 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
+31 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -456,6 +456,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Grandpa knows, Grandma seeks](grandpa-knows-grandma-seeks.html) | How a hunter stays near without cheating: a helper knows your place but gives only a rough hint. | How the game does it, in outline | [Alien](../examples/alien-isolation/README.md) |
 | 9 | [How two writers who never met tell one story](two-writers-who-never-met.html) | Stories by strangers join up if each leaves a mark on somebody or looks for one, instead of naming another. | How the game does it, in outline | [Old World](../examples/old-world/README.md) |
 | 9 | [The long pause: before or after the big wave?](a-caterer-on-credit.html) | If a program buys waves first and pays afterwards, the same pauses fall after the big ones, not before. | How the game does it, in outline | [Roche Fusion](../examples/roche-fusion/README.md) |
+| 9 | [The true story makes the others false](the-true-story-makes-the-others-false.html) | Nobody has to write false leads: each one is the true clue of another night. | How the game does it, in outline | [Murder on the Zinderneuf and Covert Action](../examples/covert-action/README.md) |
 | 9 | [Four ways to hide the same key](four-ways-to-hide-the-same-key.html) | Each quick way to hide key items favours some results; only throwing until it works is always even. | A known method | [A Link to the Past Randomizer](../examples/alttpr/README.md) |
 | 8 | [Directors that buy monsters with credits](ror2-directors.html) | How Risk of Rain 2 buys its monsters: credits grow with time and are spent on one kind. | How the game does it | [Risk of Rain 2](../examples/risk-of-rain-2/README.md) |
 | 8 | [Three storytellers, one colony](rimworld-storyteller.html) | How RimWorld decides when a raid comes and how large it is, for each of three storytellers. | How the game does it | [RimWorld](../examples/rimworld/README.md) |
@@ -484,12 +485,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Platformer levels
 
-22 demos. The guidelines: [Platformer levels](../specific/platformer-levels/README.md).
+23 demos. The guidelines: [Platformer levels](../specific/platformer-levels/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A tunnel that must not trap itself](tunnel-way-out.html) | How an endless tunnel avoids shutting itself in: each piece must leave a way to the grid's edge. | How the game does it | [Worm Run](../examples/worm-run/README.md) |
 | 9 | [How much of an arena can be left to chance?](one-shell-arenas.html) | Why arenas look more different if chance fills a few boxes in a drawing than if it decides every square. | How the game does it, in outline | [TowerFall](../examples/towerfall/README.md) |
+| 9 | [The same field with a lower sun](the-same-field-with-a-lower-sun.html) | When light runs out during play, a hand-made piece gets harder the later it comes, though nobody changed it. | How the game does it, in outline | [Race the Sun](../examples/race-the-sun/README.md) |
 | 9 | [Where the hard parts of a level belong](level-difficulty-arc.html) | Hard parts belong on both sides of a rest, because it can't give back more than was used before. | How the game does it, in outline | [30XX](../examples/30xx/README.md) |
 | 8 | [An endless run sized from speed](rooftop-run.html) | How Canabalt sizes each roof and gap from the runner's speed, one building ahead. | How the game does it | [Canabalt](../examples/canabalt/README.md) |
 | 8 | [Every door turns a dial](every-door-turns-a-dial.html) | What happens when a player turns the dials of a level generator, and what the game keeps for itself. | How the game does it, in outline | [Endless Web](../examples/endless-web/README.md) |
@@ -627,10 +629,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Seeds and randomness
 
-41 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
+42 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [A monster in every packet](a-monster-in-every-packet.html) | How a toy finds one of 126 creatures in any barcode, though it looks at only four of the digits. | How the game does it | [Found numbers](../examples/found-numbers/README.md) |
 | 10 | [How a game’s title turns into its own sounds](a-title-that-makes-its-own-sounds.html) | A title becomes one number, and that number picks a recipe and fills it in. Neighbouring numbers give near twins. | How the game does it | [crisp-game-lib](../examples/crisp-game-lib/README.md) |
 | 9 | [A fair way to mix up a puzzle](fair-scrambles.html) | Why the cube scrambler draws a random state, not random moves: only then are all states equally likely. | How the game does it | [TNoodle](../examples/tnoodle/README.md) |
 | 9 | [A garden that comes back](a-garden-that-comes-back.html) | Why boards come back when a place is read from the last digits of a simple random number. | How the game does it | [Minesweeper](../examples/minesweeper/README.md) |

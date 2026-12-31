@@ -50,6 +50,14 @@ Steps 1 to 3 and 8 to 9 occur in one or more of the games. Steps 4 to 7 are thre
 | 8 | **Keep some numbers for things made by hand.** If a player chooses to heal, the barcode of any Radica product does it. Aspyr's makers can give one chosen access point a special treasure for a few days, such as one "at Disney World". Networks that still have the name of the maker of the box get the name of a star from a long list, the same for every player | Exceptions in front of the rule | Official data (Commander); Developer (patent, 2008; interview, 2009) | [Skannerz Commander, instruction sheet](https://service.mattel.com//instruction_sheets/I2045.pdf), [US patent 8,152,633](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8152633), [Leingang, 2009](https://www.nsidr.com/archive/exploring-the-treasure-world-with-aspyrs-justin-leingang/) |
 | 9 | **Decide what this copy may keep.** Each of the three versions of Skannerz stores one tribe of 42 monsters. A scanned monster of another tribe isn't stored, and the toy starts a fight with it | Parts of a collection for each version | Developer (patent, 2001) | [US patent 6,709,336](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6709336) |
 
+In the demo steps 5 and 6 run in a small shop with creatures of our own, digit by digit as in the patent's example. One can also type a number from the kitchen. Four of the twelve digits decide, so ten teas of one company hold two creatures between them, while ten packets of ten companies hold seven to ten.
+
+<div class="demo" data-demo="a-monster-in-every-packet" data-step="1" data-steps="1-7" markdown>
+
+[Interactive demo: A monster in every packet, steps 1 to 7](../../demos/a-monster-in-every-packet.html#step=1&steps=1-7)
+
+</div>
+
 **The number says which, the fights say how strong.** In one variant of Radica's patent each monster begins with 10 hit points, and rises to a higher level by the points that it wins in battle. So a lucky barcode brings a rare monster, and not a winner. That is this page's reading: the patent doesn't give it as a reason. The later Commander may differ, because its instructions speak of a scanned monster that is stronger than the player's own of the same kind ([US patent 6,709,336](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6709336), [Skannerz Commander, instruction sheet](https://service.mattel.com//instruction_sheets/I2045.pdf)). In Barcode Battler the numbers of the fighter come straight from the code, and players looked for strong ones ([US patent 5,212,368](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5212368), [Kimura, 2022](https://www.bcnretail.com/market/detail/20220618_284441.html)).
 
 ## The same number, the same thing?
