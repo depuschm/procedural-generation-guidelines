@@ -136,6 +136,14 @@ A meeting counts if the squad was out of sight for at least ten minutes. *Again*
 
 **How large may a world be, if one wants to meet people again?** Let a player have *m* meetings an hour, and let *d* people or squads be replaced in the whole world in that time. For somebody who roams, the share of old acquaintances climbs towards *m* / (*m* + *d*). In the toy that is 11.4 / (11.4 + 9.0), or 56%. Over the first 20 hours the average is 42% by the formula and 43% in the count. In none of our 32 variants do the two differ by more than 3 points ([table](#which-guesses-matter)). So it isn't the number of people that kills acquaintance, but how many the whole world replaces while the player meets one.
 
+The demo asks the same of a hedgehog in a village of cats, with other rules and counts of its own. It comes to the same answer: if only the cats live on that the hedgehog has met, 36 of 100 meetings are with old friends, just as if all lived on.
+
+<div class="demo" data-demo="the-bakers-cat-again" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: the baker's cat again, steps 1 to 7](../../demos/the-bakers-cat-again.html#step=4&steps=1-7)
+
+</div>
+
 ### What does the world remember?
 
 Two tests with a player who acts. In the first a squad leaves a place, and some minutes later the player goes after it, to the end of that road. In the second the player empties a place, goes away and comes back. With a *note* the program writes down when a place was emptied, and lets the usual number of people grow back over 20 minutes.
@@ -155,6 +163,14 @@ Two tests with a player who acts. In the first a squad leaves a place, and some 
 **An emptied place needs only a note.** Usually somebody is there in 38 or 39 of 100 cases. Without a note that is so again after ten minutes. Keeping the known squads doesn't help, because those who come back are strangers. With the note the made-up world does what the full one does ([our model](#how-our-numbers-were-made)).
 
 **Even the full world doesn't remember for long.** In it we let everybody within 1.5 kilometres of the centre die at once, and had the new squads appear only outside. After half an hour 55% of the usual number are back, after an hour 80%, after two hours 93%. Even if none of the dead is replaced, it's 69% after an hour: people simply walk in from next door. So it depends on how far they go for a job. If they only go to the next place, 58% are back after two hours, and if they go anywhere, all are back after one ([our model](#how-our-numbers-were-made)). If the player's deeds are to last, something must hold the place, as factions do since version 1.7 ([1.7 showcase](https://www.stalker2.com/news/expedition-update-showcase), our conclusion).
+
+In the demo a falling bucket empties a village square. After ten minutes a village that forgets has 93% of its usual cats there again, one with a note 58%, and one where all live on 50%.
+
+<div class="demo" data-demo="the-bakers-cat-again" data-step="8" data-steps="8-10" markdown>
+
+[Interactive demo: the baker's cat again, steps 8 to 10](../../demos/the-bakers-cat-again.html#step=8&steps=8-10)
+
+</div>
 
 ### What does refilling do to the balance?
 

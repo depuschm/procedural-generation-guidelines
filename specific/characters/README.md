@@ -82,6 +82,14 @@ The next demo shows how such a record can change what characters want, in the ma
 
 </div>
 
+**Who lives on when nobody looks?** In the first [S.T.A.L.K.E.R.](../../examples/stalker/README.md) a character far from the player only walks along a coarse map ([Iassenev, March 2008](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-)). In the second game characters far behind the player were deleted until June 2025, and since then all live on ([GSC Game World](https://www.stalker2.com/news/guns-and-looting-update-showcase)). The next demo compares five ways with a village of cats: to meet somebody again, it's enough to go on with those whom one has met ([`CHAR-4`](#CHAR-4)).
+
+<div class="demo" data-demo="the-bakers-cat-again" data-step="5" data-steps="2-10" markdown>
+
+[Interactive demo: the baker's cat again, steps 2 to 10](../../demos/the-bakers-cat-again.html#step=5&steps=2-10)
+
+</div>
+
 **Social practices.** In Versu, Richard Evans and Emily Short hold a scene together with social practices rather than scripts. The world is a set of sentences, and adding one, such as `process.greet.jack.jill`, starts a practice whose participants are known only by their roles. Each practice offers actions to the characters in it, so a character's options are the actions of all the practices it is in; it chooses by trying each one, scoring the world that results by its desires, and undoing it. A broken norm starts a new practice that offers the others ways to respond: to disapprove, forgive, get angry or, in extreme cases, send the character away ([Evans and Short, Versu](https://www.cs.uky.edu/~sgware/reading/papers/evans2014versu.pdf)). The demo below runs a supper of its own this way.
 
 <div class="demo" data-demo="social-practices" data-step="5" data-steps="1-10" markdown>
