@@ -39,8 +39,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Goals that point at the furniture: a photographer whose wishes can be met without the people (The Crush House, `DESIGN-42`)
 - Many lines, few evenings: written lines counted against situations (The Crush House, `DIAL-6`)
 - The same hall in a new look, which loses one sign at a time (Crossy Road, `QUEST-19`)
-- A shovel instead of a test for open ways (Deep Rock Galactic: Survivor, `TAX-34`)
-- Geese that follow one field while hedges are cut (Deep Rock Galactic: Survivor, `BHV-52`)
 - Two windows on one pond: the same ripples from a number and a clock, until one clock runs ahead (Sea of Thieves, `SPACE-10`)
 - One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)

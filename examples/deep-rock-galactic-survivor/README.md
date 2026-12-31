@@ -70,6 +70,14 @@ The makers of the big game tried freer methods first. They went over to hand-mad
 
 **What the makers check, and what they don't have to.** All their promises are about the ground: it hangs together, it has no tiny holes, things keep their distance. Only the machine of Escort Duty is promised a clear way. For the dwarf nobody promises one, and nobody needs to. In a small test of this page, with noise and numbers of its own, rock covered half of the ground in 200 maps. In about half of them two random places had no open way between them, and about four dug blocks opened one. With more rock or finer noise it happens more often. So a rule of play, digging, takes one test off the generator, as in [Spelunky](../spelunky/README.md) ([`TAX-34`](../../general/taxonomy.md#TAX-34)). A hole in the ground is different, because no pickaxe closes it. The demo of September 2023 shows what that means: one player landed on a separate island, and the pod that was to take them away came down where they couldn't reach it ([a player, September 2023](https://steamcommunity.com/app/2321470/discussions/0/3882722797157759064/)).
 
+The demo repeats this test on snowed-in islands of its own, and goes on from there. A child with a shovel wants to get from the boat to the barn, and thirty sheep follow the bucket of oats. With snow on 35% of the land 71 of 100 islands are closed, and three dug blocks open one on average. Steps 7 to 9 belong to the next two sections: one field of arrows for the whole flock, and what a tunnel is worth as a shelter.
+
+<div class="demo" data-demo="a-bucket-of-oats-and-a-shovel" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: a bucket of oats and a shovel, steps 1 to 10](../../demos/a-bucket-of-oats-and-a-shovel.html#step=5&steps=1-10)
+
+</div>
+
 ### Why the caves are small, and why one has to leave
 
 Digging was in the first prototype, which took a few days ([Funday, video, October 2023](https://www.youtube.com/watch?v=XdAHabZoehk)). Boll names two decisions that followed from it, and calls them easy to overlook ([Boll, 80.lv, December 2026](https://80.lv/articles/how-deep-rock-galactic-survivor-s-levels-were-designed-around-mining)):

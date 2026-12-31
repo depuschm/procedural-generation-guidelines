@@ -80,6 +80,14 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 
 </div>
 
+Whoever can dig needs no promise of an open way ([`TAX-34`](../../general/taxonomy.md#TAX-34)). The next demo compares that with the usual test on snowed-in islands. With snow on 35% of the land the test throws 2.4 islands away for each one that it keeps, and many of them lacked a single block.
+
+<div class="demo" data-demo="a-bucket-of-oats-and-a-shovel" data-step="4" data-steps="2-6" markdown>
+
+[Interactive demo: a bucket of oats and a shovel, steps 2 to 6](../../demos/a-bucket-of-oats-and-a-shovel.html#step=4&steps=2-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
