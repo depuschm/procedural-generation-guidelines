@@ -59,6 +59,16 @@ Steps 3 and 5 to 7 follow the order that Adams gives in March 2023, more than fo
 | 11 | **Let friends into one player's world.** A group plays in the host's campaign, and the progress is saved there. Guests keep what they find, and whatever one player picks up, all get. This was written for the first game. Of the second Ben Cureton, its principal designer, says the same about loot | One world counts, all take something home | Developer (first game, 2019, before release; 2024) | [Steam, July 2019](https://steamcommunity.com/games/617290/announcements/detail/1608267372448799461), [PC Gamer, 12 April 2024](https://www.pcgamer.com/games/third-person-shooter/we-try-not-to-make-it-painful-except-when-it-comes-to-skill-remnant-2-design-leads-talk-adding-player-driven-qol-features-and-the-task-of-making-a-player-friendly-soulslike/) |
 | 12 | **Roll again.** The player can have the whole campaign drawn anew, or in Adventure Mode a single world, and that leaves the campaign as it is. Character and finds stay. Pearl advises one full campaign first and rolls after it, "to uncover different storylines" | Drawing anew at the player's wish | Developer (2019 and 2024) | [Steam, September 2019](https://steamcommunity.com/games/617290/announcements/detail/1601515140369670216), [Intel, October 2024](https://game.intel.com/stories/necropolis-now-new-remnant-ii-dlc-lands/) |
 
+### One coin or 24 dice
+
+The storyline is one draw among many, and yet it decides most of what players tell each other. The demo throws for small islands by the steps above: a feast that people made as a whole, then side tales, side houses, the path and small scenes. New dice alone leave at least four of nine guests as they were. One turned coin replaces at least five. How strongly a storyline steers the side quests isn't told, so the boxes and all counts are ours.
+
+<div class="demo" data-demo="one-throw-at-the-top" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: One coin or 24 dice: what makes two worlds differ?, steps 1 to 8](../../demos/one-throw-at-the-top.html#step=3&steps=1-8)
+
+</div>
+
 ### Plain places and loud ones
 
 Adams sorts the hand-made parts by whether players should remember them. The passages between the important places come back again and again. So "there can be nothing distinct about these things", or a player thinks that this very thing has happened before. They must still be fun, and Adams laughs at this "total contradiction". The important places are the opposite: a dungeon on top of a train, or an underground maze whose walls move up and down ([Game Developer, 2023](https://www.gamedeveloper.com/design/design-lessons-from-the-procedural-puzzle-pieces-of-remnant-ii)).

@@ -6,10 +6,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (171 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (177 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it** (172 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it, in outline** (180 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (108 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (151 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **Our own question** (150 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -189,7 +189,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-50 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+51 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -198,6 +198,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Same seed, another walk](same-seed-another-walk.html) | Why two worlds from one seed can differ: across a border, the thing that is made first wins. | How the game does it |  |
 | 9 | [The same land for every player](same-land-for-all.html) | How to make land alike for every player, and why each later pass can break the match again. | How the game does it | [OpenRA](../examples/openra/README.md) |
 | 9 | [A continent on cracked glass](a-continent-on-cracked-glass.html) | How continents grow piece by piece from rules, which can promise things that noise only gives by luck. | How the game does it, in outline | [Civilization](../examples/civilization/README.md) |
+| 9 | [A map where nobody has everything](a-map-where-nobody-has-everything.html) | How a map can hold enough for everybody although every place lacks something, and why the town comes first. | How the game does it, in outline | [Offworld Trading Company](../examples/offworld-trading-company/README.md) |
 | 9 | [A world painted as a picture](a-world-painted-as-a-picture.html) | How colours can carry a whole world as numbers, and why nobody may make such a picture prettier. | How the game does it, in outline | [Core Keeper](../examples/core-keeper/README.md) |
 | 9 | [The river leads to the bear](the-river-leads-to-the-bear.html) | If height also means danger, rivers lead beginners straight to the top; a road along the slope helps. | How the game does it, in outline | [Realm of the Mad God](../examples/realm-of-the-mad-god/README.md) |
 | 9 | [When the sea has gone, what is still in the way?](the-last-low-tide.html) | If water shapes a map and then leaves, what replaces it has to be in the ground from the start. | How the game does it, in outline | [Humankind](../examples/humankind/README.md) |
@@ -426,6 +427,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | --- | --- | --- | --- | --- |
 | 10 | [Who skates next to whom?](who-skates-next-to-whom.html) | How to find neighbours in a crowd cheaply, and what goes wrong if some of them are missed. | A known method | [ABZÛ](../examples/abzu/README.md), [Particle Life](../examples/particle-life/README.md) |
 | 9 | [Creatures that learn to move](evolved-walkers.html) | How creatures learn to move: many random brains run, and those that get farthest have children. | How the game does it | [Evolution](../examples/evolution/README.md) |
+| 9 | [Whoever wins gets the harder game](whoever-wins-gets-the-harder-game.html) | If enemies change when they lose and multiply when they win, the better player breeds the harder enemies. | How the game does it, in outline | [Phoenix Point](../examples/phoenix-point/README.md) |
 | 8 | [A network that learns when to fight](fight-or-flee.html) | How a small network learns from thousands of practice fights when a squad should attack and when run. | How the game does it | [Supreme Commander 2](../examples/supreme-commander-2/README.md) |
 | 8 | [The bowler would rather not](the-bowler-would-rather-not.html) | How a small table of who likes whom makes groups and chases, and when all comes to rest. | How the game does it | [Particle Life](../examples/particle-life/README.md) |
 | 8 | [The first yes wins](first-yes-wins.html) | How a character picks its next job: it asks an ordered list, and the first yes wins. | How the game does it | [Halo](../examples/halo/README.md) |
@@ -444,7 +446,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [A driver that learns your lines](drivatar.html) | How a computer driver copies a player: record each piece of track, then replay one attempt at random. | How the game does it, in outline | [Forza](../examples/forza/README.md) |
 | 6 | [A reward that races fairly](race-reward.html) | How each reward or penalty changes the way a learning driver races, and which loopholes it finds. | How the game does it, in outline | [Gran Turismo](../examples/gt-sophy/README.md) |
 | 6 | [Teach a pet what to eat](teach-a-pet.html) | How a pet guesses from praise and scolding what its owner likes, and how training makes it duller. | How the game does it, in outline | [Black & White](../examples/black-and-white/README.md) |
-| 6 | [Does the enemy learn, or is it luck?](does-the-enemy-learn-or-is-it-luck.html) | Players hardly see that an enemy learns, unless a sign tells them where to look. | Our own question | [Phoenix Point](../examples/phoenix-point/README.md) |
 | 6 | [Giraffe! No, a tree](giraffe-no-a-tree.html) | How long to wait before believing a signal that wavers, so that nothing twitches and little comes late. | Our own question | [Untitled Goose Game](../examples/untitled-goose-game/README.md) |
 | 5 | [News from the other shore](news-from-the-other-shore.html) | Two lines of news chosen for the player's plan help as much as sixteen of the newest. | Our own question | [The Lords of Midnight and Midwinter](../examples/lords-of-midnight/README.md) |
 
@@ -572,10 +573,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Game rules and whole games
 
-21 demos. The guidelines: [Game rules and whole games](../specific/game-design/README.md).
+22 demos. The guidelines: [Game rules and whole games](../specific/game-design/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [Ten cards lay the table](ten-cards-lay-the-table.html) | How a card game with hundreds of special cards can still be set up by one short rule. | How the game does it | [Dominion](../examples/dominion/README.md) |
 | 9 | [A deck from a table of facts](a-deck-from-a-table.html) | How a table of facts becomes a card game in which nearly every card can win. | How the game does it | [Data games](../examples/data-games/README.md) |
 | 9 | [One number for each gate](one-number-for-each-gate.html) | A game can draw almost nothing and be hard: fixed settings leave the hand too little time for each tap. | How the game does it | [Flappy Bird](../examples/flappy-bird/README.md) |
 | 9 | [How a game sees what you film](how-a-game-sees-what-you-film.html) | A program knows what you film because it secretly draws the view again in flat colours and counts dots. | How the game does it, in outline | [The Crush House](../examples/the-crush-house/README.md) |
@@ -632,7 +634,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Seeds and randomness
 
-42 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
+43 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -649,6 +651,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Which edit rolls the dice again?](which-edit-rolls-again.html) | Why a small edit can change a whole generated picture, and how random numbers per part limit that. | How the game does it | [Context Free](../examples/context-free/README.md) |
 | 9 | [Which harbour, which parcel?](which-harbour-which-parcel.html) | How two random streams that each look fine can be tied together, and how a plot shows it. | How the game does it | [Slay the Spire 2](../examples/slay-the-spire-2/README.md) |
 | 9 | [A galaxy without a list](a-galaxy-without-a-list.html) | How a galaxy of 100 billion stars fits on one disk, and what must still be stored. | How the game does it, in outline | [Frontier](../examples/frontier-elite-2/README.md) |
+| 9 | [One coin or 24 dice: what makes two worlds differ?](one-throw-at-the-top.html) | Why one throw at the top of a generator changes more than dozens of throws further down. | How the game does it, in outline | [Remnant II](../examples/remnant-ii/README.md) |
 | 9 | [Dice from random bits](ranged-dice.html) | Why the remainder of a random number makes an unfair die, and four methods that are fair. | A known method |  |
 | 9 | [One bit apart: floats that break a seed](float-seeds.html) | Why one seed can give different worlds on two computers: rounding differs, and one decision flips. | A known method | [Valheim](../examples/valheim/README.md) |
 | 8 | [A coast from a handful of dice](a-world-from-dice.html) | How two dice and links between rolls make places whose parts mostly fit each other. | How the game does it | [Traveller](../examples/traveller/README.md) |
@@ -860,6 +863,7 @@ Demos that no page shows any more. They still work, and each says why it is here
 | Score | Demo | Game page | Since | Why it is here | See instead |
 | --- | --- | --- | --- | --- | --- |
 | 7 | [Shelves for an old cat](shelves-for-an-old-cat.html) | [Tanagra](../examples/tanagra/README.md) | 31 December 2026 | The new demo shows the same method where it belongs, in a jumping level. Step 7, on what a named reason is worth after a bare no, is still worth a look. | [A level built round your platforms](a-level-built-round-your-platforms.html) (9) |
+| 6 | [Does the enemy learn, or is it luck?](does-the-enemy-learn-or-is-it-luck.html) | [Phoenix Point](../examples/phoenix-point/README.md) | 31 December 2026 | A question of our own about how long players need to notice that an enemy learns. The new demo follows the game's own plan. | [Whoever wins gets the harder game](whoever-wins-gets-the-harder-game.html) (9) |
 | 5 | [Room for one more tent](room-for-one-more-tent.html) | [Populous](../examples/populous/README.md) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) (9) |
 | 5 | [Which market shall we open?](which-market-shall-we-open.html) | [Populous](../examples/populous/README.md), [Anno](../examples/anno/README.md) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [The luckiest of a thousand](the-luckiest-of-a-thousand.html) (7), [A place for the tea house](a-place-for-the-tea-house.html) (5) |
 | 4 | [A tree from sixty bits](a-tree-from-sixty-bits.html) | [The Powder Toy](../examples/the-powder-toy/README.md) | 31 December 2026 | It puts growth rules of its own in place of the game's public ones, so its counts differ from the game's. Its second half, on crossing two seeds and breeding towards a goal, is still worth a look. | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) (10) |

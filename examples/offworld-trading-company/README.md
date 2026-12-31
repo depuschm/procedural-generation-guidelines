@@ -61,6 +61,14 @@ The order of steps 2 to 6 is this page's, except that the colony now comes befor
 
 **Far apart, and never in the middle.** Johnson wants maps to differ, but not anyhow. "By preventing different resources types from being too close together, each potential founding location is defined by what resources are close and what resources are not." If the sand lies in the north-west and the lakebeds in the south-east, silicon and water are far from each other ([Notes #18, 2016](https://www.designer-notes.com/otc-designer-notes-18-adaptive-gameplay/)). A raw material that costs a long flight costs fuel too, and sometimes a distant mine is switched off, because shipping eats up what it earns ([Notes #9, 2016](https://www.designer-notes.com/otc-designer-notes-9-patent-lab/)).
 
+The demo makes such a map with an island and four tea houses in place of the companies. Each good keeps to its own part, the middle belongs to a town, and there's a minimum of everything. Step 7 shows what the repair of July 2022 was for: with the town built last, the promise breaks on 42 of 100 islands. All numbers are ours.
+
+<div class="demo" data-demo="a-map-where-nobody-has-everything" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: A map where nobody has everything, steps 1 to 8](../../demos/a-map-where-nobody-has-everything.html#step=3&steps=1-8)
+
+</div>
+
 **Kinds of company answer kinds of map.** A tester asked why one couldn't choose the company after seeing the map. It took "about an hour to code" ([Notes #16, 2016](https://www.designer-notes.com/otc-designer-notes-16-hq-types/)). Now each of the four companies "should have a different ideal founding location", so that it pays to be able to play all four. It also means that two players needn't want the same place (our remark). How often they do want the same one isn't told.
 
 **A minimum, and who gets it.** In April 2015 the studio raised the minimum of raw materials in games with fewer players ([Beta 2, April 2015](https://mohawkgames.com/2015/04/17/beta-2-update/)). In February 2016 it took a promise back: maps with ice no longer always have water, nor maps with dry ice carbon. The same update put more carbon on maps ([Beta 10, February 2016](https://forums.offworldgame.com/475230/offworld-trading-company-beta-10-now-available)).

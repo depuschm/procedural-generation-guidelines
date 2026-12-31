@@ -108,21 +108,21 @@ So a loop that learns from the enemy's rare victories says little to a player wh
 
 All the evidence lies in the battles that follow an enemy victory. After a defeat a learning enemy and a lucky one do the same. Somebody who only counts variants needs 200 battles in the first row of the toy, and 755 in the second, to tell the two apart with 1 error in 20. Somebody who looks only at the battle after each defeat of their own needs about 18 and 27 (this page's calculation).
 
-The demo shows the same with snails that visit a garden in four kinds of shell. It counts how long a gardener needs to tell learning from luck, and what a sign, small successes and several shells at once change about that.
-
-<div class="demo" data-demo="does-the-enemy-learn-or-is-it-luck" data-step="6" data-steps="3-7" markdown>
-
-[Interactive demo: Does the enemy learn, or is it luck?, steps 3 to 7](../../demos/does-the-enemy-learn-or-is-it-luck.html#step=6&steps=3-7)
-
-</div>
-
 ### What it costs to win
 
 If the enemy grows from its defeats, whoever fights well gets the harder game. Rick Lane calls it "the contradiction at the heart of Phoenix Point" that fighting the Pandorans makes them stronger ([Lane, PC Gamer, December 2025](https://www.pcgamer.com/games/strategy/phoenix-points-terror-from-the-void-mod-is-so-good-snapshot-games-just-released-a-massive-patch-to-make-the-original-game-more-like-the-fanmade-overhaul/)). Players had worked out ways round it long before.
 
-- **Losing on purpose.** One player sent a few unarmed recruits on a mission, knew that they wouldn't return, and thought that the game became easier. The advice to others was: "Do get Hurt!" Another player doubted that one sacrifice helps, because the game seemed to go by averages, but thought that some wounds in every mission would ([Forum, June 2020](https://forums.snapshotgames.com/t/human-enemies-and-evolution-system/10884)). We found no text by the makers that says how the measure works, so this is what players believed.
+- **Losing on purpose.** One player sent a few unarmed recruits on a mission, knew that they wouldn't return, and thought that the game became easier. The advice to others was: "Do get Hurt!" Another player doubted that one sacrifice helps, because the game seemed to go by averages, but thought that some wounds in every mission would ([Forum, June 2020](https://forums.snapshotgames.com/t/human-enemies-and-evolution-system/10884)). The thread is about what the game called its *dynamic difficulty*, not about mutations. We found no text by the makers that says how the measure works, so this is what players believed.
 - **Reloading.** Players also thought that whoever loads a save after every loss looks like a master to the game and gets a master's opponents ([Forum, June 2020](https://forums.snapshotgames.com/t/human-enemies-and-evolution-system/10884), [Forum, January 2020](https://forums.snapshotgames.com/t/dynamic-difficulty-and-evolution/8582)). That would follow if only finished battles count.
 - **Waiting.** A player loaded the start of a campaign in February 2021 and let time pass without doing anything. The larger bases of the Pandorans came about two to three weeks later than usual ([Forum, February 2021](https://forums.snapshotgames.com/t/difficulty-raising/12986)). If that single test holds, the player's actions still counted at that time, and not only the clock.
+
+The demo follows Gollop's plan of 2018 with robots that are after the carrots of snowmen. Two children throw snowballs at them, and the better thrower gets the harder robots. Tested against the same thrower after twelve evenings, they get through 65 times in 100, those of the other child 32 times (average of 10,000 winters). That needs two rules that nobody has told, namely that changes add up and that winners bring others of their kind. Step 8 lets time change the robots, as the studio did later.
+
+<div class="demo" data-demo="whoever-wins-gets-the-harder-game" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: Whoever wins gets the harder game, steps 1 to 8](../../demos/whoever-wins-gets-the-harder-game.html#step=5&steps=1-8)
+
+</div>
 
 ### How a battle map is made
 
