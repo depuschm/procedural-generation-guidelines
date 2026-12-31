@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (158 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (159 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -256,7 +256,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-57 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+58 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -267,6 +267,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [A maze grown round three rooms](a-maze-round-three-rooms.html) | Why a program should place the rooms that must exist first, and let a maze grow round them. | How the game does it | [Eldritch](../examples/eldritch/README.md) |
 | 9 | [Brogue's rooms, loops and lakes](brogue-levels.html) | How Brogue builds a level: rooms join door to wall, then extra doorways shorten the long walks. | How the game does it | [Brogue](../examples/brogue/README.md) |
 | 9 | [Rooms on a grid](room-floors.html) | How a Binding of Isaac floor grows from its start room, with the boss in a dead end. | How the game does it | [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) |
+| 9 | [How a house is filled with rooms, and nobody is locked in](a-house-from-letter-patterns.html) | How blocks of letters fill a house of any shape, and why only a search gets everybody out. | How the game does it, in outline | [A Valley Without Wind](../examples/a-valley-without-wind/README.md) |
 | 9 | [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
 | 9 | [Rooms and mazes](rooms-and-mazes.html) | How a dungeon is made from scattered rooms, mazes between them, a few doors and filled-in dead ends. | A known method |  |
 | 8 | [A building from a list of layers](list-of-layers.html) | How a list of small steps builds a dungeon, and what breaks when two of them swap places. | How the game does it | [Space Station 14](../examples/space-station-14/README.md) |

@@ -88,6 +88,14 @@ Two months later Park named this post as the basis of the game's caves, "extende
 
 **The camera decided more than any algorithm.** On 27 May 2011, after months of complaints about the view from above, Park settled on the side view. The technical post on the buildings was eight days old. The code for the new view took about three working days, by Park's estimate ([decision](https://christophermpark.blogspot.com/2011/06/valley-without-winds-switch-to-side.html), [June 2011](https://christophermpark.blogspot.com/2011/06/valley-without-wind-alpha-12-side-view.html)). The idea of a side view was older than both generators: the two designers had talked about it on the day after Christmas.
 
+The demo builds a guest house in the order of the post: outline, door and stairs, then letter blocks in rows, the cleaning, doors, and the search. Park names no single cleaning step in full, so the three in the demo are ours. In our 100 houses they still gave two rooms of three their shape. A random door for each room left somebody locked in in 92 of them, and the search in none. Step 8 turns the same plan on its side.
+
+<div class="demo" data-demo="a-house-from-letter-patterns" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: How a house is filled with rooms, and nobody is locked in, steps 1 to 8](../../demos/a-house-from-letter-patterns.html#step=5&steps=1-8)
+
+</div>
+
 ## Is there a way through?
 
 The three generators of rooms answer this in three ways.

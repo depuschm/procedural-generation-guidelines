@@ -46,13 +46,7 @@ A city can be much simpler if nobody looks closely. [Pixel City](../../examples/
 
 ### Roads that grow
 
-There are three main ways to make the road network. The first is growth, one road segment at a time. Goals for the whole city propose a direction, such as towards the most people or along a district's pattern. Then local checks adjust the segment, join it to nearby roads and keep it out of water ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [tmwhere, Procedural City Generation](https://www.tmwhere.com/city_generation.html)). Steps 3 to 6 of the demo grow the roads, and steps 8 and 9 go on to the blocks and lots:
-
-<div class="demo" data-demo="city-roads" data-step="6" data-steps="3-9" markdown>
-
-[Interactive demo: roads grown by an L-system, with global goals and local constraints, steps 3 to 9](../../demos/city-roads.html#step=6&steps=3-9)
-
-</div>
+There are three main ways to make the road network. The first is growth, one road segment at a time. Goals for the whole city propose a direction, such as towards the most people or along a district's pattern. Then local checks adjust the segment, join it to nearby roads and keep it out of water ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [tmwhere, Procedural City Generation](https://www.tmwhere.com/city_generation.html)). Steps 3 to 6 of [a demo](../../demos/city-roads.html#step=6) grow the roads, and steps 8 and 9 go on to the blocks and lots. The demo on [towns that grow by themselves](#towns-that-grow-by-themselves) shows such a proposal and its checks as well, in steps 2 and 3.
 
 ### Streets from a field, roads from a search
 
@@ -97,6 +91,14 @@ A building needs a flat floor, and the land rarely has one. The entries of the [
 ### Rooms inside
 
 Interiors are planned as a list of rooms and connections first, then laid out on the floor ([Merrell et al.](https://paulmerrell.org/floorplan-final.pdf), [Jefferies, Shadows of Doubt](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/), [`CITY-14`](#CITY-14)). Rooms can also grow. On a grid, each group of rooms, such as the shared or the private ones, grows from a cell of its own until the floor is full, and is then divided into rooms in the same way ([Lopes et al., 2010](https://publications.tno.nl/publication/104066/Yar9HQ/lopes-2010-constrained.pdf)). [ProcTHOR](../../examples/procthor/README.md) made 10,000 training houses like this ([Deitke et al., 2022](https://arxiv.org/abs/2206.06994)). In step 5 of [a demo](../../demos/house-from-a-tree.html#step=5), rooms of one group stay together.
+
+A house can also be filled from drawn rooms. For an early version of [A Valley Without Wind](../../examples/a-valley-without-wind/README.md), people drew rooms as small blocks of letters. The program set them side by side in rows across the plot, cleaned up the walls, and then searched for parts without a way out and cut doors until everything was joined ([Park, May 2011](https://christophermpark.blogspot.com/2011/05/avww-interior-generator-technical.html)). In step 6 of the demo every room has a door, and guests are still locked in:
+
+<div class="demo" data-demo="a-house-from-letter-patterns" data-step="6" data-steps="2-7" markdown>
+
+[Interactive demo: how a house is filled with rooms, and nobody is locked in, steps 2 to 7](../../demos/a-house-from-letter-patterns.html#step=6&steps=2-7)
+
+</div>
 
 The routine that draws a good town can draw a bad office, as Chris Delay found while working on [Subversion](../../examples/subversion/README.md) ([diary, part 4](https://forums.introversion.co.uk/viewtopic.php?t=40397), [demo](../../demos/nobody-walks-on-a-wall.html#step=5)).
 
