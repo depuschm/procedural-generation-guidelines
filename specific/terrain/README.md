@@ -236,6 +236,14 @@ The demo pours rain over invented ground ([`TERR-52`](#TERR-52)). It starts with
 
 </div>
 
+What measured heights really show is the question of the next demo ([`TERR-50`](#TERR-50), [`TERR-49`](#TERR-49)). A ramp can fall between two posts, closer posts don't help if each height is the mean of a wide patch, and errors build bumps where there are none.
+
+<div class="demo" data-demo="a-hop-between-two-posts" data-step="3" data-steps="2-6" markdown>
+
+[Interactive demo: a hop between two posts, steps 2 to 6](../../demos/a-hop-between-two-posts.html#step=3&steps=2-6)
+
+</div>
+
 On a globe, the ranking of [`TERR-24`](#TERR-24) has to count equal areas. The demo counts the same worlds on an equal-area map and on a plain grid of latitude and longitude, where the poles get too many pixels. The test and its numbers are the demo's own; the method comes from Remnants of the Precursors ([PlanetHeightMap.java](https://github.com/rayfowler/rotp-public/blob/e3726fc22c2c44316306c50c79779e3da1c4c140/src/rotp/model/planet/PlanetHeightMap.java)):
 
 <div class="demo" data-demo="globe-from-a-tetrahedron" data-step="9" data-steps="7-9" markdown>
