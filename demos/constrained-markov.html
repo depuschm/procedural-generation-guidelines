@@ -226,6 +226,7 @@
       </select>
     </label>
     <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the grid as letters, how many neighbours each tile was picked by, the places that can be reached, one square for every map)</span><span class="ls">Show the inside</span></label>
+    <label class="check"><input type="checkbox" id="numbers"> <span class="lx">Show the numbers (the penalty points, the sections at fault, how often each was made, the charts of steps 10 and 11)</span><span class="ls">Show the numbers</span></label>
   </div>
 
   <div class="note" data-full-only>
@@ -237,6 +238,7 @@
     <strong>For those who want the exact words.</strong> The program: a multi-dimensional Markov chain. 0 to 3 neighbours: structures ns0 to ns3. Rule: constraint; penalty: cost.
     Start again: generate and test. Repair: violation location resampling. Section by section: incremental sampling.
     Easy: the average less and plus one standard deviation; hard: up to two above it.
+    A rule's penalty is how far off the map is, and 0 means it fits; a repair must lower one penalty and raise no other. “Show the numbers” gives them all; its charts have a scale on which each number is twice the one before.
   </div>
 
   <p class="credit" data-embed-only>
@@ -703,17 +705,17 @@ const STEPS = [
   ["Never seen", "What if it meets something new?",
     "Sometimes the neighbours of a tile never stood together in the six levels, so there are no counts for them. Then the program makes do with fewer neighbours, and that tile gets a ring. It's better to look a few tiles ahead and avoid such places: compare the two maps."],
   ["Rules", "Say what a good map must have",
-    "The program copies the look of the levels, but it doesn't know whether a map can be played. So people add rules: a way to the end, no broken towers, a certain number of towers, creatures and gaps. Each rule gives penalty points for how far off the map is; 0 means it fits."],
+    "The program copies the look of the levels, but it doesn't know whether a map can be played. So people add rules: a way to the end, no broken towers, a certain number of towers, creatures and gaps. A tick: this map fits the rule. A cross: it doesn't. Next come three ways to a map with ticks only."],
   ["Start again", "First way: start again until a map fits",
-    "The program makes a whole map and adds up the penalty points. If there are any, it throws the map away and makes a new one. That works with every kind of rule, but it's wasteful: one small fault, and the whole map is gone."],
+    "The program makes a whole map and checks the rules. If the map breaks even one of them, the program throws it away and makes a new one. That works with every kind of rule, but it's wasteful: one small fault, and the whole map is gone."],
   ["Repair", "Second way: repair only the bad sections",
-    "The map has 16 sections. Each broken rule says in which of them the fault may lie, and only those are made again, until its penalty goes down and no other goes up. The rest stays as it was. The numbers under the lower map say how often each section was made."],
+    "The map has 16 sections. When it breaks a rule, the program works out in which sections the fault may lie, and makes only those again until the map is better. The rest stays as it was: only the framed sections are new. So one small fault no longer costs the whole map."],
   ["Section by section", "Third way: check section by section",
     "The program makes one section and checks it before it goes on. If there's no way through or a tower is broken, it makes that section again. This works only for rules that make sense for a piece of a map. The number of creatures in the whole map is known only at the end."],
   ["Least work", "Which way takes the least work?",
-    "Each way makes 50 maps, and the chart shows how many sections it had to make for each one. Starting again with whole maps takes the most work; the other two often need little more than the 16 sections of one map. At the red line the program gives up. The paper found the same order."],
+    "Each way makes 50 maps. One block is the work of making one whole map, so the longer the row, the more work went into each map that fits. Starting again with whole maps takes the most work; the other two often need little more than one block. The paper behind this page found the same order."],
   ["Harder rules", "Harder rules, more work",
-    "Now all six rules count. The easy ones ask for about as many towers, creatures and gaps as the six levels have on average, the hard ones for as many or more. Few maps have that by chance, so it takes more work, and usually more maps fail. Repairing still takes fewer sections."],
+    "Now all six rules count. The easy ones ask for about as many towers, creatures and gaps as the six levels have on average, the hard ones for as many or more. Few maps have that by chance, so it takes more work, and usually the program gives up more often (red). Repairing still takes less work."],
 ];
 const S_ = { GRID: 0, STRUCT: 1, TRAIN: 2, SAMPLE: 3, UNSEEN: 4, CONS: 5, GT: 6, VLR: 7, IS: 8, SIDE: 9, HARD: 10 };
 const NS_TEXT = [
@@ -725,7 +727,7 @@ const NS_TEXT = [
 const NS_FORMULA = ["looks nowhere", "looks left", "looks left and below", "looks left, below, below-left"];
 const CONS_KEYS = ["is", "easy", "hard"];
 
-const DEFAULTS = { seed: "ledge", step: 8, lvl: 1, col: 8, row: 3, ns: 3, look: 3, prog: 432, map: 1, cons: "easy", inside: false };
+const DEFAULTS = { seed: "ledge", step: 8, lvl: 1, col: 8, row: 3, ns: 3, look: 3, prog: 432, map: 1, cons: "easy", inside: false, numbers: false };
 const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
 
 const setOf = P => P.step >= S_.IS ? SETS.is : SETS[P.cons];
@@ -832,7 +834,7 @@ const isTop = (g, x, y) => g[y * W + x] === ROCK && (y === H - 1 || g[(y + 1) * 
 //    stand (places reached), rings [[x, y, colour]], boxes [{c0, c1, color}], cursor [x, y], band (one cell a section: {fill, text, color}), used + ks
 function strip(ctx, pal, g, y, Wc, narrow, o) {
   o = o || {};
-  const s = 4, per = narrow ? 80 : 160, X = Math.round((Wc - per * s) / 2), hgt = H * s;
+  const s = o.big && !narrow ? 8 : 4, per = narrow || o.big ? 80 : 160, X = Math.round((Wc - per * s) / 2), hgt = H * s;
   if (o.label) {
     if (narrow) y = para(ctx, pal, o.label, X, y, per * s, { size: 11, color: o.labelColor || pal.muted }) + 3;
     else { setFont(ctx, 11); T(ctx, fit(ctx, o.label, per * s), X, y + 8, { size: 11, color: o.labelColor || pal.muted }); y += 18; }
@@ -1053,6 +1055,78 @@ function paintUnseen(ctx, D, P, Wc, pal, narrow) {
   return Math.max(z.y, ty) + 6;
 }
 const standOf = (g, wEnd) => { reach(g, wEnd); return standBuf.slice(); };
+// ---- The plain pictures of steps 6 to 8, 10 and 11: no penalty points and no scales. ----
+// In plain words, what a rule finds: [does the map fit it, the whole sentence, a few words for a list of faults].
+function verdict(con, M, cost, set) {
+  if (con.id === "play") return cost ? [false, M.far < 0 ? "There is no place to start" : "No way to the end: it stops at the red line", "no way through"] : [true, "There is a way to the end"];
+  if (con.id === "bad") return cost ? [false, "A tower is broken (red frames)", "a broken tower"] : [true, "No tower is broken"];
+  const v = con.val(M), [lo, hi] = set.I[con.id], few = v < lo;
+  if (con.id === "longest") return cost ? [false, "The longest gap is too " + (few ? "short: " : "long: ") + v + (few ? ", at least " + lo : ", at most " + hi), few ? "the gaps are too short" : "a gap is too long"] : [true, "The longest gap has the right size"];
+  return cost ? [false, "Too " + (few ? "few " : "many ") + con.short + ": " + v + (few ? ", at least " + lo : ", at most " + hi), "too " + (few ? "few " : "many ") + con.short] : [true, "The number of " + con.short + " is right"];
+}
+const faults = (M, c, set) => set.cons.map((con, j) => verdict(con, M, c.each[j], set)).filter(v => !v[0]).map(v => v[2]).join(", ");
+const RULE = { play: "a way to the end", bad: "no broken towers", towers: "the number of towers", creatures: "the number of creatures", gaps: "the number of gaps", longest: "the longest gap" };
+function tick(ctx, pal, x, y, ok) {     // a disc with a tick or a cross
+  ctx.fillStyle = ok ? pal.good : pal.bad; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = pal.bg; ctx.lineWidth = 2.4; ctx.beginPath();
+  if (ok) { ctx.moveTo(x - 4.5, y); ctx.lineTo(x - 1, y + 4); ctx.lineTo(x + 5, y - 4); } else { ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); }
+  ctx.stroke();
+}
+function paintRules(ctx, D, P, Wc, pal, narrow) {
+  const list = D.set.cons.map((con, j) => verdict(con, D.M, D.c.each[j], D.all)), broken = list.filter(v => !v[0]).length, X = narrow ? 26 : 30, w = Wc - 2 * X;
+  let y = head(ctx, pal, "Map " + P.map + (broken ? " breaks " + broken + " of the " : " fits all of the ") + D.set.name, Wc);
+  y = strip(ctx, pal, D.m.g, y, Wc, narrow, marks(pal, D.m.g, D.M, D.all, P, { big: true, sec: false, label: narrow ? "Made without checks; left half above, right half below" : "Made without checks. The left half is above, the right half below" })) + 10;
+  const cols = narrow ? 1 : 2, per = Math.ceil(list.length / cols), lh = narrow ? 28 : 32;
+  list.forEach((v, i) => {
+    const x = X + Math.floor(i / per) * (w / cols), yy = y + (i % per) * lh + 10;
+    tick(ctx, pal, x + 9, yy, v[0]);
+    T(ctx, v[1], x + 26, yy + 0.5, { size: narrow ? 13 : 13.5, bold: !v[0], color: v[0] ? pal.muted : pal.ink });
+  });
+  return y + per * lh + 6;
+}
+function paintRepair(ctx, D, P, Wc, pal, narrow) {
+  const R = D.run, set = D.set, X = narrow ? 26 : 30, w = Wc - 2 * X, n = R.log.filter(e => !e.fail).length;
+  let y = head(ctx, pal, "Repair, map " + P.map + ": " + (R.ok ? (n ? plural(n, "repair") + " until it fits the " + set.name : "it fits the " + set.name + " already") : "the program gave up"), Wc);
+  const boxes = windows(Array.from(R.count, (v, i) => v > 1 ? i : -1).filter(i => i >= 0)).map(([a, b]) => ({ c0: a * SECW, c1: (b + 1) * SECW, color: pal.accent }));
+  y = strip(ctx, pal, R.g0, y, Wc, narrow, marks(pal, R.g0, R.M0, set, P, { boxes, label: "The first map: " + (R.c0.sum ? faults(R.M0, R.c0, set) : "it breaks no rule") }));
+  if (!R.log.length) return para(ctx, pal, "Nothing to repair: this map fits the rules already. Try another map.", X, y, w, { size: 13, color: pal.ink }) + 6;
+  y = strip(ctx, pal, R.g, y + 4, Wc, narrow, marks(pal, R.g, R.M, set, P, { boxes, labelColor: R.ok ? pal.good : pal.bad,
+    label: R.ok ? "After " + plural(n, "repair") + " it fits every rule. Only the framed sections are new" : "When the program gave up: " + faults(R.M, R.c, set) }));
+  let pick = 0;                          // the repair that took the most tries, before and after
+  R.log.forEach((e, i) => { if (!e.fail && (R.log[pick].fail || e.n > R.log[pick].n)) pick = i; });
+  const e = R.log[pick], s = narrow ? 5 : 10;
+  if (e.fail) return para(ctx, pal, "The program made the framed sections again and again, " + plural(e.n, "time") + " in all, but no try was better.", X, y + 4, w, { size: 13, color: pal.ink }) + 6;
+  const from = e.a + 1, to = e.b + 1, a = Math.max(0, e.a * SECW - 4), b = Math.min(W, Math.min(e.b, e.a + 1) * SECW + SECW + 4), ww = (b - a) * s, gap = narrow ? 12 : 18;
+  y = para(ctx, pal, "Repair " + (pick + 1) + " enlarged, for " + RULE[set.cons[e.ci].id] + ": section" + (from === to ? " " + from + " was" : "s " + from + (to === from + 1 ? " and " : " to ") + to + " were") + " made again", X, y + 6, w, { size: 12, bold: true, color: pal.ink }) + 2;
+  [e.before, e.after].forEach((g, i) => {
+    const gx = X + i * (ww + gap), gy = y + 18;
+    T(ctx, i ? "after" : "before", gx, gy - 9, { size: 11.5, color: pal.muted });
+    ctx.fillStyle = pal.sky; ctx.fillRect(gx, gy, ww, H * s);
+    for (let yy = 0; yy < H; yy++) for (let xx = a; xx < b; xx++) { const t = g[yy * W + xx]; if (t) tile(ctx, pal, t, gx + (xx - a) * s, gy + (H - 1 - yy) * s, s, isTop(g, xx, yy)); }
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.strokeRect(gx + (e.a * SECW - a) * s, gy - 1, (Math.min(b, (e.b + 1) * SECW) - e.a * SECW) * s, H * s + 2);
+  });
+  return y + 18 + H * s + 10;
+}
+// Steps 10 and 11: the work behind one map that fits, in blocks of one whole map; `each` adds a square for every map.
+function workRows(ctx, pal, rows, y, Wc, narrow, each) {
+  const X = narrow ? 14 : 30, w = Wc - 2 * X, hx = narrow ? X : X + 190, hw = w - (hx - X), all = rows.map(q => summary(q[1])), most = Math.max(1, ...all.map(S => S.mean / NSEC));
+  const unit = Math.min(narrow ? 34 : 46, hw / Math.ceil(most)), h = narrow ? 18 : each ? 22 : 30;
+  rows.forEach(([name], k) => {
+    const S = all[k], m = S.mean / NSEC, gave = S.n - S.ok;
+    if (narrow) { T(ctx, name, X, y + 8, { size: 13, bold: true, color: pal.ink }); y += 20; } else T(ctx, name, X, y + h / 2, { size: 13, bold: true, color: pal.ink });
+    ctx.fillStyle = pal.accent;
+    for (let i = 0; i < m; i++) { const part = Math.min(1, m - i); ctx.fillRect(hx + i * unit, y, Math.max(1.5, part * unit - 2), h); }
+    y += h + 12;
+    const o = { size: narrow ? 11.5 : 12, color: pal.muted }, x2 = hx + T(ctx, S.ok ? "the work of " + fix1(m) + " whole maps" : "no map fits", hx, y, o);
+    T(ctx, gave ? " · gave up on " + gave + " of " + S.n + " maps" : " · never gave up", x2, y, { ...o, color: gave ? pal.bad : pal.muted });
+    y += 12;
+    if (each) { const q = Math.min(8, hw / S.n); for (let i = 0; i < S.n; i++) { ctx.fillStyle = i < S.ok ? pal.accent : pal.bad; ctx.fillRect(hx + i * q, y, q - 1.5, 7); } y += 9; }
+    y += narrow ? 14 : each ? 20 : 26;
+  });
+  return y;
+}
+const PLAIN_NOTE = "One block is the work of making one whole map. Shown is the average of the maps that fit. The program gives up after the work of " + CAP / NSEC + " whole maps.";
+
 // What a strip shows of a checked map: the reach limit, rings around ill-formed tower tiles, and the standing places with the inside on.
 function marks(pal, g, M, set, P, extra) {
   const c = costs(M, set, W);
@@ -1067,6 +1141,7 @@ function consRows(D) {
   }));
 }
 function paintCons(ctx, D, P, Wc, pal, narrow) {
+  if (!P.numbers) return paintRules(ctx, D, P, Wc, pal, narrow);
   let y = head(ctx, pal, "Map " + P.map + ", made without checks, tested by " + D.set.name + ": " + plural(D.sum, "penalty point"), Wc);
   const band = Array.from({ length: NSEC }, (_, i) => ({ text: i + 1 }));
   y = strip(ctx, pal, D.m.g, y, Wc, narrow, marks(pal, D.m.g, D.M, D.all, P, { band, label: "The 16 sections of 10 columns are numbered under the map" })) + 2;
@@ -1109,17 +1184,18 @@ function paintCons(ctx, D, P, Wc, pal, narrow) {
 }
 function paintGT(ctx, D, P, Wc, pal, narrow) {
   const R = D.run, tries = R.tries, n = tries.length, show = narrow ? 3 : 5;
-  let y = head(ctx, pal, "Start again, map " + P.map + ", " + D.set.name + ": " + (R.ok ? plural(n, "whole map") + " made, " + fmt(R.sampled) + " sections" : "gave up after " + n + " maps, " + fmt(R.sampled) + " sections"), Wc);
+  let y = head(ctx, pal, "Start again, map " + P.map + ", " + D.set.name + ": " + (!P.numbers ? (R.ok ? plural(n, "whole map") + " made" : "gave up after " + n + " maps") : R.ok ? plural(n, "whole map") + " made, " + fmt(R.sampled) + " sections" : "gave up after " + n + " maps, " + fmt(R.sampled) + " sections"), Wc);
   const list = n <= show ? tries.map((t, i) => i) : [...Array(show - 1).keys(), -1, n - 1];
   for (const i of list) {
     if (i < 0) { y = para(ctx, pal, "… " + plural(n - show, "more rejected map") + " …", narrow ? 26 : 30, y, Wc - 60, { size: 11 }) + 6; continue; }
     const t = tries[i], good = t.c.sum === 0;
-    y = strip(ctx, pal, t.g, y, Wc, narrow, marks(pal, t.g, t.M, D.set, P, { label: "Map " + (i + 1) + (good ? ": no penalty points, so this map is kept" : ": penalty " + t.c.sum + ", thrown away: " + why(t.M, t.c, D.set, W).join(", ")), labelColor: good ? pal.good : pal.muted,
+    y = strip(ctx, pal, t.g, y, Wc, narrow, marks(pal, t.g, t.M, D.set, P, { label: "Map " + (i + 1) + (!P.numbers ? (good ? ": it fits every rule, so it is kept" : ", thrown away: " + faults(t.M, t.c, D.set)) : good ? ": no penalty points, so this map is kept" : ": penalty " + t.c.sum + ", thrown away: " + why(t.M, t.c, D.set, W).join(", ")), labelColor: good ? pal.good : pal.muted,
       boxes: good ? [{ c0: 0, c1: W, color: pal.good }] : [] }));
   }
   return y;
 }
 function paintVLR(ctx, D, P, Wc, pal, narrow) {
+  if (!P.numbers) return paintRepair(ctx, D, P, Wc, pal, narrow);
   const R = D.run, set = D.set, X = narrow ? 26 : 30, w = Wc - 2 * X;
   let y = head(ctx, pal, "Repair, map " + P.map + ", " + set.name + ": " + (R.ok ? "" : "gave up, ") + fmt(R.sampled) + " sections made, " + NSEC + " of them for the first map", Wc);
   const flag = Array.from({ length: NSEC }, () => null);
@@ -1224,6 +1300,10 @@ function axisRow(ctx, pal, y, Wc, narrow) {
   return para(ctx, pal, "Sections made for one map: each number is twice the one before, " + NSEC + " is one map, and at " + CAP + " the program gives up. Triangle: the average of the maps that fit. Taller bars hold more of the " + N_MAPS + " maps.", X, y + 22, w, { size: 11 }) + 4;
 }
 function paintSide(ctx, D, P, Wc, pal, narrow) {
+  if (!P.numbers && !P.inside) {
+    const y0 = head(ctx, pal, "How much work is one map with a way to the end and no broken towers?", Wc) + (narrow ? 4 : 16);
+    return para(ctx, pal, PLAIN_NOTE, narrow ? 14 : 30, workRows(ctx, pal, [["Start again", D.st.gt], ["Repair", D.st.vlr], ["Section by section", D.st.is]], y0, Wc, narrow), Wc - (narrow ? 28 : 60)) + 4;
+  }
   let y = head(ctx, pal, N_MAPS + " maps made in each way, two rules: a way to the end, and no broken towers", Wc) + 2;
   y = resultRow(ctx, pal, "Without checks", D.st.base, y, Wc, narrow, P, true);
   y = resultRow(ctx, pal, "Start again", D.st.gt, y, Wc, narrow, P);
@@ -1232,6 +1312,11 @@ function paintSide(ctx, D, P, Wc, pal, narrow) {
   return axisRow(ctx, pal, y, Wc, narrow);
 }
 function paintHard(ctx, D, P, Wc, pal, narrow) {
+  if (!P.numbers && !P.inside) {
+    const y0 = head(ctx, pal, "How much work is one map that fits all six rules?", Wc) + (narrow ? 4 : 8);
+    return para(ctx, pal, PLAIN_NOTE + " Small squares: the " + N_MAPS + " maps, red where it gave up.", narrow ? 14 : 30,
+      workRows(ctx, pal, [["Start again, easy rules", D.easy.gt], ["Start again, hard rules", D.hard.gt], ["Repair, easy rules", D.easy.vlr], ["Repair, hard rules", D.hard.vlr]], y0, Wc, narrow, true), Wc - (narrow ? 28 : 60)) + 4;
+  }
   const b = k => summary(D[k].base);
   let y = head(ctx, pal, "All six rules, " + N_MAPS + " maps each. Without checks, " + share(b("easy").ok, N_MAPS) + " of the maps fit the easy rules and " + share(b("hard").ok, N_MAPS) + " the hard ones", Wc) + 2;
   y = resultRow(ctx, pal, "Start again, easy rules", D.easy.gt, y, Wc, narrow, P);
@@ -1276,8 +1361,29 @@ function legendTile(pal, tiles, text) {     // one or two tiles of the tile art,
   li.append(cv, el("span", text));
   return li;
 }
+// The side panel without the numbers: the legend, and a plain sentence or two about the picture.
+function renderWords(box, lg, D) {
+  const s = state.step, P = state;
+  if (s === S_.CONS && P.inside) lg.append(legendItem(palette().dart, "A place to stand that was reached"));
+  const t = s <= S_.TRAIN ? D.L.g[D.y * W + D.x] : 0, words = [
+    () => ["Each of the six levels is " + W + " tiles wide and " + H + " high."].concat(P.inside ? ["The letters: . air, # rock, = a plank, B a crate, o a creature, L R a tower's wall, l r its roof, S the edge."] : []),
+    () => ["The tile looked at: column " + P.col + ", row " + P.row + " from the bottom, " + TILE_NAME[t] + ".", "With " + plural(D.k, "neighbour") + " the program sees: " + ctxWords(D.key, D.k) + "."],
+    () => ["Neighbours: " + ctxWords(D.key, D.k) + ".", "Seen " + plural(MODEL.tot[D.k][D.key], "time") + "; the tile was " + TILE_NAME[t] + " " + plural(MODEL.cnt[D.k][D.key * NT + t], "time") + "."],
+    () => ["Map " + P.map + " of seed " + P.seed + ", made with " + plural(P.ns, "neighbour") + ", looking " + plural(P.look, "tile") + " ahead."].concat(P.prog > 0 ? ["The newest tile: " + TILE_NAME[D.t] + ", after " + ctxWords(D.key, D.k) + "."] : []),
+    () => ["The six levels hold " + MODEL.seen[3] + " different sets of three neighbours; every other one is new to the program."],
+    () => ["The player can jump up to " + JUMP_UP + " tiles up and " + JUMP_FAR + " columns across. The program tries out every jump to see how far the player gets.", "The other rules take their limits from the six levels."],
+    () => ["Under “Rules” you can choose easier or harder ones. The program gives up after " + CAP / NSEC + " maps."],
+    () => ["A new section stays only if the broken rule gets better and no other rule gets worse."],
+    () => [(D.run.ok ? plural([...D.run.count].filter(v => v > 1).length, "section") + " needed more than one try." : "The program gave up in section " + (D.run.at + 1) + ".") + " Under “Map” you can look at " + (N_MAPS - 1) + " others."],
+    () => ["Without checks, " + summary(D.st.base).ok + " of the " + N_MAPS + " maps fit the two rules by chance.", "These are this demo's counts for seed " + P.seed + ", not the paper's."],
+    () => ["Without checks, " + summary(D.easy.base).ok + " of the " + N_MAPS + " maps fit the easy rules by chance, and " + summary(D.hard.base).ok + " the hard ones.", "These are this demo's counts for seed " + P.seed + ", not the paper's."],
+  ][s]();
+  box.append(lg, el("h3", "In this picture"));
+  for (const x of words) box.append(el("p", x, "num"));
+  box.append(el("p", "Tick “Show the numbers” for every count" + (s >= S_.CONS ? ", with the penalty points" : "") + "."));
+}
 function renderSide(D) {
-  const box = $("side"), s = state.step, pal = palette(), P = state;
+  const box = $("side"), s = state.step, pal = palette(), P = state, more = P.numbers;   // more: the figures for experts
   box.textContent = "";
   box.append(el("h3", "Legend"));
   const lg = el("ul", null, "legend");
@@ -1287,11 +1393,13 @@ function renderSide(D) {
   if (s === S_.SAMPLE) lg.append(legendItem(pal.empty, "Not in place yet"));
   if (s === S_.UNSEEN) for (const k of [2, 1, 0]) lg.append(legendItem(P.inside ? pal.ks[k] : "none", "Picked by " + plural(k, "neighbour"), { border: pal.ks[k] }));
   if (s >= S_.CONS && s <= S_.VLR) lg.append(legendItem(pal.bad, "No way past this line"), legendItem("none", "Tile of a broken tower", { border: pal.bad }));
-  if (s === S_.CONS || s === S_.VLR) D.set.cons.forEach(con => lg.append(legendItem(pal.cs[CONS.indexOf(con)], con.tag + ": its sections")));
+  if (s === S_.CONS && !more) return renderWords(box, lg, D);
+  if (more && (s === S_.CONS || s === S_.VLR)) D.set.cons.forEach(con => lg.append(legendItem(pal.cs[CONS.indexOf(con)], con.tag + ": its sections")));
   if (s === S_.VLR || s === S_.IS) lg.append(legendItem("none", "Made more than once", { border: pal.accent }));
   if (s === S_.IS) lg.append(legendItem("none", "Thrown away", { border: pal.bad }), legendItem("none", "Kept", { border: pal.good }));
   if (s >= S_.CONS && s <= S_.IS && P.inside) lg.append(legendItem(pal.dart, "A place to stand that was reached"));
-  if (s >= S_.SIDE) { lg.append(legendItem(pal.accent, "Maps that fit the rules"), legendItem(pal.bad, "The program gave up")); if (P.inside) lg.append(legendItem(pal.good, "One map that fits")); }
+  if (s >= S_.SIDE) { lg.append(legendItem(pal.accent, more || P.inside ? "Maps that fit the rules" : "The work of making one whole map"), legendItem(pal.bad, "The program gave up")); if (P.inside) lg.append(legendItem(pal.good, "One map that fits")); }
+  if (!more) return renderWords(box, lg, D);
   box.append(lg);
 
   box.append(el("h3", "Inside"));
@@ -1369,10 +1477,11 @@ function readHash() {
   if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
   for (const k in RANGES) state[k] = Math.round(num(k, RANGES[k][0], RANGES[k][1]));
   state.cons = CONS_KEYS.includes(q.get("cons")) ? q.get("cons") : DEFAULTS.cons;
-  state.inside = q.get("inside") === "1";
+  state.inside = q.get("inside") === "1"; state.numbers = q.get("numbers") === "1";
 }
 function stateParams(full) {
   const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, lvl: state.lvl, col: state.col, row: state.row, ns: state.ns, prog: state.prog, look: state.look, map: state.map, cons: state.cons, inside: state.inside ? 1 : 0 });
+  if (state.numbers) q.set("numbers", 1);
   if (state.theme) q.set("theme", state.theme);
   if (!full) {
     if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
@@ -1408,12 +1517,12 @@ const SHORT = [
   "Which tile stood beside these neighbours, and how often?",
   "The map fills in from the bottom left, a row at a time.",
   "Rings: these neighbours never stood together before, so the program used fewer.",
-  "Each rule gives penalty points and names the sections that may be at fault.",
-  "Whole maps are made until one has no penalty points.",
-  "Only the sections that may be at fault are made again.",
+  "A tick: the map fits this rule. A cross: it doesn't.",
+  "Whole maps are made until one fits every rule.",
+  "Only the framed sections are made again.",
   "Each section must pass before the next is made.",
   "Starting again takes the most work, the other two much less.",
-  "With the hard rules it takes more work, and usually more maps fail.",
+  "With the hard rules it takes more work, and the program usually gives up more often.",
 ];
 // The controls that matter most at each step, most important first (at most two).
 const KEYS = [["lvl", "inside"], ["ns", "col"], ["col", "row"], ["prog", "ns"], ["look", "map"], ["cons", "map"], ["map", "cons"], ["map", "cons"], ["map", "inside"], ["seed", "inside"], ["seed", "inside"]];
@@ -1493,12 +1602,18 @@ function label(D) {
   if (s === S_.TRAIN) return "A stretch of level " + D.L.name + " with every place marked that has the neighbours " + ctxWords(D.key, D.k) + ", and a table of the tiles that stood there in all six levels, " + fmt(MODEL.tot[D.k][D.key]) + " times in all";
   if (s === S_.SAMPLE) return "Map " + P.map + " being filled in from the bottom left, with " + fmt(P.prog) + " of " + fmt(W * H) + " tiles in place, made with " + plural(P.ns, "neighbour") + (P.prog ? "; the newest tile is " + TILE_NAME[D.t] + " in column " + (D.cx + 1) + ", row " + (D.cy + 1) + ", shown with its neighbours and the table it was drawn from" : "");
   if (s === S_.UNSEEN) return "Map " + P.map + " made twice, without looking ahead (" + plural(D.f0.length, "tile") + " picked by fewer neighbours) and looking " + plural(P.look, "tile") + " ahead (" + D.f1.length + "), a close view of the first such tile, and bars of their number per map when looking 0 to 3 tiles ahead: " + D.fb.map(r => (r[0] + r[1] + r[2]).toFixed(2)).join(", ");
+  if (!P.numbers) {
+    if (s === S_.CONS) return "Map " + P.map + ", made without checks, enlarged in two halves, and a list of the rules with a tick or a cross: " + D.set.cons.map((con, j) => verdict(con, D.M, D.c.each[j], D.all)[1].toLowerCase()).join("; ");
+    if (s === S_.GT) return "Starting again until map " + P.map + " fits, with " + D.set.name + ": " + plural(D.run.tries.length, "whole map") + " made, " + (D.run.ok ? "the last one kept" : "none kept before the program gave up");
+    if (s === S_.VLR) return "Repairing map " + P.map + " with " + D.set.name + ": the first map, the map after " + plural(D.run.log.length, "repair") + " with the sections framed that were made again, and one repair enlarged, before and after; " + (D.run.ok ? "it fits every rule" : "the program gave up");
+  }
   if (s === S_.CONS) return "Map " + P.map + ", made without checks, with its 16 sections, and a table of the six rules with this map's value, what is allowed, the penalty and the sections that may be at fault; penalties " + D.c.each.join(", ") + ", total " + D.sum + " for " + D.set.name;
   if (s === S_.GT) return "Starting again until map " + P.map + " fits, with " + D.set.name + ": " + plural(D.run.tries.length, "whole map") + " made, " + (D.run.ok ? "the last one kept" : "none kept before the program gave up") + ", with the penalties " + D.run.tries.slice(0, 10).map(t => t.c.sum).join(", ");
   if (s === S_.VLR) return "Repairing map " + P.map + " with " + D.set.name + ": the first map with penalty " + D.run.c0.sum + " and the sections that may be at fault, and the map after " + plural(D.run.log.length, "repair") + ", " + fmt(D.run.sampled) + " sections made, " + (D.run.ok ? "no penalty points" : "the program gave up");
   if (s === S_.IS) return "Map " + P.map + " made section by section: " + fmt(D.run.sampled) + " sections made for a map of " + NSEC + ", with how often each section was made (" + [...D.run.count].join(", ") + ") and the versions of the section that was thrown away most often";
-  if (s === S_.SIDE) return "Bars of the sections made for " + N_MAPS + " maps with two rules. Without checks: " + sum(D.st.base) + ". Start again: " + sum(D.st.gt) + ". Repair: " + sum(D.st.vlr) + ". Section by section: " + sum(D.st.is);
-  return "Bars of the sections made for " + N_MAPS + " maps with six rules. Start again, easy: " + sum(D.easy.gt) + "; hard: " + sum(D.hard.gt) + ". Repair, easy: " + sum(D.easy.vlr) + "; hard: " + sum(D.hard.vlr) + ". Without checks, " + summary(D.easy.base).ok + " and " + summary(D.hard.base).ok + " of " + N_MAPS + " fit";
+  const what = P.numbers || P.inside ? "Bars of the sections made for " : "Rows of blocks, each block the work of making one whole map of 16 sections, for ";
+  if (s === S_.SIDE) return what + N_MAPS + " maps with two rules. Without checks: " + sum(D.st.base) + ". Start again: " + sum(D.st.gt) + ". Repair: " + sum(D.st.vlr) + ". Section by section: " + sum(D.st.is);
+  return what + N_MAPS + " maps with six rules. Start again, easy: " + sum(D.easy.gt) + "; hard: " + sum(D.hard.gt) + ". Repair, easy: " + sum(D.easy.vlr) + "; hard: " + sum(D.hard.vlr) + ". Without checks, " + summary(D.easy.base).ok + " and " + summary(D.hard.base).ok + " of " + N_MAPS + " fit";
 }
 function update() {
   // Colour theme: "" follows the system (Auto) and writes no theme to the address.
@@ -1534,7 +1649,7 @@ function update() {
   $("progOut").textContent = fmt(state.prog) + " of " + fmt(W * H);
   $("lookOut").textContent = plural(state.look, "tile");
   $("mapOut").textContent = state.map + " of " + N_MAPS;
-  $("inside").checked = state.inside;
+  $("inside").checked = state.inside; $("numbers").checked = state.numbers;
   $("budget").textContent = "6 levels · " + fmt(6 * W * H) + " tiles · " + MODEL.seen[3] + " different sets of three neighbours" + (s >= S_.CONS ? " · limit " + CAP + " sections" : "");
   $("summary").textContent = (s >= S_.SIDE ? "made, checked and drawn in " : "made and drawn in ") + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
   syncLayout();
@@ -1555,6 +1670,7 @@ function bind() {
   $("cons").addEventListener("change", e => { state.cons = CONS_KEYS.includes(e.target.value) ? e.target.value : DEFAULTS.cons; update(); });
   for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
   $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("numbers").addEventListener("change", e => { state.numbers = e.target.checked; update(); });
   document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }

@@ -289,15 +289,16 @@
           <input type="range" id="yaw" min="0" max="360" step="2"></label>
         <label class="check" id="lCache"><input type="checkbox" id="cache"> Remember the answer</label>
         <label class="check" id="lThrift"><input type="checkbox" id="thrift"> Save work</label>
+        <label class="check" id="lTint"><input type="checkbox" id="tint"> <span id="tintName">Colour the rock by work</span></label>
         <div class="wide" data-full-only><button class="btn" type="button" id="reset">Reset sliders</button></div>
       </div>
     </section>
   </div>
 
-  <details class="chain" open data-full-only>
+  <details class="chain" data-full-only>
     <summary id="chainSum">The recipe, for programmers</summary>
     <p class="small" style="margin:6px 0 0">This list is for readers who want to build the world themselves: the recipe as small parts with the article's names, each using the ones above it.
-      Highlighted rows are new in this step. The numbers on the right belong to the block you point at.</p>
+      Highlighted rows are new in this step. The numbers on the right belong to the block you point at. The whole picture: <span id="stats2"></span>.</p>
     <div class="chainbox" id="chain"></div>
   </details>
 
@@ -309,7 +310,7 @@
   <div class="note" data-full-only>
     <strong>For those who want the exact words.</strong> Depth number: gradient. Rule: <code>Select</code>, threshold 0.5. Push: a shifted lookup (turbulence).
     Soft pattern: fractal noise (fBm); “Detail” sets its octaves, “More hills” its frequency. Step 5 multiplies the noise's <em>y</em> by 0. Mixing: falloff.
-    Caves: ridged noise, 1 − |noise|, above a threshold (“Cave limit”); step 9 scales it by depth with a <code>Bias</code> curve. “Save work”: thrifty mode.
+    Caves: ridged noise, 1 − |noise|, above a threshold (“Cave limit”); step 9 scales it by depth with a <code>Bias</code> curve. “Save work”: thrifty mode; it also skips the search for caves in the sky. The glow in steps 10 and 11 counts the random values worked out for a block.
   </div>
 
   <h2 data-full-only>Same step, twelve seeds</h2>
@@ -471,6 +472,7 @@ function effective(P) {
   return {
     step: st, f: P.freq, oct: P.oct, hill: P.hill, a: P.hill / 0.5, over: P.over, T: P.cave, z: P.z,
     cacheOn: st >= 10 && P.cache, thrift: st >= 11 && P.thrift, mats: st === 12, is3d: st === 13,
+    tint: !P.tint ? "" : st === 10 || st === 11 ? "work" : st === 13 ? "pair" : "",
   };
 }
 
@@ -556,7 +558,7 @@ function fieldFor(P) {
 // x0 is the world block at the left edge; cell is how many blocks one pixel covers.
 function computeGrid(E, S, x0, w, h, cell, fid) {
   const kind = new Uint8Array(w * h), f = new Float32Array(w * h);
-  const o = {};
+  const o = {}, tint = E.tint ? new Uint8Array(w * h) : null;   // what the result picture is coloured by: work, or which cave pattern
   let fmax = 0;
   NC = 0;
   for (let j = 0, idx = 0; j < h; j++) {
@@ -566,6 +568,7 @@ function computeGrid(E, S, x0, w, h, cell, fid) {
       const n0 = NC;
       const k = sample(E, S, u, v, Math.floor(x0 + i * cell), cy, o);
       kind[idx] = k;
+      if (tint) tint[idx] = E.tint === "work" ? NC - n0 : k ? ((o.r1 + 0.03) * o.att > E.T ? 1 : 0) + ((o.r2 + 0.03) * o.att > E.T ? 2 : 0) : 0;
       let val;
       switch (fid) {
         case 0: val = v; break;
@@ -581,7 +584,7 @@ function computeGrid(E, S, x0, w, h, cell, fid) {
       if (val > fmax) fmax = val;
     }
   }
-  return { kind, f, w, h, samples: NC, fmax };
+  return { kind, f, tint, w, h, samples: NC, fmax };
 }
 
 // =====================================================================================
@@ -673,9 +676,18 @@ const C_SKY_T = [112, 178, 232], C_SKY_B = [222, 239, 250], C_SOLID = [70, 62, 5
 const C_MAT = [null, null, null, [92, 168, 70], [136, 94, 62], [118, 118, 126], [222, 202, 142], [244, 247, 250], [52, 52, 58], [176, 122, 92], [236, 196, 64]];
 const C_LOW = [116, 190, 104], C_HIGH = [226, 190, 96], C_MNT = [150, 146, 172], C_EDGE = [225, 29, 116];
 const mix = (a, b, t) => a + (b - a) * t;
+const C_ONE = [74, 134, 208], C_TWO = [226, 138, 52];                      // step 13: the strips of the two cave patterns
+// Steps 10 and 11: from little work (dark) to much work (bright), on a fixed scale, so that a change shows.
+const GLOW = [[8, [44, 26, 74]], [19, [116, 36, 108]], [25, [188, 58, 82]], [32, [236, 112, 40]], [42, [250, 176, 44]], [53, [255, 246, 176]]];
+function glow(n) {
+  let k = 1; while (k < GLOW.length - 1 && n > GLOW[k][0]) k++;
+  const [a, c] = GLOW[k - 1], [b, e] = GLOW[k], t = clamp((n - a) / (b - a), 0, 1);
+  return [mix(c[0], e[0], t), mix(c[1], e[1], t), mix(c[2], e[2], t)];
+}
+const GLOW_CSS = GLOW.map(([n, c]) => `rgb(${c.join(",")}) ${Math.round((n - 8) / 45 * 100)}%`).join(",");
 
 function paintResult(d, G, M, E, S, off, w, h, x0, cell) {
-  const { kind } = G, gw = G.w;
+  const { kind, tint } = G, gw = G.w;
   for (let j = 0; j < h; j++) {
     const v = (j + 0.5) / h;
     for (let i = 0; i < w; i++) {
@@ -685,6 +697,8 @@ function paintResult(d, G, M, E, S, off, w, h, x0, cell) {
       else if (!M) {
         const k = kind[gi];
         if (k === 0) { r = mix(C_SKY_T[0], C_SKY_B[0], v); g = mix(C_SKY_T[1], C_SKY_B[1], v); b = mix(C_SKY_T[2], C_SKY_B[2], v); }
+        else if (k === 1 && tint && E.tint === "work") [r, g, b] = glow(tint[gi]);
+        else if (k === 1 && tint && tint[gi]) [r, g, b] = tint[gi] === 1 ? C_ONE : C_TWO;
         else if (k === 1) { const s = 1 - 0.18 * v; r = C_SOLID[0] * s; g = C_SOLID[1] * s; b = C_SOLID[2] * s; }
         else { r = C_CARVE[0]; g = C_CARVE[1]; b = C_CARVE[2]; }
       } else {
@@ -893,18 +907,18 @@ const STEPS = [null,
   { chip: "Entrances", title: "Small entrances above, wide caves below",
     text: "The strip along each line is now narrower near the surface and gets wider the deeper it lies. So thin cracks lead down into big caverns, and the surface stays nearly whole. The program knows how deep a block lies: it uses the number from step 1 again, with all its pushes.",
     tryIt: "Go back and forth between steps 8 and 9 with the arrow keys and watch the surface close." },
-  { chip: "Memory", title: "The same picture for less work",
-    text: "The program needs the pushed number of each block twice: once to choose between rock and air, once for the width of the caves. Without a memory it works the number out twice. With one, it keeps the answer for a moment and uses it again. Not one block changes, only the work. Programmers call this a cache.",
-    tryIt: "Untick “Remember the answer” and watch how many random values a block needs." },
+  { chip: "Memory", title: "The same world for less work",
+    text: "Now the rock glows: the brighter a block, the more work it took. Untick “Remember the answer” and all of it lights up, yet no hill and no cave moves. The program needs the number of each block twice, once for the ground and once for the caves. If it remembers the number, it works it out only once.",
+    tryIt: "The two bars below show the same: how much work a block takes without and with the memory. Programmers call such a memory a cache." },
   { chip: "Cost", title: "Fine detail costs work",
-    text: "Every layer of detail is one more random value that has to be worked out for every block. That's why smooth lowland is cheap and jagged mountains are dear. “Save work” gives all three kinds of land the same pattern and doesn't look for caves in the sky. The hills change their shape, but the work shrinks.",
-    tryIt: "Tick “Save work” and compare the two bars. “Numbers” shows the work for each block: strips where two kinds of land mix cost extra, because both are worked out there." },
+    text: "Smooth lowland glows little and jagged mountains glow more, because every layer of finer bumps is extra work. Where two kinds of land mix, the program works out both, and that costs extra too. Tick “Save work”: now all three kinds share one pattern. The hills change their shape, and the glow fades.",
+    tryIt: "Move “Detail” to add or remove layers of bumps and watch the glow. The two bars below compare the work." },
   { chip: "Neighbours", title: "Grass, water and light depend on their neighbours",
     text: "Grass needs daylight above it, water runs from the sea into every cave it can reach, and light fades on its way into a tunnel. A block can't know such things from its own place; the program has to look at the blocks around it. So it goes over the finished world a second time.",
     tryIt: "Find a cave that opens under the sea: it's flooded. One that opens on a hillside stays dry, with some light at its mouth. Only the ore still comes from random patterns alone." },
   { chip: "In 3D", title: "In 3D, a tunnel needs two patterns",
-    text: "In three dimensions the wandering lines of step 8 become curved sheets, like curtains. Rock removed along them leaves wide gaps, not tunnels. So the program takes two patterns and digs only where their sheets cross. The picture is one slice through the rock, so the tunnels show up as separate holes.",
-    tryIt: "Move “Slice position”: holes drift and join, because the slice moves through tubes. The two blocks below show the removed rock as if it were solid. Only the caves are 3D here; the land stays the same in every slice." },
+    text: "In 3D the wandering cave lines become curved sheets, like curtains. Digging along a whole curtain would leave a wide gap, not a tunnel. So the program takes two patterns, here blue and orange, and digs only where they cross: the dark holes. The picture is one slice through the rock, so a curtain shows up as a strip.",
+    tryIt: "Move “Slice position”: the strips wander, and the holes go with their crossings. The two blocks below show the removed rock as if it were solid. Only the caves are 3D here; the land stays the same in every slice." },
 ];
 const NSTEPS = STEPS.length - 1;
 
@@ -951,7 +965,7 @@ const CHAIN = [
 // =====================================================================================
 // 7. State, URL hash, UI
 // =====================================================================================
-const DEFAULTS = { seed: "cedar", step: 12, x: 0, freq: 2, oct: 6, hill: 0.5, over: 0.09, cave: 0.93, view: "result", split: 0.5, field: "auto", z: 0, yaw: 34, cache: true, thrift: false, theme: "auto", probe: "", more: false };
+const DEFAULTS = { seed: "cedar", step: 12, x: 0, freq: 2, oct: 6, hill: 0.5, over: 0.09, cave: 0.93, view: "result", split: 0.5, field: "auto", z: 0, yaw: 34, cache: true, thrift: false, tint: true, theme: "auto", probe: "", more: false };
 const P = { ...DEFAULTS, lo: 1, hi: 13, embed: false };
 let renderCount = 0;
 const $ = id => document.getElementById(id);
@@ -978,7 +992,7 @@ function readHash() {
   P.view = pick("view", ["result", "split", "field"]); P.split = num("split", 0, 1);
   P.field = pick("field", ["auto", "ground", "ty", "tx", "type", "cave", "cost"]);
   P.z = num("z", 0, 4); P.yaw = num("yaw", 0, 360);
-  P.cache = bool("cache"); P.thrift = bool("thrift");
+  P.cache = bool("cache"); P.thrift = bool("thrift"); P.tint = bool("tint");
   P.theme = pick("theme", ["auto", "light", "dark"]);
   P.probe = /^-?\d+,\d+$/.test(q.get("probe") || "") ? q.get("probe") : "";
 }
@@ -987,6 +1001,7 @@ function stateParams(full) {
     seed: P.seed, step: P.step, x: P.x, freq: P.freq, oct: P.oct, hill: P.hill, over: P.over, cave: P.cave,
     view: P.view, split: P.split, field: P.field, z: P.z, yaw: P.yaw, cache: P.cache ? 1 : 0, thrift: P.thrift ? 1 : 0,
   });
+  if (!P.tint) q.set("tint", 0);
   if (P.theme !== "auto") q.set("theme", P.theme);
   if (P.probe) q.set("probe", P.probe);
   if (!full) {
@@ -1067,7 +1082,8 @@ function drawMain(fast) {
   lastRender = renderInto(view, P, P.x, VIEW_W / s, BLOCKS / s, P.view, P.split);
   lastRender.fast = fast;
   const r = lastRender;
-  $("stats").textContent = `x ${P.x.toLocaleString("en-US")} … ${(P.x + VIEW_W).toLocaleString("en-US")} · ${r.cells.toLocaleString("en-US")} blocks in ${r.ms.toFixed(0)} ms · ${r.perCell.toFixed(1)} random values per block`;
+  $("stats").textContent = `x ${P.x.toLocaleString("en-US")} … ${(P.x + VIEW_W).toLocaleString("en-US")}`;
+  $("stats2").textContent = `${r.cells.toLocaleString("en-US")} blocks in ${r.ms.toFixed(0)} ms, ${r.perCell.toFixed(1)} random values per block`;
 }
 
 function legendHTML() {
@@ -1076,6 +1092,8 @@ function legendHTML() {
   if (P.view !== "field") {
     if (P.step === 1) out.push(`<span>Depth: 0 <span class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></span> 1</span>`);
     else if (P.step === 12) out.push(sw(C_MAT[3], "grass"), sw(C_MAT[4], "dirt"), sw(C_MAT[5], "stone"), sw(C_MAT[6], "sand"), sw(C_MAT[7], "snow"), sw([50, 116, 182], "water"), sw(C_MAT[8], "coal"), sw(C_MAT[9], "iron"), sw(C_MAT[10], "gold"));
+    else if (P.tint && (P.step === 10 || P.step === 11)) out.push(`<span>Rock: little work <span class="ramp" style="background:linear-gradient(90deg,${GLOW_CSS})"></span> much work</span>`, sw(C_CARVE, "cave"));
+    else if (P.tint && P.step === 13) out.push(sw(C_ONE, "first pattern"), sw(C_TWO, "second pattern"), sw(C_CARVE, "both cross: tunnel"), sw(C_SOLID, "rock"));
     else { out.push(sw([160, 205, 240], "air"), sw(C_SOLID, "rock")); if (P.step >= 8) out.push(sw(C_CARVE, "cave")); }
   }
   if (P.view !== "result") {
@@ -1154,8 +1172,8 @@ function stepExtra() {
       <div class="small" style="display:block">How many random values the program works out for one block, on average in this view.</div></div>`;
   } else if (P.step === 13) {
     if (!$("castA")) box.innerHTML = `<div class="casts">
-      <figure><canvas id="castA" width="240" height="240" role="img" aria-label="3D view: with one pattern, the removed rock forms curved sheets"></canvas><figcaption><strong>One pattern.</strong> The removed rock forms curved sheets.</figcaption></figure>
-      <figure><canvas id="castB" width="240" height="240" role="img" aria-label="3D view: with two patterns, only tubes are removed, where the sheets cross"></canvas><figcaption><strong>Two patterns.</strong> Only the crossings are left: tunnels. The dashed square is the slice shown above.</figcaption></figure></div>`;
+      <figure><canvas id="castA" width="240" height="240" role="img" aria-label="3D view: with one pattern, the removed rock forms curved sheets"></canvas><figcaption><strong>One pattern alone.</strong> It would remove whole curtains of rock.</figcaption></figure>
+      <figure><canvas id="castB" width="240" height="240" role="img" aria-label="3D view: with two patterns, only tubes are removed, where the sheets cross"></canvas><figcaption><strong>Two patterns.</strong> Only the crossings are removed: tunnels. The dashed square is the slice in the picture.</figcaption></figure></div>`;
   } else box.textContent = "";
 }
 
@@ -1178,10 +1196,10 @@ const SHORT = [null,
   "A slow random pattern chooses between them and mixes them at the edges.",
   "They run like coastlines on a map, and cut through the surface.",
   "The deeper a cave lies, the wider it gets.",
-  "The program remembers a number instead of working it out twice.",
-  "“Save work” uses one pattern for all land: other hills, less work.",
+  "The brighter the rock, the more work. Untick the box: all lights up.",
+  "The brighter the rock, the more work. “Save work” uses one pattern for all land.",
   "So the program goes over the finished world a second time.",
-  "Each pattern makes sheets. Where two sheets cross, there's a tunnel.",
+  "Here they're blue and orange. Only where both cross does the program dig: the dark holes.",
 ];
 // What goes under the caption at each step: at most two controls, the ones that change what the step is about.
 // "view" is the Result/Split/Field switch. "cost" (a readout) and "legend" are not controls: steps 10 and 11 are
@@ -1299,6 +1317,8 @@ function syncUI() {
   $("lCache").hidden = !inRange(10); $("lThrift").hidden = !inRange(11);
   $("cache").checked = P.cache; $("cache").disabled = P.step < 10; $("lCache").classList.toggle("off", P.step < 10);
   $("thrift").checked = P.thrift; $("thrift").disabled = P.step < 11; $("lThrift").classList.toggle("off", P.step < 11);
+  const tints = P.step === 10 || P.step === 11 || P.step === 13;
+  $("lTint").hidden = !tints; $("tint").checked = P.tint; $("tintName").textContent = P.step === 13 ? "Colour the two patterns" : "Colour the rock by work";
   document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === P.view)));
   document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === P.theme)));
   if (P.theme === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = P.theme;
@@ -1309,7 +1329,7 @@ function syncUI() {
   $("tagL").style.display = split && P.split > 0.12 ? "block" : "none"; $("tagR").style.display = split && P.split < 0.88 ? "block" : "none";
   const fname = fieldFor(P);
   syncLayout();
-  view.setAttribute("aria-label", `Generated terrain, step ${P.step} of ${NSTEPS}: ${st.title}. Seed ${P.seed}, blocks ${P.x} to ${P.x + VIEW_W}. Showing ${P.view === "result" ? "the result" : P.view === "field" ? "the " + fname + " numbers behind it" : "the result and the " + fname + " numbers behind it side by side"}.`);
+  view.setAttribute("aria-label", `Generated terrain, step ${P.step} of ${NSTEPS}: ${st.title}. Seed ${P.seed}, blocks ${P.x} to ${P.x + VIEW_W}. Showing ${P.view === "result" ? (P.tint && P.step === 13 ? "the result, with the strips of the two patterns in blue and orange and the tunnels dark where they cross" : P.tint && (P.step === 10 || P.step === 11) ? "the result, with the rock brighter where it took more work" : "the result") : P.view === "field" ? "the " + fname + " numbers behind it" : "the result and the " + fname + " numbers behind it side by side"}.`);
 }
 
 // fast = true: draw a half-resolution preview now and the full picture when input pauses.
@@ -1328,8 +1348,8 @@ function update(fast) {
   const jobs = P.embed ? [] : [() => renderInto($("pano"), P, panoX0(), PANO_W, BLOCKS / PANO_CELL, "result", 0)];
   if (P.step === 13) jobs.push(() => {
     const vol = buildVolumes(P);
-    renderCast($("castA"), vol.A, P.yaw, [214, 130, 60]);
-    renderCast($("castB"), vol.B, P.yaw, [214, 130, 60]);
+    renderCast($("castA"), vol.A, P.yaw, P.tint ? [96, 160, 240] : [214, 130, 60]);
+    renderCast($("castB"), vol.B, P.yaw, P.tint ? [206, 198, 188] : [214, 130, 60]);
   });
   if (!P.embed) jobs.push(...buildGallery());
   runJobs(jobs);
@@ -1365,7 +1385,8 @@ function bind() {
   $("split").addEventListener("input", e => { P.split = parseFloat(e.target.value); update(true); });
   $("cache").addEventListener("change", e => { P.cache = e.target.checked; update(); });
   $("thrift").addEventListener("change", e => { P.thrift = e.target.checked; update(); });
-  $("reset").addEventListener("click", () => { for (const k of ["freq", "oct", "hill", "over", "cave", "z", "yaw", "cache", "thrift"]) P[k] = DEFAULTS[k]; update(); });
+  $("tint").addEventListener("change", e => { P.tint = e.target.checked; update(); });
+  $("reset").addEventListener("click", () => { for (const k of ["freq", "oct", "hill", "over", "cave", "z", "yaw", "cache", "thrift", "tint"]) P[k] = DEFAULTS[k]; update(); });
   $("fieldSel").addEventListener("change", e => { P.field = e.target.value; if (P.view === "result") P.view = "split"; update(); });
   document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { P.view = b.dataset.view; update(); }));
   document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { P.theme = b.dataset.themeBtn; syncUI(); writeHashSoon(); }));

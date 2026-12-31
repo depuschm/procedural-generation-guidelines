@@ -226,19 +226,19 @@
     <label id="lambdaLabel"><span class="lx">How strong the brake is (steps 7, 9 and 10)</span><span class="ls">Brake</span> <output id="lambdaOut"></output>
       <input type="range" id="lambda" min="0.02" max="1" step="0.02">
     </label>
-    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every earlier pose, joint numbers, and the numbers behind the step)</span><span class="ls">Show the inside</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every earlier pose, joint numbers, and the numbers and charts behind the step)</span><span class="ls">Show the inside</span></label>
   </div>
 
   <div class="note" data-full-only>
     <strong>How to read the counts.</strong> Every method starts from the same pose and stops when the hand is close enough: within 0.5 of the target, where the whole chain is 100 long.
     For a target out of reach, that's within 0.5 of the nearest point the chain can reach. A round is one turn of every joint in “One by one”,
     one pull from each end in “From both ends”, and one turn of all joints together in the other three; those don't cost the same, so a lower count isn't always less time.
-    The counts are measured here, for this flat chain; step 10 quotes a paper's results separately.
+    The counts are measured here, for this flat chain; “Show the inside” in step 10 quotes a paper's results separately.
   </div>
   <div class="note" data-full-only>
     <strong>For those who want the exact words.</strong> “One by one” is Cyclic Coordinate Descent (CCD), “Best helper” the Jacobian transpose, “In one go” the pseudoinverse (it looks for the smallest turns),
     “With a brake” damped least squares with a damping constant, “From both ends” FABRIK. Hand: end effector. Shoulder: root. Round: iteration. Close enough: tolerance.
-    The arrows are the columns of the Jacobian, a straight-line approximation for small turns.
+    The arrows are the columns of the Jacobian, a straight-line approximation for small turns. Why “In one go” thrashes about: in a nearly straight chain no small turn moves the hand further out, so it tries huge ones (a singularity).
   </div>
 
   <h2 data-full-only>Same step and settings, twelve seeds</h2>
@@ -524,11 +524,11 @@ const STEPS = [
   ["One by one", "One joint after another turns towards the target",
     "Press Play: the joint nearest the hand swings it onto the line to the target, then the next joint does the same, and so on back to the shoulder. That's one round; rounds follow until the hand is close enough. The joints near the hand usually turn most, so the chain tends to curl. Programmers call this cyclic coordinate descent."],
   ["Arrows", "Which joint moves the hand where?",
-    "Each arrow shows where the hand would go if one joint turned a little, anticlockwise; its colour shows which joint. Joints far from the hand have long arrows, because a small turn there swings the hand a long way. The next three methods read these arrows to turn all joints at once. Programmers keep them in a table, the Jacobian."],
+    "Each arrow shows where the hand would go if one joint turned a little, anticlockwise; its colour shows which joint. The dotted line to that joint works like a lever: the longer the line, the longer the arrow. The next three methods read these arrows to turn all joints at once. Programmers keep them in a table, the Jacobian."],
   ["Best helper", "The best helpers turn most",
     "Now all joints turn at once. The longer a joint's arrow and the better it points at the target, the more that joint turns. A round is little work for the computer, but it often takes many: press Play. Programmers call this the Jacobian transpose."],
   ["In one go", "The whole way in one go",
-    "This method picks the turns that would put the hand on the target at once, if it flew straight. Often a few rounds are enough. But in a nearly straight chain no small turn moves the hand further out, so it tries huge ones and thrashes about: put the target out of reach. Programmers call this the pseudoinverse."],
+    "In every round this method aims to bring the hand to the target at once, along the red arrow. But joints swing in curves, so the hand lands elsewhere, and the next round tries again. Often a few rounds are enough. Put the target out of reach and press Play: the chain often thrashes about. Programmers call this the pseudoinverse."],
   ["Brake", "The same with a brake",
     "Large turns now have a price, so the method prefers several small moves to one wild leap. The slider sets that price, like a brake. With a weak brake the chain can still thrash about, with a strong one it creeps: try both with the target out of reach. Programmers call this damped least squares."],
   ["Both ends", "Pulled from both ends",
@@ -1015,12 +1015,26 @@ function pCount(ctx, pal, D, P, x, y, w) {
 }
 const PANEL = [pChain, pTwo, pCcd, pJac, pJacobianMethod, pJacobianMethod, pJacobianMethod, pFabrik, null, pCount];
 
+// Without "Show the inside": what the picture shows right now, in words.
+function statusLines(D, P) {
+  const s = P.step, f = D.f, n = D.prob.n, full = D.full;
+  if (s === S.CHAIN) return D.far ? ["This target is out of reach.", "The small ring is the nearest point the hand can get to."] : ["This target is in reach.", "The dotted line is the way the hand still has to go."];
+  if (s === S.TWO) return D.two.meets ? ["Two crossings, two answers.", D.two.fused ? "Your chain has " + n + " bones. Here it's drawn as two bones that reach just as far." : "The solid arm is the one picked."] : ["The circles don't cross.", "The target is too far away, so the arm points straight at it."];
+  if (s === S.JAC) return [n + " joints, " + n + " arrows.", "The longest arrow belongs to the joint farthest from the hand."];
+  if (f.it === 0) return ["Before the first round.", s === S.CCD ? "The joint nearest the hand turns first." : s !== S.FABRIK ? "All joints will turn at once." : D.far ? "The method has compared the distance with the length of the chain: too far." : "First the hand is set on the target."];
+  if (f.direct) return ["The target is out of reach.", "So one round lays the chain straight, pointing at it."];
+  const there = full.done && f.it >= full.iters && D.frame === D.frames, arrived = D.far ? "The hand is as near as it can get." : "The hand is close enough.";
+  if (s === S.CCD) return ["Round " + f.it + ": the ringed joint has just turned.", there ? arrived : f.joint === 0 ? "It's the shoulder, the last one of this round." : "The next joint towards the shoulder is next."];
+  if (s === S.FABRIK) return f.stage === 1 ? ["Round " + f.it + ": the hand is on the target.", dist(f.p[0], [0, 0]) > 0.01 ? "It has dragged the bones after it. The blue ring shows where the shoulder has slipped to." : "It has dragged the bones after it."]
+    : ["Round " + f.it + ": the shoulder is back on its place.", there ? arrived : "It has dragged the bones from its side."];
+  return ["After " + plural(f.it, "round") + ".", there ? arrived : full.done ? "This method needs " + plural(full.iters, "round") + " for this target." : "For this target, even " + fmtN(CAP) + " rounds aren't enough."];
+}
 function headline(D, P) {
   return plural(D.prob.n, "bone") + " · target " + P.target + (D.far ? ", out of reach" : ", in reach");
 }
 function draw(canvas, P, o) {
   const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P);
-  const full = FULL[s], mainW = narrow || full ? width : 458, panelX = narrow ? 10 : 472, panelW = narrow ? width - 20 : 218;
+  const full = FULL[s], plain = !P.inside && !full, mainW = narrow || full || plain && s === S.COUNT ? width : plain ? 524 : 458, panelX = narrow ? 10 : 472, panelW = narrow ? width - 20 : 218;
   const go = ctx => {
     ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
     T(ctx, headline(D, P), 10, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.66 });
@@ -1028,6 +1042,12 @@ function draw(canvas, P, o) {
     const rect = { x: 0, y: 24, w: mainW, h: narrow ? (s === S.COUNT ? 0 : 300) : 406 };
     const bottom = MAIN[s](ctx, pal, D, P, rect, narrow);
     if (full) return bottom;
+    if (plain) {
+      if (s === S.COUNT) return bottom;
+      const [now, more] = statusLines(D, P), x = narrow ? 10 : 536, w = narrow ? width - 20 : 154;
+      const y = para(ctx, now, x, narrow ? bottom + 6 : 178, w, { size: narrow ? 13 : 14.5, bold: true, color: pal.ink }) + (narrow ? 1 : 6);
+      return Math.max(bottom + (narrow ? 69 : 0), para(ctx, more, x, y, w, { size: 13, color: pal.muted }) + 8);   // on a phone always room for three lines, so that playing doesn't move the page
+    }
     if (!narrow) { seg(ctx, 460.5, 28, 460.5, 424, pal.line, 1); return Math.max(bottom, PANEL[s](ctx, pal, D, P, panelX, 32, panelW)); }
     seg(ctx, 10, bottom + 0.5, width - 10, bottom + 0.5, pal.line, 1);
     return PANEL[s](ctx, pal, D, P, panelX, bottom + 10, panelW) + 8;
@@ -1077,13 +1097,14 @@ function renderSide(D) {
   if (s === S.CHAIN) { add("round", pal.ok, "Other targets in reach"); add("round", pal.warn, "Other targets out of reach"); }
   if (s === S.TWO) { add("ring", pal.hot, "One bone from the shoulder"); add("ring", pal.accent, "One bone from the target"); add("ln", pal.ghost, "The other answer"); }
   if (s === S.CCD) { add("ring", pal.hot, "The joint that has just turned"); add("ln", pal.hot, "Its turn, and where the hand was"); }
-  if (s === S.JAC) add("ln", jointColour(pal, 0, D.prob.n), "A joint's arrow, in the joint's colour");
+  if (s === S.JAC) add("ln", jointColour(pal, 0, D.prob.n), "A joint's arrow, and its dotted line to the hand");
   if (D.kind && D.kind !== "ccd" && D.kind !== "fabrik") add("ln", pal[D.kind], "Where the hand would go if it flew straight");
   if (s === S.FABRIK) add("ln", pal.fabrik, "Pulled from the hand, and the lines the joints move along");
   if (D.kind || s === S.FAR) add("ln", pal.ghost, "Starting pose and earlier poses");
   if (s === S.COUNT) { for (const k of [...KINDS, "notest"]) add("round", pal[k], NAME[k] + " (" + REAL[k] + ")"); add("ln", pal.ink, "Average of those that got there"); }
   box.append(ul);
   const p = text => box.append(el("p", text));
+  if (!state.inside) { box.append(el("h3", "More")); p("Tick “Show the inside” for the numbers" + (s === S.COUNT ? " and a paper's results." : ", the joint numbers and every earlier pose.")); return; }
   box.append(el("h3", "Now"));
   if (s === S.COUNT) {
     const C = D.count;
@@ -1098,7 +1119,6 @@ function renderSide(D) {
     p("Shown: picture " + D.frame + " of " + D.frames + (D.run.frames.length - 1 === D.frames && !D.run.done && !full.direct ? " (the first " + VIEW + " rounds are kept for looking at)." : "."));
   } else if (s === S.TWO) p(D.two.meets ? "The circles cross twice; the " + (state.flip ? "second" : "first") + " answer is picked." : "The circles don't cross.");
   else p("The hand is " + fmtU(dist(endOf(D.start), D.t)) + " from the target.");
-  if (!state.inside) return;
   box.append(el("h3", "Inside"));
   const pose = D.f ? D.f.p : D.two ? [[0, 0], D.two.mid, D.two.end] : D.start;
   if (s !== S.FAR && s !== S.COUNT) {
@@ -1182,7 +1202,7 @@ const SHORT = [
   "From the hand back to the shoulder, each joint swings the hand into line.",
   "One arrow for each joint: where the hand would go if only that joint turned a little.",
   "The better a joint's arrow points at the target, the more it turns.",
-  "It wants to close the gap at once. When the chain is nearly straight, it thrashes about.",
+  "It aims for the target at once. If that's out of reach, the chain often thrashes about.",
   "Large turns now have a price. With a weak brake the chain can thrash, with a strong one it creeps.",
   "The hand is set on the target, then the shoulder back on its place. The bones follow.",
   "One checks the distance first, the others feel their way.",
@@ -1344,6 +1364,7 @@ function update() {
   $("lambda").value = state.lambda; $("lambdaOut").textContent = state.lambda.toFixed(2);
   $("out").checked = state.out || s === S.FAR; $("out").disabled = s === S.FAR;
   $("flip").checked = state.flip; $("inside").checked = state.inside;
+  document.querySelector(".meta").style.display = state.inside ? "" : "none";
   $("budget").textContent = plural(n, "bone") + " · " + where + " · close enough: within " + fmtU(TOL);
   $("summary").textContent = (C ? "counted in " + Math.round(C.ms) + " ms · " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
   syncLayout();

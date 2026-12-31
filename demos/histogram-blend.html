@@ -227,6 +227,7 @@
       <input type="range" id="py" min="0" max="179" step="1">
     </label>
     <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the triangles and the white dot, the borders of the copies at step 2, and at step 5 the map of the contrast that is left)</span><span class="ls">Show the inside</span></label>
+    <label class="check"><input type="checkbox" id="numbers"> <span class="lx">Show the numbers (measurements, the sums at the white dot, and the charts for experts at steps 5, 7 and 8)</span><span class="ls">Show the numbers</span></label>
   </div>
 
   <div class="note" data-full-only>
@@ -237,7 +238,7 @@
   </div>
   <div class="note" data-full-only>
     <strong>For those who want the exact words.</strong> Corner: vertex; its shift: a hash of its index and the seed. Share: weight. Contrast: standard deviation, the root of the variance.
-    Mixing independent values multiplies their variance by the sum of the squared weights: 1 at a vertex, 1/2 halfway along a side, 1/3 in the middle. Step 6 divides by the root of that sum. Bell: a Gaussian; step 7 uses a lookup table and its inverse. Sharpness: the exponent γ. Off by: histogram distance.
+    Mixing independent values multiplies their variance by the sum of the squared weights: 1 at a vertex, 1/2 halfway along a side, 1/3 in the middle. Step 6 divides by the root of that sum; pixels that end up blacker than black or whiter than white are cut off. Step 7 uses a lookup table and its inverse: its numbers have a bell-shaped chart, a Gaussian, because that shape survives the mixing and the division. Sharpness: the exponent γ. Off by: histogram distance.
   </div>
 
   <h2 data-full-only>The four examples, mixed two ways</h2>
@@ -536,20 +537,20 @@ const STEPS = [
   ["Plain average", "Mixing removes the seams but washes the picture out",
     "Now each pixel mixes the copies of its triangle's three corners: the closer a corner, the bigger its share. The seams are gone. But dark mixed with light gives grey, so the picture looks washed out, and shapes of one copy show through another like ghosts. In the two-tone chart the bars pile up between the example's two humps."],
   ["Why it fades", "The more even the mix, the paler the picture",
-    "Where dark spots of one copy fall on light spots of another, they cancel out. Close to a corner one copy has nearly the whole share, so the contrast stays. In the middle of a triangle all three count the same, and there the loss is greatest. So the contrast changes across every triangle, and the grid can show through."],
+    "Where dark spots of one copy fall on light spots of another, mixing gives grey. Close to a corner of a triangle one copy has nearly the whole share, so the contrast stays (bright in the map). In the middle all three count the same, and there the loss is greatest (dark). That's why the triangles can show through."],
   ["Contrast back", "The contrast can be brought back",
-    "The three shares tell the program how much contrast each pixel has lost. So it moves every grey away from the average grey again, by exactly that much. The contrast is back. But the two-tone example still has greys that it never had, and some pixels may end up blacker than black or whiter than white, so they're cut off."],
+    "The three shares tell the program how pale each spot has become. So it makes the dark greys darker and the light ones lighter again, by exactly that much. The contrast is back. But in the two-tone picture there are still many in-between greys that the example hardly has: the bars don't follow the line."],
   ["Greys kept", "A detour keeps the example's greys",
-    "One kind of picture survives the mixing and the repair unharmed: one whose chart has the shape of a bell. So the program trades the example's greys for numbers with such a chart, mixes these, and trades back. Now nearly every grey occurs as often as in the example: compare the bars with the line. Programmers call this histogram-preserving blending."],
+    "The program takes a detour. A table swaps every grey for a number, the numbers are mixed and repaired, and the table swaps the result back. The numbers are chosen so that this does them no harm. Now nearly every grey occurs as often as in the example: the bars follow the line. Programmers call this histogram-preserving blending."],
   ["Fewer ghosts", "Sharper shares, fewer ghosts",
-    "Where two copies have nearly equal shares, their shapes still show through each other. “Sharpness” makes big shares bigger and small ones smaller, so the strips where copies mix get narrower. But the narrower they are, the more they look like the seams of step 3: move the slider. Brent Burley reports that 4 suits most textures."],
+    "Where copies mix, their shapes still show through each other like ghosts. “Sharpness” gives the closest corner's copy even more weight, so the strips where copies mix (orange) get narrower. But the narrower they are, the more they look like the seams of step 3: move the slider. Brent Burley reports that 4 suits most textures."],
   ["Compare", "Four ways to mix, side by side",
     "All four pictures use the same patches. “Contrast” says how much of the example's contrast is left, “off by” how far the greys are from the example's. Now choose the bricks: the last two get the greys nearly right, yet the rows of bricks break at every patch. So this method is for random surfaces, not for patterns."],
 ];
 const S = { EXAMPLE: 0, TILING: 1, GRID: 2, LINEAR: 3, WHY: 4, VARIANCE: 5, HISTOGRAM: 6, GHOSTS: 7, COMPARE: 8 };
 const MODES = ["tile", "tile", "nearest", "lin", "lin", "var", "hist", "hist", "hist"];
 const BLEND_NAMES = { lin: "Plain average", var: "Contrast back", hist: "Greys kept", tile: "Side by side", nearest: "Nearest copy" };
-const DEFAULTS = { seed: "lichen", step: 1, ex: "tone", size: 40, gamma: 4, px: 90, py: 84, inside: false };
+const DEFAULTS = { seed: "lichen", step: 1, ex: "tone", size: 40, gamma: 4, px: 90, py: 84, inside: false, numbers: false };
 const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
 
 const cache = new Map();
@@ -660,14 +661,14 @@ function strokeBoth(ctx, path, light) {   // a line that shows on dark and on li
   ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = light ? 2.5 : 4; ctx.stroke(path);
   ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = light ? 1 : 2; ctx.stroke(path);
 }
-function gridLines(ctx, ox, oy, texels, scale, g) {
+function gridLines(ctx, ox, oy, texels, scale, g, soft) {
   const path = new Path2D(), at = (i, j) => { const p = vertexPos(i, j, g); return [ox + p[0] * scale, oy + p[1] * scale]; };
   const jMax = Math.ceil(texels / (g * ROW)) + 1;
   for (let j = -1; j <= jMax; j++) for (let i = Math.floor(-j / 2) - 1; i <= texels / g - j / 2 + 1; i++) {
     const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1);
     path.moveTo(b[0], b[1]); path.lineTo(a[0], a[1]); path.lineTo(c[0], c[1]); path.lineTo(b[0], b[1]);
   }
-  strokeBoth(ctx, path, true);
+  if (soft) { ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1; ctx.stroke(path); } else strokeBoth(ctx, path, true);
 }
 function probeMarks(ctx, pal, D, pr, ox, oy, scale) {
   const path = new Path2D(), pts = [0, 1, 2].map(k => { const p = vertexPos(pr.i[k], pr.j[k], D.g); return [ox + p[0] * scale, oy + p[1] * scale]; });
@@ -705,9 +706,10 @@ function measure(ctx, pal, D, F, x, y, w) {
   y = row(ctx, pal, "Contrast", f2(F.st.sd) + " · " + pct(F.st.sd / D.exStats.sd) + " of the example's", x, y, w);
   return row(ctx, pal, "Greys off by", f1(F.dist) + " of 255 levels", x, y, w);
 }
-function outputHist(ctx, pal, D, F, x, y, w, h) {
+function outputHist(ctx, pal, D, F, x, y, w, h, bare) {       // bare: the chart without the measurements under it
   y = head(ctx, pal, "The greys (line: the example's)", x, y, w);
   y = histo(ctx, pal, x, y, w, h || 66, F.st, D.exStats);
+  if (bare) return y;
   return measure(ctx, pal, D, F, x, y, w);
 }
 function axes(ctx, pal, x, y, w, h, xl, yl) {   // a small chart frame with a label under and beside it; returns the plot rectangle
@@ -718,11 +720,46 @@ function axes(ctx, pal, x, y, w, h, xl, yl) {   // a small chart frame with a la
   return R;
 }
 
+// ---- Pieces of the plain panels, which show no measurements ----
+// Two small pictures side by side at half the size of the large one, each with its name underneath.
+function twoPictures(ctx, pal, x, y, w, items) {
+  const phone = w > 300, n = phone ? 116 : Math.floor((w - 10) / 2);
+  items.forEach(([bytes, name, ramp], k) => {
+    const px = x + k * (phone ? n + 28 : w - n);
+    blit(ctx, bytes, FIELD, 0, 0, n, n, px, y, 1, ramp);
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, y + 0.5, n - 1, n - 1);
+    T(ctx, name, px, y + n + 11, { size: 11.5, color: pal.ink, max: n + 20 });
+  });
+  return y + n + 26;
+}
+// What mixing does: a bar of three greys, each as long as its share, and the grey that comes out.
+function mixRow(ctx, pal, x, y, w, name, shares, greys) {
+  T(ctx, name, x, y + 8, { size: 11.5, color: pal.ink, max: w });
+  let px = x;
+  const bw = w - 52, sum = greys.reduce((s, v, k) => s + v * shares[k], 0);
+  greys.forEach((v, k) => { ctx.fillStyle = grey(v); ctx.fillRect(px, y + 18, bw * shares[k], 18); px += bw * shares[k]; });
+  ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 18.5, bw - 1, 17);
+  T(ctx, "→", x + bw + 13, y + 27, { size: 14, color: pal.muted, align: "center" });
+  swatch(ctx, pal, Math.round(sum), x + w - 24, y + 16, 22);
+  return y + 44;
+}
+// Where the copies mix: orange wherever no copy has more than 90 % of the share.
+function mixBytes(D, gamma) {
+  return cached("mix|" + D.seedH + "|" + D.g + "|" + gamma, () => {
+    const out = new Uint8Array(FIELD * FIELD), w = D.geo.w, ww = [0, 0, 0];
+    for (let p = 0, q = 0; p < out.length; p++, q += 3) { sharpen(w[q], w[q + 1], w[q + 2], gamma, ww); out[p] = Math.max(ww[0], ww[1], ww[2]) > 0.9 ? 0 : 255; }
+    return out;
+  });
+}
+const MIX_COLOURS = [[86, 106, 132], [236, 134, 60]];             // one copy alone, copies mix
+const MIX_RAMP = (() => { const r = new Uint8Array(768); for (let v = 0; v < 256; v++) for (let c = 0; c < 3; c++) r[v * 3 + c] = MIX_COLOURS[v ? 1 : 0][c]; return r; })();
+
 // ---- The panels beside the picture, one for each step ----
 function pExample(ctx, pal, D, P, x, y, w) {
   y = head(ctx, pal, "The greys of the example", x, y, w);
   y = histo(ctx, pal, x, y, w, 96, D.exStats, null);
   y = note(ctx, pal, "How often each grey occurs: black on the left, white on the right.", x, y, w) + 4;
+  if (!P.numbers) return note(ctx, pal, EXAMPLES[D.kind].name + ". " + EXAMPLES[D.kind].note + " Made by this page from the seed.", x, y, w);
   y = row(ctx, pal, "Size", N + " × " + N + " pixels, 256 greys", x, y, w);
   y = row(ctx, pal, "Average grey", f2(D.exStats.mean), x, y, w);
   y = row(ctx, pal, "Contrast", f2(D.exStats.sd), x, y, w);
@@ -732,9 +769,9 @@ function pExample(ctx, pal, D, P, x, y, w) {
 function pTiling(ctx, pal, D, P, x, y, w, F, shown) {
   y = head(ctx, pal, "One copy", x, y, w);
   blit(ctx, D.ex, N, 0, 0, N, N, x, y, 2);
-  note(ctx, pal, "Every copy is this same picture of 64 by 64 pixels. The view holds " + f1(shown / N) + " copies each way.", x + 138, y + 2, w - 138);
+  note(ctx, pal, P.numbers ? "Every copy is this same picture of 64 by 64 pixels. The view holds " + f1(shown / N) + " copies each way." : "Every copy is this same picture.", x + 138, y + 2, w - 138);
   y += 128 + 10;
-  return outputHist(ctx, pal, D, F, x, y, w, 66);
+  return outputHist(ctx, pal, D, F, x, y, w, 66, !P.numbers);
 }
 function pGrid(ctx, pal, D, P, x, y, w, F, shown, pr) {
   y = head(ctx, pal, "Where the white dot gets its greys", x, y, w);
@@ -743,6 +780,7 @@ function pGrid(ctx, pal, D, P, x, y, w, F, shown, pr) {
   let yy = y + 2;
   pr.at.forEach((p, k) => {
     disc(ctx, x + 146, yy + 8, 6, [pal.a, pal.b, pal.c][k], "ABC"[k]);
+    if (!P.numbers) { T(ctx, "finds", x + 158, yy + 8, { size: 11.5, color: pal.ink, max: 40 }); swatch(ctx, pal, pr.x[k], x + 192, yy, 17); yy += 36; return; }
     T(ctx, "corner " + pr.i[k] + ", " + pr.j[k], x + 158, yy + 8, { size: 11.5, bold: true, color: pal.ink, max: w - 158 });
     T(ctx, "shift " + pr.off[k][0] + ", " + pr.off[k][1], x + 158, yy + 23, { size: 11, color: pal.muted, max: w - 158 });
     swatch(ctx, pal, pr.x[k], x + 158, yy + 31, 10);
@@ -751,7 +789,7 @@ function pGrid(ctx, pal, D, P, x, y, w, F, shown, pr) {
   });
   y += 128 + 8;
   y = note(ctx, pal, "Chance gives each corner its shift, starting from the seed. Click the picture to move the dot.", x, y, w) + 4;
-  return outputHist(ctx, pal, D, F, x, y, w, 58);
+  return outputHist(ctx, pal, D, F, x, y, w, 58, !P.numbers);
 }
 function weightRows(ctx, pal, pr, x, y, w, withZ) {
   const bx = x + (withZ ? 168 : 150), bw = w - (withZ ? 168 : 150);
@@ -772,6 +810,18 @@ function result(ctx, pal, text, v, x, y, w) {
   return y + 22;
 }
 function pLinear(ctx, pal, D, P, x, y, w, F, shown, pr) {
+  if (!P.numbers) {                    // the shares as bars, without their figures
+    y = head(ctx, pal, "The mix at the white dot", x, y, w);
+    for (let k = 0; k < 3; k++) {
+      const col = [pal.a, pal.b, pal.c][k];
+      disc(ctx, x + 7, y + 9, 6, col, "ABC"[k]); swatch(ctx, pal, pr.x[k], x + 22, y + 1, 16);
+      ctx.fillStyle = pal.line; ctx.fillRect(x + 48, y + 4, w - 48, 10); ctx.fillStyle = col; ctx.fillRect(x + 48, y + 4, (w - 48) * pr.w[k], 10);
+      y += 21;
+    }
+    T(ctx, "Mixed:", x, y + 11, { size: 11.5, bold: true, color: pal.ink }); swatch(ctx, pal, Math.round(clamp(pr.lin, 0, 1) * 255), x + 48, y + 2, 18);
+    y = note(ctx, pal, "Each bar is a share: the closer the corner, the bigger. Click the picture to move the dot.", x, y + 27, w) + 6;
+    return outputHist(ctx, pal, D, F, x, y, w, 96, true);
+  }
   y = head(ctx, pal, "The mix at the white dot: share × grey", x, y, w);
   y = weightRows(ctx, pal, pr, x, y, w, false);
   y = result(ctx, pal, "Sum of the three: " + f2(pr.lin), pr.lin, x, y, w);
@@ -779,6 +829,23 @@ function pLinear(ctx, pal, D, P, x, y, w, F, shown, pr) {
   return outputHist(ctx, pal, D, F, x, y, w, 84);
 }
 function pWhy(ctx, pal, D, P, x, y, w, F) {
+  if (!P.numbers) {                    // the map of the picture's top left corner, at the same size, and two examples of a mix
+    y = head(ctx, pal, "Top left: where the contrast stays", x, y, w);
+    const wide = w > 300, n = wide ? 192 : 204;
+    blit(ctx, squaredWeightBytes(D), FIELD, 0, 0, n / 2, n / 2, x, y, 2, HEAT);
+    clipTo(ctx, x, y, n, n, () => gridLines(ctx, x, y, n / 2, 2, D.g, true));
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, n - 1, n - 1);
+    let ly = wide ? y + 6 : y + n + 8;
+    for (const [v, s] of [[255, wide ? "at a corner: it stays" : "bright, at a corner: it stays"], [0, wide ? "in the middle: least" : "dark, in the middle: the loss is greatest"]]) {
+      const lx = wide ? x + n + 12 : x;
+      ctx.fillStyle = "rgb(" + HEAT[v * 3] + "," + HEAT[v * 3 + 1] + "," + HEAT[v * 3 + 2] + ")"; ctx.fillRect(lx, ly, 13, 13);
+      ctx.strokeStyle = pal.muted; ctx.strokeRect(lx + 0.5, ly + 0.5, 12, 12);
+      ly = para(ctx, s, lx + 19, ly, w - (lx - x) - 19, { size: 11.5, color: pal.ink }) + 5;
+    }
+    y = head(ctx, pal, "Why: dark and light, mixed", x, Math.max(ly, y + n) + 8, w);
+    y = mixRow(ctx, pal, x, y, w, "Close to a corner, one copy has nearly all", [0.92, 0.04, 0.04], [38, 228, 170]);
+    return mixRow(ctx, pal, x, y, w, "In the middle, all three count the same", [1 / 3, 1 / 3, 1 / 3], [38, 228, 170]);
+  }
   y = head(ctx, pal, "Where the contrast stays", x, y, w);
   blit(ctx, squaredWeightBytes(D), FIELD, 0, 0, 112, 84, x, y, 1, HEAT);
   [["all of it at a corner", 255], ["less halfway on a side", 64], ["least in the middle", 0]].forEach(([s, v], k) => {
@@ -801,6 +868,11 @@ function pWhy(ctx, pal, D, P, x, y, w, F) {
   return row(ctx, pal, "Contrast", f2(F.st.sd) + " · " + pct(F.st.sd / D.exStats.sd) + " of the example's", x, y, w);
 }
 function pVariance(ctx, pal, D, P, x, y, w, F, shown, pr) {
+  if (!P.numbers) {
+    y = head(ctx, pal, "Before and after", x, y, w);
+    y = twoPictures(ctx, pal, x, y, w, [[D.field("lin", 1).bytes, "Step 4: pale"], [F.bytes, "Now: contrast back"]]) + 4;
+    return outputHist(ctx, pal, D, F, x, y, w, w > 300 ? 80 : 110, true);
+  }
   y = head(ctx, pal, "At the white dot", x, y, w);
   y = row(ctx, pal, "Mixed grey − average grey", f2(pr.lin) + " − " + f2(D.exStats.mean), x, y, w);
   y = row(ctx, pal, "Share of the contrast left here", f2(pr.W), x, y, w) + 2;
@@ -810,6 +882,20 @@ function pVariance(ctx, pal, D, P, x, y, w, F, shown, pr) {
   return row(ctx, pal, "Cut off at black or white", f1(F.clipped * 100) + " % of the pixels", x, y, w);
 }
 function pHistogram(ctx, pal, D, P, x, y, w, F, shown, pr) {
+  if (!P.numbers) {                    // five greys of the example with their numbers, before and after, and the greys
+    y = head(ctx, pal, "From the table: a number for each grey", x, y, w);
+    const cw5 = w / 5;
+    [0.05, 0.28, 0.5, 0.72, 0.95].forEach((t, k) => {
+      let v = 0, c = 0;
+      for (; v < 255; v++) { c += D.exStats.hist[v]; if (c >= t * D.exStats.n) break; }
+      const cx = Math.round(x + cw5 * (k + 0.5)), z = D.tab.T[v];
+      swatch(ctx, pal, v, cx - 11, y, 22);
+      T(ctx, (z < -0.05 ? "−" : "") + Math.abs(z).toFixed(1), cx, y + 34, { size: 12, bold: true, color: pal.ink, align: "center" });
+    });
+    y = head(ctx, pal, "Before and after", x, y + 50, w);
+    y = twoPictures(ctx, pal, x, y, w, [[D.field("var", 1).bytes, "Step 6"], [F.bytes, "Now, by the detour"]]) + 4;
+    return outputHist(ctx, pal, D, F, x, y, w, w > 300 ? 74 : 84, true);
+  }
   y = head(ctx, pal, "The exchange table, and its result", x, y, w);
   const cw = Math.floor((w - 8) / 2), ch = 92;
   const R = axes(ctx, pal, x, y, cw, ch, "example's grey", "new number");
@@ -840,6 +926,12 @@ function pHistogram(ctx, pal, D, P, x, y, w, F, shown, pr) {
   return outputHist(ctx, pal, D, F, x, y, w, 62);
 }
 function pGhosts(ctx, pal, D, P, x, y, w, F) {
+  if (!P.numbers) {
+    y = head(ctx, pal, "Orange: here the copies mix", x, y, w);
+    y = twoPictures(ctx, pal, x, y, w, [[mixBytes(D, 1), "Sharpness 1", MIX_RAMP], [mixBytes(D, P.gamma), "Sharpness " + P.gamma, MIX_RAMP]]) + 4;
+    y = head(ctx, pal, "The same places in the picture", x, y, w);
+    return twoPictures(ctx, pal, x, y, w, [[D.field("hist", 1).bytes, "Sharpness 1"], [F.bytes, "Sharpness " + P.gamma]]);
+  }
   y = head(ctx, pal, "A share before and after sharpness " + P.gamma, x, y, w);
   const R = axes(ctx, pal, x, y, w, 118, "share before (along one side of a triangle)", "after"), X = t => R.x + 1 + t * (R.w - 2), Y = t => R.y + R.h - 1 - t * (R.h - 2);
   ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(1)); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.25; ctx.stroke(); ctx.setLineDash([]);
@@ -870,7 +962,7 @@ function layoutOf(narrow) {
   const width = narrow ? 372 : 700, pad = narrow ? 6 : 10, size = narrow ? 360 : 408;
   return { width, pad, size, x: pad, y: 28, shown: size / 2, panelX: narrow ? pad : 432, panelW: narrow ? width - 2 * pad : 258 };
 }
-const showsProbe = (P, s) => s === S.GRID || s === S.LINEAR || s === S.VARIANCE || s === S.HISTOGRAM || (P.inside && s >= S.GRID && s < S.COMPARE);
+const showsProbe = (P, s) => s === S.GRID || s === S.LINEAR || (P.numbers && (s === S.VARIANCE || s === S.HISTOGRAM)) || (P.inside && s >= S.GRID && s < S.COMPARE);
 function draw(canvas, P, o) {
   const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, L = layoutOf(narrow), s = P.step, D = derive(P);
   const F = s === S.COMPARE ? null : D.field(MODES[s], gammaAt(P, s)), pr = probeOf(D, P.px, P.py, gammaAt(P, s));
@@ -937,21 +1029,30 @@ function renderSide(R) {
   side.append(el("h3", "Legend"));
   const legend = el("ul", null, "legend");
   legend.style.gridTemplateColumns = "1fr";
-  legend.append(legendItem(pal.bar, "Bars: how often each grey occurs in the picture"), legendItem(pal.ref, "Line: the same for the example"));
-  if (s >= S.GRID) {
-    legend.append(legendItem("#ffd75e", "The triangles"));
+  const num = state.numbers, rgb = c => "rgb(" + c.join(",") + ")";
+  if (num || (s !== S.WHY && s !== S.GHOSTS)) legend.append(legendItem(pal.bar, "Bars: how often each grey occurs in the picture"));
+  if (num || (s !== S.EXAMPLE && s !== S.WHY && s !== S.GHOSTS)) legend.append(legendItem(pal.ref, "Line: the same for the example"));
+  if (!num && s === S.WHY) legend.append(legendItem(rgb([...HEAT.slice(765, 768)]), "Bright: the contrast stays"), legendItem(rgb([...HEAT.slice(0, 3)]), "Dark: the loss is greatest"));
+  if (!num && s === S.GHOSTS) legend.append(legendItem(rgb(MIX_COLOURS[1]), "Orange: here copies mix"), legendItem(rgb(MIX_COLOURS[0]), "Blue-grey: one copy has over 90 % of the share"));
+  if (showsProbe(state, s) || (state.inside && s > S.GRID)) legend.append(legendItem("#ffd75e", "The triangles"));
+  if (showsProbe(state, s)) {
     legend.append(legendItem(pal.a, "A, B, C: the corners of the white dot's triangle", "a"), legendItem("#ffffff", "White dot: one pixel, followed step by step", "round"));
   }
-  if (s === S.WHY) legend.append(legendItem(pal.accent, "Contrast left, predicted"), legendItem(pal.dot, "Contrast left, measured", "round"));
+  if (num && s === S.WHY) legend.append(legendItem(pal.accent, "Contrast left, predicted"), legendItem(pal.dot, "Contrast left, measured", "round"));
   side.append(legend);
-  side.append(el("h3", "Measured here"));
+  if (!num) {
+    side.append(el("h3", "In this picture"));
+    side.append(el("p", s === S.EXAMPLE ? "Under “Example” you can choose another surface." : "The example: " + EXAMPLES[D.kind].name.toLowerCase() + ". " + EXAMPLES[D.kind].note), el("p", "Tick “Show the numbers” for the measurements and the charts for experts."));
+    if (!state.inside) return;
+  }
+  if (num) side.append(el("h3", "Measured here"));
   const list = el("ul");
   list.append(el("li", "Example: average grey " + f2(D.exStats.mean) + ", contrast " + f2(D.exStats.sd) + ", " + D.exStats.levels + " different greys"));
   const line = (name, f) => name + ": contrast " + f2(f.st.sd) + " (" + pct(f.st.sd / D.exStats.sd) + " of the example's); on average the greys are off by " + f1(f.dist) + " of 255 levels";
   if (s === S.COMPARE) compareList(state).forEach(c => list.append(el("li", line(compareName(c, state), D.field(c[0], c[1])))));
   else if (s !== S.EXAMPLE) list.append(el("li", line("This picture", F)));
   list.append(el("li", "Measured over " + FIELD + " × " + FIELD + " pixels; greys go from 0 (black) to 1 (white)."));
-  side.append(list);
+  if (num) side.append(list);
   if (!state.inside) return;
   side.append(el("h3", "Inside: the white dot at " + pr.px + ", " + pr.py));
   const inner = el("ul");
@@ -991,10 +1092,11 @@ function readHash() {
   state.gamma = Math.round(numq("gamma", 1, 16));
   state.px = Math.round(numq("px", 0, 179));
   state.py = Math.round(numq("py", 0, 179));
-  state.inside = flag("inside");
+  state.inside = flag("inside"); state.numbers = flag("numbers");
 }
 function stateParams(full) {
   const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, ex: state.ex, size: state.size, gamma: state.gamma, px: state.px, py: state.py, inside: state.inside ? 1 : 0 });
+  if (state.numbers) q.set("numbers", 1);
   if (state.theme) q.set("theme", state.theme);
   if (!full) {
     if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
@@ -1029,10 +1131,10 @@ const SHORT = [
   "The eye finds the rows at once.",
   "Each corner of a triangle has its own copy, shifted by chance.",
   "Dark mixed with light gives grey, and shapes show through like ghosts.",
-  "Close to a corner the contrast stays; in the middle of a triangle most is lost.",
+  "Close to a corner the contrast stays; in the middle of a triangle the loss is greatest.",
   "But the in-between greys stay.",
-  "Trade the greys for numbers that mix well, mix them, and trade back.",
-  "The strips where copies mix get narrower.",
+  "Swap the greys for numbers that mix well, mix them, and swap back.",
+  "The strips where copies mix (orange) get narrower.",
   "The same patches, mixed in four ways: how much contrast is left, how far are the greys off?",
 ];
 // The controls that matter most at each step, most important first (at most two).
@@ -1144,10 +1246,10 @@ function update() {
     "The " + name + " example repeated side by side: the same picture in every copy" + (state.inside ? ", with the borders of the copies drawn" : "") + ". The chart of greys is the example's",
     "A grid of triangles with a side of " + state.size + " pixels over the picture; each pixel shows the shifted copy of the example that belongs to its nearest corner, so the picture is made of six-sided patches with seams. " + probe.replace("gets greys", "is in the triangle of corners A, B and C and gets greys"),
     "The three copies of each triangle mixed by their shares: no seams, but lower contrast; " + numbers(F || D.field("lin", 1)) + ". " + probe + ", which gives " + f2(pr.lin),
-    (state.inside ? "A map of the contrast that is left: most at the corners, least in the middle of each triangle" : "The plain average") + ", and a chart of the contrast left, squared: the predicted line and the measured dots. The whole picture keeps " + (F ? pct(F.st.sd * F.st.sd / (D.exStats.sd * D.exStats.sd)) : "") + " of the example's contrast, squared",
+    (state.inside ? "A map of the contrast that is left: most at the corners, least in the middle of each triangle" : "The plain average") + (state.numbers ? ", and a chart of the contrast left, squared: the predicted line and the measured dots" : ", and beside it a map of the contrast that is left, bright at the corners and dark in the middle of each triangle") + ". The whole picture keeps " + (F ? pct(F.st.sd * F.st.sd / (D.exStats.sd * D.exStats.sd)) : "") + " of the example's contrast, squared",
     "The mix with its contrast brought back: " + numbers(F || D.field("var", 1)) + "; " + (F ? f1(F.clipped * 100) : "") + " % of the pixels are cut off at black or white. " + probe + ": the plain average " + f2(pr.lin) + " becomes " + f2(pr.vr),
-    "The mix that keeps the example's greys: " + numbers(F || D.field("hist", 1)) + ". A chart of the exchange table from greys to new numbers, and a chart of how often each new number occurs, beside a bell curve. " + probe + ", which gives " + f2(pr.hs),
-    "The mix that keeps the example's greys, with sharpness " + state.gamma + ": " + numbers(F || D.field("hist", state.gamma)) + ". One copy has over 90 % of the share in " + (F ? pct(F.solo) : "") + " of the pixels",
+    "The mix that keeps the example's greys: " + numbers(F || D.field("hist", 1)) + (state.numbers ? ". A chart of the exchange table from greys to new numbers, and a chart of how often each new number occurs, beside a bell curve. " : ". Five greys with their numbers from the table, and the pictures before and after. ") + probe + ", which gives " + f2(pr.hs),
+    "The mix that keeps the example's greys, with sharpness " + state.gamma + ": " + numbers(F || D.field("hist", state.gamma)) + ". One copy has over 90 % of the share in " + (F ? pct(F.solo) : "") + " of the pixels" + (state.numbers ? "" : ", and small maps show in orange where copies mix, with sharpness 1 and now"),
     "Four pictures of the same patches: " + compareList(state).map(c => { const f = D.field(c[0], c[1]); return compareName(c, state).toLowerCase() + " (contrast " + pct(f.st.sd / D.exStats.sd) + ", greys off by " + f1(f.dist) + " of 255 levels)"; }).join("; "),
   ][s];
   view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
@@ -1168,7 +1270,7 @@ function update() {
   $("gamma").value = state.gamma; $("gammaOut").textContent = String(state.gamma);
   $("px").value = state.px; $("pxOut").textContent = String(state.px);
   $("py").value = state.py; $("pyOut").textContent = String(state.py);
-  $("inside").checked = state.inside;
+  $("inside").checked = state.inside; $("numbers").checked = state.numbers;
   $("budget").textContent = EXAMPLES[D.kind].name + " example, " + N + " × " + N + " pixels · triangles with a side of " + state.size + " pixels · three copies mixed for each pixel";
   $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
   syncLayout();
@@ -1191,6 +1293,7 @@ function bind() {
   $("ex").addEventListener("change", e => { state.ex = e.target.value; update(); });
   for (const id of ["size", "gamma", "px", "py"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
   $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("numbers").addEventListener("change", e => { state.numbers = e.target.checked; update(); });
   document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
