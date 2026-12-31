@@ -42,6 +42,14 @@ Ecormier-Nocca et al. fill a landscape with plants and animals once, offline. Th
 
 </div>
 
+A game can also ask what a place attracts. In [Project Zomboid](../../examples/project-zomboid/README.md) the towns are drawn by hand and are the same for everybody. Since 2025 the program looks for certain squares of the map, each with a reach and a strength, and draws from them how crowded each place should be. Then two layers of chance, one as large as a house and one as large as a district, take a part away again. So the crowds stand in other places in every game, but never where nothing would attract them ([The Indie Stone, 42.9.0](https://steamcommunity.com/games/108600/announcements/detail/498323476114836482)). The demo does it with cats:
+
+<div class="demo" data-demo="where-the-cats-gather-tonight" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: Where the cats gather tonight, steps 1 to 8](../../demos/where-the-cats-gather-tonight.html#step=5&steps=1-8)
+
+</div>
+
 ### Numbers that rise and fall
 
 When populations run freely during play, the classic predator–prey equations cycle up and down for ever without settling ([Wikipedia, Lotka–Volterra equations](https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations)). Minecraft instead caps the number of mobs in each category ([Minecraft Wiki, Mob spawning](https://minecraft.wiki/w/Mob_spawning)). But a limit isn't always the cure, and even fair lots can tip a world. In the demo the sea refills a rock pool with crabs and shrimps. Which way of refilling keeps both kinds depends on what makes them go ([`ECO-3`](#ECO-3)):

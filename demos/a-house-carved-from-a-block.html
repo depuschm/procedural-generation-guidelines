@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a house is carved out of a block</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; } .ckey .ctl output, .controls .ctl output { min-width: 1.7em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons for the keyboard and for screen readers. A finger or a mouse goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button.dot { border-radius: 50%; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 4.4em; }
+  .side pre { white-space: pre; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a house is carved out of a block</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In the game The Swindle a program makes every building. Before the game came out, its maker told how: the program starts with a solid block and carves the building out of it, step by step. How can a block become a house that’s different every time, and that you can still explore? Here the block is a cheese, and mice move in. <a href="../examples/the-swindle/#how-it-works">Our page on the game</a> tells more, and the guideline behind it is <a href="../specific/dungeons/#DUNG-1">DUNG-1</a>, on making sure that the goal can be reached.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> The Swindle&#x27;s maker: solid block, rooms, corridors, eaten roof, then uses and furniture (2014, before the release); rooms closed by door or wall (2016). <b>Our own:</b> the cheese, the mice, all sizes, chances and numbers, how ways are dug, key and spoon, the twelve houses.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="530" role="img" aria-label="A mouse house in a big cheese"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few"><div class="line"><button class="btn go" id="act" type="button">Go on</button><button class="btn" id="back" type="button">Start again</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="tool1" data-tool="1" type="button">Bring the key</button><button class="btn" data-tool="2" type="button">Bring the spoon</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="wall0" data-wall="0" type="button">Door</button><button class="btn" data-wall="1" type="button">Wall</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="ask0" data-ask="0" type="button">All joined?</button><button class="btn" data-ask="1" type="button">All open?</button><button class="btn" data-ask="2" type="button">A way out?</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="fresh" type="button">Another house</button></div></div>
+    <label><span class="lx">Name of the place. It decides everything that chance does here</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the place, which decides everything that chance does here"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the house as the program knows it)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> Work in passes: go over the whole house several times, and do one thing each time. First the rooms, then the ways, the outside, the furniture. Chance may decide a lot in every pass, as long as one of them makes sure that everything hangs together. What gets closed after that is closed on purpose.</p>
+    <p><strong>What is the game’s.</strong> Dan Marshall listed the passes in 2014, nine months before the game came out: a solid block of small square tiles, rooms hollowed out of it, corridors that join them all, an outside that is eaten away until the roof is sloped or jagged, windows and doors in sensible places, and only then what each room is, with wallpaper and furniture to match. No source confirms this list for the finished game. The closed rooms are from Marshall’s article of 2016, on the finished game: a room is made, and then blocked by a locked door or a solid wall, which are the same thing to the program. There a skill in hacking opens the doors, and explosives open the walls. Early on there’s hardly money for both.</p>
+    <p><strong>What is ours.</strong> No source tells how large the rooms are, how the corridors find their way, or how many rooms are closed. So all sizes, chances and numbers are our own, and so are the ladders, the place for each window, and the three closed rooms. A house with fewer than six rooms, or with fewer than three that can be closed, is thrown away before you see it. The deep shaft without a ladder is ours, too: the program digs one wherever there’s room under a way.</p>
+    <p><strong>What we left out.</strong> The game goes on after these passes, with things to find and guards in their way. Its districts have shapes of their own, such as wide warehouses and tall casinos. Later patches added a few safeguards, such as fewer computers in closed vaults before a player can afford bombs.</p>
+    <p><strong>Was every complaint wrong?</strong> Probably not. Some seem to have had real faults behind them: three weeks after the release a patch did away with doors that led nowhere. Marshall’s advice to others is to show openly what a program has done, because something subtle can be mistaken for something broken.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.pcgamesn.com/the-swindle/interview-dan-marshall-on-rewiring-the-swindles-steampunk-ai" target="_blank" rel="noopener">Dan Marshall, PCGamesN 2014</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-house-carved-from-a-block.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The passes are told in Dan Marshall’s interviews with <a href="https://www.pcgamesn.com/the-swindle/interview-dan-marshall-on-rewiring-the-swindles-steampunk-ai">PCGamesN</a> and <a href="https://www.gamedeveloper.com/business/how-i-spelunky-i-helped-dan-marshall-reinvent-i-the-swindle-i-">Game Developer</a>, both from autumn 2014. The closed rooms, and what players made of them, are from Marshall’s article <a href="https://www.gamedeveloper.com/design/procedural-generation-and-the-problem-of-player-perception">Procedural Generation, and the problem of Player Perception</a>, 2016. The dull shafts are from an <a href="https://www.youtube.com/watch?v=D-xdUKTMhNI">interview of 2018</a>, which we read as machine-made captions, and the doors that led nowhere from the <a href="https://steamcommunity.com/games/theswindle/announcements/detail/88171668272508085">notes to version 1.051</a>, 2015. Nothing here is taken from the game or its files, and this demo has no connection with its maker.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in another language, built 600 houses, 120 of them round rooms that a reader might have added. It got the same rooms, the same ways, the same closed rooms and the same numbers in the steps.</p>
+    <p>
+      The name, the number of the house and everything that you change are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. When it’s wiser to leave a house than to go on is the question of <a href="a-house-you-neednt-empty.html">A house you needn’t empty</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a text and a number, so the same address gives the same house ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (key, n) => stir(Math.imul(n + 1, 0x9e3779b1) ^ key) / 4294967296, pick = (key, n, of) => Math.floor(lot(key, n) * of);      // the n-th lot: a number from 0 up to 1, or a whole number below "of"
+// ---------------------------------------------------------------------------
+// The block: 32 by 26 small squares. Row 0 is at the top, and the block stands on the ground below row 25
+// ---------------------------------------------------------------------------
+const W = 32, H = 26, MOST_ROOMS = 8, LEAST_ROOMS = 6, CLOSED = 3, at = (x, y) => y * W + x, inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+const CHEESE = 0, ROOM = 1, WAY = 2, AIR = 3;
+// ---- Pass 1: hollow out the rooms. A place and a size by lot; if another room is too near, the next lot ----
+function fits(r, rooms, left) {
+  if (r.x < 2 || r.x + r.w > W - 2 || r.y < 4 || r.y + r.h > H - 1) return false;
+  const low = r.y + r.h, edge = left ? r.x < 4 : r.x + r.w > W - 4; if (edge && low > H - 5 && low !== H - 1) return false;      // the front door needs its place
+  return rooms.every(q => r.x >= q.x + q.w + 4 || q.x >= r.x + r.w + 4 || r.y >= q.y + q.h + 2 || q.y >= r.y + r.h + 2);
+}
+function hollowRooms(key, own, left) {
+  const rooms = own.slice(0, MOST_ROOMS); for (let t = 0; t < 400 && rooms.length < MOST_ROOMS; t++) { const w = 5 + pick(key, 4 * t, 4), h = pick(key, 4 * t + 1, 3) ? 4 : 5, r = { x: 2 + pick(key, 4 * t + 2, W - 3 - w), y: 4 + pick(key, 4 * t + 3, H - 4 - h), w, h }; if (fits(r, rooms, left)) rooms.push(r); } return rooms;
+}
+function roomHere(key, x, y, rooms, left) {      // a room round the square that was tapped, as large as chance and the neighbours allow
+  const k = hash(key + " here " + x + " " + y), big = 5 + pick(k, 0, 5), tall = pick(k, 1, 3) ? 4 : 5; for (let w = big; w > 4; w--) for (const h of tall === 5 ? [5, 4] : [4]) { let best = null, far = 1e9; for (let ry = y - h + 1; ry <= y; ry++) for (let rx = x - w + 1; rx <= x; rx++) { const r = { x: rx, y: ry, w, h }, d = Math.abs(2 * (x - rx) - w + 1) + Math.abs(2 * (y - ry) - h + 1); if (d < far && fits(r, rooms, left)) { far = d; best = r; } } if (best) return best; } return null;
+}
+// ---- Pass 2: join them. A way is two squares wide. It always starts where one can already walk, and looks for the cheapest way to a room that nobody can reach yet ----
+const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1], doorOf = left => [left ? 0 : W - 2, H - 3];
+function mouthsOf(r, left) { const y = r.y + r.h - 2, [ex, ey] = doorOf(left), good = x => (x >= 1 && x <= W - 3) || (x === ex && y === ey); return [[r.x - 2, y, 0], [r.x + r.w, y, 1]].filter(m => good(m[0])); }      // the two places beside a room, at the height of its floor, and the direction in which one enters there
+function joinRooms(rooms, left) {
+  const g = new Uint8Array(W * H), [ex, ey] = doorOf(left), lit = rooms.map(() => false), ways = [], net = [[ex, ey, 0]], known = new Set([at(ex, ey)]); for (const r of rooms) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) g[at(x, y)] = ROOM; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g[at(ex + a, ey + b)] = WAY;
+  const mouth = new Map(); rooms.forEach((r, i) => { for (const [x, y, d] of mouthsOf(r, left)) mouth.set(at(x, y), [i, d]); });
+  const near = (x, y, what) => { for (let b = -1; b < 3; b++) for (let a = -1; a < 3; a++) if (inside(x + a, y + b) && g[at(x + a, y + b)] === what) return true; return false; }, free = (x, y) => (x === ex && y === ey) || (x >= 1 && x <= W - 3 && y >= 2 && y <= H - 3 && [[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => g[at(x + a, y + b)] !== ROOM));
+  while (lit.some(v => !v)) {
+    const cost = new Map(), from = new Map(), heap = [], less = (p, q) => p[0] < q[0] || (p[0] === q[0] && p[1] < q[1]), push = e => { let i = heap.push(e) - 1; while (i && less(heap[i], heap[(i - 1) >> 1])) { const j = (i - 1) >> 1; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } }, pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let m = i; for (const j of [2 * i + 1, 2 * i + 2]) if (j < heap.length && less(heap[j], heap[m])) m = j; if (m === i) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; } } return top; };
+    const offer = (id, c, f) => { if (!cost.has(id) || c < cost.get(id)) { cost.set(id, c); from.set(id, f); push([c, id]); } }; for (const [x, y, c] of net) offer(5 * at(x, y) + 4, c, -1);
+    let goal = -1; while (heap.length) {
+      const [c, id] = pop(); if (c > cost.get(id)) continue; const p = Math.floor(id / 5), d = id % 5, x = p % W, y = Math.floor(p / W), m = mouth.get(p); if (m && !lit[m[0]] && (d === m[1] || d === 4)) { goal = id; break; }
+      for (let k = 0; k < 4; k++) { const u = x + DX[k], v = y + DY[k]; if (!free(u, v)) continue; const q = at(u, v), touch = known.has(q) || !near(u, v, WAY) ? 0 : 12, room = !near(u, v, ROOM) || (mouth.has(q) && mouth.get(q)[1] === k && !lit[mouth.get(q)[0]]) ? 0 : 80; offer(5 * q + k, c + (k < 2 ? 2 : 3) + (d === k || d === 4 ? 0 : 8) + touch + room, id); }
+    }
+    if (goal < 0) break; const path = []; for (let id = goal; id >= 0; id = from.get(id)) { const p = Math.floor(id / 5); path.unshift([p % W, Math.floor(p / W)]); }
+    const i = mouth.get(at(...path[path.length - 1]))[0]; lit[i] = true; for (const [x, y] of path) { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g[at(x + a, y + b)] = WAY; if (!known.has(at(x, y))) { known.add(at(x, y)); net.push([x, y, 0]); } } for (const [x, y] of mouthsOf(rooms[i], left)) if (!known.has(at(x, y))) { known.add(at(x, y)); net.push([x, y, 10]); } ways.push({ room: i, path });
+  }
+  return { g, ways, left };
+}
+function shaftsOf(ways) {      // the upright parts of the ways, three squares or longer. They get a ladder
+  const all = []; ways.forEach(({ path }) => { for (let i = 0; i + 1 < path.length;) { let j = i; while (j + 1 < path.length && path[j + 1][0] === path[i][0]) j++; if (j > i && Math.abs(path[j][1] - path[i][1]) >= 3) all.push({ x: path[i][0], top: Math.min(path[i][1], path[j][1]), low: Math.max(path[i][1], path[j][1]) }); i = Math.max(j, i + 1); } });
+  return all;
+}
+function digPit(key, g, ways) {      // where there is room for it, one more shaft, deep and without a ladder, that leads nowhere
+  const spots = [], hollow = (x, y) => g[at(x, y)] === ROOM || g[at(x, y)] === WAY; for (const { path } of ways) for (const [x, y] of path) { if (x < 2 || x > W - 4 || range(6).some(a => inside(x + a - 2, y) && g[at(x + a - 2, y)] === ROOM)) continue; let deep = 0; while (y + deep + 3 < H && range(4).every(a => !hollow(x + a - 1, y + deep + 2) && !hollow(x + a - 1, y + deep + 3))) deep++; if (deep >= 4) spots.push({ x, top: y, low: y + Math.min(deep, 8) }); }
+  if (!spots.length) return null; const p = spots[pick(key, 5000, spots.length)]; for (let y = p.top + 2; y < p.low + 2; y++) g[at(p.x, y)] = g[at(p.x + 1, y)] = WAY; return p;
+}
+// ---- Which squares can be reached from the front door? A flood through everything that is hollow and not blocked ----
+function flood(g, left, blocked = new Set()) {
+  const seen = new Uint8Array(W * H), [ex, ey] = doorOf(left), queue = [at(left ? 0 : W - 1, ey + 1)]; seen[queue[0]] = 1; for (let i = 0; i < queue.length; i++) { const x = queue[i] % W, y = Math.floor(queue[i] / W); for (let k = 0; k < 4; k++) { const u = x + DX[k], v = y + DY[k], q = at(u, v); if (inside(u, v) && !seen[q] && (g[q] === ROOM || g[q] === WAY) && !blocked.has(q)) { seen[q] = 1; queue.push(q); } } } return seen;
+}
+const reached = (seen, r) => seen[at(r.x, r.y)] === 1;
+// ---- Pass 5: close rooms on purpose. Only a room with a single way in, and with nothing behind it ----
+function closable(rooms, g, left, ways) {
+  const list = []; rooms.forEach((r, i) => {
+    const open = [[r.x - 1, 0], [r.x + r.w, 1]].map(([x, d]) => ({ d, x, ys: range(r.h).map(k => r.y + k).filter(y => g[at(x, y)] === WAY) })).filter(o => o.ys.length); for (let x = r.x; x < r.x + r.w; x++) if (g[at(x, r.y - 1)] === WAY || g[at(x, r.y + r.h)] === WAY) return; if (open.length !== 1 || open[0].ys.length !== 2) return;
+    const { d } = open[0], mx = d ? r.x + r.w : r.x - 2, my = r.y + r.h - 2, door = d ? mx : mx + 1, far = d ? mx + 1 : mx; if (mx < 1 || mx > W - 3 || [0, 1].some(b => g[at(mx, my + b)] !== WAY || g[at(mx + 1, my + b)] !== WAY)) return;
+    const busy = ways.some(w => w.path.some(([x, y], j) => !(w.room === i && j > w.path.length - 3) && x <= far && x + 1 >= far && Math.abs(y - my) < 2)), cells = (busy ? [door] : [mx, mx + 1]).flatMap(x => [at(x, my), at(x, my + 1)]);      // a wall is two squares thick, or one if the other belongs to a shaft or to another way
+    const seen = flood(g, left, new Set(cells)); if (rooms.every((q, j) => (j === i ? !reached(seen, q) : reached(seen, q)))) list.push({ room: i, x: mx, y: my, side: d, cells, wide: cells.length / 2, wx: busy ? door : mx, door });      // side 0: one enters from the left. door: the column in which a door would hang
+  }); return list;
+}
+function closeRooms(key, rooms, g, left, ways) {
+  const all = closable(rooms, g, left, ways).map(c => [lot(key, 6000 + c.room), c]).sort((a, b) => a[0] - b[0]).slice(0, CLOSED).map(e => e[1]); return all.map((c, i) => ({ ...c, wall: i === 1 || (i === 2 && lot(key, 6100) < 0.5) }));      // the first gets a door, the second a wall, and the lot decides about the third
+}
+const kept = new Map(); function once(key, make, most = 400) { if (!kept.has(key)) { if (kept.size >= most) for (const k of [...kept.keys()].slice(0, most / 2)) kept.delete(k); kept.set(key, make()); } return kept.get(key); }
+function build(key, own) { const left = lot(key, 7000) < 0.5, rooms = hollowRooms(key, own, left), { g, ways } = joinRooms(rooms, left), pit = digPit(key, g, ways); return { key, left, rooms, g, ways, pit, shafts: shaftsOf(ways), closed: closeRooms(key, rooms, g, left, ways), own: own.length }; }
+function keyOf(seed, n) { return once("key " + n + " " + seed, () => { for (let t = 0; t < 40; t++) { const key = hash(seed + " house " + n + (t ? " again " + t : "")), h = build(key, []); if (h.rooms.length >= LEAST_ROOMS && h.closed.length >= CLOSED) return key; } return hash(seed + " house " + n); }); }      // a house with too few rooms, or with too few that can be closed, is thrown away before anybody sees it
+const houseOf = (seed, n, own = []) => once("house " + n + " " + own.map(r => [r.x, r.y, r.w, r.h].join(".")).join() + " " + seed, () => build(keyOf(seed, n), own));
+// ---- Pass 3: nibble at the outside. A square stays if a room or a way lies right behind it ----
+function wallsOf(g) { const keep = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[at(x, y)] === ROOM || g[at(x, y)] === WAY) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (inside(x + a, y + b)) keep[at(x + a, y + b)] = 1; return keep; }
+function crumble(g, keep) {      // what hangs together with neither the ground nor a wall falls off
+  const seen = new Uint8Array(W * H); for (let s = 0; s < W * H; s++) { if (g[s] !== CHEESE || seen[s]) continue; const part = [s]; seen[s] = 1; let holds = false; for (let i = 0; i < part.length; i++) { const x = part[i] % W, y = Math.floor(part[i] / W); if (y === H - 1 || keep[part[i]]) holds = true; for (let k = 0; k < 4; k++) { const u = x + DX[k], v = y + DY[k]; if (inside(u, v) && g[at(u, v)] === CHEESE && !seen[at(u, v)]) { seen[at(u, v)] = 1; part.push(at(u, v)); } } } if (!holds) for (const p of part) g[p] = AIR; }
+}
+function nibble(seed, n, house, roof) {
+  const g = house.g.slice(), keep = wallsOf(g); if (!roof) return g; const key = hash(house.key + " roof " + roof), peaks = 1 + pick(key, 0, 3), jagged = lot(key, 1) < 0.4, run = lot(key, 2) < 0.6 ? 1 : 2, high = pick(key, 3, peaks);
+  const tops = range(peaks).map(i => [Math.floor((i + 0.2 + 0.6 * lot(key, 10 + i)) * W / peaks), i === high ? 0 : 1 + pick(key, 20 + i, 4)]); for (let x = 0; x < W; x++) { let d = Math.min(14, ...tops.map(([p, t]) => t + Math.floor(Math.max(0, Math.abs(x - p) - 1) / run))); if (jagged) d += pick(key, 100 + (x >> 1), 4) - 1; for (let y = 0; y < d && !keep[at(x, y)]; y++) if (g[at(x, y)] === CHEESE) g[at(x, y)] = AIR; }
+  for (let s = 0; s < 2; s++) for (let i = 0; i < 3; i++) { const y0 = 7 + pick(key, 200 + 10 * s + i, H - 12), len = 2 + pick(key, 220 + 10 * s + i, 4), deep = 1 + pick(key, 240 + 10 * s + i, 3); for (let y = y0; y < Math.min(H - 2, y0 + len); y++) for (let j = 0; j < deep; j++) { const p = at(s ? W - 1 - j : j, y); if (keep[p] || g[p] === ROOM || g[p] === WAY) break; g[p] = AIR; } }
+  crumble(g, keep); return g;
+}
+const airAt = (g, x, y) => !inside(x, y) ? y < H : g[at(x, y)] === AIR;
+function bite(g, keep, x, y) {      // the reader's bite: three by three squares, from the outside inwards. Returns how many are gone
+  const spots = []; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (inside(x + a, y + b) && y + b < H - 1 && g[at(x + a, y + b)] === CHEESE && !keep[at(x + a, y + b)]) spots.push([x + a, y + b]); let n = 0, more = true; while (more) { more = false; for (const [u, v] of spots) if (g[at(u, v)] === CHEESE && range(4).some(k => airAt(g, u + DX[k], v + DY[k]))) { g[at(u, v)] = AIR; n++; more = true; } } return n;
+}
+const outsideOf = (seed, n, house, roof, bites) => once(["out", n, house.own, house.rooms.map(r => r.x + "." + r.y + "." + r.w).join(), roof, bites.join(" "), seed].join("|"), () => { const g = nibble(seed, n, house, roof), keep = wallsOf(g); for (const [x, y] of bites) { bite(g, keep, x, y); crumble(g, keep); } return g; });
+// ---- Pass 4: only now does each room learn what it is. Some uses need a certain place ----
+const USES = ["kitchen", "bedroom", "library", "bathroom", "music room", "dining room", "playroom", "workshop", "boiler room", "star room", "plant room", "jam cellar"], LOWEST = [8, 11], HIGHEST = [9];
+const mayBe = (r, u) => (LOWEST.includes(u) ? r.y + r.h >= H - 4 : HIGHEST.includes(u) ? r.y <= 8 : true);
+function usesOf(house, turns) {      // turns: how often the reader has tapped each room
+  const taken = new Set(), first = house.rooms.map((r, i) => { const hat = range(USES.length).filter(u => mayBe(r, u) && !taken.has(u)).flatMap(u => (LOWEST.includes(u) || HIGHEST.includes(u) ? [u, u, u] : [u])), u = hat[pick(house.key, 8000 + i, hat.length)]; taken.add(u); return u; }); return first.map((u, i) => { const all = range(USES.length).filter(q => mayBe(house.rooms[i], q)); return all[(all.indexOf(u) + (turns[i] || 0)) % all.length]; });
+}
+function windowsOf(house, g) { return house.rooms.map(r => { const row = r.y + 1, clear = (x, y, k, n) => { for (let i = 1; i <= n; i++) { const u = x + DX[k] * i, v = y + DY[k] * i; if (!inside(u, v) || g[at(u, v)] === AIR) return true; if (g[at(u, v)] !== CHEESE) return false; } return false; }; return clear(r.x, row, 1, 5) || clear(r.x + r.w - 1, row, 0, 5) || clear(r.x + (r.w >> 1), r.y, 3, 4); }); }      // a window where the outside is near
+// ---------------------------------------------------------------------------
+// Drawing tools. Everything in the picture is drawn here, by code
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const PALETTES = {
+  light: { sky: ["#a9dbf0", "#fdf4dd"], hill: ["#cfe6bd", "#b4d79b"], grass: "#8fc46a", grass2: "#6fa84f", stem: "#5d9a46", cheese: ["#ffe07a", "#f3b53c"], line: "#94591a", pore: "#e3a02b", shine: "rgba(255,250,200,0.75)", way: "#fff0c6", bare: ["#fff1c9", "#fbd891"], hole: "#6b452a", hole2: "#573620", grid: "rgba(130,74,10,", panel: "#fffaf0", edge: "#e0cfae", ink: "#33271b", muted: "#6d5f4e", sign: "rgba(62,38,20,0.92)", good: "#2f7d43", bad: "#c0392b", dusk: "rgba(48,26,34,", dim: "rgba(255,250,240,0.55)", night: 0 },
+  dark: { sky: ["#131938", "#413a6b"], hill: ["#28345a", "#23405a"], grass: "#33604a", grass2: "#28503f", stem: "#3c7350", cheese: ["#e3b04e", "#bd7f2c"], line: "#4a2a10", pore: "#a86d22", shine: "rgba(255,226,150,0.4)", way: "#f8dfa6", bare: ["#fbe3ac", "#e9b968"], hole: "#3d2618", hole2: "#2d1b11", grid: "rgba(60,30,4,", panel: "#2b2536", edge: "#544a63", ink: "#f5eadb", muted: "#c9bba9", sign: "rgba(16,11,24,0.92)", good: "#3f9a58", bad: "#d8513f", dusk: "rgba(24,12,26,", dim: "rgba(20,18,40,0.55)", night: 1 },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, labels = null;      // shape: the layout in use. labels: for the check that no two texts overlap
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "", max = 0 } = {}) {      // one line of text, y is its middle. It gets smaller only if it must
+  setFont(ctx, size, bold); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); setFont(ctx, size, bold); w = ctx.measureText(text).width; } ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5);
+  if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+const linesOf = (ctx, text, size, max, bold) => { setFont(ctx, size, bold); const out = [""]; for (const word of text.split(" ")) { const t = out[out.length - 1], more = t ? t + " " + word : word; if (t && ctx.measureText(more).width > max) out.push(word); else out[out.length - 1] = more; } return out; };
+function block(ctx, x, y, w, h, fill, stroke, width = 1, r = 8) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function pill(ctx, text, x, y, { size = 13, fill = palette().sign, color = "#fff", max = 480, bold = false, pad = 11, align = "center" } = {}) { setFont(ctx, size, bold); const w = Math.min(max, ctx.measureText(text).width + 2 * pad), h = size + 11, l = align === "left" ? x : align === "right" ? x - w : x - w / 2; block(ctx, l, y - h / 2, w, h, fill, null, 0, h / 2); say(ctx, text, l + w / 2, y, { size, bold, align: "center", color, max: w - 2 * pad + 2 }); return w; }
+const INK = "rgba(58,30,12,", EDGE = 0.055;
+function brush(ctx) {      // a few shapes with a thin dark rim, as in a picture book. The unit is one square of the block
+  const rim = edge => { if (edge) { ctx.strokeStyle = INK + edge + ")"; ctx.lineWidth = EDGE; ctx.stroke(); } }, g = {
+    ctx,
+    box(x, y, w, h, fill, r = 0.08, edge = 0.5) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    disc(x, y, r, fill, edge = 0.5) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    oval(x, y, a, b, fill, edge = 0.5, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    poly(points, fill, edge = 0.5) { ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    path(make, fill, edge = 0.5) { ctx.beginPath(); make(ctx); if (fill) { ctx.fillStyle = fill; ctx.fill(); } rim(edge); },
+    line(points, colour, width = 0.09) { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); },
+    curve(x0, y0, x1, y1, x2, y2, colour, width = 0.09) { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke(); },
+    star(x, y, r, fill, edge = 0, n = 5, inner = 0.45) { g.poly(range(2 * n).map(i => { const q = i % 2 ? r * inner : r, b = i * Math.PI / n - Math.PI / 2; return [x + Math.cos(b) * q, y + Math.sin(b) * q]; }), fill, edge); },
+    glow(x, y, r, colour, a = 0.6) { const G = ctx.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, colour + a + ")"); G.addColorStop(1, colour + "0)"); ctx.fillStyle = G; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); },
+    put(x, y, make, flip = 1, s = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s * flip, s); make(g); ctx.restore(); },
+  }; return g;
+}
+// ---- The mice. x, y: between the feet. They look to the right ----
+const FURS = ["#a89a8e", "#c49a6c", "#8d8f9c", "#e6dccd", "#9a7a62"];
+function mouse(g, x, y, s, { fur = FURS[0], cloth = "", hat = "", flip = 1, arm = null, hold = null, sleepy = false, scarf = "", bag = "", up = 0 } = {}) {
+  g.put(x, y, () => {
+    g.curve(-0.3, -0.16, -0.75, 0.02, -0.92, -0.42, "#d9938c", 0.08); if (bag) g.box(-0.56, -0.86, 0.36, 0.56, bag, 0.12); g.oval(-0.14, -0.05, 0.17, 0.08, fur); g.oval(0.18, -0.05, 0.17, 0.08, fur); g.path(c => { c.moveTo(-0.36, -0.08); c.quadraticCurveTo(-0.42, -0.84, 0.04, -0.88); c.quadraticCurveTo(0.42, -0.8, 0.34, -0.08); c.quadraticCurveTo(0, 0.02, -0.36, -0.08); }, cloth || fur); if (!cloth) g.oval(0.12, -0.36, 0.17, 0.28, "rgba(255,246,232,0.75)", 0);
+    if (hold) hold(g); if (arm) g.line([[0.08, -0.58], arm], fur, 0.13);
+    g.put(0.06, -0.92, () => { if (up) g.ctx.rotate(-up); g.disc(0.2, -0.36, 0.2, fur); g.disc(0.21, -0.35, 0.12, "#f2b5ac", 0); g.path(c => { c.moveTo(-0.3, -0.02); c.bezierCurveTo(-0.34, -0.42, 0.18, -0.46, 0.34, -0.2); c.quadraticCurveTo(0.5, -0.06, 0.62, -0.02); c.quadraticCurveTo(0.56, 0.12, 0.3, 0.14); c.bezierCurveTo(0, 0.2, -0.26, 0.16, -0.3, -0.02); }, fur); g.disc(-0.12, -0.36, 0.24, fur); g.disc(-0.11, -0.35, 0.15, "#f2b5ac", 0); g.disc(0.6, -0.02, 0.065, "#e5747c", 0); if (sleepy) g.curve(0.2, -0.13, 0.28, -0.07, 0.36, -0.13, "#3a2a20", 0.05); else { g.disc(0.28, -0.13, 0.062, "#2d2019", 0); g.disc(0.3, -0.15, 0.022, "#fff", 0); } g.oval(0.2, 0.02, 0.08, 0.05, "rgba(240,130,120,0.4)", 0);
+      if (hat === "cook") { g.box(-0.16, -0.66, 0.42, 0.22, "#fff", 0.04); g.disc(-0.08, -0.72, 0.15, "#fff"); g.disc(0.18, -0.72, 0.15, "#fff"); g.disc(0.05, -0.8, 0.17, "#fff"); g.box(-0.13, -0.68, 0.36, 0.14, "#fff", 0.03, 0); } if (hat === "straw") { g.oval(0.06, -0.42, 0.46, 0.1, "#f0d283"); g.path(c => c.arc(0.06, -0.44, 0.25, Math.PI, 0), "#f0d283"); g.line([[-0.17, -0.47], [0.29, -0.47]], "#c9503f", 0.07); } if (hat === "night") g.poly([[-0.26, -0.34], [0.26, -0.4], [-0.42, -0.86]], "#6f8fd0"); if (hat === "travel") { g.path(c => c.ellipse(0.04, -0.4, 0.3, 0.26, -0.1, Math.PI, 0), "#3f7f63"); g.oval(0.06, -0.4, 0.42, 0.07, "#3f7f63", 0.5, -0.1); g.curve(-0.14, -0.55, -0.3, -0.9, -0.42, -0.86, "#f2f2ea", 0.08); } }, 1, 1.12);
+    if (scarf) { g.path(c => { c.moveTo(-0.24, -0.88); c.quadraticCurveTo(0.08, -0.68, 0.36, -0.84); c.lineTo(0.34, -0.68); c.quadraticCurveTo(0.06, -0.54, -0.26, -0.72); c.closePath(); }, scarf); g.path(c => { c.moveTo(-0.2, -0.78); c.quadraticCurveTo(-0.5, -0.7, -0.66, -0.86); c.lineTo(-0.7, -0.66); c.quadraticCurveTo(-0.46, -0.52, -0.2, -0.62); c.closePath(); }, scarf); }
+  }, flip, s);
+}
+const visitor = (g, x, y, s, o = {}) => mouse(g, x, y, s, { fur: "#b9aea4", hat: "travel", scarf: "#d63c33", bag: "#c98a3c", ...o });
+const keyIcon = (g, x, y, s, turn = 0) => g.put(x, y, () => { g.ctx.rotate(turn); g.line([[-0.1, 0], [0.62, 0]], "#6d4a10", 0.24); g.line([[0.42, 0], [0.42, 0.22]], "#6d4a10", 0.2); g.line([[0.6, 0], [0.6, 0.26]], "#6d4a10", 0.2); for (const [w, col] of [[0.26, "#6d4a10"], [0.15, "#ffd042"]]) { g.ctx.strokeStyle = col; g.ctx.lineWidth = w; g.ctx.beginPath(); g.ctx.arc(-0.34, 0, 0.24, 0, TAU); g.ctx.stroke(); } g.line([[-0.1, 0], [0.62, 0]], "#ffd042", 0.13); g.line([[0.42, 0], [0.42, 0.2]], "#ffd042", 0.1); g.line([[0.6, 0], [0.6, 0.24]], "#ffd042", 0.1); }, 1, s);
+const spoonIcon = (g, x, y, s, turn = 0) => g.put(x, y, () => { g.ctx.rotate(turn); g.line([[-0.1, 0], [0.74, 0]], "#4b5a66", 0.2); g.oval(-0.4, 0, 0.36, 0.24, "#4b5a66", 0); g.line([[-0.1, 0], [0.74, 0]], "#d9e4ea", 0.11); g.oval(-0.4, 0, 0.3, 0.18, "#d9e4ea", 0); g.oval(-0.42, 0.02, 0.17, 0.09, "#aebdc6", 0); }, 1, s);
+// ---------------------------------------------------------------------------
+// The furniture. Each piece: width, height, and how to draw it, from its lower left corner
+// ---------------------------------------------------------------------------
+const WOOD = "#b5793f", WOOD2 = "#8a5528", CREAM = "#fff6e2", RED = "#d8574a", BLUE = "#5f8fc7", GREEN = "#6aa35a", GOLD = "#f0bb3a", IRON = "#4c5661";
+const steam = (g, x, y) => { g.curve(x, y, x + 0.16, y - 0.2, x, y - 0.4, "rgba(255,255,255,0.85)", 0.08); g.curve(x + 0.24, y - 0.05, x + 0.4, y - 0.25, x + 0.24, y - 0.45, "rgba(255,255,255,0.85)", 0.08); }, flame = (g, x, y, s) => g.put(x, y, () => { g.path(c => { c.moveTo(-0.2, 0); c.quadraticCurveTo(-0.26, -0.3, 0, -0.6); c.quadraticCurveTo(0.26, -0.3, 0.2, 0); c.closePath(); }, "#ff8a2b", 0); g.path(c => { c.moveTo(-0.1, 0); c.quadraticCurveTo(-0.13, -0.16, 0, -0.34); c.quadraticCurveTo(0.13, -0.16, 0.1, 0); c.closePath(); }, "#ffd84f", 0); }, 1, s);
+const berry = (g, x, y, s = 1) => g.put(x, y, () => { g.path(c => { c.moveTo(0, 0); c.bezierCurveTo(-0.34, -0.2, -0.3, -0.5, 0, -0.44); c.bezierCurveTo(0.3, -0.5, 0.34, -0.2, 0, 0); }, "#dc3b3b"); g.line([[-0.14, -0.46], [0.14, -0.46]], GREEN, 0.1); for (const [a, b] of [[-0.09, -0.3], [0.09, -0.3], [0, -0.16]]) g.disc(a, b, 0.025, "#ffe9a8", 0); }, 1, s), jar = (g, x, y, col) => { g.box(x - 0.16, y - 0.38, 0.32, 0.38, col, 0.07); g.box(x - 0.18, y - 0.46, 0.36, 0.12, CREAM, 0.03); g.box(x - 0.09, y - 0.26, 0.18, 0.12, "rgba(255,255,255,0.75)", 0.02, 0); }, book = i => ["#c5503f", "#3f7fa8", "#e0a93a", "#5d8f55", "#8a5a9c", "#d98a4a"][i % 6];
+const shelf = (g, w, h, rows, fill) => { g.box(0, -h, w, h, WOOD2, 0.06); const gap = (h - 0.16) / rows; for (let r = 0; r < rows; r++) { g.box(0.1, -h + 0.1 + r * gap, w - 0.2, gap - 0.1, "#6a3f1c", 0.02, 0); fill(r, -h + r * gap + gap, gap); } };
+const PIECE = {
+  stove: [1.8, 1.7, g => { g.box(0, -1.15, 1.8, 1.15, "#6d8fa0", 0.1); g.box(0.24, -0.82, 1.32, 0.6, "#2c3840"); g.glow(0.9, -0.45, 0.6, "rgba(255,150,50,", 0.9); flame(g, 0.7, -0.26, 0.7); flame(g, 1.1, -0.26, 0.6); g.box(0.4, -1.58, 0.9, 0.42, RED, 0.1); g.line([[0.34, -1.58], [1.36, -1.58]], "#7a2b22", 0.09); steam(g, 0.72, -1.72); }],
+  counter: [2, 1.6, g => { g.box(0, -1, 2, 1, CREAM); g.line([[1, -0.9], [1, -0.08]], INK + "0.35)", 0.05); g.disc(0.86, -0.5, 0.05, WOOD2, 0); g.disc(1.14, -0.5, 0.05, WOOD2, 0); g.box(-0.06, -1.14, 2.12, 0.18, WOOD); g.disc(0.45, -1.34, 0.17, "#cf4b3f"); g.disc(0.78, -1.34, 0.17, "#7fae4c"); g.disc(0.62, -1.56, 0.16, "#e8b23c"); g.path(c => { c.moveTo(1.2, -1.42); c.quadraticCurveTo(1.52, -0.95, 1.84, -1.42); c.closePath(); }, "#7aa7d6"); }],
+  cook: [1, 1.7, g => mouse(g, 0.45, 0, 1.05, { fur: FURS[3], cloth: "#f7f7f2", hat: "cook", arm: [0.46, -0.72], hold: q => q.line([[0.46, -0.76], [0.72, -1.02]], WOOD2, 0.09) })],
+  pie: [1.7, 1.3, g => { g.line([[0.25, -0.75], [0.15, 0]], WOOD2, 0.14); g.line([[1.45, -0.75], [1.55, 0]], WOOD2, 0.14); g.box(0, -0.88, 1.7, 0.16, WOOD); g.path(c => { c.moveTo(0.4, -0.88); c.lineTo(0.5, -1.12); c.quadraticCurveTo(0.85, -1.34, 1.2, -1.12); c.lineTo(1.3, -0.88); c.closePath(); }, "#e2a24c"); berry(g, 0.85, -1.16, 0.6); }],
+  bed: [3.1, 1.5, g => { g.box(0, -1.4, 0.2, 1.4, WOOD2); g.box(2.92, -0.95, 0.18, 0.95, WOOD2); g.box(0.1, -0.5, 2.9, 0.3, WOOD); g.box(0.2, -0.74, 0.9, 0.3, "#fff", 0.14); g.put(0.62, -0.62, () => { g.disc(-0.1, -0.42, 0.24, FURS[1]); g.disc(-0.1, -0.41, 0.14, "#f2b5ac", 0); g.oval(0.06, -0.16, 0.38, 0.25, FURS[1]); g.disc(0.45, -0.12, 0.06, "#e5747c", 0); g.curve(0.12, -0.2, 0.2, -0.14, 0.28, -0.2, "#3a2a20", 0.05); g.poly([[-0.22, -0.24], [0.14, -0.4], [-0.44, -0.72]], "#6f8fd0"); }); g.path(c => { c.moveTo(0.98, -0.42); c.quadraticCurveTo(1.05, -0.98, 1.7, -0.96); c.quadraticCurveTo(2.6, -0.98, 2.94, -0.72); c.lineTo(2.94, -0.36); c.lineTo(0.98, -0.36); c.closePath(); }, "#e06a5a"); for (const [a, b] of [[1.4, -0.72], [1.85, -0.6], [2.3, -0.76], [2.68, -0.56]]) g.disc(a, b, 0.09, "#ffe2a8", 0); }],
+  candle: [0.8, 1.6, g => { g.box(0.05, -0.72, 0.7, 0.72, WOOD); g.box(0.15, -0.5, 0.5, 0.2, WOOD2); g.glow(0.4, -1.28, 0.8, "rgba(255,210,90,", 0.7); g.box(0.31, -1.08, 0.18, 0.36, "#fff"); flame(g, 0.4, -1.08, 0.55); }],
+  wardrobe: [1.5, 2.9, g => { g.box(0, -2.75, 1.5, 2.65, "#7a94c4"); g.box(-0.06, -2.88, 1.62, 0.2, "#5b75a8"); g.line([[0.75, -2.6], [0.75, -0.2]], INK + "0.5)", 0.05); g.disc(0.62, -1.4, 0.06, GOLD, 0); g.disc(0.88, -1.4, 0.06, GOLD, 0); g.star(0.36, -2.1, 0.17, "#ffe28a"); g.star(1.14, -2.1, 0.17, "#ffe28a"); g.line([[0.1, 0], [0.1, -0.1]], WOOD2, 0.14); g.line([[1.4, 0], [1.4, -0.1]], WOOD2, 0.14); }],
+  books: [2.1, 3.1, g => shelf(g, 2.1, 3.1, 4, (r, y, gap) => { let x = 0.16; for (let i = 0; x < 1.86; i++) { const w = 0.14 + ((i * 7 + r * 5) % 3) * 0.05, h = gap * (0.6 + ((i * 3 + r) % 4) * 0.08); if ((i + 2 * r) % 7 !== 5) g.box(x, y - 0.02 - h, w, h, book(i + 2 * r), 0.02, 0.3); x += w + 0.02; } })],
+  reader: [1.9, 1.7, g => { g.path(c => { c.moveTo(0, 0); c.lineTo(0, -1.3); c.quadraticCurveTo(0.05, -1.75, 0.6, -1.6); c.lineTo(0.7, -0.6); c.lineTo(1.7, -0.6); c.lineTo(1.7, 0); c.closePath(); }, "#7d9a58"); mouse(g, 0.92, -0.42, 0.95, { fur: FURS[2], cloth: "#c97b46", hold: q => { q.poly([[0.3, -0.62], [0.62, -0.78], [0.62, -0.32], [0.3, -0.2]], "#fffdf5"); q.poly([[0.62, -0.78], [0.9, -0.66], [0.9, -0.22], [0.62, -0.32]], "#c5503f"); }, arm: [0.42, -0.42] }); g.box(0.5, -0.62, 1.2, 0.34, "#8fae66", 0.14); }],
+  lamp: [0.9, 2.6, g => { g.glow(0.45, -1.9, 1.5, "rgba(255,214,100,", 0.65); g.line([[0.45, -2], [0.45, -0.08]], WOOD2, 0.1); g.oval(0.45, -0.06, 0.32, 0.08, WOOD2); g.poly([[0.2, -2.55], [0.7, -2.55], [0.92, -1.9], [-0.02, -1.9]], "#ffd774"); }],
+  tub: [2.8, 1.9, g => { mouse(g, 1.05, -0.32, 1, { fur: FURS[1], arm: [0.5, -1] }); g.path(c => { c.moveTo(0, -1.02); c.lineTo(2.8, -1.02); c.quadraticCurveTo(2.7, -0.16, 2.05, -0.16); c.lineTo(0.75, -0.16); c.quadraticCurveTo(0.1, -0.16, 0, -1.02); }, "#fff"); for (const [x, y, r] of [[0.35, -1.1, 0.2], [0.68, -1.16, 0.17], [1.75, -1.16, 0.2], [2.08, -1.12, 0.24], [2.42, -1.08, 0.18], [1.92, -1.36, 0.16]]) g.disc(x, y, r, "#f3fbff", 0.25); g.disc(0.7, -0.09, 0.12, GOLD); g.disc(2.1, -0.09, 0.12, GOLD); g.disc(2.35, -1.75, 0.13, "rgba(220,244,255,0.8)", 0.25); g.disc(2.62, -1.98, 0.09, "rgba(220,244,255,0.8)", 0.25); }],
+  basin: [1.2, 2.7, g => { g.oval(0.6, -2.12, 0.42, 0.54, GOLD); g.oval(0.6, -2.12, 0.33, 0.45, "#e4f4fb", 0.2); g.line([[0.42, -1.98], [0.7, -2.36]], "#fff", 0.08); g.box(0.46, -0.85, 0.28, 0.85, "#eef4f6"); g.path(c => { c.moveTo(0, -1.14); c.lineTo(1.2, -1.14); c.quadraticCurveTo(1.1, -0.72, 0.6, -0.72); c.quadraticCurveTo(0.1, -0.72, 0, -1.14); }, "#fff"); g.curve(0.6, -1.14, 0.6, -1.46, 0.86, -1.32, IRON, 0.1); }],
+  duck: [0.9, 1.2, g => { g.line([[0.15, 0], [0.22, -0.62]], WOOD2, 0.1); g.line([[0.75, 0], [0.68, -0.62]], WOOD2, 0.1); g.box(0, -0.74, 0.9, 0.14, WOOD); g.oval(0.42, -0.9, 0.27, 0.16, "#ffd23e"); g.disc(0.6, -1.1, 0.14, "#ffd23e"); g.poly([[0.72, -1.13], [0.88, -1.08], [0.72, -1.03]], "#ef8a2e", 0.3); g.disc(0.63, -1.13, 0.03, "#2d2019", 0); }],
+  piano: [2, 1.9, g => { g.box(0, -1.8, 2, 1.7, "#7a4a2a"); g.box(-0.06, -1.92, 2.12, 0.18, "#5c341a"); g.box(-0.02, -1.08, 2.04, 0.24, "#fff", 0.03); for (let i = 0; i < 8; i++) if (i % 7 !== 2) g.box(0.18 + i * 0.22, -1.08, 0.1, 0.14, "#2b201a", 0.01, 0); g.box(0.62, -1.68, 0.76, 0.42, "#fffdf0", 0.02); g.line([[0.74, -1.54], [1.24, -1.54]], "#8a7a6a", 0.04); g.line([[0.74, -1.4], [1.24, -1.4]], "#8a7a6a", 0.04); g.box(0.05, -0.12, 0.2, 0.12, "#5c341a", 0.02); g.box(1.75, -0.12, 0.2, 0.12, "#5c341a", 0.02); }],
+  player: [1.1, 1.8, g => { g.box(0.25, -0.5, 0.66, 0.14, RED); g.line([[0.58, -0.4], [0.58, 0]], WOOD2, 0.12); mouse(g, 0.62, -0.42, 0.95, { fur: FURS[4], cloth: "#3f5d8c", flip: -1, arm: [0.55, -0.62] }); }],
+  cello: [0.9, 2.3, g => { g.line([[0.45, -2.2], [0.45, -1.2]], "#4a2a14", 0.12); g.oval(0.45, -1.15, 0.28, 0.32, "#b8642c"); g.oval(0.45, -0.6, 0.4, 0.42, "#b8642c"); g.line([[0.41, -1.5], [0.41, -0.5]], "#f5e6c8", 0.03); g.line([[0.49, -1.5], [0.49, -0.5]], "#f5e6c8", 0.03); g.line([[0.45, -0.2], [0.45, 0]], "#4a2a14", 0.06); }],
+  gramophone: [1.3, 1.9, g => { g.box(0.1, -0.7, 0.9, 0.7, WOOD); g.curve(0.6, -0.72, 0.55, -1.1, 0.8, -1.2, WOOD2, 0.1); g.path(c => { c.moveTo(0.74, -1.1); c.lineTo(1.2, -1.86); c.quadraticCurveTo(0.6, -1.95, 0.36, -1.62); c.closePath(); }, GOLD); g.oval(0.78, -1.76, 0.44, 0.17, "#c98a20", 0.5, -0.27); }],
+  feast: [2.6, 1.6, g => { g.line([[0.4, -0.7], [0.4, 0]], WOOD2, 0.16); g.line([[2.2, -0.7], [2.2, 0]], WOOD2, 0.16); g.path(c => { c.moveTo(0, -0.92); c.lineTo(2.6, -0.92); c.lineTo(2.66, -0.42); for (let i = 7; i >= 0; i--) c.quadraticCurveTo(i * 0.34 + 0.15 - 0.04, -0.28, i * 0.34 - 0.06, -0.42); c.closePath(); }, "#fff"); for (let i = 0; i < 4; i++) g.box(0.2 + i * 0.62, -0.9, 0.2, 0.46, "rgba(216,87,74,0.6)", 0.01, 0); g.oval(1.3, -0.98, 0.52, 0.09, "#cfe0ea"); berry(g, 1.05, -1, 0.8); berry(g, 1.52, -1, 0.8); berry(g, 1.28, -1.12, 0.95); g.box(0.3, -1.14, 0.2, 0.22, BLUE, 0.05); g.box(2.08, -1.14, 0.2, 0.22, BLUE, 0.05); }],
+  guest: [1, 1.7, g => { g.box(0.12, -0.52, 0.7, 0.14, GREEN); g.line([[0.2, -0.4], [0.16, 0]], WOOD2, 0.1); g.line([[0.74, -0.4], [0.78, 0]], WOOD2, 0.1); mouse(g, 0.46, -0.42, 0.95, { fur: FURS[0], cloth: "#8a5a9c", arm: [0.5, -0.66] }); }],
+  host: [1, 1.7, g => { g.box(0.18, -0.52, 0.7, 0.14, GREEN); g.line([[0.26, -0.4], [0.22, 0]], WOOD2, 0.1); g.line([[0.8, -0.4], [0.84, 0]], WOOD2, 0.1); mouse(g, 0.54, -0.42, 0.95, { fur: FURS[1], cloth: "#e0a93a", flip: -1, arm: [0.5, -0.66] }); }],
+  cupboard: [1.6, 2.7, g => { g.box(0, -1.1, 1.6, 1.1, "#d98a5a"); g.box(0.06, -2.7, 1.48, 1.6, "#f0c493"); g.box(0.16, -2.6, 1.28, 0.66, "#8a5030", 0.02, 0); g.box(0.16, -1.86, 1.28, 0.66, "#8a5030", 0.02, 0); for (const x of [0.42, 0.8, 1.18]) { g.disc(x, -2.2, 0.17, "#fff"); g.disc(x, -2.2, 0.08, "#8fb8dc", 0); } for (const x of [0.36, 0.72, 1.08]) g.box(x, -1.5, 0.22, 0.28, x === 0.72 ? RED : "#fff", 0.05); g.line([[0.8, -1], [0.8, -0.1]], INK + "0.45)", 0.05); }],
+  horse: [1.8, 1.7, g => { g.curve(0.05, -0.2, 0.9, 0.24, 1.75, -0.2, WOOD2, 0.14); g.line([[0.5, -0.1], [0.6, -0.6]], WOOD, 0.14); g.line([[1.25, -0.1], [1.12, -0.6]], WOOD, 0.14); g.curve(0.3, -0.85, 0.02, -0.75, 0.06, -0.4, "#f3ead6", 0.16); g.oval(0.82, -0.78, 0.55, 0.28, "#d39a5a"); g.poly([[1.02, -0.86], [1.3, -0.72], [1.5, -1.24], [1.26, -1.44]], "#d39a5a"); g.oval(1.46, -1.34, 0.28, 0.16, "#d39a5a", 0.5, 0.35); g.poly([[1.2, -1.4], [1.28, -1.68], [1.38, -1.44]], "#d39a5a"); g.disc(1.42, -1.38, 0.04, "#2d2019", 0); g.curve(1.18, -1.42, 0.98, -1.2, 1, -0.95, "#f3ead6", 0.12); g.box(0.6, -1.12, 0.46, 0.18, RED, 0.08); }],
+  blocks: [1.4, 1.3, g => { g.box(0, -0.52, 0.52, 0.52, RED); g.box(0.56, -0.52, 0.52, 0.52, BLUE); g.box(0.28, -1.04, 0.52, 0.52, GOLD); g.star(0.26, -0.26, 0.15, "#fff"); g.disc(0.82, -0.26, 0.13, "#fff", 0); g.poly([[0.42, -0.62], [0.66, -0.62], [0.54, -0.92]], "#fff", 0); g.disc(1.3, -0.16, 0.16, "#7fae4c"); }],
+  train: [2.2, 1, g => { g.box(0, -0.62, 0.62, 0.42, "#7fae4c"); g.disc(0.18, -0.7, 0.14, GOLD); g.disc(0.44, -0.7, 0.14, "#d98ac0"); g.line([[0.62, -0.3], [0.9, -0.3]], IRON, 0.07); g.box(0.9, -0.62, 1.1, 0.42, RED); g.box(0.9, -0.98, 0.46, 0.4, "#b8433a"); g.box(1.66, -0.88, 0.16, 0.28, IRON, 0.03); for (const x of [0.16, 0.48, 1.08, 1.42, 1.78]) g.disc(x, -0.13, 0.13, "#f6e2b0"); }],
+  child: [0.9, 1.3, g => mouse(g, 0.42, 0, 0.78, { fur: FURS[3], cloth: "#f0a53c", arm: [0.4, -0.94] })],
+  bench: [2.4, 1.7, g => { g.line([[0.3, -0.85], [0.2, 0]], WOOD2, 0.18); g.line([[2.1, -0.85], [2.2, 0]], WOOD2, 0.18); g.line([[0.26, -0.36], [2.14, -0.36]], WOOD2, 0.12); g.box(0, -1.05, 2.4, 0.22, WOOD); g.box(1.72, -1.36, 0.42, 0.32, IRON); g.line([[2.14, -1.2], [2.4, -1.2]], IRON, 0.09); g.poly([[0.3, -1.05], [0.3, -1.42], [0.62, -1.66], [0.94, -1.42], [0.94, -1.05]], "#f2d29a"); g.disc(0.62, -1.3, 0.11, "#5b3a20", 0); g.curve(1.2, -1.07, 1.3, -1.24, 1.44, -1.07, "#e8b26a", 0.07); }],
+  joiner: [1, 1.7, g => mouse(g, 0.45, 0, 1.05, { fur: FURS[4], cloth: "#5b7fa6", arm: [0.5, -0.95], hold: q => { q.line([[0.5, -0.98], [0.72, -1.36]], WOOD2, 0.09); q.box(0.54, -1.52, 0.42, 0.2, IRON, 0.04); } })],
+  planks: [1.1, 2.7, g => { g.poly([[0, 0], [0.24, 0], [0.7, -2.6], [0.46, -2.64]], "#dcab6c"); g.poly([[0.3, 0], [0.54, 0], [0.86, -2.3], [0.62, -2.34]], WOOD); g.poly([[0.62, 0], [0.86, 0], [1.02, -2.68], [0.78, -2.7]], "#e8c48c"); }],
+  wheel: [1.6, 1.6, g => { g.disc(0.8, -0.8, 0.76, WOOD); g.disc(0.8, -0.8, 0.56, "#f4dfb4", 0.4); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4 + 0.2; g.line([[0.8 - 0.56 * Math.cos(a), -0.8 - 0.56 * Math.sin(a)], [0.8 + 0.56 * Math.cos(a), -0.8 + 0.56 * Math.sin(a)]], WOOD2, 0.09); } g.disc(0.8, -0.8, 0.16, WOOD2); }],
+  furnace: [2, 9, (g, h) => { g.box(0.72, -h - 0.2, 0.5, h - 1.6, "#5f6a75"); g.box(0.64, -2.5, 0.66, 0.16, IRON, 0.03); g.path(c => { c.moveTo(0, 0); c.lineTo(0, -1.4); c.quadraticCurveTo(0, -2.1, 1, -2.1); c.quadraticCurveTo(2, -2.1, 2, -1.4); c.lineTo(2, 0); c.closePath(); }, "#59626c"); g.glow(1, -0.8, 1.5, "rgba(255,130,40,", 0.75); g.path(c => { c.moveTo(0.42, -0.36); c.lineTo(0.42, -0.95); c.arc(1, -0.95, 0.58, Math.PI, 0); c.lineTo(1.58, -0.36); c.closePath(); }, "#3a1d12"); flame(g, 0.75, -0.38, 1.1); flame(g, 1.25, -0.38, 1.1); flame(g, 1, -0.38, 1.5); g.box(0.1, -0.14, 1.8, 0.14, IRON, 0.02); }],
+  logs: [1.7, 1.1, g => { for (const [x, y] of [[0.28, -0.27], [0.84, -0.27], [1.4, -0.27], [0.56, -0.74], [1.12, -0.74]]) { g.disc(x, y, 0.27, "#a4703a"); g.disc(x, y, 0.18, "#e9c48e", 0.2); g.disc(x, y, 0.07, "#c99556", 0); } }],
+  stoker: [1.1, 1.7, g => mouse(g, 0.55, 0, 1.05, { fur: FURS[2], cloth: "#7a4a3a", flip: -1, arm: [0.42, -0.5], hold: q => { q.line([[-0.1, -0.8], [0.66, -0.3]], WOOD2, 0.09); q.box(0.58, -0.42, 0.34, 0.26, IRON, 0.05); } })],
+  barrel: [1.3, 1.5, g => { g.path(c => { c.moveTo(0.16, 0); c.quadraticCurveTo(-0.12, -0.72, 0.16, -1.44); c.lineTo(1.14, -1.44); c.quadraticCurveTo(1.42, -0.72, 1.14, 0); c.closePath(); }, WOOD); g.line([[0.08, -0.36], [1.22, -0.36]], IRON, 0.1); g.line([[0.08, -1.08], [1.22, -1.08]], IRON, 0.1); g.line([[0.65, -0.62], [0.65, -0.44]], GOLD, 0.12); }],
+  telescope: [2.3, 2.7, g => { for (const x of [0.4, 1, 1.6]) g.line([[1, -1.2], [x, 0]], WOOD2, 0.1); g.put(1, -1.35, () => { g.ctx.rotate(-0.72); g.box(-0.9, -0.17, 0.9, 0.34, "#c98a20"); g.box(-0.02, -0.23, 0.9, 0.46, GOLD); g.box(0.86, -0.29, 0.5, 0.58, "#e8a52e"); g.box(1.32, -0.29, 0.1, 0.58, "#bfe3f5", 0.03); }); g.disc(1, -1.3, 0.14, "#8a5528"); }],
+  gazer: [1, 1.7, g => mouse(g, 0.4, 0, 1.05, { fur: FURS[0], cloth: "#c9a23c", up: 0.45, arm: [0.44, -0.9] })],
+  globe: [1.2, 1.7, g => { g.line([[0.3, 0], [0.9, 0]], WOOD2, 0.16); g.line([[0.6, 0], [0.6, -0.5]], WOOD2, 0.12); g.disc(0.6, -1, 0.5, "#6aaed6"); g.path(c => { c.moveTo(0.3, -1.3); c.quadraticCurveTo(0.7, -1.4, 0.66, -1.02); c.quadraticCurveTo(0.4, -0.8, 0.26, -1.02); c.closePath(); }, "#7fb85c", 0); g.oval(0.84, -0.8, 0.14, 0.18, "#7fb85c", 0); g.curve(0.1, -0.66, 0, -1.7, 0.86, -1.56, GOLD, 0.08); }],
+  sunflower: [1.2, 3, g => { g.curve(0.6, -0.55, 0.5, -1.3, 0.62, -2.2, "#5d9a46", 0.13); g.oval(0.26, -1.28, 0.34, 0.15, GREEN, 0.4, 0.5); g.oval(0.94, -1.5, 0.34, 0.15, GREEN, 0.4, -0.5); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.oval(0.62 + 0.46 * Math.cos(a), -2.4 + 0.46 * Math.sin(a), 0.22, 0.11, "#ffc72e", 0.3, a); } g.disc(0.62, -2.4, 0.31, "#7a4a22"); g.poly([[0.16, -0.62], [1.04, -0.62], [0.92, 0], [0.28, 0]], "#cf6b43"); g.box(0.08, -0.74, 1.04, 0.18, "#dc7f55"); }],
+  fern: [1.4, 1.8, g => { for (const [a, b] of [[-0.6, -1.0], [-0.42, -1.6], [0, -1.75], [0.42, -1.6], [0.6, -1.0]]) { g.curve(0.7, -0.55, 0.7 + a * 0.4, b, 0.7 + a, b + 0.12, GREEN, 0.17); g.curve(0.7, -0.55, 0.7 + a * 0.4, b, 0.7 + a, b + 0.12, "#8cc474", 0.06); } g.poly([[0.34, -0.6], [1.06, -0.6], [0.96, 0], [0.44, 0]], "#6d8fc0"); }],
+  gardener: [1.5, 1.7, g => mouse(g, 0.45, 0, 1.05, { fur: FURS[1], cloth: "#5b9a7a", hat: "straw", arm: [0.5, -0.62], hold: q => { q.box(0.5, -0.74, 0.42, 0.36, "#d8574a", 0.06); q.line([[0.9, -0.5], [1.18, -0.74]], "#d8574a", 0.09); for (const a of [1.24, 1.34]) q.line([[a, -0.62], [a + 0.06, -0.4]], "#7ec3e6", 0.05); } })],
+  cactus: [0.9, 1.5, g => { g.box(0.32, -1.36, 0.28, 0.9, "#6faf6a", 0.14); g.curve(0.34, -0.82, 0.1, -0.8, 0.12, -1.08, "#6faf6a", 0.16); g.curve(0.58, -0.92, 0.82, -0.92, 0.8, -1.2, "#6faf6a", 0.16); g.disc(0.46, -1.42, 0.12, "#ef7fa5"); g.poly([[0.16, -0.48], [0.76, -0.48], [0.68, 0], [0.24, 0]], GOLD); }],
+  jams: [2.3, 2.9, g => shelf(g, 2.3, 2.9, 4, (r, y) => { for (let i = 0; i < 5; i++) if ((i + r * 3) % 7 !== 4) jar(g, 0.35 + i * 0.4, y - 0.02, ["#d23b45", "#7a3f8a", "#ef9a2e", "#8fb84a", "#c2355f"][(i + 2 * r) % 5]); })],
+  taster: [1.1, 1.7, g => mouse(g, 0.45, 0, 1.05, { fur: FURS[4], cloth: "#d98a4a", arm: [0.48, -0.66], hold: q => { q.box(0.44, -0.86, 0.42, 0.46, "#d23b45", 0.08); q.box(0.42, -0.94, 0.46, 0.13, CREAM, 0.03); } })],
+  sacks: [1.6, 1.2, g => { for (const [x, s] of [[0.42, 1], [1.12, 0.86]]) g.put(x, 0, () => { g.path(c => { c.moveTo(-0.4, 0); c.quadraticCurveTo(-0.5, -0.8, -0.14, -0.94); c.lineTo(-0.24, -1.16); c.lineTo(0.24, -1.16); c.lineTo(0.14, -0.94); c.quadraticCurveTo(0.5, -0.8, 0.4, 0); c.closePath(); }, "#d8bd8c"); g.line([[-0.16, -0.95], [0.16, -0.95]], RED, 0.09); }, 1, s); }],
+}, HANG = {      // what hangs on the wall: width, height, drawn round its middle
+  pans: [1.8, 0.8, g => { g.line([[-0.85, -0.34], [0.85, -0.34]], IRON, 0.08); for (const [x, r, col] of [[-0.6, 0.23, "#c96a3c"], [0, 0.27, "#5f6a75"], [0.6, 0.2, "#c96a3c"]]) { g.line([[x, -0.34], [x, -0.05]], IRON, 0.06); g.disc(x, 0.1, r, col); } }],
+  cups: [1.6, 0.8, g => { g.box(-0.8, 0.24, 1.6, 0.12, WOOD); jar(g, -0.55, 0.24, "#ef9a2e"); jar(g, -0.12, 0.24, "#d23b45"); g.box(0.2, -0.04, 0.24, 0.28, BLUE, 0.05); g.box(0.52, -0.04, 0.24, 0.28, "#fff", 0.05); }],
+  moon: [1, 1, g => { g.box(-0.5, -0.45, 1, 0.9, WOOD); g.box(-0.4, -0.35, 0.8, 0.7, "#39477f", 0.02, 0); g.disc(0.05, -0.02, 0.22, "#ffe9a0", 0); g.disc(0.14, -0.08, 0.18, "#39477f", 0); g.star(-0.24, -0.18, 0.08, "#fff"); }],
+  picture: [1.2, 0.9, g => { g.box(-0.6, -0.42, 1.2, 0.84, GOLD); g.box(-0.5, -0.32, 1, 0.64, "#cfe8f2", 0.02, 0); g.poly([[-0.5, 0.32], [-0.1, -0.12], [0.16, 0.14], [0.3, 0], [0.5, 0.32]], "#7fae6c", 0); g.disc(0.28, -0.16, 0.09, "#ffd23e", 0); }],
+  towel: [1.3, 0.9, g => { g.line([[-0.6, -0.36], [0.6, -0.36]], GOLD, 0.08); g.box(-0.46, -0.36, 0.42, 0.74, "#ef8fa0", 0.04); g.box(0.1, -0.36, 0.38, 0.6, "#fff", 0.04); g.line([[-0.46, 0.2], [-0.04, 0.2]], "#fff", 0.06); }],
+  notes: [1.2, 0.9, g => { for (const [x, y] of [[-0.32, 0.12], [0.3, -0.02]]) { g.oval(x, y, 0.13, 0.1, "#7a3b52", 0, -0.3); g.line([[x + 0.12, y - 0.04], [x + 0.12, y - 0.44]], "#7a3b52", 0.05); } g.line([[-0.2, -0.36], [0.42, -0.46]], "#7a3b52", 0.1); }],
+  flags: [2.4, 0.6, g => { g.curve(-1.2, -0.3, 0, 0.1, 1.2, -0.3, "#7a5a3a", 0.05); [RED, GOLD, "#6aa35a", BLUE, "#e08ac0", GOLD].forEach((col, i) => { const x = -0.95 + i * 0.38, y = -0.12 - 0.2 * (x / 1.2) * (x / 1.2) + 0.02; g.poly([[x - 0.15, y], [x + 0.15, y], [x, y + 0.36]], col, 0.3); }); }],
+  tools: [1.7, 0.9, g => { g.box(-0.85, -0.42, 1.7, 0.84, "#c7a071", 0.05); g.poly([[-0.7, -0.24], [-0.06, -0.12], [-0.7, 0.04]], "#c9d3da", 0.4); g.box(-0.16, -0.22, 0.2, 0.18, WOOD2, 0.04); g.line([[0.34, -0.2], [0.34, 0.26]], WOOD2, 0.08); g.box(0.18, -0.3, 0.34, 0.15, IRON, 0.03); g.line([[0.68, -0.26], [0.68, 0.24]], IRON, 0.08); }],
+  socks: [2, 0.9, g => { g.curve(-1, -0.34, 0, -0.2, 1, -0.34, "#6a4a3a", 0.05); for (const [x, col] of [[-0.62, RED], [-0.1, BLUE], [0.44, GOLD]]) g.path(c => { c.moveTo(x - 0.11, -0.3); c.lineTo(x + 0.11, -0.3); c.lineTo(x + 0.11, 0.06); c.lineTo(x + 0.34, 0.14); c.lineTo(x + 0.32, 0.3); c.lineTo(x - 0.11, 0.24); c.closePath(); }, col); }],
+  chart: [1.4, 1, g => { g.box(-0.7, -0.46, 1.4, 0.92, "#f3e6c4"); const p = [[-0.46, 0.2], [-0.26, -0.1], [0.04, 0.02], [0.24, -0.24], [0.5, -0.12]]; g.line(p, "#8a6a4a", 0.04); for (const [x, y] of p) g.star(x, y, 0.11, "#c0562f"); }],
+  pot: [1, 1.2, g => { g.line([[-0.3, -0.05], [0, -0.7]], WOOD2, 0.05); g.line([[0.3, -0.05], [0, -0.7]], WOOD2, 0.05); for (const [a, b] of [[-0.5, 0.42], [-0.24, 0.62], [0.26, 0.6], [0.5, 0.38]]) g.curve(a * 0.4, 0, a, 0, a, b, GREEN, 0.12); g.path(c => c.arc(0, -0.04, 0.34, 0, Math.PI), "#cf6b43"); }],
+  onions: [1.4, 0.9, g => { g.line([[-0.6, -0.4], [0.6, -0.4]], WOOD2, 0.08); for (const x of [-0.4, 0.02, 0.44]) { g.line([[x, -0.4], [x, -0.1]], "#c9a86a", 0.05); g.disc(x, 0.02, 0.16, x ? "#e0a050" : "#a8557a"); g.disc(x + 0.08, 0.26, 0.14, "#e0a050"); } }],
+};
+const WALLPAPER = [      // colour, colour of the pattern, pattern
+  ["#cfe8d8", "#b4d9c2", "tiles"], ["#dcd6f2", "#c3baea", "stars"], ["#c9dcec", "#aecbe2", "stripes"], ["#c4ecf2", "#a3dbe6", "tiles"], ["#f6d3d6", "#ecb8be", "stripes"], ["#fbe3dc", "#f3c5b8", "dots"], ["#cfe9fb", "#acd6f3", "dots"], ["#e6dccb", "#d2c3a8", "planks"], ["#c9b2a6", "#b3988a", "bricks"], ["#47558f", "#ffe9a0", "stars"], ["#dcefc6", "#bfdf9f", "stripes"], ["#d9c6b6", "#c3aa96", "bricks"],
+], TINY = ["#9fd6b6", "#b7a8ec", "#8dbfe6", "#7fd8e8", "#f0a4ae", "#f6b79f", "#8ccaf5", "#c9ae7e", "#b08a7a", "#47558f", "#a9d47a", "#c98f86"], SETS = [      // TINY: the same rooms in the small houses of step 8. SETS: for each use: what stands on the floor, in the order of its importance, and what hangs on the wall
+  [["stove", "cook", "counter", "pie"], ["pans", "cups"]], [["bed", "candle", "wardrobe"], ["moon"]], [["books", "reader", "lamp", "books"], ["picture"]], [["tub", "basin", "duck"], ["towel"]], [["piano", "player", "cello", "gramophone"], ["notes", "notes"]], [["guest", "feast", "host", "cupboard"], ["picture"]],
+  [["horse", "child", "blocks", "train"], ["flags"]], [["joiner", "bench", "planks", "wheel"], ["tools"]], [["furnace", "stoker", "logs", "barrel"], ["socks"]], [["gazer", "telescope", "globe", "candle"], ["chart"]], [["sunflower", "gardener", "fern", "cactus"], ["pot"]], [["jams", "taster", "barrel", "sacks"], ["onions"]],
+];
+function paper(g, use, w, h) {
+  const [base, mark, kind] = WALLPAPER[use], c = g.ctx; c.fillStyle = base; c.fillRect(-0.5, -h - 0.5, w + 1, h + 1); c.fillStyle = c.strokeStyle = mark; c.lineWidth = 0.05; c.beginPath();
+  if (kind === "tiles") { for (let x = 0; x <= w; x += 0.5) { c.moveTo(x, -h); c.lineTo(x, 0); } for (let y = 0; y <= h; y += 0.5) { c.moveTo(0, -y); c.lineTo(w, -y); } c.stroke(); } if (kind === "stripes") for (let x = 0.2; x < w; x += 0.8) c.fillRect(x, -h, 0.32, h); if (kind === "planks") { for (let x = 0; x <= w; x += 0.75) { c.moveTo(x, -h); c.lineTo(x, 0); } c.stroke(); }
+  if (kind === "bricks") { for (let r = 0; r * 0.5 < h; r++) { c.moveTo(0, -r * 0.5); c.lineTo(w, -r * 0.5); for (let x = r % 2 ? 0.5 : 0; x <= w; x++) { c.moveTo(x, -r * 0.5); c.lineTo(x, -r * 0.5 - 0.5); } } c.stroke(); } if (kind === "dots" || kind === "stars") for (let r = 0; r * 0.8 < h - 0.3; r++) for (let x = r % 2 ? 0.4 : 0.9; x < w; x += 1.1) (kind === "dots" ? g.disc(x, -0.5 - r * 0.8, 0.09, mark, 0) : g.star(x, -0.5 - r * 0.8, 0.13, mark));
+}
+function pane(g, x, y, r, c) {      // a round window with the sky behind it
+  g.disc(x, y, r, c.sky[0], 0); const G = g.ctx.createLinearGradient(0, y - r, 0, y + r); G.addColorStop(0, c.sky[0]); G.addColorStop(1, c.sky[1]); g.ctx.fillStyle = G; g.ctx.fill(); if (c.night) { g.star(x - r * 0.3, y - r * 0.3, 0.12, "#fff4c0"); g.star(x + r * 0.35, y + r * 0.1, 0.09, "#fff4c0"); } else { g.oval(x + r * 0.2, y - r * 0.15, r * 0.4, r * 0.18, "#fff", 0); g.path(q => q.arc(x, y, r, 0.35, Math.PI - 0.35), c.hill[1], 0); } g.line([[x - r, y], [x + r, y]], CREAM, 0.1); g.line([[x, y - r], [x, y + r]], CREAM, 0.1); g.ctx.beginPath(); g.ctx.arc(x, y, r, 0, TAU); g.ctx.strokeStyle = WOOD2; g.ctx.lineWidth = 0.18; g.ctx.stroke();
+}
+function furnish(g, use, w, h, { win = false, mirror = false, c, pop = 1 } = {}) {      // one room, from its lower left corner. pop: how far the things have come out of the floor
+  paper(g, use, w, h); const [floor, wall] = SETS[use], space = w - 0.5, on = []; let full = 0; for (const name of floor) { const p = PIECE[name]; if (full + p[0] + 0.14 * on.length <= space) { on.push(name); full += p[0]; } } const gap = Math.min(0.9, (w - full) / (on.length + 1)); let x = (w - full - gap * (on.length - 1)) / 2; const spots = []; for (const name of on) { spots.push([x, PIECE[name][0], Math.min(PIECE[name][1], h)]); x += PIECE[name][0] + gap; }
+  const things = [...(win ? [["window", 1.7, 1.7]] : []), ...wall.map(n => [n, HANG[n][0], HANG[n][1]])], used = []; for (const [n, tw, th] of things) { let best = null; for (let q = tw / 2 + 0.25; q <= w - tw / 2 - 0.25; q += 0.125) { const under = Math.max(0, ...spots.filter(([a, b]) => q + tw / 2 > a - 0.05 && q - tw / 2 < a + b + 0.05).map(s => s[2])); if (under + th > h - 0.2 || used.some(([a, b]) => Math.abs(q - a) < (tw + b) / 2 + 0.12)) continue; const score = Math.abs(q - w / 2) + under * 0.6; if (!best || score < best[0]) best = [score, q, (under + 0.08 + h - 0.16 - th) / 2 + th / 2]; } if (best) { used.push([best[1], tw]); const [, q, y] = best; g.put(mirror ? w - q : q, -y, () => (n === "window" ? pane(g, 0, 0, 0.8, c) : HANG[n][2](g)), mirror && n !== "window" ? -1 : 1, Math.max(0.01, Math.min(1, pop * 1.4))); } }
+  on.forEach((name, i) => { const [px, pw] = spots[i], t = clamp(pop * 1.6 - i * 0.2, 0, 1), s = t < 1 ? Math.max(0.01, t * (1 + 0.5 * Math.sin(Math.PI * t) * (1 - t) * 2)) : 1; g.put(mirror ? w - px - pw / 2 : px + pw / 2, 0, () => { g.ctx.translate(-pw / 2, 0); PIECE[name][2](g, h); }, mirror ? -1 : 1, s); });
+}
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Crumb Hill", MOST_BITES = 80, NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const DEFAULTS = { seed: HOME, n: 1, dug: 0, ways: 0, roof: 0, furn: 0, shut: 0, tool: 0, wall: 0, ask: 0, one: 0, inside: false };      // n: the number of the house. dug, ways: how many rooms and ways the program has made so far. roof: 0 for the plain block. tool: 1 key, 2 spoon. ask: the question in step 8. one: the house that is looked at closely there
+const NUMBERS = { n: [1, 9999], dug: [0, MOST_ROOMS], ways: [0, MOST_ROOMS], roof: [0, 999], furn: [0, 1], shut: [0, 1], tool: [0, 2], wall: [0, 1], ask: [0, 2], one: [0, 12] }, TICKBOX = ["inside"], PASSING = ["dug", "ways", "furn", "shut", "tool", "wall", "ask", "one"];      // PASSING: starts afresh with every step
+const SHOWN = { act: [1, 2, 3, 4, 5], tool1: [5], wall0: [6], ask0: [7], fresh: range(N_STEPS), inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["fresh"], ["act", "fresh"], ["act", "fresh"], ["act", "fresh"], ["act", "fresh"], ["act", "tool1", "fresh"], ["wall0", "fresh"], ["ask0", "fresh"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, own: [], bites: [], turns: [], step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };      // own: rooms that the reader has hollowed out. bites: squares nibbled at by the reader. turns: how often each room was given another use
+const sign = n => n.toString(36), packAll = list => list.map(e => e.map(sign).join("")).join(""), unpackAll = (text, size, most) => (text.match(new RegExp("[0-9a-z]{" + size + "}", "g")) || []).slice(0, most).map(q => [...q].map(c => parseInt(c, 36)));
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  state.own = []; if (q.get("own")) { const left = houseOf(state.seed, state.n).left; for (const [x, y, w, h] of unpackAll(q.get("own"), 4, MOST_ROOMS)) { const room = { x, y, w, h }; if (w > 4 && w < 10 && h > 3 && h < 6 && fits(room, state.own, left)) state.own.push(room); } }      // an address by hand can't put a room where none may be
+  state.bites = unpackAll(q.get("bites") || "", 2, MOST_BITES).filter(([x, y]) => inside(x, y)); state.turns = unpackAll(q.get("uses") || "", 1, MOST_ROOMS).map(e => e[0] % USES.length);
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.own.length) q.set("own", packAll(state.own.map(r => [r.x, r.y, r.w, r.h]))); if (state.bites.length) q.set("bites", packAll(state.bites)); if (state.turns.some(t => t)) q.set("uses", packAll(state.turns.map(t => [t || 0]))); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What a step has to show: the house, and how far the program has got with it
+// ---------------------------------------------------------------------------
+const roofOf = P => P.roof || (P.bites.length ? 0 : 1);      // from step 5 on the roof is always there
+function wholeHouse(P, n = P.n, mine = true) {      // a finished house, as its last pass leaves it
+  const house = houseOf(P.seed, n, mine ? P.own : []), g = outsideOf(P.seed, n, house, mine ? roofOf(P) : 1, mine ? P.bites : []); return { n, house, g, rooms: house.rooms, uses: usesOf(house, mine ? P.turns : []), win: once(["win", n, house.rooms.map(r => r.x + "." + r.y).join(), mine ? roofOf(P) + P.bites.join() : 1, P.seed].join("|"), () => windowsOf(house, g)) };
+}
+const sealed = closed => new Set(closed.flatMap(c => c.cells));
+function roomsOnly(rooms, count) { const g = new Uint8Array(W * H); for (const r of rooms.slice(0, count)) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) g[at(x, y)] = ROOM; return g; }
+function waysSoFar(house, count) {      // the block with all rooms and the first few ways
+  const g = roomsOnly(house.rooms, MOST_ROOMS), dig = (x, y) => { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (g[at(x + a, y + b)] !== ROOM) g[at(x + a, y + b)] = WAY; }; house.ways.slice(0, count).forEach(w => w.path.forEach(p => dig(...p))); if (count >= house.ways.length && house.pit) for (let y = house.pit.top; y <= house.pit.low; y++) dig(house.pit.x, y); return g;
+}
+function measure(P) {
+  const s = P.step, D = { s, P, c: palette(), ...wholeHouse(P) }; if (s === 6 && !D.house.closed.length) Object.assign(D, wholeHouse(P, P.n, false)); const h = D.house, all = D.rooms.length; D.all = all;
+  if (s === 1) { D.count = Math.min(all, h.own + P.dug); D.g = roomsOnly(D.rooms, D.count); D.lit = D.rooms.map(() => 0); } if (s === 2) { D.count = Math.min(h.ways.length, P.ways); D.g = waysSoFar(h, D.count); const order = h.ways.map(w => w.room); D.lit = D.rooms.map((_, i) => (order.indexOf(i) < D.count ? 1 : 0)); }
+  if (s === 3) { D.g = outsideOf(P.seed, P.n, h, P.roof, P.bites); D.lit = D.rooms.map(() => 1); D.shaped = P.roof > 0 || P.bites.length > 0; } if (s === 4) D.lit = D.rooms.map(() => 1);
+  D.seals = []; if (s === 5 && P.shut) D.seals = h.closed.map(c => ({ ...c, open: P.tool === (c.wall ? 2 : 1) }));
+  if (s === 6) { D.focus = h.closed[0]; D.seals = [{ ...D.focus, wall: P.wall === 1, open: false }]; }
+  if (s === 7) { D.many = range(12).map(i => { const n = P.n + i, w = wholeHouse(P, n, i === 0); return { ...w, ...promises(w.house) }; }); D.yes = D.many.filter(m => [m.joined, m.open, m.out][P.ask]).length; D.big = P.one ? D.many[P.one - 1] : null; }
+  if (s === 0 || s === 5 || s === 6) { D.shutOff = D.seals.filter(c => !c.open); const seen = flood(h.g, h.left, sealed(D.shutOff)); D.lit = D.rooms.map(r => (reached(seen, r) ? 1 : 0)); } return D;
+}
+function promises(house) { const seen = flood(house.g, house.left), shut = flood(house.g, house.left, sealed(house.closed)); return { joined: house.rooms.every(r => reached(seen, r)), open: house.rooms.every(r => reached(shut, r)), out: !house.pit }; }      // tested on the finished squares, not taken from the plan
+// ---------------------------------------------------------------------------
+// The cheese: the outline of all solid squares, with rounded corners
+// ---------------------------------------------------------------------------
+function outlineOf(solid) {      // walks round every piece of cheese and every hole in it, and returns the corners
+  const next = new Map(), add = (x, y, d) => { const k = y * (W + 1) + x; if (!next.has(k)) next.set(k, []); next.get(k).push(d); }, is = (x, y) => inside(x, y) && solid(x, y); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (is(x, y)) { if (!is(x, y - 1)) add(x, y, 0); if (!is(x + 1, y)) add(x + 1, y, 1); if (!is(x, y + 1)) add(x + 1, y + 1, 2); if (!is(x - 1, y)) add(x, y + 1, 3); }
+  const loops = []; for (const [k0, list] of next) while (list.length) { let k = k0, d = list.pop(), last = -1; const loop = [], first = d; for (;;) { const x = k % (W + 1), y = Math.floor(k / (W + 1)); if (d !== last) loop.push([x, y]); last = d; k = (y + [0, 1, 0, -1][d]) * (W + 1) + x + [1, 0, -1, 0][d]; if (k === k0) break; const out = next.get(k), i = [(d + 1) % 4, d, (d + 3) % 4].map(t => out.indexOf(t)).find(j => j >= 0); d = out.splice(i, 1)[0]; } if (last === first && loop.length > 4) loop.shift(); loops.push(loop); } return loops;
+}
+function trace(ctx, loops, r) { ctx.beginPath(); for (const l of loops) { const n = l.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; ctx.moveTo(...mid(l[n - 1], l[0])); for (let i = 0; i < n; i++) ctx.arcTo(...l[i], ...mid(l[i], l[(i + 1) % n]), r); ctx.closePath(); } }
+const PORES = once("pores", () => range(54).map(i => [lot(77, 4 * i) * W, lot(77, 4 * i + 1) * H, 0.13 + 0.3 * lot(77, 4 * i + 2) ** 2, lot(77, 4 * i + 3)]));
+// ---- The whole house, seen from the side and cut open. One unit is one square ----
+function paintHouse(ctx, V) {
+  const c = V.c, g = brush(ctx), { g: G, rooms } = V, still = V.still || new Set(), solid = (x, y) => G[at(x, y)] === CHEESE || still.has(at(x, y)), count = V.count ?? rooms.length; ctx.save();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); ctx.fillStyle = c.way; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (G[at(x, y)] === WAY) ctx.fillRect(x - 0.45, y - 0.45, 1.9, 1.9); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (G[at(x, y)] === WAY && (y === 0 || G[at(x, y - 1)] !== WAY)) { ctx.fillStyle = "rgba(170,105,30,0.2)"; ctx.fillRect(x, y, 1, 0.32); }
+  rooms.slice(0, count).forEach((r, i) => {
+    const lit = V.lit[i], furn = V.furn ? V.furn[i] : 0; ctx.save(); ctx.beginPath(); ctx.rect(r.x - 0.3, r.y - 0.3, r.w + 0.6, r.h + 0.6); ctx.clip(); ctx.translate(r.x, r.y + r.h);
+    if (V.mini) { ctx.fillStyle = lit ? TINY[V.uses[i]] : c.hole; ctx.fillRect(-0.5, -r.h - 0.5, r.w + 1, r.h + 1); } else if (furn > 0) furnish(g, V.uses[i], r.w, r.h, { win: V.win[i], mirror: lot(V.key, 9000 + i) < 0.5, c, pop: furn }); else if (lit > 0) { const L = ctx.createLinearGradient(0, -r.h, 0, 0); L.addColorStop(0, c.bare[0]); L.addColorStop(1, c.bare[1]); ctx.fillStyle = L; ctx.fillRect(-0.5, -r.h - 0.5, r.w + 1, r.h + 1); g.glow(r.w / 2, -r.h + 1.1, 2.6, "rgba(255,205,90,", 0.7); g.line([[r.w / 2, -r.h], [r.w / 2, -r.h + 0.75]], WOOD2, 0.07); g.poly([[r.w / 2 - 0.2, -r.h + 0.72], [r.w / 2 + 0.2, -r.h + 0.72], [r.w / 2 + 0.38, -r.h + 1.12], [r.w / 2 - 0.38, -r.h + 1.12]], RED); g.path(q => q.arc(r.w / 2, -r.h + 1.12, 0.16, 0, Math.PI), "#fff6b8", 0.3); }
+    if (lit < 1 && !V.mini) { if (furn > 0) { ctx.fillStyle = c.dusk + 0.7 * (1 - lit) + ")"; ctx.fillRect(-0.5, -r.h - 0.5, r.w + 1, r.h + 1); } else { ctx.globalAlpha = 1 - lit; const L = ctx.createLinearGradient(0, -r.h, 0, 0); L.addColorStop(0, c.hole2); L.addColorStop(1, c.hole); ctx.fillStyle = L; ctx.fillRect(-0.5, -r.h - 0.5, r.w + 1, r.h + 1); } } ctx.restore();
+  });
+  if (V.ladders) for (const s of V.shafts) { const x = s.x + 1, top = s.top + 1.2, low = s.low + 2, end = top + (low - top) * V.ladders; g.line([[x - 0.42, top], [x - 0.42, end]], WOOD2, 0.13); g.line([[x + 0.42, top], [x + 0.42, end]], WOOD2, 0.13); for (let y = low - 0.4; y > top + 0.1; y -= 0.55) if (y < end) g.line([[x - 0.42, y], [x + 0.42, y]], WOOD, 0.11); }
+  if (V.pitMark && V.pit) { ctx.fillStyle = V.mini ? "#e0382c" : "rgba(224,56,44,0.5)"; ctx.fillRect(V.pit.x - 0.2, V.pit.top + 2, 2.4, V.pit.low - V.pit.top + 0.2); } ctx.restore();
+  const loops = outlineOf(solid), r = 0.36; trace(ctx, loops, r); const L = ctx.createLinearGradient(0, 0, 0, H); L.addColorStop(0, c.cheese[0]); L.addColorStop(1, c.cheese[1]); ctx.fillStyle = L; ctx.fill(); ctx.save(); ctx.clip();
+  if (!V.mini) for (const [x, y, q, t] of PORES) { g.oval(x, y, q * 1.15, q, c.pore, 0, t); g.oval(x + 0.05, y + 0.07, q * 0.86, q * 0.72, "rgba(150,90,20,0.22)", 0, t); } if (V.grid) { ctx.strokeStyle = c.grid + V.grid + ")"; ctx.lineWidth = 0.05; ctx.beginPath(); for (let x = 1; x < W; x++) { ctx.moveTo(x, 0); ctx.lineTo(x, H); } for (let y = 1; y < H; y++) { ctx.moveTo(0, y); ctx.lineTo(W, y); } ctx.stroke(); }
+  trace(ctx, loops, r); ctx.strokeStyle = c.shine; ctx.lineWidth = V.mini ? 0.5 : 0.42; ctx.stroke(); ctx.restore(); trace(ctx, loops, r); ctx.strokeStyle = c.line; ctx.lineWidth = V.mini ? 0.26 : 0.11; ctx.lineJoin = "round"; ctx.stroke();
+  if (V.front) { const f = V.left ? 1 : -1; g.put(V.left ? 0 : W, H - 1, () => { g.box(-1.9, 0, 1.9, 1, "#c98f4e", 0.1); g.box(-2.6, 0.5, 0.9, 0.5, "#c98f4e", 0.1); for (const [x, y] of [[-1.5, 0.3], [-0.9, 0.6], [-0.4, 0.3], [-2.2, 0.75]]) g.disc(x, y, 0.06, "#8a5528", 0); g.poly([[0.02, -2.02], [-0.55, -2.2], [-0.55, 0.02], [0.02, -0.02]], "#3f8f6b"); g.disc(-0.42, -1, 0.07, GOLD, 0); g.box(-0.18, -2.3, 0.62, 0.28, WOOD2, 0.06); }, f); }
+  if (!V.mini) for (const s of V.seals || []) { if (s.wall) continue; const x = s.door + 0.5, y = s.y + 2; if (s.open) g.box(x - 0.55, y - 1.95, 0.24, 1.95, "#8a4f2a", 0.05); else { g.box(x - 0.56, y - 1.98, 1.12, 1.98, "#a8622f", 0.08); g.box(x - 0.4, y - 1.8, 0.8, 0.72, "#c07a40", 0.05, 0.3); g.box(x - 0.4, y - 0.92, 0.8, 0.72, "#c07a40", 0.05, 0.3); ctx.beginPath(); ctx.arc(x, y - 1.12, 0.17, Math.PI, 0); ctx.strokeStyle = "#5b4a2a"; ctx.lineWidth = 0.1; ctx.stroke(); g.box(x - 0.27, y - 1.12, 0.54, 0.44, GOLD, 0.08); g.disc(x, y - 0.93, 0.07, "#4a3210", 0); g.line([[x, y - 0.93], [x, y - 0.79]], "#4a3210", 0.06); } }
+  if (V.litter) for (let i = 0; i < 26; i++) { const x = lot(91, 3 * i) * (W + 3) - 1.5, q = 0.1 + 0.16 * lot(91, 3 * i + 1); g.oval(x, H + 0.18 + 0.5 * lot(91, 3 * i + 2), q * 1.2, q, c.cheese[1], 0.4); }
+  if (V.guest) { const { x, y, flip = 1, tool = 0, up = 0, s = 1.12 } = V.guest; visitor(g, x, y, s, { flip, up, arm: tool ? [0.5, -0.8] : null, hold: tool ? q => (tool === 1 ? keyIcon(q, 0.72, -1.02, 0.95, -0.9) : spoonIcon(q, 0.8, -1.1, 1, -2.1)) : null }); }
+  if (V.crumbs) for (const [x, y, q, a] of V.crumbs) { ctx.globalAlpha = a; g.box(x - q / 2, y - q / 2, q, q, c.cheese[0], 0.12); ctx.globalAlpha = 1; }
+  if (V.cursor) { ctx.setLineDash([0.4, 0.25]); ctx.strokeStyle = "#b3261e"; ctx.lineWidth = 0.18; ctx.strokeRect(V.cursor[0] - 1, V.cursor[1] - 1, 3, 3); ctx.setLineDash([]); } ctx.restore();
+}
+// ---------------------------------------------------------------------------
+// The meadow. For a mouse, a daisy is a tree
+// ---------------------------------------------------------------------------
+function meadow(ctx, F, c) {
+  const w = F.W, h = F.H, base = F.y + H * F.T, G = ctx.createLinearGradient(0, 0, 0, base); G.addColorStop(0, c.sky[0]); G.addColorStop(1, c.sky[1]); ctx.fillStyle = G; ctx.fillRect(0, 0, w, h); const u = F.W < 500 ? 0.62 : 1, g = brush(ctx);
+  if (c.night) { for (let i = 0; i < 40; i++) { ctx.fillStyle = "rgba(255,248,215," + (0.35 + 0.6 * lot(31, 3 * i)) + ")"; ctx.fillRect(lot(31, 3 * i + 1) * w, lot(31, 3 * i + 2) * base * 0.7, 1.6, 1.6); } g.disc(w * 0.9, 34 * u + 8, 17 * u, "#fff3c4", 0); g.disc(w * 0.9 + 8 * u, 28 * u + 8, 14 * u, c.sky[0], 0); } else { g.glow(w * 0.91, 36 * u + 6, 60 * u, "rgba(255,226,120,", 0.8); g.disc(w * 0.91, 36 * u + 6, 17 * u, "#ffdf6b", 0); for (const [x, y, s] of [[0.14, 34, 1], [0.6, 26, 0.8]]) for (const [a, b, q] of [[-16, 3, 9], [0, 0, 13], [16, 3, 9]]) g.oval(w * x + a * s * u, y * u + 6 + b * s * u, q * 1.5 * s * u, q * 0.75 * s * u, "rgba(255,255,255,0.85)", 0); }
+  for (const [k, y, a] of [[0, 0.62, 46], [1, 0.8, 30]]) { ctx.beginPath(); ctx.moveTo(0, h); for (let x = 0; x <= w; x += 10) ctx.lineTo(x, base * y - a * u * Math.sin(x / w * 5 + 1.4 + 2.1 * k)); ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = c.hill[k]; ctx.fill(); }
+  const stem = (x, top, bend) => { ctx.strokeStyle = c.stem; ctx.lineWidth = 6 * u; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, h); ctx.quadraticCurveTo(x + bend, (h + top) / 2, x, top); ctx.stroke(); }, leaf = (x, y, a) => { ctx.fillStyle = c.stem; ctx.beginPath(); ctx.ellipse(x, y, 26 * u, 9 * u, a, 0, TAU); ctx.fill(); };
+  const daisy = (x, y, r) => { stem(x, y, 14 * u); leaf(x + 20 * u, (h + y) / 2, -0.5); for (let i = 0; i < 13; i++) { const a = i * TAU / 13; ctx.save(); ctx.translate(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r * 0.17, 0, 0, TAU); ctx.fillStyle = c.night ? "#b9c4e4" : "#fff"; ctx.fill(); ctx.strokeStyle = "rgba(90,90,110,0.25)"; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); } ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, TAU); ctx.fillStyle = c.night ? "#d9a53c" : "#ffc93c"; ctx.fill(); };
+  const poppy = (x, y, r) => { stem(x, y, -16 * u); leaf(x - 18 * u, (h + y) / 2 + 20 * u, 0.6); ctx.fillStyle = c.night ? "#a8405a" : "#e8503f"; for (const [a, b] of [[-0.5, 0], [0.5, 0], [0, -0.3]]) { ctx.beginPath(); ctx.ellipse(x + a * r, y + b * r, r * 0.62, r * 0.7, 0, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.arc(x, y + r * 0.1, r * 0.24, 0, TAU); ctx.fillStyle = "#3a2030"; ctx.fill(); };
+  const blue = (x, y, r) => { stem(x, y, 10 * u); for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1; ctx.fillStyle = c.night ? "#6a78c8" : "#7d8fe6"; ctx.beginPath(); ctx.moveTo(x, y + i * r * 0.8); ctx.quadraticCurveTo(x + s * r, y + i * r * 0.8 - 4 * u, x + s * r * 1.1, y + i * r * 0.8 + r * 0.8); ctx.lineTo(x + s * r * 0.4, y + i * r * 0.8 + r * 0.8); ctx.closePath(); ctx.fill(); } };
+  const m = F.x; if (m > 40) { daisy(m * 0.42, base - 250 * F.T / 17, 27); poppy(m * 0.86, base - 142 * F.T / 17, 19); blue(m * 0.14, base - 118, 13); poppy(w - m * 0.34, base - 226 * F.T / 17, 23); daisy(w - m * 0.72, base - 322 * F.T / 17, 22); blue(w - m * 0.1, base - 140, 13); } daisy(F.x + 6.5 * F.T, F.y + 1.4 * F.T, 19 * u); poppy(F.x + 25 * F.T, F.y + 2.4 * F.T, 16 * u); blue(F.x + 15.4 * F.T, F.y + 1.8 * F.T, 12 * u);
+  ctx.fillStyle = c.grass; ctx.fillRect(0, base - 3, w, h - base + 3);
+}
+function blades(ctx, F, c) { const base = F.y + H * F.T, u = F.W < 500 ? 0.62 : 1; ctx.fillStyle = c.grass2; for (let i = 0; i < F.W / (5 * u); i++) { const x = i * 5 * u + 3 * lot(53, 2 * i), t = (7 + 11 * lot(53, 2 * i + 1)) * u, y = base + 6 * u + (i % 3) * 5 * u; ctx.beginPath(); ctx.moveTo(x - 2 * u, y + 8 * u); ctx.quadraticCurveTo(x, y - t * 0.4, x + (i % 2 ? 4 : -4) * u, y - t * 0.55); ctx.quadraticCurveTo(x + 2 * u, y, x + 3 * u, y + 8 * u); ctx.fill(); } }
+// ---------------------------------------------------------------------------
+// One layout for each width, and what each step draws into it
+// ---------------------------------------------------------------------------
+const FORMS = { big: { W: 700, H: 530, T: 17, x: 78, y: 40, zoom: 31 }, emb: { W: 700, H: 450, T: 14, x: 126, y: 40, zoom: 26 }, phone: { W: 344, H: 312, T: 9.2, x: 24.8, y: 34, zoom: 17.5 } };
+const frameOf = P => { const F = { ...FORMS[P.form || "big"], form: P.form || "big" }; if (P.step === 7 && !P.one && F.form === "phone") F.H = 404; return F; };
+const doorstep = h => ({ x: h.left ? -1.35 : W + 1.35, y: H - 1, flip: h.left ? 1 : -1 });
+function sceneOf(D, o) {      // everything the house drawing needs, at rest. o: what is different while something moves
+  const s = D.s, P = D.P, done = s === 0 || s > 4 || (s === 4 && P.furn); return { c: D.c, key: D.house.key, left: D.house.left, g: D.g, rooms: D.rooms, count: s === 1 ? D.count : undefined, lit: D.lit, uses: D.uses, win: D.win, furn: D.rooms.map(() => (done ? 1 : 0)), ladders: done ? 1 : 0, shafts: D.house.shafts, pit: D.house.pit, front: s !== 1 && !(s === 2 && !D.count), grid: P.inside ? 0.5 : s === 1 || s === 3 ? 0.26 : 0.08, litter: (s === 3 && D.shaped) || s === 0, still: sealed((D.seals || []).filter(q => q.wall && !q.open)), seals: D.seals, guest: s === 5 ? guestAt(D) : null, ...o };
+}
+function guestAt(D) { const t = D.P.tool; if (!t || !D.P.shut) return doorstep(D.house); const c = D.seals.find(q => q.open), r = D.rooms[c.room]; return { x: c.side ? r.x + r.w - 1 : r.x + 1, y: r.y + r.h, flip: c.side ? -1 : 1, tool: t }; }
+const badge = (ctx, x, y, r, tool) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = "#fffdf4"; ctx.fill(); ctx.strokeStyle = "#5b3a1c"; ctx.lineWidth = 1.5; ctx.stroke(); const g = brush(ctx); if (tool === 1) keyIcon(g, x - r * 0.1, y, r * 1.05, -0.6); else spoonIcon(g, x - r * 0.12, y + r * 0.1, r * 0.98, -0.7); };
+const tick = (ctx, x, y, r, good, c) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = good ? c.good : c.bad; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = r * 0.28; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); if (good) { ctx.moveTo(x - r * 0.45, y); ctx.lineTo(x - r * 0.1, y + r * 0.38); ctx.lineTo(x + r * 0.48, y - r * 0.36); } else { ctx.moveTo(x - r * 0.36, y - r * 0.36); ctx.lineTo(x + r * 0.36, y + r * 0.36); ctx.moveTo(x + r * 0.36, y - r * 0.36); ctx.lineTo(x - r * 0.36, y + r * 0.36); } ctx.stroke(); };
+function bubble(ctx, text, x, y, F, toRight) {      // x, y: the head of the one who speaks. The words stand above it, on the side where there is nothing to hide
+  const size = F.form === "phone" ? 13.5 : 16, max = F.form === "phone" ? 150 : 200, lines = linesOf(ctx, text, size, max, true); setFont(ctx, size, true); const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 24, h = lines.length * size * 1.28 + 16, l = clamp(toRight ? x - 24 : x - w + 24, 6, F.W - w - 6), t = Math.max(F.top || 6, y - h - 16); ctx.beginPath(); ctx.moveTo(x - 8, t + h - 2); ctx.lineTo(x, y - 2); ctx.lineTo(x + 8, t + h - 2); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#4a3422"; ctx.lineWidth = 2; ctx.stroke(); block(ctx, l, t, w, h, "#fff", "#4a3422", 2, 12); ctx.beginPath(); ctx.moveTo(x - 6.5, t + h - 3); ctx.lineTo(x, y - 6); ctx.lineTo(x + 6.5, t + h - 3); ctx.closePath(); ctx.fill(); lines.forEach((q, i) => say(ctx, q, l + w / 2, t + 8 + (i + 0.5) * size * 1.28, { size, bold: true, align: "center", color: "#33271b" }));
+}
+function signs(ctx, F, D) {      // the number of the house, and what the step counts
+  const y = F.form === "phone" ? 17 : 20, s = D.s, size = F.form === "phone" ? 12.5 : 14; pill(ctx, "House " + (D.big ? D.big.n : D.n), F.form === "phone" ? 8 : 14, y, { size, bold: true, align: "left" }); const right = s === 1 ? (D.count ? many(D.count, "room") : "a solid block") : s === 2 ? D.count + " of " + D.all + " rooms can be reached" : s === 5 && D.P.shut ? D.lit.filter(v => v).length + " of " + D.all + " rooms are open" : ""; if (right) pill(ctx, right, F.form === "phone" ? F.W - 8 : F.W - 14, y, { size, align: "right" });
+}
+function sceneMain(ctx, F, D, o) {
+  meadow(ctx, F, D.c); const V = sceneOf(D, o.V); V.cursor = o.cursor; ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.T, F.T); paintHouse(ctx, V); ctx.restore(); blades(ctx, F, D.c); const px = (x, y) => [F.x + x * F.T, F.y + y * F.T];
+  if (D.s === 5 && D.P.shut && !o.V) for (const q of D.seals) if (!q.open) { const r = Math.max(9.5, F.T * 0.85); if (q.wall) { ctx.setLineDash([4, 3]); ctx.strokeStyle = "#7a2b22"; ctx.lineWidth = 1.6; ctx.strokeRect(F.x + q.wx * F.T, F.y + q.y * F.T, q.wide * F.T, 2 * F.T); ctx.setLineDash([]); } badge(ctx, ...px(q.wall ? q.wx + q.wide / 2 : q.door + 0.5, q.wall ? q.y + 1 : q.y - 0.9), r, q.wall ? 2 : 1); }
+  if (D.P.inside && !o.V) D.rooms.slice(0, V.count ?? D.all).forEach((r, i) => { const n = D.s === 2 ? D.house.ways.findIndex(w => w.room === i) + 1 : i + 1; pill(ctx, D.s > 3 || D.s === 0 ? (V.furn[i] ? USES[D.uses[i]] : String(n)) : String(n), ...px(r.x + r.w / 2, r.y + 0.9), { size: 12, pad: 6, max: r.w * F.T + 14 }); }); signs(ctx, F, D);
+}
+function closeUp(F, D) {      // step 7: the one closed room and the visitor in front of it, enlarged
+  const q = D.focus, r = D.rooms[q.room], T = F.zoom, top = F.form === "phone" ? 58 : 74, wide = F.W / T, tall = (F.H - top) / T, path = D.house.ways.find(w => w.room === q.room).path, spots = [...path.slice(0, -2).reverse().slice(0, 4), [q.side ? q.x + 2 : q.x - 2, q.y]], firm = ([x, y]) => D.g[at(x, y + 2)] === CHEESE && D.g[at(x + 1, y + 2)] === CHEESE && [0, 1].every(a => D.g[at(x + a, y + 1)] !== CHEESE), [gx, gy] = spots.find(firm) || spots[0], x0 = clamp((q.side ? r.x + r.w : r.x) - wide / 2 + (q.side ? -1 : 1) * (F.form === "phone" ? 1.2 : 2), -2.5, W + 2.5 - wide), y0 = clamp(r.y + r.h - tall * 0.66, -1.5, H + 1 - tall); return { T, top, x0, y0, wide, tall, guest: { x: gx + 1, y: gy + 2, flip: q.side ? -1 : 1, up: 0.1 } };
+}
+function sceneDoor(ctx, F, D, o) {
+  const Z = closeUp(F, D), c = D.c, T = Z.T, X = x => (x - Z.x0) * T, Y = y => Z.top + (y - Z.y0) * T; ctx.save(); ctx.beginPath(); ctx.rect(0, Z.top, F.W, F.H - Z.top); ctx.clip(); meadow(ctx, { W: F.W, H: F.H, T, x: X(0), y: Y(0), form: F.form }, c); ctx.save(); ctx.translate(X(0), Y(0)); ctx.scale(T, T); paintHouse(ctx, { ...sceneOf(D, o.V), guest: Z.guest }); ctx.restore(); blades(ctx, { W: F.W, T, y: Y(0) }, c); ctx.restore();
+  block(ctx, -4, -4, F.W + 8, Z.top + 4, c.panel, null, 0, 0); ctx.fillStyle = c.edge; ctx.fillRect(0, Z.top - 2, F.W, 2); const phone = F.form === "phone", name = USES[D.uses[D.focus.room]]; ctx.save(); const w = phone ? 200 : 270, x = F.W / 2 - w / 2; block(ctx, x, 7, w, Z.top - 16, "#fff3b8", "#c9a24a", 1.5, 6); say(ctx, "the program’s note", F.W / 2, phone ? 19 : 23, { size: phone ? 12 : 13, align: "center", color: "#6d5a2c" }); say(ctx, name + ": closed", F.W / 2, phone ? 36 : 46, { size: phone ? 16 : 20, bold: true, align: "center", color: "#33271b" }); ctx.restore();
+  if (D.P.inside) pill(ctx, D.focus.wall || D.P.wall ? "kind: wall" : "kind: door", F.W - 10, Z.top + 20, { size: 12, align: "right" }); bubble(ctx, D.P.wall ? "No way in? This house is broken!" : "Locked. I need a key!", X(Z.guest.x) + (Z.guest.flip > 0 ? 6 : -6), Y(Z.guest.y - 1.75), { ...F, top: Z.top + 6 }, Z.guest.flip < 0);
+}
+function cellsOf(F) { const cols = F.form === "phone" ? 3 : 4, rows = 12 / cols, top = F.form === "phone" ? 36 : 40, w = F.W / cols, h = (F.H - top - 4) / rows, T = Math.min((w - 22) / W, (h - 22) / H); return range(12).map(i => ({ X: (i % cols) * w, Y: top + Math.floor(i / cols) * h, w, h, T, x: (i % cols) * w + (w - W * T) / 2, y: top + Math.floor(i / cols) * h + 3 })); }
+const ASKED = ["Do all rooms hang together?", "Can you walk into every room?", "Do you always get out again?"];
+function miniScene(D, m) { const ask = D.P.ask, shut = ask === 1 ? m.house.closed : [], seen = flood(m.house.g, m.house.left, sealed(shut)); return { c: D.c, key: m.house.key, left: m.house.left, g: m.g, rooms: m.rooms, uses: m.uses, win: m.win, furn: m.rooms.map(() => 1), ladders: 1, shafts: m.house.shafts, pit: m.house.pit, pitMark: ask === 2, front: true, lit: m.rooms.map(r => (reached(seen, r) ? 1 : 0)), still: sealed(shut.filter(q => q.wall)), seals: shut, grid: D.P.inside ? 0.4 : 0 }; }
+function sceneMany(ctx, F, D, o) {
+  const c = D.c, ask = D.P.ask; if (D.big) { const m = D.big; meadow(ctx, F, c); const V = miniScene(D, m); if (ask === 2 && m.house.pit) V.guest = { x: m.house.pit.x + 1, y: m.house.pit.low + 2, flip: 1, up: 0.5 }; else V.guest = doorstep(m.house); V.litter = true; ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.T, F.T); paintHouse(ctx, V); ctx.restore(); blades(ctx, F, c); signs(ctx, F, D); const y = F.form === "phone" ? 17 : 20, good = [m.joined, m.open, m.out][ask]; tick(ctx, F.W - 22, y, 11, good, c); if (V.pitMark && m.house.pit) bubble(ctx, "I can’t get out!", F.x + (m.house.pit.x + 1.3) * F.T, F.y + (m.house.pit.low + 0.35) * F.T, F, m.house.pit.x < W / 2); return; }
+  const G = ctx.createLinearGradient(0, 0, 0, F.H); G.addColorStop(0, c.sky[0]); G.addColorStop(1, c.night ? c.hill[0] : c.sky[1]); ctx.fillStyle = G; ctx.fillRect(0, 0, F.W, F.H); const cells = cellsOf(F); D.many.forEach((m, i) => { const q = cells[i], base = q.y + H * q.T; ctx.beginPath(); ctx.ellipse(q.X + q.w / 2, base + 1, q.w * 0.48, F.form === "phone" ? 5 : 8, 0, 0, TAU); ctx.fillStyle = c.grass; ctx.fill(); if (o.over === i) block(ctx, q.X + 3, q.Y, q.w - 6, q.h - 2, c.dim, null, 0, 8); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(q.T, q.T); paintHouse(ctx, { ...miniScene(D, m), mini: true, ladders: 0 }); ctx.restore(); if (ask === 2 && m.house.pit) { const p = m.house.pit; ctx.beginPath(); ctx.ellipse(q.x + (p.x + 1) * q.T, q.y + (p.top + p.low + 4) / 2 * q.T, 3.2 * q.T, ((p.low - p.top) / 2 + 2.2) * q.T, 0, 0, TAU); ctx.strokeStyle = "#e0382c"; ctx.lineWidth = 2; ctx.stroke(); } const good = [m.joined, m.open, m.out][ask]; say(ctx, String(m.n), q.X + q.w / 2 + 10, base + (F.form === "phone" ? 12 : 14), { size: F.form === "phone" ? 12 : 13, bold: true, color: c.ink }); tick(ctx, q.X + q.w / 2 - 6, base + (F.form === "phone" ? 12 : 14), F.form === "phone" ? 7 : 8, good, c); });
+  pill(ctx, ASKED[ask], F.W / 2, F.form === "phone" ? 18 : 20, { size: F.form === "phone" ? 14 : 16, bold: true });
+}
+// ---- The picture as a whole ----
+let hits = [];
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), F = frameOf(P), dense = Math.min(3, Math.max(1, window.devicePixelRatio || 1)) * (F.form === "phone" ? 1.3 : 1); sharp = dense; shape = F; const w = Math.round(F.W * dense), h = Math.round(F.H * dense); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } const ctx = canvas.getContext("2d"); ctx.setTransform(dense, 0, 0, dense, 0, 0); ctx.clearRect(0, 0, F.W, F.H); const D = o.D || measure(P); D.F = F;
+  if (D.s === 7) sceneMany(ctx, F, D, o); else if (D.s === 6) sceneDoor(ctx, F, D, o); else sceneMain(ctx, F, D, o); if (o.said) pill(ctx, o.said, F.W / 2, F.H - (F.form === "phone" ? 17 : 24), { size: F.form === "phone" ? 13 : 15, bold: true, max: F.W - 12 }); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, and one sentence for the frame in a page
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }, view = $("view");
+const cap = t => t[0].toUpperCase() + t.slice(1), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), many = (n, one) => (n === 1 ? "1 " + one : n + " " + one + "s"), word = n => NUMBER[n] || String(n), listed = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const nameOf = (D, q) => "the " + USES[D.uses[q.room]], opened = D => D.seals.filter(q => q.open).map(q => nameOf(D, q)), others = D => D.seals.filter(q => !q.open).map(q => nameOf(D, q)), kinds = D => { const d = D.seals.filter(q => !q.wall).length, w = D.seals.length - d; return (d ? (d === 1 ? "one door is" : word(d) + " doors are") + " locked" : "") + (d && w ? ", and " : "") + (w ? (w === 1 ? "one way is" : word(w) + " ways are") + " filled up with cheese" : ""); };
+const STEPS = [
+  ["House", D => (D.n > 1 || D.house.own ? "Another press, another house" : "A program made this mouse house"),
+    D => (D.n > 1 || D.house.own ? "Other rooms, other ways, another roof: nobody has drawn any of these houses. A program carves each one out of a solid block, and chance has a say in every part. How does it do that? The next steps show it from the beginning." : "Mice live in this cheese. Nobody has drawn their house: a program carved it out of a solid block, and chance had a say in every part. Press “Another house” a few times. How does the program do it? The next steps show it from the beginning."),
+    () => "It’s carved out of a block of cheese, by chance. Press “Another house”."],
+  ["Rooms", D => (!D.count ? "It begins with a solid block" : D.count < D.all ? "Chance picks a place and a size, and there’s a room" : cap(word(D.all)) + " rooms, and not one has a way in"),
+    D => (!D.count ? "This is the block before the program starts: small squares of cheese, and not a single room. Press “Hollow out a room”. Chance picks a place and a size, and the program takes those squares away. Or tap the cheese where you want a room." : D.count < D.all ? "Each room is only a hole in the cheese. There’s one rule: rooms mustn’t come too close to each other, because walls and ways need cheese, too. If chance picks a bad place, it has to pick again. Go on until the button stops." : "That’s enough. So far each room is only a dark hole: nobody can get in, and nobody knows what it’s for. First the ways come, in the next step."),
+    D => (!D.count ? "Press the button, or tap the cheese where you want a room." : D.count < D.all ? "Rooms mustn’t come too close to each other. Go on." : "Each one is only a dark hole so far.")],
+  ["Ways", D => (!D.count ? "The rooms are dark: nobody can get in" : D.count < D.all ? "Where a mouse can walk to, the light goes on" : "Now a mouse can walk into every room"),
+    D => (!D.count ? "All rooms are hollowed out, but there’s solid cheese between them. Press “Dig the next way”. The first way begins outside, at the front door. As soon as a room can be reached, its light goes on." : D.count < D.all ? "Look where each new way starts: always at a place that a mouse can already reach. From there it leads to a room that’s still dark. Go on until no room is dark any more." : "Every way started at a place that could already be reached. So in the end all rooms hang together, whatever chance has done with them. That’s why the house can be different every time, and you can still explore it."),
+    D => (!D.count ? "Press “Dig the next way”, and a light goes on." : D.count < D.all ? "Each way starts where a mouse can already walk." : "Every way started where a mouse could already walk.")],
+  ["Roof", D => (D.shaped ? "The roof is what’s left after the nibbling" : "Inside it’s a house, outside it’s still a box"),
+    D => (D.shaped ? "Each time chance decides whether the roof becomes a slope or a row of jagged steps. Only the squares right beside a room or a way always stay, or it would rain in. Try it: tap the edge of the cheese yourself." : "So the next thing that the program does is to nibble at the outside of the block, at the top and at the sides. Press the button. Or do it yourself: tap a square at the edge."),
+    D => (D.shaped ? "Squares right beside a room always stay. Tap the edge and try." : "So the program nibbles at the outside. Press the button, or tap the edge.")],
+  ["Furniture", D => (D.P.furn ? "A room learns last what it’s for" : "Empty rooms, and nobody knows what they’re for"),
+    D => (D.P.furn ? "The program didn’t dig a kitchen. It dug a hole, and only now it has decided what each hole is, and has brought the wallpaper and the furniture to match. Tap a room: it’s still the same hole, but now it’s used for something else." : "Which one is the kitchen, and who sleeps where? The program doesn’t know that yet. It has only made holes and ways so far. Press “Furnish the house”."),
+    D => (D.P.furn ? "First the hole, then its use. Tap a room and it becomes something else." : "Even the program doesn’t know yet. Press “Furnish the house”.")],
+  ["Closed", D => (!D.P.shut ? "Every room is open, so there’s nothing to decide" : !D.P.tool ? cap(word(D.seals.length)) + (D.seals.length === 1 ? " room is" : " rooms are") + " closed on purpose" : opened(D).length ? "With the " + (D.P.tool === 1 ? "key" : "spoon") + " you get into " + listed(opened(D)) : "The " + (D.P.tool === 1 ? "key" : "spoon") + " opens nothing here"),
+    D => (!D.house.closed.length ? "The mouse with the red scarf comes to visit. In this house no room can be closed without cutting off another one, so all of them stay open. Try another house." : !D.P.shut ? "The mouse with the red scarf comes to visit, and it can simply walk into every room. You’d think that the house is finished. But the program does one more thing. Press the button." : !D.P.tool ? "The program has blocked the ways into them again: " + kinds(D) + ". A key opens a door, a spoon digs through cheese. But the visitor can carry only one of the two. Which one do you give it?" : (others(D).length ? cap(listed(others(D))) + (others(D).length === 1 ? " stays" : " stay") + " dark. " : "") + (others(D).length && opened(D).length ? "With the " + (D.P.tool === 1 ? "spoon" : "key") + " it would be the other way round. " : opened(D).length ? "With the " + (D.P.tool === 1 ? "spoon" : "key") + " you wouldn’t get in. " : "Try the " + (D.P.tool === 1 ? "spoon" : "key") + ". ") + "That’s what closed rooms are good for: in an open house you just walk everywhere. Here you have to choose what to bring, and what to leave behind."),
+    D => (!D.house.closed.length ? "No room can be closed here. Try another house." : !D.P.shut ? "But the program does one more thing. Press the button." : !D.P.tool ? "A key opens doors, a spoon digs through cheese. Choose one." : (others(D).length ? cap(listed(others(D))) + (others(D).length === 1 ? " stays" : " stay") + " dark. So you" : "You") + " have to choose.")],
+  ["Door or wall", D => (D.P.wall ? "The note is the same, but the visitor sees a mistake" : "For the program, a door and a wall are the same"),
+    D => (D.P.wall ? "A locked door tells you: come back with a key. A wall tells you nothing, so a closed room looks like a mistake. That’s how it went in the game: nobody complained to its maker about locked doors, but people who met a wall wrote that the program was broken." : "The way into " + nameOf(D, D.focus) + " is blocked, here by a locked door. The program has noted only one thing: closed. Now press “Wall”, and compare the note with what the visitor says."),
+    D => (D.P.wall ? "A door says “come back with a key”. A wall says nothing." : "The program notes only “closed”. Now press “Wall”.")],
+  ["Promises", D => (D.big ? "House " + D.big.n + ": " + (D.P.ask === 0 ? (D.big.joined ? "all rooms hang together" : "a room is cut off") : D.P.ask === 1 ? (D.big.open ? "all rooms are open" : word(D.big.house.closed.length) + " rooms are closed") : D.big.out ? "you always get out again" : "whoever hops in here stays") : ["All rooms hang together", "You can walk into every room", "You always get out again"][D.P.ask] + ": in " + D.yes + " of 12 houses"),
+    D => (D.P.ask === 0 ? "Here are twelve houses from the same program. What can you rely on? One thing is sure: before anything gets closed, you can walk from the front door into every room, because each way began at a place that could already be reached. Now ask the next question." : D.P.ask === 1 ? (D.yes ? "Mostly not" : "No") + ", and that’s on purpose: here you see the houses after some rooms were closed. A visitor needn’t see everything. In the game, too, you can leave whenever you like, and keep what you have found." : (D.yes < 12 ? (D.yes < 11 ? cap(word(12 - D.yes)) + " of these houses have" : "One of these houses has") + " a deep shaft without a ladder, marked in red. " : "In these twelve you do, but only by luck: some houses have a deep shaft without a ladder. ") + "Whoever hops in can’t climb out. Dan Marshall, who made the game, had a way to prevent such traps, and found the game dull with it: a deep hole is only exciting if you may not get out."),
+    D => (D.big ? "Tap the picture to go back to all twelve." : D.P.ask === 0 ? "This is the one sure thing. Now ask the next question." : D.P.ask === 1 ? "Some rooms are closed on purpose: you needn’t see everything." : "Red is a deep shaft without a ladder. Tap a house to look closer.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, one thing that is good to know, and the inside
+// ---------------------------------------------------------------------------
+function renderSide(D) {
+  const side_ = $("side"), s = D.s, c = D.c, P = D.P; side_.textContent = ""; const keep = labels; labels = null; const ul = el("ul", "", "legend");
+  const row = (paint, text) => { const li = el("li"), cv = el("canvas", "", "sw"); cv.width = cv.height = 56; const x = cv.getContext("2d"); x.scale(2, 2); cv.setAttribute("aria-hidden", "true"); x.fillStyle = c.cheese[0]; x.fillRect(0, 0, 28, 28); paint(x, brush(x)); li.append(cv, el("span", text)); ul.append(li); }, scaled = (k, x0, y0, make) => (x, g) => { x.save(); x.translate(x0, y0); x.scale(k, k); make(g); x.restore(); }, flat = col => x => { x.fillStyle = col; x.fillRect(3, 3, 22, 22); };
+  side_.append(el("h3", "Legend"), ul);
+  if (s === 1 || s === 3) row(x => { x.strokeStyle = c.grid + "0.6)"; x.lineWidth = 1.4; x.strokeRect(6, 6, 16, 16); }, "one small square of cheese"); if (s === 1 || s === 2) row(flat(c.hole), "a room that nobody can get into"); if (s === 2) { row(flat(c.bare[0]), "a room that can be reached"); row(flat(c.way), "a way"); }
+  if (s === 0 || s > 3) row(scaled(12, 14, 27, g => { g.line([[-0.42, -2.2], [-0.42, 0]], WOOD2, 0.13); g.line([[0.42, -2.2], [0.42, 0]], WOOD2, 0.13); for (const y of [-0.3, -0.85, -1.4, -1.95]) g.line([[-0.42, y], [0.42, y]], WOOD, 0.11); }), "a ladder"); if (s === 0) row(scaled(11, 24, 26, g => g.poly([[0.02, -2.02], [-1.6, -2.2], [-1.6, 0.02], [0.02, -0.02]], "#3f8f6b")), "the front door"); if (s === 5 || s === 6) { row(scaled(13, 12, 25, g => visitor(g, 0, 0, 1)), "the visitor"); row(x => { x.fillStyle = "#6d6190"; x.fillRect(3, 3, 22, 22); x.fillStyle = c.dusk + "0.6)"; x.fillRect(3, 3, 22, 22); }, "a closed room"); }
+  if (s === 5 && P.shut) { row(x => badge(x, 14, 14, 11, 1), "a locked door. The key opens it"); row(x => badge(x, 14, 14, 11, 2), "a way filled up with cheese. The spoon digs through"); } if (s === 7) { row(x => tick(x, 14, 14, 9, true, c), "yes"); row(x => tick(x, 14, 14, 9, false, c), "no"); if (P.ask === 1) row(flat(c.hole), "a closed room"); if (P.ask === 2) row(flat("#d0493c"), "a deep shaft without a ladder"); }
+  const p = t => side_.append(el("p", t)); side_.append(el("h3", "Good to know"));
+  p(["The next steps go on with the house that you see here. Mice are good at climbing, but they like ladders.", "The program makes six to eight rooms. If you hollow out some yourself, it adds more as long as there’s space.", "The program always takes the cheapest way to a dark room. Bends make a way dearer, so most ways are fairly straight. The ladders come later, with the furniture.", "Your bites stay in the house for the next steps.", "A furnace only stands in a room at the bottom, and a telescope only in one near the top. Where the outside is near, there’s a window.", "Only a room with a single way in is closed, and only if no other room is cut off by it.", "In step 6 the walls have a sign with a spoon, so that you can find them. Here you see what a visitor would see.", "The first house is yours, with everything that you’ve changed."][s]);
+  if (P.inside) {
+    side_.append(el("h3", "The inside")); const g = D.big ? D.big.g : D.g, all = [0, 0, 0, 0]; for (const q of g) all[q]++; const still = sealed((D.seals || []).filter(q => q.wall && !q.open)); p("To the program the house is a sheet of squares, " + W + " wide and " + H + " high. A # is cheese, a dot is a room, an o is a way, and a gap was nibbled off. " + (all[CHEESE] + still.size) + " of " + W * H + " squares are still cheese."); const box = el("div", "", "long"), pre = el("pre"); pre.textContent = range(H).map(y => range(W).map(x => (still.has(at(x, y)) ? "#" : "#.o "[g[at(x, y)]])).join("")).join("\n"); box.tabIndex = 0; box.setAttribute("role", "region"); box.setAttribute("aria-label", "The house as a sheet of squares"); box.append(pre); side_.append(box);
+  } labels = keep;
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => el(tag_, text, cls), stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); for (const k of PASSING) state[k] = DEFAULTS[k]; state.step = to; update(); }      // the house stays the same from step to step
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+// ---------------------------------------------------------------------------
+// The passes in motion. Nothing moves by itself, and with "reduced motion" the result is there at once
+// ---------------------------------------------------------------------------
+let film = 0, over = {}, renderCount = 0, shown = null, cursor = [16, 12];
+function halt() { cancelAnimationFrame(film); film = 0; over = {}; }
+const soft = t => t * t * (3 - 2 * t);
+function play(ms, frame, done) { if (calm.matches) { done(); return; } let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else { film = 0; done(); } }; film = requestAnimationFrame(go); }
+const aiming = () => { const a = document.activeElement; return !!a && a.dataset.id === "aim" && a.matches(":focus-visible"); }, show = (o = {}) => draw(view, state, aiming() ? { ...o, cursor } : o);
+function hush(text) { halt(); update(); over = { said: text }; show(over); }
+const noise = q => lot(4242, q);
+function timesOf(D, from, to, what) {      // when each square is taken away, between the times "from" and "to": room by room, way by way, or from the top down
+  const out = new Map(), span = to - from; if (what === "rooms") { const n = D.rooms.length; D.rooms.forEach((r, i) => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) out.set(at(x, y), from + span * (i + 0.85 * noise(at(x, y))) / n); }); }
+  if (what === "ways") { const all = D.house.ways, n = all.length; all.forEach((w, i) => w.path.forEach(([x, y], j) => { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const q = at(x + a, y + b); if (D.house.g[q] === WAY && !out.has(q)) out.set(q, from + span * (i + 0.85 * j / w.path.length) / n); } })); for (let q = 0; q < W * H; q++) if (D.house.g[q] === WAY && !out.has(q)) out.set(q, to - 0.15 * span + 0.1 * span * Math.floor(q / W) / H); }
+  if (what === "roof") for (let q = 0; q < W * H; q++) if (D.g[q] === AIR) out.set(q, from + span * (0.55 * Math.floor(q / W) / H + 0.4 * noise(q))); return out;
+}
+function falling(times, t, long) { const still = new Set(), crumbs = []; for (const [q, when] of times) { if (when > t) still.add(q); else if (t - when < long && crumbs.length < 160) { const a = (t - when) / long; crumbs.push([q % W + 0.5 + 1.6 * a * (noise(q + 7) - 0.5), Math.floor(q / W) + 0.5 + 2.6 * a * a, 0.62 * (1 - 0.5 * a), 1 - 0.7 * a]); } } return { still, crumbs }; }
+const frameWith = V => draw(view, state, { D: shown.D, V });
+function playPass(kind, arg) {
+  if (calm.matches) return; const D = shown.D, n = D.rooms.length, orderOf = i => D.house.ways.findIndex(w => w.room === i);
+  if (kind === "room") { const r = D.rooms[arg], times = new Map(); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) times.set(at(x, y), 0.8 * noise(at(x, y))); play(560, t => frameWith(falling(times, t, 0.35)), update); }
+  if (kind === "way") { const w = D.house.ways[arg], times = new Map(), before = waysSoFar(D.house, arg); w.path.forEach(([x, y], j) => { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const q = at(x + a, y + b); if (before[q] === CHEESE && !times.has(q)) times.set(q, 0.7 * j / w.path.length); } }); for (let q = 0; q < W * H; q++) if (D.g[q] === WAY && before[q] === CHEESE && !times.has(q)) times.set(q, 0.7); play(clamp(300 + 45 * w.path.length, 500, 1300), t => frameWith({ ...falling(times, t, 0.2), lit: D.lit.map((v, i) => (i === w.room ? soft(clamp((t - 0.72) / 0.28, 0, 1)) : v)) }), update); }
+  if (kind === "rooms") { const times = timesOf(D, 0, 0.9, "rooms"); play(1500, t => frameWith(falling(times, t, 0.12)), update); } if (kind === "ways") { const times = timesOf(D, 0, 0.92, "ways"); play(1900, t => frameWith({ ...falling(times, t, 0.08), lit: D.rooms.map((_, i) => soft(clamp((t / 0.92 * n - orderOf(i) - 0.8) / 0.6, 0, 1))) }), update); }
+  if (kind === "roof") { const times = timesOf(D, 0, 0.9, "roof"); play(1100, t => frameWith(falling(times, t, 0.2)), update); } if (kind === "furnish") play(1500, t => frameWith({ furn: D.rooms.map((_, i) => clamp(t * 1.9 - 0.9 * i / n, 0, 1) || 0.001), ladders: soft(Math.min(1, t * 2)) }), update); if (kind === "use") play(420, t => frameWith({ furn: D.rooms.map((_, i) => (i === arg ? Math.max(0.001, t) : 1)) }), update);
+  if (kind === "all") { const rooms = timesOf(D, 0.02, 0.26, "rooms"), ways = timesOf(D, 0.28, 0.52, "ways"), roof = timesOf(D, 0.54, 0.72, "roof"), times = new Map([...ways, ...roof, ...rooms]); play(3000, t => frameWith({ ...falling(times, t, 0.05), lit: D.rooms.map((_, i) => (t > 0.8 ? D.lit[i] : clamp((t - 0.28) / 0.24 * n - orderOf(i) - 0.5, 0, 1))), furn: D.rooms.map((_, i) => (t < 0.74 ? 0 : clamp((t - 0.74) / 0.24 * 1.9 - 0.9 * i / n, 0.001, 1))), ladders: clamp((t - 0.74) / 0.12, 0, 1), front: t > 0.28, litter: t > 0.6, guest: t > 0.9 ? guestAt(D) : null, seals: t > 0.8 ? D.seals : [], still: new Set([...falling(times, t, 0.05).still, ...(t > 0.8 ? sealed(D.seals.filter(q => q.wall)) : [])]) }), update); }
+  if (kind === "close") play(1100, t => frameWith({ lit: D.lit.map((v, i) => { const k = D.seals.findIndex(q => q.room === i); return k < 0 ? v : 1 - soft(clamp(t * 1.6 - 0.3 * k, 0, 1)); }) }), update);
+  if (kind === "visit") { const walk = walkTo(D), first = D.seals.find(q => q.open), end = guestAt(D); if (!walk) { update(); return; } const shutStill = sealed(D.seals.filter(q => q.wall)); play(clamp(70 * walk.length, 900, 2600), t => { const k = Math.min(1, t / 0.86) * (walk.length - 1), i = Math.min(walk.length - 2, Math.floor(k)), f = k - i, a = walk[i], b = walk[i + 1], x = a[0] + (b[0] - a[0]) * f, inRoom = t > 0.8; frameWith({ guest: t > 0.86 ? end : { x: x + 1, y: a[1] + (b[1] - a[1]) * f + 2 - 0.14 * Math.abs(Math.sin(k * 1.7)), flip: b[0] === a[0] ? end.flip : b[0] > a[0] ? 1 : -1, tool: state.tool }, lit: D.lit.map((v, r) => (D.seals.some(q => q.room === r && q.open) ? soft(clamp((t - 0.78) / 0.2, 0, 1)) : v)), seals: inRoom ? D.seals : D.seals.map(q => ({ ...q, open: false })), still: inRoom ? sealed(D.shutOff.filter(q => q.wall)) : shutStill }); }, update); }
+}
+function walkTo(D) {      // the visitor's way from the front door to the first room that opens
+  const h = D.house, q = D.seals.find(e => e.open); if (!q) return null; const r = D.rooms[q.room], goal = at(q.side ? r.x + r.w - 2 : r.x, r.y + r.h - 2), blocked = sealed(D.shutOff), [ex, ey] = doorOf(h.left), from = new Map([[at(ex, ey), -1]]), queue = [at(ex, ey)], free = (x, y) => x >= 0 && y >= 0 && x < W - 1 && y < H - 1 && [[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => { const c = at(x + a, y + b); return (h.g[c] === ROOM || h.g[c] === WAY) && !blocked.has(c); });
+  for (let i = 0; i < queue.length && !from.has(goal); i++) { const x = queue[i] % W, y = Math.floor(queue[i] / W); for (let k = 0; k < 4; k++) { const u = x + DX[k], v = y + DY[k]; if (free(u, v) && !from.has(at(u, v))) { from.set(at(u, v), queue[i]); queue.push(at(u, v)); } } } if (!from.has(goal)) return null; const path = []; for (let p = goal; p >= 0; p = from.get(p)) path.unshift([p % W, Math.floor(p / W)]); const s = doorstep(h); return [[s.x - 1, H - 3], ...path];
+}
+// ---- The buttons under the picture ----
+const forget = () => { state.own = []; state.bites = []; state.turns = []; state.roof = 0; };
+function act() {
+  halt(); const s = state.step, D = shown.D; if (s === 1) { if (D.count >= D.all) return; state.dug = D.count - D.house.own + 1; update(); playPass("room", D.count); } if (s === 2) { if (D.count >= D.all) return; state.ways = D.count + 1; update(); playPass("way", D.count); }
+  if (s === 3) { state.roof = state.roof % 999 + 1; state.bites = []; update(); playPass("roof"); } if (s === 4) { if (state.furn) return; state.furn = 1; update(); playPass("furnish"); } if (s === 5) { if (state.shut || !D.house.closed.length) return; state.shut = 1; update(); playPass("close"); }
+}
+function back() { halt(); const s = state.step; if (s === 1) { state.own = []; state.dug = 0; } if (s === 2) state.ways = 0; if (s === 3) { state.roof = 0; state.bites = []; } if (s === 4) { state.furn = 0; state.turns = []; } if (s === 5) { state.shut = 0; state.tool = 0; } update(); }
+function fresh(seed) {      // another house. The pass of this step has been made already, so that there is something to compare
+  halt(); const s = state.step; forget(); state.one = 0; if (seed) { state.seed = seed; state.n = 1; } else state.n = (state.n + (s === 7 ? 11 : 0)) % 9999 + 1; if (s === 1) state.dug = MOST_ROOMS; if (s === 2) state.ways = MOST_ROOMS; if (s === 3) state.roof = 1; if (s === 4) state.furn = 1; if (s === 5) state.tool = 0; update(); playPass({ 0: "all", 1: "rooms", 2: "ways", 3: "roof", 4: "furnish" }[s]);
+}
+function pickTool(t) { if (!state.shut) return; halt(); state.tool = state.tool === t ? 0 : t; update(); if (state.tool) playPass("visit"); }
+function pickRoom(i) { halt(); if (!state.furn) { act(); return; } const turns = shown.D.rooms.map((_, k) => state.turns[k] || 0); turns[i] = (turns[i] + 1) % USES.length; const old = shown.D.uses[i]; state.turns = turns; update(); const now = USES[shown.D.uses[i]]; if (shown.D.uses[i] === old) return; if (calm.matches) { over = { said: "now a " + now }; show(over); return; } playPass("use", i); const end = "now a " + now, wait = () => { if (film) requestAnimationFrame(wait); else if (state.step === 4) { over = { said: end }; show(over); } }; requestAnimationFrame(wait); }
+function hollowAt(x, y) { const D = shown.D, h = D.house, vis = D.rooms.slice(0, D.count); if (!inside(x, y)) return; if (vis.some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)) { hush("There’s a room already"); return; } if (vis.length >= MOST_ROOMS) { hush("That’s enough rooms for one house"); return; } const r = roomHere(h.key, x, y, vis, h.left); if (!r) { hush(y < 4 || x < 2 || x > W - 3 || y > H - 2 ? "Too close to the edge" : "Too close to another room"); return; } halt(); const k = h.own; state.dug = D.count - k; state.own = [...state.own.slice(0, k), r]; state.bites = []; state.turns = []; update(); playPass("room", k); }
+function biteAt(x, y) {
+  const D = shown.D, g = D.g.slice(), keep = wallsOf(g); let best = null, far = 1.6; for (let v = Math.max(0, y - 2); v <= Math.min(H - 1, y + 2); v++) for (let u = Math.max(0, x - 2); u <= Math.min(W - 1, x + 2); u++) if (g[at(u, v)] === CHEESE) { const d = Math.hypot(u - x, v - y); if (d < far) { far = d; best = [u, v]; } } if (!best) return; const n = state.bites.length >= MOST_BITES ? 0 : bite(g, keep, ...best); if (!n) { const [u, v] = best; hush(state.bites.length >= MOST_BITES ? "That’s enough for one roof" : keep[at(u, v)] ? "This one stays: it’s the wall of a room or a way" : v > H - 2 ? "This one stays: the house stands on it" : "Nibble from the outside inwards"); return; }
+  halt(); const was = D.g; state.bites = [...state.bites, best]; update(); if (calm.matches) return; const times = new Map(); for (let q = 0; q < W * H; q++) if (was[q] === CHEESE && shown.D.g[q] === AIR) times.set(q, 0.4 * noise(q)); play(480, t => frameWith(falling(times, t, 0.55)), update);
+}
+const NAME_A = ["Crumb", "Butter", "Clover", "Biscuit", "Whisker", "Honey", "Acorn", "Thimble", "Pepper", "Daisy"], NAME_B = ["Hill", "Lane", "Corner", "Yard", "Bridge", "Mill", "Gate", "Row"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A mouse house in a big cheese, seen from the side and cut open, on a meadow", "A block of cheese with the rooms that are hollowed out so far", "The cheese with its rooms and the ways between them. Rooms that can be reached are light", "The cheese from the side, with its roof", "The house with its rooms", "The house, with the visitor", "One closed room of the house, enlarged, and the visitor in front of it. Above it the program’s note", "Twelve small houses, each with a tick or a cross"];
+// ---- What can be tapped in the picture, and the same places as buttons for the keyboard ----
+function placesOf(D) {
+  const F = shape, box = (x, y, w, h) => [F.x + x * F.T, F.y + y * F.T, w * F.T, h * F.T], s = D.s; if (s === 1 || s === 3) return [{ id: "aim", label: s === 1 ? "The cheese. The arrow keys aim, Enter hollows out a room there" : "The cheese. The arrow keys aim, Enter nibbles there", r: box(0, 0, W, H) }];
+  if (s === 4 && D.P.furn) return D.rooms.map((r, i) => ({ id: "room" + i, label: cap(USES[D.uses[i]]) + ": use this room for something else", r: box(r.x, r.y, r.w, r.h), go: () => pickRoom(i) })); if (s === 5 && D.P.shut) return D.seals.map(q => ({ id: "shut" + q.room, label: cap(USES[D.uses[q.room]]) + ", closed by a " + (q.wall ? "wall: give the visitor the spoon" : "door: give the visitor the key"), r: box(D.rooms[q.room].x, D.rooms[q.room].y, D.rooms[q.room].w, D.rooms[q.room].h), go: () => { if (state.tool !== (q.wall ? 2 : 1)) pickTool(q.wall ? 2 : 1); } }));
+  if (s === 7) return D.big ? [{ id: "back", label: "Back to all twelve houses", r: [0, 0, F.W, F.H], go: () => { halt(); state.one = 0; update(); } }] : cellsOf(F).map((q, i) => ({ id: "house" + i, i, label: "House " + D.many[i].n + ": look closer", r: [q.X + 2, q.Y, q.w - 4, q.h - 2], go: () => { halt(); state.one = i + 1; update(); } })); return [{ id: "all", quiet: true, r: [0, 0, F.W, F.H], go: s === 0 ? () => fresh() : s === 6 ? () => { halt(); state.wall = 1 - state.wall; update(); } : act }];
+}
+let places = [];
+function syncHots(D) {
+  const box = $("hots"), want = (places = placesOf(D)).filter(p => !p.quiet), had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.id : ""; if ([...box.children].map(b => b.dataset.id).join() !== want.map(p => p.id).join()) { box.textContent = ""; for (const p of want) { const b = el("button", p.label); b.type = "button"; b.dataset.id = p.id; b.addEventListener("click", () => { const now = places.find(q => q.id === p.id); if (p.id === "aim") tapSquare(...cursor); else if (now) now.go(); }); if (p.id === "aim") { b.addEventListener("keydown", steer); b.addEventListener("focus", () => { if (!film) show(over); }); b.addEventListener("blur", () => { if (!film) draw(view, state, over); }); } box.append(b); } if (had) (box.querySelector('[data-id="' + had + '"]') || box.firstChild || $("fresh")).focus({ preventScroll: true }); }
+  [...box.children].forEach((b, i) => { const p = want[i], r = p.r; b.textContent = p.label; b.setAttribute("aria-label", p.label); b.style.cssText = "left:" + r[0] / shape.W * 100 + "%;top:" + r[1] / shape.H * 100 + "%;width:" + r[2] / shape.W * 100 + "%;height:" + r[3] / shape.H * 100 + "%"; });
+}
+function steer(e) { const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!way || e.altKey || e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); halt(); const far = e.shiftKey ? 4 : 1; cursor = [clamp(cursor[0] + way[0] * far, 0, W - 1), clamp(cursor[1] + way[1] * far, 0, H - 1)]; show(); }
+const tapSquare = (x, y) => (state.step === 1 ? hollowAt(x, y) : biteAt(x, y));
+function update() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); writeHash();
+  const { D, ms } = show(), title_ = titleOf(D), n = D.house.closed.length; shown = { D }; for (const k of ["tool", "wall", "ask"]) document.querySelectorAll("[data-" + k + "]").forEach(b => { b.setAttribute("aria-pressed", String(+b.dataset[k] === state[k])); if (k === "tool") b.textContent = (state.form === "phone" ? "" : "Bring the ") + ["", state.form === "phone" ? "Key" : "key", state.form === "phone" ? "Spoon" : "spoon"][+b.dataset.tool]; }); holder("tool1").hidden = s !== 5 || !state.shut;
+  $("act").textContent = ["", "Hollow out a room", "Dig the next way", state.roof ? "Another roof" : "Nibble at the outside", "Furnish the house", "Close " + word(n || 3) + (n === 1 ? " room" : " rooms"), "", ""][s]; $("act").disabled = s === 1 || s === 2 ? D.count >= D.all : s === 5 ? !n : false; const spent = (s === 4 && !!state.furn) || (s === 5 && !!state.shut), hadIt = document.activeElement === $("act") || document.activeElement === $("back"); $("act").hidden = spent; $("back").hidden = (s === 4 || s === 5) && !spent; if (hadIt && document.activeElement !== $(spent ? "back" : "act") && (s === 4 || s === 5)) $(spent ? "back" : "act").focus({ preventScroll: true }); $("back").textContent = ["", "Start again", "Start again", "Back to the block", "Take it all out", "Open them again", "", ""][s]; $("back").disabled = s === 1 || s === 2 ? !D.count : s === 3 ? !D.shaped : false; $("fresh").textContent = s === 7 ? "Twelve other houses" : "Another house"; $("fresh").classList.toggle("go", s === 0);
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; syncCaption(D); if (!state.embed || state.more) renderSide(D); syncHots(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = s === 7 ? "Houses " + state.n + " to " + (state.n + 11) + " of " + state.seed : "House " + state.n + " of " + state.seed + (state.own.length || state.bites.length || state.turns.some(t => t) ? ", changed by you" : ""); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("act", act); on("back", back); on("fresh", () => fresh()); document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => pickTool(+b.dataset.tool)));
+  for (const k of ["wall", "ask"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => { halt(); state[k] = +b.dataset[k]; update(); })); for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); });
+  const named = seed => { const keep = PASSING.map(k => [k, state[k]]); halt(); forget(); state.seed = seed; state.n = 1; for (const [k, v] of keep) state[k] = v; state.one = 0; update(); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(1)), all = NAME_A.flatMap(a => NAME_B.map(b => a + " " + b)).filter(name => name !== state.seed); named(all[r[0] % all.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) named(to); e.target.value = state.seed; });
+  const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.H / r.height]; }, under = ([x, y]) => { const slack = shape.form === "phone" ? 6 : 2; return places.find(p => x >= p.r[0] && x <= p.r[0] + p.r[2] && y >= p.r[1] && y <= p.r[1] + p.r[3]) || places.find(p => x >= p.r[0] - slack && x <= p.r[0] + p.r[2] + slack && y >= p.r[1] - slack && y <= p.r[1] + p.r[3] + slack); };
+  view.addEventListener("click", e => { if (film) { halt(); update(); } const q = placeAt(e), p = under(q); if (!p) { if (state.step === 4 && !state.furn) act(); return; } if (p.id === "aim") tapSquare(Math.floor((q[0] - shape.x) / shape.T), Math.floor((q[1] - shape.y) / shape.T)); else p.go(); });
+  view.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || film) return; const p = under(placeAt(e)); view.style.cursor = !p ? "" : p.id === "aim" ? "crosshair" : "pointer"; if (state.step === 7 && !state.one) { const i = p ? p.i : undefined; if (i !== over.over) { over = i === undefined ? {} : { over: i }; show(over); } } }); view.addEventListener("pointerleave", () => { if (over.over !== undefined && !film) { over = {}; show(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

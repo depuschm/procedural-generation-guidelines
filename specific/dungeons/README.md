@@ -48,6 +48,14 @@ Another method scatters rooms that don't overlap, fills every gap between them w
 
 </div>
 
+Seen from the side, the same order makes a house. Before its release, the maker of [The Swindle](../../examples/the-swindle/README.md) told how its buildings begin as a solid block of tiles, out of which rooms and then corridors are cut. The outside is eaten away after that, and what each room is for is decided last ([PCGamesN, 2014](https://www.pcgamesn.com/the-swindle/interview-dan-marshall-on-rewiring-the-swindles-steampunk-ai)). The demo does it with a block of cheese:
+
+<div class="demo" data-demo="a-house-carved-from-a-block" data-step="3" data-steps="2-8" markdown>
+
+[Interactive demo: How a house is carved out of a block, steps 2 to 8](../../demos/a-house-carved-from-a-block.html#step=3&steps=2-8)
+
+</div>
+
 [Shattered Pixel Dungeon](../../examples/shattered-pixel-dungeon/README.md) first decides which rooms a floor has, and then lays them out in free space along a loop or a figure eight ([Debenham, v0.6.0 pt.1, 2017](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html), [demo](../../demos/spd-floors.html#step=8)).
 
 ### A path first, and rooms from templates
@@ -88,13 +96,7 @@ Some generators keep the level in one piece at every step, so it's connected by 
 
 A sure way through can also be drawn last ([`DUNG-1`](#DUNG-1)), or a solver can generate the level and a way to play it at once, so no level comes out without a solution ([Nelson and Smith, chapter 8](https://www.pcgbook.com/chapter08.pdf), [demo](../../demos/asp-dungeon.html#step=8)).
 
-Where the steps can't promise that every place can be reached, a test of the finished map finds the places that are cut off ([`DUNG-3`](#DUNG-3)). The program can then make the map again, or take away what stands in the way. The demo tries both on towns with blocked ways:
-
-<div class="demo" data-demo="every-fix-but-the-test" data-step="8" data-steps="7-10" markdown>
-
-[Interactive demo: every fix but the test, steps 7 to 10](../../demos/every-fix-but-the-test.html#step=8&steps=7-10)
-
-</div>
+Where the steps can't promise that every place can be reached, a test of the finished map finds the places that are cut off ([`DUNG-3`](#DUNG-3)). The program can then make the map again, or take away what stands in the way. [A demo](../../demos/every-fix-but-the-test.html#step=8) tries both on towns with blocked ways.
 
 Whether every place also needs a way out depends on the game ([`DUNG-27`](#DUNG-27), [demo](../../demos/a-house-you-neednt-empty.html#step=5)).
 

@@ -28,6 +28,14 @@ Scope: settlements and the networks that hold them together: road networks, the 
 
 Most city generators work from large to small: the roads first, then the blocks between the roads, then lots, and one building on each lot ([Parish and Müller](https://cgl.ethz.ch/Downloads/Publications/Papers/2001/p_Par01.pdf), [Vanegas et al., 2012](https://www.cs.purdue.edu/cgvlab/papers/aliaga/eg2012.pdf), [`CITY-1`](#CITY-1)). Every stage reads the same maps, such as population density, so that roads and buildings follow the same plan ([`CITY-2`](#CITY-2)).
 
+For a whole country it is the same. In March 2024 the maker of [Streets of Rogue 2](../../examples/streets-of-rogue/README.md#streets-of-rogue-2-from-floors-to-a-country) showed land and lakes first, then cities, the roads between them, the streets of a city from its ways in, and houses that turn to the street ([Dabrowski, Devlog 2](https://www.youtube.com/watch?v=i_HA855WzdI)). Every step looks at what is there already. In steps 4 and 7 of the demo you can take the wrong order:
+
+<div class="demo" data-demo="from-the-sea-to-the-front-door" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: How a country is built, from the sea to the front door, steps 1 to 8](../../demos/from-the-sea-to-the-front-door.html#step=4&steps=1-8)
+
+</div>
+
 A city can be much simpler if nobody looks closely. [Pixel City](../../examples/pixel-city/README.md) lays straight streets, sets about 25 tall buildings on free land in the middle, and fills the rest with plainer ones the farther out they stand ([World.cpp](https://github.com/skeeto/pixelcity/blob/ea90760535dd14b0a55d097d0bbfc5264bd30520/World.cpp)). Then it leaves the work to lit windows and lamps. Step 8 of the demo switches on the daylight and shows how little is there:
 
 <div class="demo" data-demo="a-city-from-nine-windows" data-step="7" data-steps="1-8" markdown>
@@ -96,13 +104,7 @@ The routine that draws a good town can draw a bad office, as Chris Delay found w
 
 ### Towns on cells
 
-Small towns are often made of cells rather than roads. Watabou's [Medieval Fantasy City Generator](../../examples/procgen-arcana/README.md) scatters points and turns them into Voronoi cells ([demo](../../demos/sampling-and-voronoi.html#step=5)). The inner cells become the town, and streets run along cell edges from the gates to the centre ([Watabou, Model.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/building/Model.hx), [Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx)). [Sir, You Are Being Hunted](../../examples/sir-you-are-being-hunted/README.md) cuts a whole island into cells, picks large ones for villages and squeezes the cells between them into roads ([Betts and Carey, 2013](https://www.youtube.com/watch?v=GYYuhuarTA0)). Step 5 of the demo makes such a road, and step 8 shows which small things make the land look lived in:
-
-<div class="demo" data-demo="somebody-must-live-here" data-step="5" data-steps="4-10" markdown>
-
-[Interactive demo: somebody must live here, steps 4 to 10](../../demos/somebody-must-live-here.html#step=5&steps=4-10)
-
-</div>
+Small towns are often made of cells rather than roads. Watabou's [Medieval Fantasy City Generator](../../examples/procgen-arcana/README.md) scatters points and turns them into Voronoi cells ([demo](../../demos/sampling-and-voronoi.html#step=5)). The inner cells become the town, and streets run along cell edges from the gates to the centre ([Watabou, Model.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/building/Model.hx), [Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx)). [Sir, You Are Being Hunted](../../examples/sir-you-are-being-hunted/README.md) cuts a whole island into cells, picks large ones for villages and squeezes the cells between them into roads ([Betts and Carey, 2013](https://www.youtube.com/watch?v=GYYuhuarTA0)). Step 5 of [a demo](../../demos/somebody-must-live-here.html#step=5) makes such a road, and [step 8](../../demos/somebody-must-live-here.html#step=8) shows which small things make the land look lived in.
 
 Townscaper uses an irregular grid of quads, cells with four sides, and chooses the piece for each cell from the shape around it ([Boris the Brave, Townscaper Grid](https://boristhebrave.com/docs/sylves/1/articles/tutorials/townscaper.html), [Thompson, How Townscaper Works](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making), [`CITY-15`](#CITY-15)). The demo makes one from triangles, and in step 8 you build on it:
 

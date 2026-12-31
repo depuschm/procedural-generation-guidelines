@@ -180,6 +180,14 @@ Two limits are stated. The map says nothing about zombies inside houses; another
 
 A picture that is computed from the map has to be computed again when the map changes. The towns were redrawn for 42.20 in July 2026. In December, 42.23 repaired areas with "fewer zombies than intended or indeed none at all", because the picture didn't reflect changes of the map ([July 2026](https://steamcommunity.com/games/108600/announcements/detail/674001285755701973), [42.23](https://steamcommunity.com/games/108600/announcements/detail/711168758665709394)). That these were the changes of July is this page's guess.
 
+The demo shows this with cats in a harbour town that never changes. A fish shop attracts many from far away, a warm window a few from close by. Two layers of chance, drawn as rain, take some of them away again. In step 7 a new quarter stays empty, because the picture still shows the old town, and in step 8 the cats far away are only numbers. The town, the cats and all numbers are the demo's own, except that without chance there are about twice as many:
+
+<div class="demo" data-demo="where-the-cats-gather-tonight" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: Where the cats gather tonight, steps 1 to 8](../../demos/where-the-cats-gather-tonight.html#step=6&steps=1-8)
+
+</div>
+
 **Out of sight.** Romain Dron, a programmer of the game, puts it this way: what is outside the player's surroundings "doesn't really exist". It is only calculated, and hordes move there as numbers ([June 2022](https://steamcommunity.com/games/108600/announcements/detail/3319730991315353101)). When zombies are added, three rules of 2015 keep the trick hidden ([May 2015](https://steamcommunity.com/games/108600/announcements/detail/137702573824737142)):
 
 - never in a loaded part of the map, and not where one was loaded within the last hour of game time ([May 2015](https://steamcommunity.com/games/108600/announcements/detail/137702573824737142)),

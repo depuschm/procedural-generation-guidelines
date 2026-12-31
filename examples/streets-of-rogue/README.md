@@ -170,6 +170,14 @@ The country is planned when a new game starts. While the player moves, the land 
 | 7 | **Put up the houses.** A chunk goes to a random spot beside a street and is turned to face it, until there are enough. Then others go to spots away from the streets. The kind of city sets how many buildings there are, how large and of which kind. No two may overlap, and two police stations shouldn't stand side by side | [Lots with access to a street](../../specific/cities/README.md#CITY-10) | [Devlog 2, 2024](https://www.youtube.com/watch?v=i_HA855WzdI) |
 | 8 | **Plant trees and rocks.** Blue noise again. He found the result too "uniform for my liking" and wanted it more scattered | [Even spacing, then clusters](../../specific/vegetation/README.md#VEG-12) | [Devlog 2, 2024](https://www.youtube.com/watch?v=i_HA855WzdI) |
 
+The demo goes through the steps in the same order, on a small country of its own: land and lakes, cities, roads, the streets of one city, houses and trees. In steps 4 and 7 the reader chooses what comes first, and sees what happens to roads that were there before the lakes, and to houses that were there before the streets. The video doesn't show that; it's the demo's way to ask why the order is as it is. How the side streets run is the demo's own as well:
+
+<div class="demo" data-demo="from-the-sea-to-the-front-door" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: How a country is built, from the sea to the front door, steps 1 to 8](../../demos/from-the-sea-to-the-front-door.html#step=3&steps=1-8)
+
+</div>
+
 A normal region was 4 × 4 chunks and a chunk 16 × 16 tiles ([Devlog 2, 2024](https://www.youtube.com/watch?v=i_HA855WzdI)). So the map was about 8,960 tiles wide and as many high (this page's calculation: 140 × 4 × 16). Driving straight across an empty map took about ten minutes ([Devlog 1, 2023](https://www.youtube.com/watch?v=gcSK1YYUvBo)).
 
 He keeps coming back to one point: random content is easy to make, and content that is "fun and balanced and interesting" is not. The method for a city sounds short, but "thousands of lines of code" see to it that buildings are placed properly ([Devlog 2, 2024](https://www.youtube.com/watch?v=i_HA855WzdI)).

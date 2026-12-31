@@ -54,6 +54,14 @@ Marshall gives steps 2 to 7 in this order, for a game that was still being made 
 | 12 | **Name the building and draw a thief.** The address is generated too. After a death the player gets a new thief. The game picks race and gender at random, then a head that fits, then hair, glasses or a moustache, and a name from a "colossal" list. All thieves wear gloves, so that one drawing of the hands fits them all | Parts drawn from lists | Developer (2015, 2016) | [PlayStation Blog, July 2015](https://blog.playstation.com/2015/07/28/the-swindle-out-today-on-ps4-ps3-ps-vita/), [MCV, 2016](https://mcvuk.com/development-news/random-mechanics-and-the-art-of-being-predictably-unpredictable/), [Eurogamer video, 2015](https://www.youtube.com/watch?v=izroBahstl8) |
 | 13 | **Change the building when the alarm goes off.** Some dangers, such as laser traps, wait for the alarm. They looked odd in a quiet warehouse, and the alarm matters more this way. Computers lose their money, guards pick up the cash, and the police come and break through walls. A player with bombs can blow holes in the building at any time | Threats added during play | Developer (2015, 2018), Observed | [Interview, 2018](https://www.youtube.com/watch?v=D-xdUKTMhNI), [Marshall, EGX Rezzed 2015](https://www.youtube.com/watch?v=fF0XfsO-3c8), [Eurogamer video, 2015](https://www.youtube.com/watch?v=izroBahstl8), [Eurogamer, 2014](https://www.eurogamer.net/the-swindle-dan-marshalls-brilliant-new-cat-burgling-platform-game) |
 
+The demo carries out steps 2 to 8 on a block of cheese that mice move into: rooms, ways, a nibbled outside, furniture, and rooms that are closed on purpose. In step 7 the same room is closed once by a door and once by a wall. The program notes the same word both times, and the visitor doesn't. All sizes, chances and numbers are the demo's own:
+
+<div class="demo" data-demo="a-house-carved-from-a-block" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: How a house is carved out of a block, steps 1 to 8](../../demos/a-house-carved-from-a-block.html#step=4&steps=1-8)
+
+</div>
+
 **How the districts differ.** Marshall says that "loads of little tweaks" make them feel different ([PCGamesN, November 2014](https://www.pcgamesn.com/the-swindle/interview-dan-marshall-on-rewiring-the-swindles-steampunk-ai)). Each cell says whether he or a critic reports it.
 
 | District | Shape of the buildings | What else changes | Source |

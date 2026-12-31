@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (167 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (143 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (146 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -252,7 +252,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-54 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+55 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -278,6 +278,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [A map from a chain of small changes](chain-of-mutators.html) | How Rift Wizard gets very different maps from one recipe: a row of small random changes, then repairs. | How the game does it, in outline | [Rift Wizard](../examples/rift-wizard/README.md) |
 | 8 | [A map with holes in it](a-fair-with-holes-in-it.html) | How chance fills the holes of a hand-drawn map, and how each condition leaves fewer fitting pieces. | How the game does it, in outline | [XCOM 2](../examples/xcom-2/README.md) |
 | 8 | [A mission from rooms in order](a-mission-from-rooms-in-order.html) | A mission follows an order that people wrote; chance only picks rooms inside it, most freely on side paths. | How the game does it, in outline | [Minecraft Dungeons](../examples/minecraft-dungeons/README.md) |
+| 8 | [How a house is carved out of a block](a-house-carved-from-a-block.html) | How a program carves an explorable house from a block, pass by pass, and why it closes rooms on purpose. | How the game does it, in outline | [The Swindle](../examples/the-swindle/README.md) |
 | 8 | [Every fix but the test](every-fix-but-the-test.html) | Repairing causes of blocked ways one by one leaves some behind; testing the finished map finds all. | Our own question | [Songs of Conquest](../examples/songs-of-conquest/README.md) |
 | 7 | [A level from a profile](angband-profiles.html) | How Angband picks one of several recipes for a level, builds it and rates how dangerous it is. | How the game does it | [Angband](../examples/angband/README.md) |
 | 7 | [Chambers with rewards on the doors](hades-chambers.html) | How Hades lines up hand-made rooms, shows rewards on the doors and steers their mix towards a target. | How the game does it | [Hades](../examples/hades/README.md) |
@@ -335,7 +336,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Cities, roads and buildings
 
-20 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
+21 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -345,6 +346,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [A tent town from layers](a-town-from-layers.html) | How a town grows by itself: rough maps that read one another, one demand, and a draw per plot. | How the game does it | [SimCity](../examples/simcity/README.md) |
 | 8 | [A village that grows at its open ends](a-village-at-its-open-ends.html) | How Minecraft places a village and lets it grow piece by piece from its open ends. | How the game does it | [Starbound](../examples/starbound/README.md) |
 | 8 | [Realms that grow by price](realms-that-grow-by-price.html) | How borders appear without being drawn: every realm grows into the cheapest cell until two of them meet. | How the game does it | [Azgaar's Fantasy Map Generator](../examples/azgaars-fantasy-map-generator/README.md) |
+| 8 | [How a country is built, from the sea to the front door](from-the-sea-to-the-front-door.html) | In which order a program builds a country, and what goes wrong if a step comes too early. | How the game does it, in outline | [Streets of Rogue](../examples/streets-of-rogue/README.md) |
 | 7 | [A house grown from a tree of rooms](house-from-a-tree.html) | How a floor plan grows from a tree of rooms, and why failed houses can shift the mix. | How the game does it | [ProcTHOR](../examples/procthor/README.md) |
 | 7 | [A railway from one box](a-railway-from-one-box.html) | How MetaDrive lays roads: draw a piece, test it, try again, or take the last piece back. | How the game does it | [MetaDrive](../examples/metadrive/README.md) |
 | 7 | [An overmap made next to its neighbours](cataclysm-overmap.html) | How an endless world is planned square by square, so that roads and rivers meet at the edges. | How the game does it | [Cataclysm](../examples/cataclysm-dda/README.md) |
@@ -362,11 +364,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Ecosystems and economies
 
-9 demos. The guidelines: [Ecosystems and economies](../specific/ecosystems-and-economies/README.md).
+10 demos. The guidelines: [Ecosystems and economies](../specific/ecosystems-and-economies/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A food web from two numbers](niche-food-web.html) | How two numbers are enough to make a believable web of who eats whom. | A known method |  |
+| 8 | [Where the cats gather tonight](where-the-cats-gather-tonight.html) | How a town that was drawn by hand can still be full in other places in every game. | How the game does it, in outline | [Project Zomboid](../examples/project-zomboid/README.md) |
 | 8 | [A market of agents](economy-agents.html) | How prices arise when fifty agents only guess, trade and learn, and nobody sets a price. | A known method |  |
 | 7 | [A world made of resources](uo-resources.html) | Why Ultima Online's world ran out of animals: players hoarded what new animals are made of. | How the game does it, in outline | [Ultima Online](../examples/ultima-online/README.md) |
 | 7 | [Creatures that live on out of sight](rain-world-sim.html) | How Rain World keeps creatures alive off screen: a full simulation nearby, a simple board game elsewhere. | How the game does it, in outline | [Rain World](../examples/rain-world/README.md) |
