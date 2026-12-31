@@ -85,7 +85,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A dot has to hold on to something: a lighthouse room in two colours, and a pattern on the pane, on a sphere or on the walls; large pixels and slow steps, because fine moving patterns flash (Return of the Obra Dinn, `TEX-47`, `TEX-46`)
 - Dots that come and go: a beach ball rolls nearer, and its dots keep their size (Return of the Obra Dinn, `TEX-45`)
 - Round or not?: a drop of ink on tiles becomes a diamond, a square, an octagon, a circle or a checkerboard (Universe Sandbox, `SIM-28`)
-- A finer ruler, a worse hill: twice as many measured heights, and the old noise on top (Outerra, `TERR-53`, `TERR-50`)
 - The hare in the tall grass: the same hiding place for a hawk at every distance (Outerra; a rule needs a second source)
 - How much room for the duckling?: falling drops grow until the last way between them closes (Keiki, `BUL-3`, `BUL-6`)
 - Four gardeners, one gate: what a second, third and fourth pair of hands save if all must walk in and out (Monaco 2, `DESIGN-44`)
