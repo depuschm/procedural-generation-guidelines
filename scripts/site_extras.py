@@ -95,6 +95,7 @@ NAV_ICONS = {
     "pixel-city": "lucide/building-complex",
     "soundodger": "lucide/metronome",
     "impossible-creatures": "lucide/squares-unite",
+    "critter-crosser": "lucide/blend",
     "stalker": "lucide/user-round-search",
     "subnautica": "lucide/waves-ladder",
     "avorion": "lucide/unplug",
