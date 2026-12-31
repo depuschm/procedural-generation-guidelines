@@ -47,6 +47,14 @@ In September 2014, while people were still pledging money for Moon Hunters, Shor
 
 The reason for the change is a thought about players. They like to find patterns, and what they enjoy in a generated game is to work out its rules. When they feel that they know all of them, the fun is over. In Shattered Planet all things were "obedient, mute puzzle-pieces", so there was little to work out. Rooms and level parts built by hand could have hinted at more, but the program had no way to use them, and it was too late to rebuild it. A few reactions had to do instead: creatures that cheer when they win, kinds of enemies that fight each other, a crab queen who is charmed by a mask ([Short, September 2014](https://www.gamedeveloper.com/design/procedural-generation-by-molecule-or-mythology)).
 
+The demo puts the question to four drawn beaches and a pair of scissors. Cut into single tiles they give a number of beaches with 134 digits, and from three steps away nearly all of them look alike. Its beaches, hours and counts are its own and no forecast for a game.
+
+<div class="demo" data-demo="how-small-do-you-cut-the-beach" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: how small do you cut the beach, steps 1 to 7](../../demos/how-small-do-you-cut-the-beach.html#step=3&steps=1-7)
+
+</div>
+
 ## How it works: Moon Hunters
 
 The steps follow one game, in the version of March 2016 unless the row says otherwise. Steps 1 and 2 happen during development.
@@ -123,6 +131,14 @@ Short lists three faults herself ([Short, GDC 2015](https://www.youtube.com/watc
 - **Rooms didn't know what they were for.** The generator had told main path and side rooms apart, yet a room itself had no idea whether it was the locked one. So the key could lie right beside its door, and about half the time there was no treasure behind it ([Short, GDC 2015](https://www.youtube.com/watch?v=PzOKIbHbxn0)). Both had been on the list of things to fix a year earlier ([Short, February 2014](https://www.gamedeveloper.com/design/level-design-in-procedural-generation)).
 - **Difficulty had no shape.** From a certain point it was raised more and more, but it felt like random things that were sometimes harder and sometimes easier. Short would have liked hard peaks with rests between them ([Short, GDC 2015](https://www.youtube.com/watch?v=PzOKIbHbxn0)).
 - **It felt empty.** This was what players complained about most. Short read it as a lack of consequences, of rooms built by hand, and of a feeling that things belong together ([Short, GDC 2015](https://www.youtube.com/watch?v=PzOKIbHbxn0)).
+
+The first of these faults can be made again in step 8 of the demo: a program that knows the main path, but not which hut is locked, puts the key right at its door in 95 of 1,000 plans.
+
+<div class="demo" data-demo="how-small-do-you-cut-the-beach" data-step="8" data-steps="8-10" markdown>
+
+[Interactive demo: how small do you cut the beach, steps 8 to 10](../../demos/how-small-do-you-cut-the-beach.html#step=8&steps=8-10)
+
+</div>
 
 ## Does it last over many games?
 

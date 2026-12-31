@@ -58,6 +58,14 @@ Other generators build more of the guarantees into the layout itself. [Spelunky]
 
 </div>
 
+How large should such a piece be? The next demo cuts four drawn beaches into tiles, small pieces, corners or not at all, and counts what each size can say, how many results look new, and how soon one has seen everything ([`TAX-72`](../../general/taxonomy.md#TAX-72); [Short, 2014](https://www.gamedeveloper.com/design/procedural-generation-by-molecule-or-mythology)).
+
+<div class="demo" data-demo="how-small-do-you-cut-the-beach" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: how small do you cut the beach, steps 1 to 9](../../demos/how-small-do-you-cut-the-beach.html#step=4&steps=1-9)
+
+</div>
+
 Delver uses the same 4 × 4 grid without a path drawn first. It grows the floor one hand-made chunk at a time, each of a kind set by its exits, wherever its exits agree with every neighbour already placed, and it throws a layout away when it has too few pieces or its running count of junctions is too low; the count isn't reset between tries, so a kept floor can still have few junctions. Since 2015 a cell can instead hold a room built from scratch with the same exits ([Delver Engine, DungeonGenerator.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/DungeonGenerator.java)).
 
 <div class="demo" data-demo="delver-chunks" data-step="4" data-steps="1-8" markdown>
