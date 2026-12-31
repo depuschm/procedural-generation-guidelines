@@ -155,6 +155,8 @@ The website turns the block into the live demo when the reader scrolls to it. A 
 
 **Say what a demo is.** Every demo has a row in [`demos/demos.csv`](demos/demos.csv): its title, its kind, what comes from the sources, what is our own, and one plain sentence on what a reader learns. The kinds are explained in [demos/README.md](demos/README.md). What decides is where the rules that run in the demo come from, not which game it names. If you can't tell from the sources how the game does it, the kind is `outline` or `own`, and that's fine: say so. `python3 scripts/demos.py fix` writes the label into the demo and the row into the overview, and `npm test` checks both.
 
+**Don't delete a demo.** One that no longer teaches enough goes into the archive, with the reason, so that we can still use it later. [demos/README.md](demos/README.md#moving-a-demo-to-the-archive) has the steps.
+
 ## 6. Adding a content type or an example
 
 **A content type** (`specific/`):

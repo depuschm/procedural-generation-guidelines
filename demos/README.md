@@ -2,14 +2,14 @@
 
 Interactive demos that the guideline pages embed, so readers learn by changing things while they read. Each demo shows one generator step by step, and one demo can be embedded at different steps on different pages ([ADR-0007](../docs/decisions/0007-interactive-demos-in-the-repository.md)).
 
-Every demo carries a label that says how much of it comes from the sources ([ADR-0008](../docs/decisions/0008-every-demo-says-what-it-is.md)). The demo itself says it in more detail, right under its introduction, and its footer has the sources.
+Every demo carries a label that says how much of it comes from the sources ([ADR-0008](../docs/decisions/0008-every-demo-says-what-it-is.md)). The demo itself says it in more detail, right under its introduction, and its footer has the sources. Demos that no longer teach enough are in the [archive](#archive) at the end of the overview.
 
 <!-- overview -->
 
 - **How the game does it** (155 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (127 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (157 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **Our own question** (156 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -562,7 +562,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Taxonomy
 
-14 demos. The guidelines: [Taxonomy](../general/taxonomy.md).
+13 demos. The guidelines: [Taxonomy](../general/taxonomy.md).
 
 | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- |
@@ -578,7 +578,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | [The street that moves last](the-street-that-moves-last.html) | When people polish what a program still changes, lock first what reaches most; late changes cost the most. | Our own question | [Marvel's Spider-Man](../examples/marvels-spider-man/README.md) |
 | [The walrus has been here before](the-walrus-has-been-here-before.html) | How much a returning player must search again: one thing far away counts more than all moved slightly. | Our own question | [Subnautica](../examples/subnautica/README.md) |
 | [What each rule takes away](what-each-rule-takes-away.html) | Most rules against bad results cost little variety, but one worded too widely takes nearly all surprises away. | Our own question | [Everspace](../examples/everspace/README.md) |
-| [Which market shall we open?](which-market-shall-we-open.html) | When you choose among generated results, sort out broken ones first, and stop when new looks rarely help. | Our own question | [Anno](../examples/anno/README.md), [Populous](../examples/populous/README.md) |
 | [Whose hat is this?](whose-hat-is-this.html) | To make one maker's things recognisable, share one loud sign that nobody else has, not many small likenesses. | Our own question | [Avorion](../examples/avorion/README.md) |
 
 ### Seeds and randomness
@@ -789,6 +788,14 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | [The sprinkler that fools three meters](the-sprinkler-that-fools-three-meters.html) | Three common measures can stay the same after a pattern is shuffled, because none looks at the order. | Our own question | [Keiki](../examples/keiki/README.md) |
 | [Which way does the lamp turn next?](which-way-does-the-lamp-turn.html) | Whether a network can learn directions depends on how they are written: as degrees, two coordinates, or turns. | Our own question | [Keiki](../examples/keiki/README.md), [RoboRosewater](../examples/roborosewater/README.md) |
 
+## Archive
+
+Demos that no page shows any more. They still work, and each says why it is here.
+
+| Demo | Since | Why it is here | See instead |
+| --- | --- | --- | --- |
+| [Which market shall we open?](which-market-shall-we-open.html) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [A place for the tea house](a-place-for-the-tea-house.html) |
+
 <!-- /overview -->
 
 ## The demo contract
@@ -816,6 +823,16 @@ Every demo has a row in [`demos.csv`](demos.csv), and `python3 scripts/demos.py 
 | `topic` | The guideline page under which a reader would look for it, such as `specific/dungeons` |
 
 The box has the class `demo-label` and the attribute `data-demo-label`. Don't use either name for anything else in a demo.
+
+### Moving a demo to the archive
+
+No demo is deleted, because we may need it, or a part of it, later. One that no longer teaches enough goes into the archive ([ADR-0009](../docs/decisions/0009-weak-demos-go-to-an-archive.md)): *(tested)*
+
+1. Add a row to [`archive.csv`](archive.csv): the demo, the day (`2026-12-31`), why it goes there in one or two sentences, and which demos to see instead (file names, separated by spaces; may be empty). Its row in `demos.csv` stays.
+2. Take its embeds out of the pages in `general/`, `specific/` and `examples/`, with the text around them. A plain link may stay.
+3. Run `python3 scripts/demos.py fix`. It moves the demo to the end of the overview and writes the reason into its label box.
+
+The file keeps its name, so old links still work, and it's still tested. To bring a demo back, take its row out of `archive.csv` and embed it again.
 
 ### Determinism
 

@@ -6,19 +6,23 @@ what a reader learns, and the topic it is listed under. The game pages in the ov
 embed the demo. From that, `fix` writes
   - the label box under the introduction of every demo,
   - the overview by topic in demos/README.md, between the two "overview" comments.
-`check` changes nothing and fails if a demo has no row, a row is incomplete, or `fix` would change
-something. `npm test` runs it first, so a demo without an honest label doesn't pass.
+A demo that no longer teaches enough isn't deleted: a row in demos/archive.csv (since when, why, what to see
+instead) puts it into the archive at the end of the overview, and the reason into its box.
+`check` changes nothing and fails if a demo has no row, a row is incomplete, a page still embeds a demo from
+the archive, or `fix` would change something. `npm test` runs it first, so a demo without an honest label doesn't pass.
 
 Usage: python3 scripts/demos.py fix|check
 """
 
 import csv
+import datetime
 import html
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+ARCHIVE = "demos/archive.csv"
 FIELDS = ["demo", "title", "kind", "told", "ours", "learn", "topic"]
 KINDS = {
     # kind: (label in the demo, colour of the label, explanation in the overview)
@@ -37,27 +41,38 @@ LEDE = re.compile(r'<p class="lede" data-full-only>.*?</p>', re.S)
 OVERVIEW = re.compile(r"(<!-- overview -->\n).*?(<!-- /overview -->)", re.S)
 
 
-def rows():
-    with open(ROOT / "demos/demos.csv", newline="", encoding="utf-8") as file:
+def rows(path="demos/demos.csv"):
+    with open(ROOT / path, newline="", encoding="utf-8") as file:
         return {row["demo"]: row for row in csv.DictReader(file)}
 
 
-def box(row):
+def day(iso):
+    """2026-12-31 as 31 December 2026."""
+    date = datetime.date.fromisoformat(iso)
+    return f"{date.day} {date:%B %Y}"
+
+
+def box(row, archived=None, data=None):
     label, colour, _ = KINDS[row["kind"]]
     text = html.escape
     # "In outline" looks like the first label with its inside left open.
     chip, line = ("color: inherit", "dashed") if row["kind"] == "outline" else (f"background: {colour}; color: #fff", "solid")
+    note = ""
+    if archived:
+        instead = " and ".join(f'<a href="{name}.html">{text(data[name]["title"])}</a>' for name in archived["instead"].split())
+        note = (f'<span style="display: block; margin-bottom: 8px"><b>In the archive since {day(archived["since"])}.</b> {text(archived["why"])}'
+                f'{f" See instead: {instead}." if instead else ""}</span>')
     return (f'\n  <div class="demo-label" data-full-only data-demo-label="{row["kind"]}" style="border: 1px solid var(--border); border-left: 4px solid {colour};'
-            f' background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem">'
+            f' background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem">{note}'
             f'<strong style="display: inline-block; {chip}; border: 1.5px {line} {colour}; border-radius: 999px; padding: 1px 10px; margin-right: 8px">{label}</strong>'
             f'<b>From the sources:</b> {text(row["told"])}. <b>Our own:</b> {text(row["ours"])}.</div>')
 
 
-def labelled(page, row):
+def labelled(page, row, archived=None, data=None):
     """The demo's page with the label box right after its introduction."""
     page = BOX.sub("", page)
     lede = LEDE.search(page)
-    return page[:lede.end()] + box(row) + page[lede.end():]
+    return page[:lede.end()] + box(row, archived, data) + page[lede.end():]
 
 
 def heading(path):
@@ -84,7 +99,15 @@ def games():
     return found
 
 
-def overview(data):
+def embedded(names):
+    """Pages that embed one of these demos: [(name, page)]."""
+    pages = [path for folder in ("general", "specific", "examples") for path in sorted((ROOT / folder).rglob("*.md"))]
+    return [(name, path.relative_to(ROOT).as_posix()) for path in pages
+            for name in re.findall(r'data-demo="([a-z0-9-]+)"', path.read_text(encoding="utf-8")) if name in names]
+
+
+def overview(everything, archive):
+    data = {name: row for name, row in everything.items() if name not in archive}
     pages = games()
     order = {kind: number for number, kind in enumerate(KINDS)}
     out = [""]
@@ -105,11 +128,18 @@ def overview(data):
             example = ", ".join(f"[{game}](../examples/{folder}/README.md)" for folder, game in pages.get(r["demo"], []))
             out.append(f"| [{r['title']}]({r['demo']}.html) | {r['learn']} | {KINDS[r['kind']][0]} | {example} |")
         out.append("")
+    if archive:
+        link = lambda name: f"[{everything[name]['title']}]({name}.html)"
+        out += ["## Archive", "", "Demos that no page shows any more. They still work, and each says why it is here.", "",
+                "| Demo | Since | Why it is here | See instead |", "| --- | --- | --- | --- |"]
+        out += [f"| {link(name)} | {day(row['since'])} | {row['why']} | {', '.join(map(link, row['instead'].split()))} |"
+                for name, row in sorted(archive.items(), key=lambda item: (item[1]["since"], item[0]))]
+        out.append("")
     return "\n".join(out) + "\n"
 
 
-def problems(data):
-    """What is wrong with demos/demos.csv itself."""
+def problems(data, archive):
+    """What is wrong with demos/demos.csv and demos/archive.csv themselves."""
     files = {path.stem for path in (ROOT / "demos").glob("*.html")}
     known = {topic for topic, _, _ in topics()}
     found = [f"{name}: no row in demos/demos.csv" for name in sorted(files - set(data))]
@@ -122,18 +152,22 @@ def problems(data):
             found.append(f"{name}: unknown topic {row['topic']!r}")
         found += [f"{name}: {field} is too long ({len(row[field].split())} words, at most {most})"
                   for field, most in (("told", 28), ("ours", 20), ("learn", 20)) if len(row[field].split()) > most]
+    for name, row in archive.items():
+        found += [f"{name}: {field} is empty in {ARCHIVE}" for field in ("since", "why") if not row[field].strip()]
+        found += [f"{name}: {ARCHIVE} names the unknown demo {other}" for other in [name, *row["instead"].split()] if other not in data]
+    found += [f"{name}: in the archive, but {page} still embeds it" for name, page in embedded(archive)]
     return found
 
 
 def main(command):
-    data = rows()
-    found = problems(data)
+    data, archive = rows(), rows(ARCHIVE)
+    found = problems(data, archive)
     if found:
         print("\n".join(found))
         return 1
     stale = []
-    wanted = {ROOT / f"demos/{name}.html": lambda text, row=row: labelled(text, row) for name, row in data.items()}
-    wanted[ROOT / "demos/README.md"] = lambda text: OVERVIEW.sub(lambda m: m.group(1) + overview(data) + m.group(2), text)
+    wanted = {ROOT / f"demos/{name}.html": lambda text, row=row: labelled(text, row, archive.get(row["demo"]), data) for name, row in data.items()}
+    wanted[ROOT / "demos/README.md"] = lambda text: OVERVIEW.sub(lambda m: m.group(1) + overview(data, archive) + m.group(2), text)
     for path, change in wanted.items():
         old = path.read_text(encoding="utf-8")
         new = change(old)
@@ -144,7 +178,7 @@ def main(command):
     if command == "fix":
         print(f"{len(data)} demos; {len(stale)} file(s) rewritten.")
         return 0
-    print("\n".join(f"{path}: out of date, run python3 scripts/demos.py fix" for path in stale) or f"{len(data)} demos have their labels.")
+    print("\n".join(f"{path}: out of date, run python3 scripts/demos.py fix" for path in stale) or f"{len(data)} demos have their labels, {len(archive)} of them in the archive.")
     return 1 if stale else 0
 
 

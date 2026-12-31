@@ -241,13 +241,7 @@ What should a failed check say? The demo shows [`TAX-67`](#TAX-67) with allotmen
 
 </div>
 
-Choosing by eye has its own costs. In the next demo somebody picks five small markets out of 1,000 generated ones. It shows what a test, a sheet of small pictures and a good order save, and when to stop looking.
-
-<div class="demo" data-demo="which-market-shall-we-open" data-step="8" data-steps="4-10" markdown>
-
-[Interactive demo: Which market shall we open?, steps 4 to 10](../demos/which-market-shall-we-open.html#step=8&steps=4-10)
-
-</div>
+Choosing by eye has its own costs, and it helps to decide beforehand when to stop looking. [A demo from the archive](../demos/which-market-shall-we-open.html#step=8) counts it on small markets of our own.
 
 ### Judging the output
 
