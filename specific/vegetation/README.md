@@ -38,11 +38,11 @@ The second family describes each level of the tree with its own numbers. [Saplin
 
 </div>
 
-**A plan inside the seed.** In [The Powder Toy](../../examples/the-powder-toy/README.md) each plant grows from sixty bits that its seed carries, so players can cross two plants and sow the children. The demo does this with a tree of its own. It breeds towards a goal that the visitor sets, and compares that with drawing new seeds. For a slender tree 48 bred ones get as far as about 150 by chance. Crossing isn't the secret: small changes alone do as well. All counts are the demo's own.
+**A plan inside the seed.** In [The Powder Toy](../../examples/the-powder-toy/README.md#a-seed-with-sixty-bits) each plant grows from sixty bits that its seed carries. They are four short programs that call each other, and the water that the seed has drunk is the strength that every branching uses up ([SEED.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/SEED.cpp), [PLNT.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PLNT.cpp)). So players can cross two plants and sow the children.
 
-<div class="demo" data-demo="a-tree-from-sixty-bits" data-step="8" data-steps="3-10" markdown>
+<div class="demo" data-demo="a-tree-that-carries-its-plan" data-step="3" data-steps="2-8" markdown>
 
-[Interactive demo: A tree from sixty bits, steps 3 to 10](../../demos/a-tree-from-sixty-bits.html#step=8&steps=3-10)
+[Interactive demo: How a grain of seed grows its tree, steps 2 to 8](../../demos/a-tree-that-carries-its-plan.html#step=3&steps=2-8)
 
 </div>
 

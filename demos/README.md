@@ -6,10 +6,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (156 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (157 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (127 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (155 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **Our own question** (154 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -38,6 +38,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- |
 | [A tree from a few columns of numbers](a-tree-from-columns.html) | How a small table, with one column for each level of branches, describes a whole kind of tree. | How the game does it | [Sapling Tree Gen](../examples/sapling-tree-gen/README.md) |
+| [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) | How sixty switches in a seed, four short programs that call each other, decide what tree grows from it. | How the game does it | [The Powder Toy](../examples/the-powder-toy/README.md) |
 | [Stand-ins first, then the view, then the detail](stand-ins-first.html) | How to plan a scene with cheap boxes, choose the view, and only then build what it shows. | How the game does it | [Infinigen](../examples/infinigen/README.md) |
 | [The bean that keeps asking](the-bean-that-keeps-asking.html) | How a climbing plant grows: try a random piece, keep it if there's room and something to hold. | How the game does it | [Cloud Gardens and Planter](../examples/cloud-gardens/README.md) |
 | [What happens to an edit when the branch is gone?](edits-that-outlive-the-branch.html) | What becomes of a change by hand when the rules that grow the plant change afterwards. | How the game does it | [SpeedTree](../examples/speedtree/README.md) |
@@ -46,7 +47,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | [Plants placed per biome, then cleared in one pass](placement-passes.html) | Why it pays to plant everything first and clear roads and villages afterwards in one pass. | How the game does it, in outline | [Ghost Recon Wildlands](../examples/ghost-recon-wildlands/README.md) |
 | [Plants that compete, and a forest with an edge](forest-viability.html) | How plants get their places: a score for every spot, then a contest where plants stand too close. | How the game does it, in outline | [Far Cry 5](../examples/far-cry-5/README.md) |
 | [Trees that grow into empty space](space-colonization.html) | How a tree grows towards scattered points and fills a crown without being told where to branch. | A known method |  |
-| [A tree from sixty bits](a-tree-from-sixty-bits.html) | How sixty switches in a seed describe a tree, and why more than half of them do nothing. | Our own question | [The Powder Toy](../examples/the-powder-toy/README.md) |
 | [One stroke paints everywhere](one-stroke-paints-everywhere.html) | Painting a world by climate is quick, but each stroke also changes far places with the same climate. | Our own question | [Star Citizen](../examples/star-citizen/README.md) |
 | [One tree in ten](one-tree-in-ten.html) | How to store corrections by hand so that they still hit the right tree after the rules change. | Our own question | [Just Cause](../examples/just-cause/README.md) |
 | [The path that grew over](the-path-that-grew-over.html) | A coarse plant map loses paths narrower than its cells; keeping the path as a line saves it. | Our own question | [Just Cause](../examples/just-cause/README.md) |
@@ -794,6 +794,7 @@ Demos that no page shows any more. They still work, and each says why it is here
 
 | Demo | Since | Why it is here | See instead |
 | --- | --- | --- | --- |
+| [A tree from sixty bits](a-tree-from-sixty-bits.html) | 31 December 2026 | It puts growth rules of its own in place of the game's public ones, so its counts differ from the game's. Its second half, on crossing two seeds and breeding towards a goal, is still worth a look. | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) |
 | [Room for one more tent](room-for-one-more-tent.html) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) |
 | [Which market shall we open?](which-market-shall-we-open.html) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [A place for the tea house](a-place-for-the-tea-house.html) |
 
