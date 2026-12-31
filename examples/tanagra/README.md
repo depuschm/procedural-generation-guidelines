@@ -131,6 +131,14 @@ What a named reason is worth can be tried in step 7 of the demo. After a bare "n
 
 </div>
 
+A second demo leaves Tanagra behind and follows only the question. A goose seats seven animals at a picnic, and six of them have a wish. It shows how a program can find the smallest group that clashes, by taking one wish away at a time and asking again. The picnic and its numbers are the demo's own. There three wishes clash more often than two, because a guest has two sides and the pond two cushions.
+
+<div class="demo" data-demo="which-two-of-the-six" data-step="4" data-steps="2-10" markdown>
+
+[Interactive demo: which two of the six, steps 2 to 10](../../demos/which-two-of-the-six.html#step=4&steps=2-10)
+
+</div>
+
 ## Where the accounts differ
 
 Several later texts describe Tanagra in a sentence or two, and they don't agree. The makers' own short paper decides most of it.

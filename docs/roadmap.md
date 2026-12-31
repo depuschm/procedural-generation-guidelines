@@ -69,7 +69,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Kept cards that weren't kept: a row of repeated cards cut into strips, and a test that has seen nearly everything (RoboRosewater, `ML-29`)
 - A shelf of 360 from a pile of thousands: what picking by hand makes a stranger believe (RoboRosewater, `ML-37`)
 - Four stepping stones that must stay: a child pins stones in a stream, and a beaver fills in the way, by shifting alone or with other actions (Tanagra, `CONS-17`, `TAX-61`)
-- Which two of the six?: a picnic planner says no, and the smallest group of wishes that clash (Tanagra, `CONS-14`)
 - Proved, or tired of looking?: a search with a clock and two kinds of no (Tanagra, `CONS-21`)
 - Please, no brown garlands: a wish against a limit, on a loose and on a tight frame (crosswords, `CONS-22`)
 - Nobody chose the buffalo: which words of an invented language turn up by themselves (crosswords, `CONS-23`)

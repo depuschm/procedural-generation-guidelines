@@ -143,6 +143,14 @@ Before a long search one can estimate whether there is anything to find. The nex
 
 </div>
 
+**Which wishes clash?** A bare "no" was the most common complaint of the four people who tried Germinate ([Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf)). The next demo, with a goose and a picnic of its own, finds the smallest group of wishes that can't be met together ([`CONS-14`](#CONS-14)) and keeps "there is none" apart from "I found none" ([`CONS-21`](#CONS-21)).
+
+<div class="demo" data-demo="which-two-of-the-six" data-step="4" data-steps="3-8" markdown>
+
+[Interactive demo: which two of the six, steps 3 to 8](../demos/which-two-of-the-six.html#step=4&steps=3-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
