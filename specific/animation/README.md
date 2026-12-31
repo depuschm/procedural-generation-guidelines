@@ -173,6 +173,14 @@ The demo below shows the difference. Every other demo on this page makes poses; 
 
 </div>
 
+**Standing without a simulation.** A generated body rarely has legs that fit. For the creatures of [Species: ALRE](../../examples/species-alre/README.md#the-body) the program works out once, at birth, how the weight pulls at each joint, and lets the body sag until it stands ([Quasar, 2014](https://speciesdevblog.wordpress.com/2014/07/16/droop/)). The next demo does it with café benches and compares the sum with a simulation.
+
+<div class="demo" data-demo="no-beer-mat-needed" data-step="6" data-steps="2-9" markdown>
+
+[Interactive demo: no beer mat needed, steps 2 to 9](../../demos/no-beer-mat-needed.html#step=6&steps=2-9)
+
+</div>
+
 **A body without a skeleton.** Physics can also carry a body that has no fixed shape. The monster of [Carrion](../../examples/carrion/README.md) is a bunch of joined circles that pulls itself along with its tentacles ([TweakTown, 2020](https://www.tweaktown.com/articles/9535/carrion-interview-team-phobia-talks-80s-horror-ps4-ports-and-more/index.html)). To make that work was "actually quite simple", writes its programmer, and to make it solid and fun was the real challenge ([Krośkiewicz, 2021](https://blog.playstation.com/2021/10/22/carrion-bursts-onto-ps4-today/)). See [`ANIM-43`](#ANIM-43). The demo below shows with a model of its own why the numbers take so long: when the bunch grows, strings and ribbons that were right for a small one no longer are. The strength of the ribbons has to grow with the weight. More ribbons that share the same strength don't help.
 
 <div class="demo" data-demo="lanterns-that-pull-themselves-along" data-step="8" data-steps="7-10" markdown>

@@ -107,7 +107,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A name that furnishes the room: words in a random name that bring a statue or a carpet, and how soon somebody knows them all (Dungeons of Dredmor, `SEED-46`)
 - The eraser that did nothing: painting wishes on a hidden layer against painting what one sees (Mapgen4)
 - Where does the mountain come from?: peaks by lot, on a shaken grid and evenly spread, and a brush that finds none (Mapgen4, `SAMP-2`)
-- Which feet touch the ground?: a body from sliders sags, finds its supports, and is weighed a second time (Species: ALRE)
 - Why all the birds turn garish: the same flock drifts with red, green and blue and with hue, saturation and brightness (Species: ALRE)
 - A coat that doesn't stretch: one skin laid on before and after the body is stretched (Species: ALRE, `TEX-8`)
 - Two dials for one sentence: the same curves from a mumble to a shout, and a voice compared with its own average (Cyberpunk 2077, `TAX-40`)
