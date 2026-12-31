@@ -78,7 +78,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Seen from the short side: visitors walk towards a cat in the middle of a wide window (Super Hexagon, `BUL-17`)
 - Harder because larger?: the same levels first together and then sorted by size (Numberlink, `PUZZ-12`)
 - The moth-eaten curtain: damage that adds up, joined, left out or mended (Rainbow Six Siege, `MESH-32`)
-- What does a mouse hole let through?: a paper wall with listening points, and holes that fall between them (Rainbow Six Siege, `AUDIO-51`, `TAX-96`)
 - How much time does the next gap need?: a kite, washing lines, and the moment when the drawn height starts to count (Flappy Bird, `PLAT-3`)
 - My record grows by itself: skipping stones, and a thrower who never gets better (Flappy Bird, `DESIGN-48`)
 - Where is the elbow?: a puppet with only its head and hands fixed, and who looks at it (Lone Echo, `ANIM-52`, `ANIM-3`)

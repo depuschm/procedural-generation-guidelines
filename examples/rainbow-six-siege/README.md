@@ -173,6 +173,14 @@ Lawrance says of Red Faction that breaking walls "affects almost everything else
 
 **Sound is the finest case.** The price of a way is its length, plus its bends, plus what is in the way. A whole wall can't be passed at all on this route. A barricade adds to the price, by its material. The game then plays the sound from where the way comes in, not from where it was made. Ways can also shut again, when players put up a barricade or reinforce a wall. How many points a wall needs was found by trying. More are more exact and cost more ([Dion, 2017](https://www.gamedeveloper.com/design/game-design-deep-dive-dynamic-audio-in-destructible-levels-in-i-rainbow-six-siege-i-)).
 
+What if a hole falls between two points? In the demo's paper house, with points at most 20 cm apart and notes that reach 4 cm, 41 of 100 mouse holes open nothing. If the notes reach 12 cm, none is missed, but 27 of 100 open a point in a wall that's whole. What "nearby" means in the game isn't told, and all numbers here are the demo's own.
+
+<div class="demo" data-demo="what-does-a-mouse-hole-let-through" data-step="4" data-steps="2-9" markdown>
+
+[Interactive demo: what does a mouse hole let through, steps 2 to 9](../../demos/what-does-a-mouse-hole-let-through.html#step=4&steps=2-9)
+
+</div>
+
 Dion gives a reason that isn't about realism. Had sounds only been muffled through walls, defenders could have reinforced everything, listened, and shot at whoever walked past the weak spots: "a major wall hack". The way round leaves a doubt about where somebody is ([Dion, 2017](https://www.gamedeveloper.com/design/game-design-deep-dive-dynamic-audio-in-destructible-levels-in-i-rainbow-six-siege-i-)). It leaves other doubts, too. In 2020 Ubisoft wrote that players get confused when a sound comes through a small hole that they don't know of, and that large parts of the system had to be rebuilt ([status report](https://www.ubisoft.com/en-gb/game/rainbow-six/siege/news-updates/HyDyYTuRkWtyYQ3WDFeEL/rainbow-six-siege-status-report)). A new version came in June 2025 ([Ubisoft, May 2025](https://news.ubisoft.com/en-gb/article/t63XgnGFUidxcAZQiPqoe/rainbow-six-siege-x-and-operation-daybreak-year-10-roadmap-reveal-details)). How it treats holes, we found no source that says. [Overwatch](../overwatch-sound/README.md) also goes by the length of the way ([`AUDIO-51`](../../specific/sound-and-music/README.md#AUDIO-51)).
 
 ## What wasn't the same after all

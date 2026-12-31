@@ -164,6 +164,14 @@ Sometimes two versions sound so different that any fade between them can be hear
 
 </div>
 
+**When a wall gets a hole.** The ways of a sound can be laid out beforehand, as a net of points in doors and walls. In [Rainbow Six Siege](../../examples/rainbow-six-siege/README.md#who-else-must-learn-of-the-hole) the points in a wall stay shut until it's broken nearby ([Dion, 2017](https://www.gamedeveloper.com/design/game-design-deep-dive-dynamic-audio-in-destructible-levels-in-i-rainbow-six-siege-i-)). The next demo asks what "nearby" should mean, and who else must be told ([`TAX-96`](../../general/taxonomy.md#TAX-96)).
+
+<div class="demo" data-demo="what-does-a-mouse-hole-let-through" data-step="5" data-steps="3-10" markdown>
+
+[Interactive demo: what does a mouse hole let through, steps 3 to 10](../../demos/what-does-a-mouse-hole-let-through.html#step=5&steps=3-10)
+
+</div>
+
 **What does a wall do to a sound?** A ray only knows yes or no. The length of the way round knows more ([`AUDIO-51`](#AUDIO-51)). The demo compares ten ways with a finer model, in 60 houses. One ray is wrong at 55 of 100 places, and nine rays are no better, although they soften the jump. The way round is wrong at 10. It fails behind thin walls and glass, and with a curve that doesn't fit. All counts are the demo's own.
 
 <div class="demo" data-demo="how-far-round-the-wall" data-step="10" data-steps="4-10" markdown>
