@@ -59,7 +59,7 @@ A Markov chain has no authored rules. It learns from a list of names how likely 
 
 ### Buildings and roads
 
-Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a scope, a box in space, and rules apply one at a time. A split divides a façade into floors and each floor into tiles, a repeat split fits as many tiles as there is room for, and a component split turns a volume into its faces ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [demo](../demos/town-from-photo.html#step=6)). Ready-made pieces also have to come out even with the wall ([`GRAM-19`](#GRAM-19)). Step 3 of the demo shows which walls one width can fill, and step 5 adds a second one:
+Shape grammars rewrite shapes instead of letters. In CGA shape, each shape has a scope, a box in space, and rules apply one at a time. A split divides a façade into floors and each floor into tiles, a repeat split fits as many tiles as there is room for, and a component split turns a volume into its faces ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [demo](../demos/town-from-photo.html#step=4)). Ready-made pieces also have to come out even with the wall ([`GRAM-19`](#GRAM-19)). Step 3 of the demo shows which walls one width can fill, and step 5 adds a second one:
 
 <div class="demo" data-demo="a-bookshelf-that-comes-out-even" data-step="5" data-steps="1-9" markdown>
 

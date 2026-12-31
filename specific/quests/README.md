@@ -69,15 +69,15 @@ Many games assemble their story from small pieces, storylets, each with content,
 
 </div>
 
-Scenes don't have to call each other. In [King of Dragon Pass](../../examples/king-of-dragon-pass/README.md) an answer changes the clan's goods, its mood or its neighbours, and other scenes ask for exactly that ([Dunham, Not Branching](https://blog.sixages.com/index.php/2020/11/), [demo](../../demos/a-village-of-small-scenes.html#step=7)). If some scenes must come in order, one number can carry the order ([`QUEST-36`](#QUEST-36)). If they may come in any order, as in [Road 96](../../examples/road-96/README.md), none may lean on the hour or the place unless it has a condition ([Xbox Wire, 2022](https://news.xbox.com/en-us/2022/04/19/every-journey-starts-with-a-single-step/), [`QUEST-35`](#QUEST-35), [demo](../../demos/nobody-says-good-evening.html#step=4)).
+Scenes don't have to call each other. In [King of Dragon Pass](../../examples/king-of-dragon-pass/README.md) an answer changes the clan's goods, its mood or its neighbours, and other scenes ask for exactly that ([Dunham, Not Branching](https://blog.sixages.com/index.php/2020/11/), [demo](../../demos/a-village-of-small-scenes.html#step=7)). If some scenes must come in order, one number can carry the order ([`QUEST-36`](#QUEST-36)). If they may come in any order, as in [Road 96](../../examples/road-96/README.md), none may lean on the hour or the place unless it has a condition ([Xbox Wire, 2022](https://news.xbox.com/en-us/2022/04/19/every-journey-starts-with-a-single-step/), [`QUEST-35`](#QUEST-35)). One greeting is enough to spoil most orders, which step 3 of the demo lets you guess:
 
-Who the roles of a scene are written for decides how often it can be played at all ([demo](../../demos/any-two-friends-will-do.html#step=4)). [Wildermyth](../../examples/wildermyth/README.md) keeps a library of events for each situation, and casts each event's roles from the heroes, by their personality, hooks and relationships: "One play might require a leader, a hothead, and a goofball" ([Turn Based Lovers, interview with Nate and Annie Austin (2019)](https://turnbasedlovers.com/10-turns-interview/with-wildermyth-developer)):
+<div class="demo" data-demo="nobody-says-good-evening" data-step="3" data-steps="1-8" markdown>
 
-<div class="demo" data-demo="wildermyth-casting" data-step="5" data-steps="4-7" markdown>
-
-[Interactive demo: stories cast from the heroes, steps 4 to 7](../../demos/wildermyth-casting.html#step=5&steps=4-7)
+[Interactive demo: nobody says good evening, steps 1 to 8](../../demos/nobody-says-good-evening.html#step=3&steps=1-8)
 
 </div>
+
+Who the roles of a scene are written for decides how often it can be played at all ([demo](../../demos/any-two-friends-will-do.html#step=4)). [Wildermyth](../../examples/wildermyth/README.md) keeps a library of events for each situation, and casts each event's roles from the heroes, by their personality, hooks and relationships: "One play might require a leader, a hothead, and a goofball" ([Turn Based Lovers, interview with Nate and Annie Austin (2019)](https://turnbasedlovers.com/10-turns-interview/with-wildermyth-developer), [demo](../../demos/wildermyth-casting.html#step=5)).
 
 ### Histories, and what players read into them
 

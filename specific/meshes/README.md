@@ -84,11 +84,13 @@ Karl Sims grows the whole body from a small graph. Each node describes a part an
 
 A field suits shapes that melt together or that players carve (see [density functions](../../general/density-functions.md)). Marching cubes looks at each cube of eight samples, looks up which edges the surface crosses, and puts a point on each of them ([Lorensen and Cline](https://people.eecs.berkeley.edu/~jrs/meshpapers/LorensenCline.pdf)). Some cases are ambiguous, and a table that ignores this leaves holes ([Boris the Brave, Marching Cubes 3d](https://www.boristhebrave.com/2018/04/15/marching-cubes-3d-tutorial/), [`MESH-3`](#MESH-3)).
 
-Dual methods put one point inside each cell instead. Surface nets take the average of the crossings, and dual contouring the place that best fits the surface's directions, which keeps sharp corners ([Lysenko, Smooth Voxel Terrain 2](https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/), [Ju et al.](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf)). A blocky world needs only the faces between solid and empty blocks, merged into larger rectangles ([Lysenko, Meshing in a Minecraft Game](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/)). Step 5 of the demo shows the holes, step 7 the sharp corners and step 12 the rectangles:
+Dual methods put one point inside each cell instead. Surface nets take the average of the crossings, and dual contouring the place that best fits the surface's directions, which keeps sharp corners ([Lysenko, Smooth Voxel Terrain 2](https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/), [Ju et al.](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf)). A blocky world needs only the faces between solid and empty blocks, merged into larger rectangles ([Lysenko, Meshing in a Minecraft Game](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/)). In [a demo](../../demos/meshing.html#step=5), step 5 shows the holes, [step 7](../../demos/meshing.html#step=7) the sharp corners and [step 12](../../demos/meshing.html#step=12) the rectangles.
 
-<div class="demo" data-demo="meshing" data-step="5" data-steps="1-13" markdown>
+[Roblox](../../examples/roblox-terrain/README.md) found another way to its corners. A box stores only its material and how full it is, and the material then moves the point: brick into the middle of the cell, rock at random ([Kapoulkine, 2020](https://zeux.io/data/siggraph2020.pdf), [`MESH-2`](#MESH-2)). In the demo you paint a soft hill with brick, and it gets corners although nobody digs:
 
-[Interactive demo: meshes from a field, and from voxels, steps 1 to 13](../../demos/meshing.html#step=5&steps=1-13)
+<div class="demo" data-demo="roblox-voxels" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: paint the ground, and its shape changes, steps 1 to 8](../../demos/roblox-voxels.html#step=5&steps=1-8)
 
 </div>
 
