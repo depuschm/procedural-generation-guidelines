@@ -150,6 +150,14 @@ Donnelly suspects that there is "a less wasteful way" to find two rooms that lie
 
 There is a side effect. The longest way tends to end in dead ends. On levels without tunnels both of its ends are dead ends in 94 of 100 cases, and with two tunnels in 57. After 300 drawn pairs it's 89 and 53 ([our model](#how-our-numbers-were-made)). These are the rooms that step 5 likes to hide. So a program with both rules must say which comes first, or the exit is hidden too. How the game does it isn't told.
 
+The demo compares the game's way, a few hundred pairs drawn at random, with the two other ways above. Step 3 is the game's way, tried on cheeses in place of its levels, because the sources don't tell how many rooms those have. The other steps show known searches: why two of them are always right in a tree, how one more tunnel fools them, and what a longest way does to dead ends.
+
+<div class="demo" data-demo="far-from-the-trumpet" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: far from the trumpet, steps 1 to 10](../../demos/far-from-the-trumpet.html#step=3&steps=1-10)
+
+</div>
+
 ## Three ways to begin
 
 The makers of two other platformers with rooms drawn by hand have also said what comes first.

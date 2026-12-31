@@ -280,6 +280,14 @@ The demo builds a house room by room and asks when a second way comes about ([`D
 
 </div>
 
+How does a program find the two ends of the longest way ([`DUNG-5`](#DUNG-5))? The demo begins with the way of [The Dungeoning](../../examples/the-dungeoning/README.md#the-longest-of-a-few-hundred-ways), which draws a few hundred pairs of rooms and keeps the farthest ([Donnelly, 2015](https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning)). Then it shows two searches that find it at once in a tree, and may miss it as soon as there's a second way round.
+
+<div class="demo" data-demo="far-from-the-trumpet" data-step="5" data-steps="3-8" markdown>
+
+[Interactive demo: far from the trumpet, steps 3 to 8](../../demos/far-from-the-trumpet.html#step=5&steps=3-8)
+
+</div>
+
 ### Rooms
 
 - `8` `DUNG-9` **Combine hand-authored rooms with a procedural layout when room quality matters.** Let the generator choose and connect the rooms, and let designers make the rooms themselves, drawn from pools by exits, type and difficulty. The makers of Race the Sun scattered single obstacles first, found that this felt repetitive, and went over to patterns made by hand. ([Bénard, Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-), [Kazemi, Spelunky Generator Lessons part 2](https://tinysubversions.com/spelunkyGen2/), [Boris the Brave, Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/), [Boris the Brave, Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/), [Race the Sun, Experiments, part 2](https://flippfly.com/experiments-part-2/))
