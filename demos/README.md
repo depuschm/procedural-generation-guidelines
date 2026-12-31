@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (152 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (153 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -56,7 +56,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Procedural animation
 
-20 demos. The guidelines: [Procedural animation](../specific/animation/README.md).
+21 demos. The guidelines: [Procedural animation](../specific/animation/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [A good grip in the wrong place](a-good-grip-in-the-wrong-place.html) | How fingers close round any shape, joint by joint, and why the hand should hardly move for it. | How the game does it, in outline | [Lone Echo](../examples/lone-echo/README.md) |
 | 9 | [Legs that find their own steps](procedural-walk.html) | How legs walk without animation: a foot stays put until the body is too far away, then steps. | A known method |  |
 | 9 | [One chain, five ways to reach](ik-solvers.html) | Five ways to bend a chain of bones so that its end touches a target, and their speeds. | A known method |  |
+| 8 | [It has no legs, it pulls itself along](it-has-no-legs-it-pulls.html) | How a bunch of balls without legs moves by pulling, and why it's helpless where there is nothing to hold | How the game does it, in outline | [Carrion](../examples/carrion/README.md) |
 | 8 | [A walk that keeps its balance](simbicon-walk.html) | How a simulated body walks and keeps its balance by putting the next foot where it is falling. | A known method |  |
 | 8 | [Hold on to your hat](hold-on-to-your-hat.html) | How a pushed body can stagger, hold on and fall without a recording, and return to its walk. | A known method | [Euphoria](../examples/euphoria/README.md) |
 | 7 | [A run from four key poses](few-keys-runner.html) | How a run is made from four drawn poses, with code adding pace, hop, lean, ground and tumbling. | How the game does it | [Overgrowth](../examples/overgrowth/README.md) |

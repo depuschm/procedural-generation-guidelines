@@ -54,7 +54,15 @@ No source gives the order of the work inside one frame. The order here is this p
 
 **What the sources don't say.** They don't say what joins two circles, how many circles there are, or how stiff the body is. They don't say how a tentacle finds its hold, how many hold at once, when one lets go, or how its pull reaches the body. They don't say how the skin over the circles is drawn, how the body squeezes through narrow pipes, or how a sound is matched to a movement. They give no time per frame.
 
-The demo below tries out answers to some of these questions, with a bunch of paper lanterns that is pulled along by ribbons. The way the ribbons take hold and let go is the demo's own, not the game's. In its counts the choice of the next hold matters a lot: a bunch that always takes the farthest nail ahead keeps up with its goal, and one that takes the nearest often gets stuck. Its last steps show a wall without nails, as in the room that taught players what carries the monster.
+The first demo shows what the makers tell, with a friendly creature of wool in a doll's house: joined balls, one wish for all, arms that hold the wall at the back and pull, a place without a wall, loose arms that swing on, a face that is only drawn, and a door that closes at the wrong moment. How an arm finds its hold and when it lets go is the demo's own, like all numbers:
+
+<div class="demo" data-demo="it-has-no-legs-it-pulls" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: It has no legs, it pulls itself along, steps 1 to 8](../../demos/it-has-no-legs-it-pulls.html#step=3&steps=1-8)
+
+</div>
+
+The second demo tries out answers to some of these questions, with a bunch of paper lanterns that is pulled along by ribbons. The way the ribbons take hold and let go is the demo's own, not the game's. In its counts the choice of the next hold matters a lot: a bunch that always takes the farthest nail ahead keeps up with its goal, and one that takes the nearest often gets stuck. Its last steps show a wall without nails, as in the room that taught players what carries the monster.
 
 <div class="demo" data-demo="lanterns-that-pull-themselves-along" data-step="3" data-steps="1-7" markdown>
 

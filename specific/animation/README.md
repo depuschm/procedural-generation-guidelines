@@ -93,7 +93,15 @@ A network can also learn to move such a body, from the example of a clip ([`ANIM
 
 </div>
 
-Physics can also carry a swing or a body without a skeleton. [Gibbon: Beyond the Trees](../../examples/gibbon-beyond-the-trees/README.md) models its gibbon as a hand and a centre of mass that swings around each handhold, lets go and flies under gravity ([Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees), [demo](../../demos/swing-planner.html#step=3)). The monster of [Carrion](../../examples/carrion/README.md) is a bunch of joined circles that pulls itself along with its tentacles ([TweakTown, 2020](https://www.tweaktown.com/articles/9535/carrion-interview-team-phobia-talks-80s-horror-ps4-ports-and-more/index.html), [`ANIM-43`](#ANIM-43), [demo](../../demos/lanterns-that-pull-themselves-along.html#step=8)).
+Physics can also carry a swing or a body without a skeleton. [Gibbon: Beyond the Trees](../../examples/gibbon-beyond-the-trees/README.md) models its gibbon as a hand and a centre of mass that swings around each handhold, lets go and flies under gravity ([Boxerman, 2022](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees), [demo](../../demos/swing-planner.html#step=3)).
+
+A body can even do without legs. The monster of [Carrion](../../examples/carrion/README.md) is a bunch of joined circles, and its tentacles take hold of the background and pull. In a room without a background they have nothing to hold ([Chomicki, TweakTown, 2020](https://www.tweaktown.com/articles/9535/carrion-interview-team-phobia-talks-80s-horror-ps4-ports-and-more/index.html), [`ANIM-43`](#ANIM-43)). The demo does it with a creature made of wool:
+
+<div class="demo" data-demo="it-has-no-legs-it-pulls" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: It has no legs, it pulls itself along, steps 1 to 8](../../demos/it-has-no-legs-it-pulls.html#step=3&steps=1-8)
+
+</div>
 
 ### Hands and faces
 
