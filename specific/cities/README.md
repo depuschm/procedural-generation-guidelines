@@ -36,6 +36,14 @@ For a whole country it is the same. In March 2024 the maker of [Streets of Rogue
 
 </div>
 
+What if the land is made only where the player walks? In [Cube World](../../examples/cube-world/README.md) Omega a coarse map of the whole region comes first, with roads, rivers, bridges and buildings joined on it. The land is then made from it piece by piece ([Wollay, New World Generation](https://wollay.com/blog/new-world-generation/), [`CITY-3`](#CITY-3)). In step 3 of the demo there's no such map. All roads fit at every border, and still they lead nowhere:
+
+<div class="demo" data-demo="cube-world-zones" data-step="3" data-steps="2-7" markdown>
+
+[Interactive demo: a road into land that isn't there yet, steps 2 to 7](../../demos/cube-world-zones.html#step=3&steps=2-7)
+
+</div>
+
 A city can be much simpler if nobody looks closely. [Pixel City](../../examples/pixel-city/README.md) lays straight streets, sets about 25 tall buildings on free land in the middle, and fills the rest with plainer ones the farther out they stand ([World.cpp](https://github.com/skeeto/pixelcity/blob/ea90760535dd14b0a55d097d0bbfc5264bd30520/World.cpp)). Then it leaves the work to lit windows and lamps. Step 8 of the demo switches on the daylight and shows how little is there:
 
 <div class="demo" data-demo="a-city-from-nine-windows" data-step="7" data-steps="1-8" markdown>
@@ -128,13 +136,7 @@ An infinite city can be filled with Wave Function Collapse area by area as the p
 
 ### Towns that grow by themselves
 
-A city can also be simulated instead of drawn. In [SimCity](../../examples/simcity/README.md) the player marks plots, and the game decides what stands there. It adds one demand for the whole city to one value for the place, read from coarse maps such as pollution. The sum only shifts the odds of a random draw, so plots that look alike grow at different times ([s_zone.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_zone.c), [s_scan.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_scan.c), [`CITY-22`](#CITY-22)). Step 7 shows the odds, and step 9 leaves out one map at a time:
-
-<div class="demo" data-demo="a-town-from-layers" data-step="7" data-steps="6-9" markdown>
-
-[Interactive demo: a tent town from layers, steps 6 to 9](../../demos/a-town-from-layers.html#step=7&steps=6-9)
-
-</div>
+A city can also be simulated instead of drawn. In [SimCity](../../examples/simcity/README.md) the player marks plots, and the game decides what stands there. It adds one demand for the whole city to one value for the place, read from coarse maps such as pollution. The sum only shifts the odds of a random draw, so plots that look alike grow at different times ([s_zone.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_zone.c), [s_scan.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_scan.c), [`CITY-22`](#CITY-22)). [Step 7 of a demo](../../demos/a-town-from-layers.html#step=7) shows the odds, and [step 9](../../demos/a-town-from-layers.html#step=9) leaves out one map at a time.
 
 The value of a place can also come from what people reach on foot ([demo](../../demos/how-far-is-a-quarter-of-an-hour.html#step=2)). And towns can grow from their own roads, without a plan. [OpenTTD](../../examples/openttd/README.md)'s towns walk along the roads they already have and, at each step, extend a road, start one or build a house ([OpenTTD 15.3, town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp)).
 

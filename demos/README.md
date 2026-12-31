@@ -187,7 +187,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-50 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+49 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -240,7 +240,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 5 | [A hop between two posts](a-hop-between-two-posts.html) | Measured heights lose small ramps and invent bumps, and even exact heights rarely give a good ride. | Our own question | [SSX](../examples/ssx/README.md) |
 | 5 | [Past the edge of the drawing](past-the-edge-of-the-drawing.html) | How a program continues a hand-drawn map: a wide strip mixed in patches hides the seam. | Our own question | [Project Zomboid](../examples/project-zomboid/README.md) |
 | 5 | [Valleys under snow](valleys-under-snow.html) | One region per player and a smallest distance do different work; as many regions as players works best. | Our own question | [Endless Space 2](../examples/endless-space-2/README.md) |
-| 4 | [A world of lands and zones from one seed](cube-world-zones.html) | How an endless world is cut into small zones made on demand and large lands with a character. | How the game does it, in outline | [Cube World](../examples/cube-world/README.md) |
 
 ### Caves
 
@@ -344,12 +343,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Cities, roads and buildings
 
-25 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
+26 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [How a city at night is built from nine pictures of windows](a-city-from-nine-windows.html) | How a few rules, black boxes and nine pictures of windows make a whole city at night. | How the game does it | [Pixel City](../examples/pixel-city/README.md) |
 | 9 | [A city made again from four lines](a-city-made-again-from-four-lines.html) | How programs in a row build a city from four lines, and where in the row a change belongs. | How the game does it, in outline | [City Sample](../examples/city-sample/README.md) |
+| 9 | [A road into land that isn't there yet](cube-world-zones.html) | Roads that fit at every border can still lead nowhere; a rough map of the region, made first, joins them. | How the game does it, in outline | [Cube World](../examples/cube-world/README.md) |
 | 9 | [An organic grid of quads](townscaper-grid.html) | How to make a crooked grid whose cells all have four sides: merge triangles, split, then even out. | A known method | [Townscaper](../examples/townscaper/README.md) |
 | 9 | [How a town builds itself](a-town-that-nobody-planned.html) | How a town grows without a planner: draws propose, land and need decide, and an occasional step back helps. | A known method | [Transport Fever](../examples/transport-fever/README.md) |
 | 8 | [A street with half its data](half-known-street.html) | How to fill in missing building heights: draw from a table by type, then ask the neighbours. | How the game does it | [Arnis](../examples/arnis/README.md) |

@@ -65,11 +65,11 @@ The order in which the game runs these steps isn't documented, so each table goe
 | 4 | Every creature, including players, NPCs and pets, is a procedural model, with no hand-modelled hair, face or hands, and with facial expressions. The model generator follows rules such as one male human in ten being bald, and half of the undead faces looking angry even in a neutral mood. Weapons and armour are generated too | Procedural models with rules | Developer | [Wollay, New blog and new project](https://wollay.com/blog/new-blog-and-new-project-cube-world-omega/), [Wollay, Zombies, Code Snippets and Signature Abilities](https://wollay.com/blog/zombies-code-snippets-and-signature-abilities/), [Wollay, Frogmen, Lizardmen](https://wollay.com/blog/frogmen-lizardmen-playable-races-procedural-weapons-armor/) |
 | 5 | In the beta, village homes, castles and towers are furnished, with layouts that vary while keeping room around the furniture and open routes through doors and stairways. New places include mage towers and Gnoll settlements behind wooden palisades | Furnished interiors | Developer | [Wollay, Mage towers and furnished interiors](https://wollay.com/blog/mage-towers-and-furnished-interiors/), [Wollay, Gnoll settlements](https://wollay.com/blog/gnoll-settlements-and-a-clearer-hud/) |
 
-The sources say what Cube World's world is made of, not how its terrain is computed, so the demo below keeps the structure they give and uses a terrain generator of its own: one seed, a grid of regions of 64 × 64 zones, lands with a kind of landscape and a level, zones made when needed, a capital for each land, the alpha's map recorded while exploring and the 2019 map drawn from the generator, and Omega's coarse map of each region from which the detail is generated.
+The demo is about steps 1 and 2 of Omega ([Wollay, New World Generation](https://wollay.com/blog/new-world-generation/)). The land is made only where somebody walks, and still the roads arrive somewhere. Steps 2 and 3 first try it without the coarse map, which is an experiment of ours: nobody has told how the older versions laid their roads. Steps 4 to 6 then follow Wollay, and step 7 changes the map in the middle of the walk. The sizes, the order in which things come onto the map and the search for a road are ours, too.
 
-<div class="demo" data-demo="cube-world-zones" data-step="6" data-steps="1-13" markdown>
+<div class="demo" data-demo="cube-world-zones" data-step="3" data-steps="1-7" markdown>
 
-[Interactive demo: a world of lands and zones from one seed, steps 1 to 13](../../demos/cube-world-zones.html#step=6&steps=1-13)
+[Interactive demo: A road into land that isn't there yet, steps 1 to 7](../../demos/cube-world-zones.html#step=3&steps=1-7)
 
 </div>
 
