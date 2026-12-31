@@ -10,7 +10,7 @@ There are enough demos to lose the overview, so for now the ones we have get bet
 2. Look through the game pages whose demos are all questions of our own, and show how the game does it wherever that is known.
 3. ~~Repair the texts on the list.~~ Done on 31 December 2026. Demos that ask two or three questions at once say so, and mark the extra steps.
 4. ~~Shorten the guideline pages that embed more than nine demos.~~ Done on 31 December 2026: 28 pages show 212 demos instead of 504, and link to the others.
-5. Say it in plain words. 86 demos have no point for ease ([RANKING.md](../RANKING.md#scoring-demos)), mostly older ones whose texts were written for programmers. 34 of them are on guideline pages, so those come first. Their pictures and models stay.
+5. Say it in plain words. 86 demos had no point for ease ([RANKING.md](../RANKING.md#scoring-demos)), mostly older ones whose texts were written for programmers. Their pictures and models stay. A trial with three of them worked, so the others follow, those on guideline pages first (31 left).
 
 New demos follow their sources, one idea per step ([demos/README.md](../demos/README.md)), and say what they are ([ADR-0008](decisions/0008-every-demo-says-what-it-is.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 

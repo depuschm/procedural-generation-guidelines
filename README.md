@@ -540,9 +540,9 @@ Interactive demos that explain one generator step by step. The pages embed them 
 | [Caves from cellular automata](demos/cellular-automata.html) | How random noise becomes caves when each tile copies most of its neighbours, and how to join them. |
 | [Tunnels that cross chunk borders](demos/caves-across-chunks.html) | How tunnels cross separately made map squares: each square repeats all nearby walks and digs its own part. |
 | [How a grain of seed grows its tree](demos/a-tree-that-carries-its-plan.html) | How sixty switches in a seed, four short programs that call each other, decide what tree grows from it. |
-| [The jelly nobody drew](demos/the-jelly-nobody-drew.html) | How one smooth rule on a grid of numbers makes a gliding creature that random starts rarely find. |
+| [A planet is a number for every point](demos/a-planet-is-a-number-for-every-point.html) | How a whole planet that players can dig is only numbers: small functions added up for each point alone. |
 | [The mole that counts](demos/the-mole-that-counts.html) | If places are numbered while digging, a key with a smaller number than its lock is always reachable. |
-| [Far from the trumpet](demos/far-from-the-trumpet.html) | How to find the two rooms farthest apart on foot, and when the quick search is wrong. |
+| [A new puzzle every round](demos/a-new-puzzle-every-round.html) | If every goal stands in a corner that stops pieces, puzzles dealt by chance can nearly always be solved. |
 | [Which way does this face look?](demos/a-mill-by-its-faces.html) | How a generator asks each wall which way it looks before it places doors, wheels and chimneys. |
 | [A turn in slow motion](demos/a-turn-in-slow-motion.html) | In a puzzle engine a key press marks a wish to move; rules change it before anything moves. |
 | [A level from a path and room templates](demos/spelunky-rooms.html) | How a Spelunky level is built: first a path through 16 rooms, then a hand-made template for each. |
