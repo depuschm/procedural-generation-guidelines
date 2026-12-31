@@ -18,19 +18,13 @@ Scope: generated ecosystems (which species live where, what each one eats, and p
 
 ## How it works
 
-**Two moments.** A generator can decide an ecosystem or an economy once, when the world is made, or run it during play, and many of the games below do both. Elite reads each system's economy from bits of its seed and rules out a rich anarchy ([Moxon, Generating system data](https://elite.bbcelite.com/deep_dives/generating_system_data.html); see step 4 of the [galaxy demo](../../demos/galaxy-from-seed.html#step=4)), then computes the market's prices again on each arrival ([Moxon, Market item prices](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html)). Dwarf Fortress sets up the wildlife of each region at the end of world generation ([Adams, Q&A (2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams)), and its history tracks farms, food and every object made, so a merchant may sell leather caps that were really made in an elvish city half a world away ([Polygon, 2014](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/)). Minecraft generates a first set of animals with each new chunk, from the world seed and the chunk's position, and then keeps spawning mobs during play up to a cap ([Minecraft Wiki, Mob spawning](https://minecraft.wiki/w/Mob_spawning)).
+### Once, or all the time
 
-**Ecosystems.** Ultima Online's designers gave every object resources, such as GRASS or MEAT, each with an amount and a regrowth rate, and gave every creature a list of foods, shelters and desires that it tried to satisfy in that order. Spawning chose creatures that eat whatever was in surplus: much grass brought grass eaters, and their meat brought wolves. Wolves in a pack added up their "bite", so a pack could attack prey that one wolf would leave alone, and a dragon whose deer were hunted out might search far enough to reach a village ([Koster, part 1](https://www.raphkoster.com/2006/06/03/uos-resource-system/), [part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/)). Research builds the same chain more carefully. The niche model gives each species a number between 0 and 1 and lets it eat every species in one range of numbers, centred at or below its own, and from only two inputs it predicts key properties of real food webs ([Williams and Martinez](https://www.nature.com/articles/35004572), [Camacho et al.](https://arxiv.org/abs/cond-mat/0102127)). Ecormier-Nocca et al. assume a steady state, in which yearly deaths balance yearly growth, so each level of the food chain may eat only the surplus of the level below. They solve the levels from plants up to carnivores, which takes about 15 minutes for a landscape, and turn the density maps into animals on the fly ([Ecormier-Nocca et al.](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf)). When populations run freely during play, the classic predator–prey equations cycle up and down for ever without settling ([Wikipedia, Lotka–Volterra equations](https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations)). Minecraft instead caps the number of mobs in each category ([Minecraft Wiki, Mob spawning](https://minecraft.wiki/w/Mob_spawning)).
+A generator can decide an ecosystem or an economy once, when the world is made, or run it during play. Many of the games below do both. [Elite](../../examples/elite/README.md) reads each system's economy from bits of its seed ([Moxon, Generating system data](https://elite.bbcelite.com/deep_dives/generating_system_data.html), step 4 of the [galaxy demo](../../demos/galaxy-from-seed.html#step=4)), and computes the market's prices again on each arrival ([Moxon, Market item prices](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html)). Minecraft generates a first set of animals with each new chunk, and then keeps spawning during play up to a cap ([Minecraft Wiki, Mob spawning](https://minecraft.wiki/w/Mob_spawning)). In Dwarf Fortress the history tracks every object made, so a merchant may sell leather caps that were really made in an elvish city half a world away ([Polygon, 2014](https://www.polygon.com/2014/7/23/5926447/dwarf-fortress-will-crush-your-cpu-because-creating-history-is-hard/)).
 
-The demo below simulates a toy region of creatures in the manner of Rain World: in full in the rooms near the player and as a board game everywhere else, with time handed to the rooms updated rarely, and creatures placed along their paths when a room comes into view ([`ECO-5`](#ECO-5), [`SIM-12`](../../general/simulation.md#SIM-12)).
+### Who eats whom
 
-<div class="demo" data-demo="rain-world-sim" data-step="11" data-steps="5-11" markdown>
-
-[Interactive demo: creatures that live on out of sight, steps 5 to 11](../../demos/rain-world-sim.html#step=11&steps=5-11)
-
-</div>
-
-**Who eats whom.** The niche model makes a food web from two numbers: how many species there are, and what share of all possible links exist. Each species gets a place on a line and eats everything in a random range that lies mostly below it. Camacho et al. report that its webs agree with seven measured ones, and derive formulas for large webs with few links ([Camacho et al.](https://arxiv.org/abs/cond-mat/0102127)). The webs a game needs are smaller. In the demo's own runs, webs of 24 species had fewer plants and fewer top hunters than those formulas give, and more than 40% of them held at least one species with no chain of prey down to a plant. Nonaka and Kuparinen throw such webs away ([Nonaka and Kuparinen, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8093700/)). The demo builds a web, compares it with links thrown at random, and turns it into an invented cast of plants and animals:
+The niche model makes a food web from two numbers: how many species there are, and what share of all possible links exist. Each species gets a place on a line and eats everything in a random range that lies mostly below it ([Williams and Martinez](https://www.nature.com/articles/35004572)). Camacho et al. report that its webs agree with seven measured ones ([Camacho et al.](https://arxiv.org/abs/cond-mat/0102127)). The small webs that a game needs can go wrong. In the demo's own runs, more than 40% of the webs of 24 species held at least one species with no chain of prey down to a plant. Nonaka and Kuparinen throw such webs away ([Nonaka and Kuparinen, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8093700/)). Step 4 draws the web, step 6 compares it with links thrown at random, and step 9 turns it into plants and animals:
 
 <div class="demo" data-demo="niche-food-web" data-step="4" data-steps="1-10" markdown>
 
@@ -38,7 +32,9 @@ The demo below simulates a toy region of creatures in the manner of Rain World: 
 
 </div>
 
-A landscape can also be given its plants and animals once, offline. Ecormier-Nocca et al. assume a steady state: each year deaths make up for growth, so no species can use more of another than that species' yearly growth, and what is left unused is the surplus. Each species scores a place, resource by resource, by the share of the place's yearly range that lies inside the species' fitness range, and the scarcest resource decides: the score is the lowest of these shares. The food chain is then solved level by level, from plants up, each level sharing out the surplus of the level below within confinement regions that cliffs, rivers or dense vegetation close off. Lowering a density spreads up and down the chain: fewer resources for the level above, more surplus left in the level below ([Ecormier-Nocca et al., 2021](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf); [`ECO-1`](#ECO-1)).
+### How many the land can feed
+
+Ecormier-Nocca et al. fill a landscape with plants and animals once, offline. They assume a steady state: each year deaths make up for growth, so no species can use more of another than its yearly growth. The food chain is solved level by level, from plants up, and each level shares out what the level below can spare, within regions that cliffs, rivers or dense vegetation close off. How well a species does in a place is decided by the scarcest resource there. All this takes about 15 minutes for a landscape ([Ecormier-Nocca et al., 2021](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf), [`ECO-1`](#ECO-1)). Step 6 places the herds and step 7 the hunters. In step 9 you lower one density, and the change spreads up and down the chain:
 
 <div class="demo" data-demo="food-chain-landscape" data-step="6" data-steps="1-9" markdown>
 
@@ -46,33 +42,9 @@ A landscape can also be given its plants and animals once, offline. Ecormier-Noc
 
 </div>
 
-**Economies.** Every game economy can be drawn as resources that flow between pools: sources make them, drains destroy them, converters turn one into another, and traders exchange them between players or parts of the game ([Dormans](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf)). The simplest generated market is a formula: Elite gives each good a base price, adds a factor times the system's economy, so that food is cheap in poor agricultural systems and dear in rich industrial ones, and adds a masked random byte, so that narcotics swing far more than food; the quantity on sale moves the other way ([Moxon, Market item prices](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html)). Vendors that react to trade keep a little state: a Minecraft villager raises its price for an item as demand for it grows, sells each offer a limited number of times, and restocks twice a day ([Minecraft Wiki, Trading](https://minecraft.wiki/w/Trading)). A full market simulates its traders: in Doran and Parberry's model, each agent produces goods by its role's rules, believes each price lies in a range, and narrows or shifts the range as its offers are accepted or rejected ([Doran and Parberry](https://ianparberry.com/pubs/econ.pdf)).
+### Numbers that rise and fall
 
-The demo below runs Doran and Parberry's market of agents, with money kept in whole pence: roles and their rules, beliefs about prices, offers and the clearing house, bankruptcy, the economy's sources and drains, and many random rule sets with a filter that keeps those that behave ([`ECO-7`](#ECO-7), [`ECO-12`](#ECO-12), [`ECO-14`](#ECO-14)).
-
-<div class="demo" data-demo="economy-agents" data-step="9" data-steps="1-10" markdown>
-
-[Interactive demo: a market of agents, steps 1 to 10](../../demos/economy-agents.html#step=9&steps=1-10)
-
-</div>
-
-A market can also swing by itself, without any chance or shock. Economists call one such swing the cobweb: sellers answer a price late, and all together ([Poitras, 2023](https://www.cambridge.org/core/journals/journal-of-the-history-of-economic-thought/article/cobweb-theory-market-stability-and-price-expectations/EF014F2F0378CB5CE259E12E5CDD5C2D)). In the next demo pelicans mill flour or bake pretzels, after the market of [Offworld Trading Company](../../examples/offworld-trading-company/README.md#one-price-for-everybody). A map shows which steps of a price and which building times let it come to rest ([`ECO-14`](#ECO-14)).
-
-<div class="demo" data-demo="everybody-bakes-pretzels" data-step="5" data-steps="4-10" markdown>
-
-[Interactive demo: Everybody bakes pretzels, steps 4 to 10](../../demos/everybody-bakes-pretzels.html#step=5&steps=4-10)
-
-</div>
-
-A stock that shrinks in short games can grow in long ones. In very large worlds of [Dorfromantik](../../examples/dorfromantik/README.md) the stack of tiles grew, and the makers tried two brakes with their players and took both back ([Beta 0.5.0.1b](https://steamcommunity.com/games/1455840/announcements/detail/3105798593258022213), [Beta 0.5.0.2b](https://steamcommunity.com/games/1455840/announcements/detail/3105799413146595921)). The demo compares what costs and what pays in small and large quilts, and tries both brakes on many of them ([`ECO-14`](#ECO-14)).
-
-<div class="demo" data-demo="a-quilt-that-asks-for-more" data-step="7" data-steps="7-10" markdown>
-
-[Interactive demo: a quilt that asks for more, steps 7 to 10](../../demos/a-quilt-that-asks-for-more.html#step=7&steps=7-10)
-
-</div>
-
-**Fair lots can tip a world, and a limit isn't always the cure.** In the next demo the sea refills a rock pool with crabs and shrimps. Which way of refilling keeps both kinds depends on what makes them go ([`ECO-3`](#ECO-3)).
+When populations run freely during play, the classic predator–prey equations cycle up and down for ever without settling ([Wikipedia, Lotka–Volterra equations](https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations)). Minecraft instead caps the number of mobs in each category ([Minecraft Wiki, Mob spawning](https://minecraft.wiki/w/Mob_spawning)). But a limit isn't always the cure, and even fair lots can tip a world. In the demo the sea refills a rock pool with crabs and shrimps. Which way of refilling keeps both kinds depends on what makes them go ([`ECO-3`](#ECO-3)):
 
 <div class="demo" data-demo="heads-a-crab-tails-a-shrimp" data-step="8" data-steps="7-10" markdown>
 
@@ -80,13 +52,55 @@ A stock that shrinks in short games can grow in long ones. In very large worlds 
 
 </div>
 
-**What Ultima Online learned.** In alpha, the ecology worked. In beta it was rewritten, creatures were put to sleep when no player was near, which ended the large-scale effects, and the radial searches and path-finding cost too much processor time ([Koster, part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/), [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/)). Resources had come from a fixed bank, which drains refilled; players hoarded fur and wool, the bank ran dry and deer, rabbits and sheep stopped spawning. The designers then let new resources flow in at a steady rate and let drains destroy what flowed out ([Simpson](https://gwern.net/doc/economics/mechanism-design/1999-04-07-simpson-theingameconomicsofultimaonline.html), [Koster, part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/), [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/)). The shopkeepers had simulated supply and demand, but players trained their crafting skills by making goods nobody wanted, so shops filled with stock, stopped buying, and were finally made to buy anyway, printing gold to do it ([Simpson](https://gwern.net/doc/economics/mechanism-design/1999-04-07-simpson-theingameconomicsofultimaonline.html), [Koster, The evolution of UO's economy](https://www.raphkoster.com/games/snippets/the-evolution-of-uos-economy/)).
+### Needs, and what things are made of
+
+In [Ultima Online](../../examples/ultima-online/README.md) every object was made of resources, such as GRASS or MEAT, each with an amount and a regrowth rate. Every creature had foods, shelters and desires that it tried to satisfy in that order ([Koster, part 1](https://www.raphkoster.com/2006/06/03/uos-resource-system/), [`ECO-16`](#ECO-16)). Creatures were spawned to eat whatever was in surplus: much grass brought grass eaters, and their meat brought wolves ([Koster, part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/)).
+
+The resources came from a fixed bank, which drains refilled. Players hoarded fur and wool, the bank ran dry, and deer, rabbits and sheep stopped spawning. The designers then let new resources flow in at a steady rate, and let drains destroy what flowed out ([Simpson](https://gwern.net/doc/economics/mechanism-design/1999-04-07-simpson-theingameconomicsofultimaonline.html), [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/), [`ECO-7`](#ECO-7)). Step 8 shows the empty bank, and step 9 the steady flow:
 
 <div class="demo" data-demo="uo-resources" data-step="8" data-steps="4-9" markdown>
 
 [Interactive demo: a world made of resources, steps 4 to 9](../../demos/uo-resources.html#step=8&steps=4-9)
 
 </div>
+
+### Life out of sight
+
+In Ultima Online's beta, creatures were put to sleep when no player was near, which ended the large-scale effects ([Koster, part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/), [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/)). A simpler model can keep them going instead ([`ECO-5`](#ECO-5), [`SIM-12`](../../general/simulation.md#SIM-12)). The demo does it in the manner of [Rain World](../../examples/rain-world/README.md): in full in the rooms near the player, and as a board game everywhere else. Step 9 places the creatures along their paths when a room comes into view, and step 11 compares the mixture with full detail everywhere:
+
+<div class="demo" data-demo="rain-world-sim" data-step="11" data-steps="5-11" markdown>
+
+[Interactive demo: creatures that live on out of sight, steps 5 to 11](../../demos/rain-world-sim.html#step=11&steps=5-11)
+
+</div>
+
+### Goods and prices
+
+Every game economy can be drawn as resources that flow between pools. Sources make them, drains destroy them, converters turn one into another, and traders exchange them between players or parts of the game ([Dormans](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf)).
+
+The simplest generated market is a formula. Elite gives each good a base price and adds a factor times the system's economy, so that food is cheap in poor agricultural systems and dear in rich industrial ones. A random byte comes on top, and the quantity on sale moves the other way ([Moxon, Market item prices](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html), [`ECO-8`](#ECO-8)). Vendors that react to trade keep a little state. A Minecraft villager raises its price for an item as demand for it grows, sells each offer a limited number of times, and restocks twice a day ([Minecraft Wiki, Trading](https://minecraft.wiki/w/Trading), [`ECO-11`](#ECO-11)).
+
+A full market simulates its traders. In Doran and Parberry's model, each agent produces goods by its role's rules and believes that each price lies in a range. It narrows or shifts the range as its offers are accepted or rejected ([Doran and Parberry](https://ianparberry.com/pubs/econ.pdf), [`ECO-13`](#ECO-13)). Step 1 of the demo shows which role turns which goods into others, step 3 a belief about a price, step 7 the prices over many rounds, and step 9 where goods and money come from and go ([`ECO-7`](#ECO-7)):
+
+<div class="demo" data-demo="economy-agents" data-step="9" data-steps="1-10" markdown>
+
+[Interactive demo: a market of agents, steps 1 to 10](../../demos/economy-agents.html#step=9&steps=1-10)
+
+</div>
+
+### Balance over a long time
+
+A market can swing by itself, without any chance or shock. Economists call one such swing the cobweb: sellers answer a price late, and all together ([`ECO-14`](#ECO-14), [Poitras, 2023](https://www.cambridge.org/core/journals/journal-of-the-history-of-economic-thought/article/cobweb-theory-market-stability-and-price-expectations/EF014F2F0378CB5CE259E12E5CDD5C2D), [demo](../../demos/everybody-bakes-pretzels.html#step=5), after the market of [Offworld Trading Company](../../examples/offworld-trading-company/README.md#one-price-for-everybody)).
+
+A stock that shrinks in short games can grow in long ones. In very large worlds of [Dorfromantik](../../examples/dorfromantik/README.md) the stack of tiles grew, and the makers tried two brakes with their players and took both back ([Beta 0.5.0.1b](https://steamcommunity.com/games/1455840/announcements/detail/3105798593258022213), [Beta 0.5.0.2b](https://steamcommunity.com/games/1455840/announcements/detail/3105799413146595921)). Step 7 lets a quilt grow, and step 8 tries both brakes:
+
+<div class="demo" data-demo="a-quilt-that-asks-for-more" data-step="7" data-steps="7-10" markdown>
+
+[Interactive demo: a quilt that asks for more, steps 7 to 10](../../demos/a-quilt-that-asks-for-more.html#step=7&steps=7-10)
+
+</div>
+
+More demos on this topic, best first: [all demos on ecosystems and economies](../../demos/README.md#ecosystems-and-economies).
 
 ## Techniques
 
