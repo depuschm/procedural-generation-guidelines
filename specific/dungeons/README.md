@@ -210,6 +210,14 @@ When a program joins hand-made pieces, the box they come from decides how often 
 
 </div>
 
+Hand-made rooms ([`DUNG-9`](#DUNG-9)) need a decision on what stays fixed. In the last demo of this part a caterpillar walks through shoeboxes. A windmill after every four boxes tells it how far it is ([`DUNG-48`](#DUNG-48)), and windmills at random places mislead it more than none. One bad join among 198 shows up in 42 of 1,000 ways, and 24 test walks by chance still miss it 36 times in 100.
+
+<div class="demo" data-demo="four-boxes-then-the-windmill" data-step="8" data-steps="3-9" markdown>
+
+[Interactive demo: four boxes, then the windmill, steps 3 to 9](../../demos/four-boxes-then-the-windmill.html#step=8&steps=3-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

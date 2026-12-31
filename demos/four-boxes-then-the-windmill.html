@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four boxes, then the windmill: what to fix and what to leave to chance</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- Text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo's own controls ---- */
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; touch-action: manipulation; }
+  .ckey label output { min-width: 2.6em; } .ckey .ctl #wayOut, .controls .ctl #wayOut { min-width: 3.4em; text-align: left; } .ckey .ctl #atOut, .controls .ctl #atOut { min-width: 2.9em; } #play { min-width: 4.4em; }
+  .ckey label:has(input[type="range"]) { max-width: 300px; } .ckey .ctl:has(input[type="range"]) { max-width: 360px; } .ckey .ctl.few { flex: 0 1 auto; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  .embed.narrow .ckey .ctl.few { flex: 1 1 100%; }   /* each row of buttons keeps its place when a pressed button gets wider */
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Four boxes, then the windmill</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>A caterpillar walks through shoeboxes to a pear. People made every box by hand, and a program strings them together. What should be fixed, and what may chance decide? The question comes from Minecraft Dungeons, whose makers <a href="https://www.minecraft.net/en-us/article/the-road-dungeons">build rooms by hand</a>, fix the order of some and leave the rest to chance. How their program joins the rooms isn’t published, so this table is a toy of our own; <a href="../examples/minecraft-dungeons/#how-it-works">our page on the game</a> lists what’s known. The rules behind it are <a href="../specific/dungeons/#DUNG-9">DUNG-9</a>, on hand-made rooms in a generated layout, <a href="../specific/quests/#QUEST-32">QUEST-32</a>, on fixed stops in a random run, and <a href="../specific/dungeons/#DUNG-48">DUNG-48</a>, on places that everybody knows again.</p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="Eighteen shoeboxes seen from above"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the day. It decides everything that comes by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the day, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl few"><span class="lx">The large box (or tap it, or keys A, D and W, S)</span><div class="line"><button class="btn go" id="turnIt" type="button">Turn the box</button><button class="btn" id="nextBox" type="button">Next box</button></div></div>
+    <div class="ctl few"><span class="lx">Draw another way by lot (or keys W, S)</span><div class="line"><button class="btn go" id="again" type="button">Another way</button><button class="btn" id="back1" type="button" aria-label="Back to the way before">Back</button><output id="wayOut"></output></div></div>
+    <div class="ctl"><span class="lx">Send the caterpillar on its way (or Space, or keys A, D)</span><div class="line"><button class="btn" id="play" type="button">Walk</button><input type="range" id="at" min="0" max="100" aria-label="How far the caterpillar has come"><output id="atOut"></output></div></div>
+    <div class="ctl few tog"><span class="lx">What tells them how far they are? (or keys W, S)</span><div class="line"><button class="btn" data-tells="0" type="button">Nothing</button><button class="btn" data-tells="1" type="button">Kinds</button><button class="btn" data-tells="2" type="button">Windmills</button><button class="btn" data-tells="3" type="button">Anywhere</button></div></div>
+    <label><span class="lx">The box in which they stand (or tap it, or keys A, D)</span><span class="ls">In box</span> <output id="kOut"></output><input type="range" id="k" min="1" max="12" aria-label="The box in which they stand"></label>
+    <div class="ctl few tog"><span class="lx">In what may the boxes differ?</span><div class="line"><button class="btn" data-flag="light" type="button">Light</button><button class="btn" data-flag="size" type="button">Size</button><button class="btn" data-flag="thing" type="button">Things</button></div></div>
+    <div class="ctl few tog"><span class="lx">What if a piece doesn’t fit? (or keys A, D)</span><div class="line"><button class="btn" data-help="0" type="button">No help</button><button class="btn" data-help="1" type="button">Another</button><button class="btn" data-help="2" type="button">Small mill</button><button class="btn" data-help="3" type="button">Step back</button></div></div>
+    <label><span class="lx">Chance that a matchbox holds a berry (or keys A, D)</span><span class="ls">Berries</span> <output id="pOut"></output><input type="range" id="p" min="0" max="10" aria-label="Chance that a matchbox holds a berry"></label>
+    <div class="ctl few tog"><span class="lx">Is there a promise? (or keys W, S)</span><div class="line"><button class="btn" data-promise="0" type="button">By dice</button><button class="btn" data-promise="1" type="button">Never two empty</button></div></div>
+    <label><span class="lx">Number of test walks (or keys A, D)</span><span class="ls">Test walks</span> <output id="testsOut"></output><input type="range" id="tests" min="0" max="60" aria-label="Number of test walks"></label>
+    <div class="ctl few tog"><span class="lx">Which ways are tested? (or keys W, S)</span><div class="line"><button class="btn" data-planned="0" type="button">By chance</button><button class="btn" data-planned="1" type="button">Planned</button></div></div>
+    <label><span class="lx">Number of walks (or keys A, D)</span><span class="ls">Walks</span> <output id="walksOut"></output><input type="range" id="walks" min="1" max="10" aria-label="Number of walks"></label>
+    <div class="ctl few tog"><span class="lx">Which boxes come? (or keys W, S)</span><div class="line"><button class="btn" data-rule="0" type="button">By chance</button><button class="btn" data-rule="1" type="button">New first</button><button class="btn" data-rule="2" type="button">One new</button></div></div>
+    <div class="ctl few tog"><span class="lx">The kinds of box (or keys W, S)</span><span class="ls">Kinds</span><div class="line"><button class="btn" data-order="0" type="button">Any</button><button class="btn" data-order="1" type="button">In order</button></div></div>
+    <div class="ctl few tog"><span class="lx">The windmills (or keys A, D)</span><span class="ls">Windmills</span><div class="line"><button class="btn" data-mills="0" type="button">None</button><button class="btn" data-mills="1" type="button">After four</button><button class="btn" data-mills="2" type="button">Anywhere</button></div></div>
+    <div class="ctl few tog"><span class="lx">The matchboxes</span><div class="line"><button class="btn" data-matches="0" type="button">By dice</button><button class="btn" data-matches="1" type="button">Never two empty</button></div></div>
+    <div class="ctl few tog"><span class="lx">Which boxes come?</span><div class="line"><button class="btn" data-draw="0" type="button">By chance</button><button class="btn" data-draw="1" type="button">New first</button><button class="btn" data-draw="2" type="button">One new</button></div></div>
+    <div class="ctl few tog"><span class="lx">Has somebody tried all joins and cut the bad one anew?</span><div class="line"><button class="btn" data-tried="0" type="button">No</button><button class="btn" data-tried="1" type="button">Yes</button></div></div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (all numbers of this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the makers say.</strong> Rooms are built by hand, and some never change. Christian Berg’s <a href="https://www.minecraft.net/en-us/article/the-road-dungeons">example</a> is a landmark room after five rooms, which can come in four variations: players notice how far they are, even if they didn’t count. In the Fiery Forge one always starts outdoors, then come groups of rooms, random inside but always in the same order. Rooms <a href="https://www.youtube.com/watch?v=4k8CzSaReU8">differ in light, size and shape</a>, so that players who come back know where they are. And side branches are <a href="https://www.youtube.com/watch?v=rn4rPCTrpLM">“a lot more randomized”</a>.</p>
+    <p><strong>What a reviewer says.</strong> Alex Avard found hidden areas off the main way “often just as likely to lead to an empty dead end as it is treasure” (<a href="https://www.gamesradar.com/minecraft-dungeons-review/">GamesRadar+</a>). In step 7 that’s 50%, where our caterpillars get most surprises and many give up.</p>
+    <p><strong>What isn’t known.</strong> How the game’s openings are matched, whether rooms may overlap or come twice, what happens when nothing fits, and how often a side place holds something. In June 2022 a <a href="https://store.steampowered.com/news/app/1672970/view/3350128386109093719">patch note</a> repaired “issues with tile generation” that kept players from getting on. That this means the joining of rooms is our page’s reading.</p>
+    <p><strong>What’s ours.</strong> Everything on the table: boxes, holes, sizes, the order of three kinds, the windmill after four boxes, and all numbers. So are the caterpillars’ habits: one in five forgets a box, a difference helps with a chance of a half, two empty matchboxes are enough. Other habits give other numbers. A hundred caterpillars who never forget would need no windmill.</p>
+    <p><strong>What the counts leave out.</strong> Steps 4, 5 and 7 to 10 look at the order of the boxes only, whether a way fits on the table or not. Of the 46,656,000 orders in step 3, 2,626,408 fit there, and with two windmills only 366,813: what’s fixed also takes up room. Big boxes fit less often, so 28 of 100 boxes on the table are big, not 33. And trying each join once finds holes that don’t meet, but not a way that runs into itself. That takes the whole way.</p>
+  </div>
+  <h2 data-full-only>Eight more days</h2>
+  <p class="lede" data-full-only>The first way of each, with the kinds in order. Click one to see it in step 3.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.minecraft.net/en-us/article/the-road-dungeons" target="_blank" rel="noopener">Mojang, 2020</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="four-boxes-then-the-windmill.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. The questions come from what the makers of Minecraft Dungeons told: <a href="https://www.minecraft.net/en-us/article/the-road-dungeons">The road to Dungeons</a> (Mojang, May 2020) and their videos on <a href="https://www.youtube.com/watch?v=rn4rPCTrpLM">gameplay</a> and <a href="https://www.youtube.com/watch?v=4k8CzSaReU8">environments</a>. The whole story, with more sources, is on <a href="../examples/minecraft-dungeons/">our page</a>. Nothing here is taken from the game, and the demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> The numbers come from this page’s own functions. A second program in Python, written apart and with other methods (rectangles in place of squares, every case gone through one by one), found the same: ways, joins, the ways that hold the bad one, the 24 planned walks, how far the caterpillars are off, wrong turns, matchboxes, and walks until all is seen. It also laid 41,600 ways on the table for eight names and drew 1,600 test walks, and all came out piece for piece the same. A program in C++ counted once more how many ways fit on the table.
+    </p>
+    <p>
+      Everything is deterministic: the name and all settings are in the page’s address, so a copied link shows this exact picture. The film runs only after a click; if your system asks for less motion, each click goes on by a tenth instead.
+      See also the sibling demos <a href="new-ways-between-old-places.html">New ways between old places</a>, on hand-made rooms between four fixed places, and <a href="a-hamster-run-from-nine-letters.html">A hamster run from nine letters</a>, on testing the box from which the pieces come.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that comes by lot follows from a name
+// ---------------------------------------------------------------------------
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0), mean = l => (l.length ? sum(l) / l.length : 0);
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function lots(name) {      // a row of numbers from 0 up to 1 that follows from the name
+  let a = hash(name + "|a"), b = hash(name + "|b"), c = 0;
+  return () => { c = c + 1 | 0; a = stir(a + Math.imul(c, 2654435761) >>> 0); b = stir(b ^ a); return b / 4294967296; };
+}
+function shuffled(list, r) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const kept_ = new Map();
+function once(key, make) { if (kept_.has(key)) return kept_.get(key); const v = make(); kept_.set(key, v); if (kept_.size > 300) kept_.delete(kept_.keys().next().value); return v; }
+// ---------------------------------------------------------------------------
+// The boxes, all made by hand. Seen by somebody who walks in: x runs ahead, y to the right. w and h: size in squares of the table
+// from: the row of the hole to go in. to: the side and the square of the hole to come out (E ahead, N to the left, S to the right)
+// light: 0 bright, 1 half, 2 dim. cutIn, cutOut: how many millimetres beside the middle the hole was cut. spots: where a side hole can be cut
+// ---------------------------------------------------------------------------
+const box = (name, kind, w, h, from, to, light, cutIn, cutOut, spots) => ({ name, kind, w, h, from, side: to[0], at: +to[1], light, cutIn, cutOut, spots: spots.split(" ") });
+const KINDS = ["garden", "workshop", "cellar"], LIGHT = ["bright", "half dark", "dim"], sizeOf = b => (b.w * b.h === 1 ? 0 : b.w * b.h === 2 ? 1 : 2), SIZE = ["small", "long", "big"];
+const BOXES = [
+  box("Pond", 0, 2, 2, 1, "N1", 2, 1, -1, "S0 S1 E0 E1"), box("Flowers", 0, 2, 1, 0, "E0", 1, 0, 2, "S0 S1"), box("Cabbages", 0, 2, 2, 0, "E0", 0, -2, 0, "N0 N1"),
+  box("Tree", 0, 1, 1, 0, "S0", 0, 2, 1, "N0"), box("Beehives", 0, 2, 1, 0, "S1", 2, -1, 3, "S0 E0"), box("Mushrooms", 0, 1, 1, 0, "N0", 1, 1, -2, "E0"),
+  box("Workbench", 1, 2, 2, 0, "S1", 0, 0, 1, "N0 N1 E0 E1"), box("Paint pots", 1, 1, 1, 0, "E0", 0, -1, -1, "N0"), box("Planks", 1, 2, 1, 0, "N1", 1, 2, 0, "E0 N0"),
+  box("Nails", 1, 1, 1, 0, "S0", 1, 1, 2, "N0"), box("Cogwheels", 1, 2, 2, 1, "E0", 2, 0, -2, "N1 S0"), box("Thread", 1, 2, 1, 0, "N1", 2, -2, 1, "E0 N0"),
+  box("Barrels", 2, 2, 1, 0, "E0", 1, 1, 0, "S0 S1"), box("Jam jars", 2, 1, 1, 0, "N0", 0, 0, 2, "E0"), box("Coal", 2, 1, 1, 0, "E0", 1, -1, -1, "N0"),
+  box("Potatoes", 2, 2, 2, 0, "S1", 2, 2, 1, "N0 N1 E0 E1"), box("Stove", 2, 2, 2, 1, "N1", 0, -2, 0, "S0 S1 E0 E1"), box("Bottles", 2, 2, 1, 0, "S1", 2, 0, -1, "S0 E0"),
+];
+const MILL = 18, MILLS = 4, PEAR = 22, START = -1, GROUP = 6, EACH = 4, N_BOX = 12;      // numbers 0 to 17 are the boxes, 18 to 21 the four windmills, 22 the plate with the pear
+for (const [i, a, b] of [[0, 1, 0], [1, -1, 1], [2, -3, -1], [3, 2, 2]]) BOXES.push({ ...box("Windmill " + (i + 1), 3, 2, 2, 1, "E1", 0, a, b, ""), look: i });
+BOXES.push(box("Pear", 4, 1, 1, 0, "-0", 0, 0, 0, ""));
+const SMALL_MILL = BOXES.slice(MILL, PEAR).map(b => ({ ...b, w: 1, h: 1, from: 0, at: 0 }));
+const HOLE = 14, BODY = 9, cutOf = i => (i === START ? 0 : BOXES[i].cutOut), slip = (a, b) => cutOf(a) - BOXES[b].cutIn, passes = (a, b) => HOLE - Math.abs(slip(a, b)) >= BODY;      // two holes 14 mm wide, a caterpillar 9 mm thick
+// ---------------------------------------------------------------------------
+// The order of a way, without the table. kinds: garden, workshop, cellar in this order. mills: 0 none, 1 after every four boxes, 2 anywhere
+// ---------------------------------------------------------------------------
+function draw12(kinds, r) { return kinds ? range(3).flatMap(k => shuffled(range(GROUP), r).slice(0, EACH).map(i => k * GROUP + i)) : shuffled(range(18), r).slice(0, N_BOX); }
+function gapsFor(mills, r) { return mills === 0 ? [] : mills === 1 ? [4, 8] : shuffled(range(11), r).slice(0, 2).map(g => g + 1).sort((a, b) => a - b); }      // a windmill stands after so many boxes
+function withMills(list, gaps, r) { const out = []; list.forEach((b, i) => { out.push(b); if (gaps.includes(i + 1)) out.push(MILL + Math.floor(r() * MILLS)); }); out.push(PEAR); return out; }
+// ---------------------------------------------------------------------------
+// The table: 12 by 7 squares. A box is turned so that its way in meets the last way out, so there is only one place for it
+// ---------------------------------------------------------------------------
+const TW = 12, TH = 7, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+function lay(b, x, y, d) {      // x, y: the square behind the way in. d: the direction, 0 right, 1 down, 2 left, 3 up
+  const fx = DX[d], fy = DY[d], rx = DX[d + 1 & 3], ry = DY[d + 1 & 3], cells = [], to = (i, j) => [x + fx * i + rx * (j - b.from), y + fy * i + ry * (j - b.from)];
+  for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) cells.push(to(i, j));
+  const n = b.side === "E" ? [...to(b.w, b.at), d] : b.side === "N" ? [...to(b.at, -1), d + 3 & 3] : b.side === "S" ? [...to(b.at, b.h), d + 1 & 3] : null;
+  return { b, x, y, d, cells, next: n, to };
+}
+const spotCell = (p, s) => { const i = +s[1]; return s[0] === "N" ? p.to(i, -1) : s[0] === "S" ? p.to(i, p.b.h) : p.to(p.b.w, i); };
+// helps: 0 nothing, 1 another box, 2 another box and a small windmill, 3 another box and stepping back
+function string(want, help, r, most = 3000) {      // want: for every place the boxes that may come there, the first choice first
+  const taken = new Uint8Array(TW * TH), way = [], used = new Set(), bad = []; let tried = 0, far = 0; const room = p => p.cells.every(([x, y]) => x >= 0 && y >= 0 && x < TW && y < TH && !taken[y * TW + x]), mark = (p, v) => { for (const [x, y] of p.cells) taken[y * TW + x] = v; };
+  const go = (s, x, y, d) => {
+    if (s === want.length) return true; if (s > far) { far = s; bad.length = 0; }
+    let list = want[s](used); if (help === 0) list = list.slice(0, 1);
+    for (const i of list) {
+      if (tried >= most) return false; tried++; const b = help === 2 && i >= MILL && i < PEAR ? SMALL_MILL[i - MILL] : BOXES[i], p = lay(b, x, y, d); p.i = i;
+      if (!room(p)) { if (s === far) bad.push(p); continue; }
+      mark(p, 1); used.add(i); way.push(p); if (!p.next || go(s + 1, ...p.next)) return true; if (help !== 3) return false; mark(p, 0); used.delete(i); way.pop();
+    }
+    return false;
+  };
+  const ok = go(0, 0, Math.floor(r() * TH), 0); return { ok, way, tried, far: ok ? -1 : far, bad, taken };
+}
+function wishes(kinds, mills, r) {      // what may come at each place, in the order of the draw
+  const gaps = gapsFor(mills, r), out = [];
+  for (let k = 0; k < N_BOX; k++) { const from = kinds ? range(GROUP).map(i => Math.floor(k / EACH) * GROUP + i) : range(18); out.push(used => shuffled(from.filter(i => !used.has(i)), r)); if (gaps.includes(k + 1)) { const m = MILL + Math.floor(r() * MILLS); out.push(() => [m]); } }
+  out.push(() => [PEAR]); return { want: out, gaps };
+}
+function onTable(name, kinds, mills) {      // a way that fits: with stepping back, and from the start again where that takes too long. Then six matchboxes wherever there’s still room
+  return once("table " + [name, kinds, mills], () => { for (let t = 0; ; t++) { const r = lots(name + "|way " + t), { want, gaps } = wishes(kinds, mills, r), w = string(want, 3, r); if (!w.ok) continue; const side = sideBoxes(w, r); if (side.length < 6) continue; return { ...w, gaps, side, tries: t + 1 }; } });
+}
+function sideBoxes(w, r) {
+  const full = w.taken.slice(), side = [];
+  for (const n of shuffled(range(w.way.length), r)) { if (side.length === 6) break; const p = w.way[n]; if (p.i >= MILL) continue; for (const s of shuffled(p.b.spots, r)) { const [x, y] = spotCell(p, s); if (x < 0 || y < 0 || x >= TW || y >= TH || full[y * TW + x]) continue; full[y * TW + x] = 1; side.push({ n, s, x, y }); break; } }
+  return side.sort((a, b) => a.n - b.n);
+}
+function trial(name, help) { const r = lots(name), { want } = wishes(true, 1, r); return string(want, help, r); }
+function manyTrials(seed, help, n = 1000) { return once("trials " + [seed, help, n], () => { const stuck = Array(15).fill(0); let ok = 0, tried = 0; for (let k = 1; k <= n; k++) { const t = trial(seed + "|try " + k, help); tried += t.tried; if (t.ok) ok++; else stuck[t.far]++; } return { ok, stuck, tried: tried / n }; }); }
+// ---------------------------------------------------------------------------
+// How far is it? A caterpillar counts the boxes behind it. At each box one in five forgets to count and one in five counts twice
+// ---------------------------------------------------------------------------
+const FORGET = 0.2;
+function feltAt(resets, k) {      // the chances of each count when it stands in box k. resets: [after so many boxes, the count it then believes]
+  let p = [1]; for (let i = 1; i < k; i++) { const q = Array(p.length + 2).fill(0); p.forEach((v, c) => { q[c] += v * FORGET; q[c + 1] += v * (1 - 2 * FORGET); q[c + 2] += v * FORGET; }); p = q; const s = resets.find(v => v[0] === i); if (s) { p = Array(s[1] + 1).fill(0); p[s[1]] = 1; } } const out = Array(N_BOX).fill(0); p.forEach((v, c) => { out[Math.min(c, N_BOX - 1)] += v; }); return out;
+}
+const offAt = (resets, k) => sum(feltAt(resets, k).map((v, c) => v * Math.abs(c - (k - 1)))), offOf = resets => mean(range(N_BOX).map(i => offAt(resets, i + 1)));
+const resetsOf = (tells, gaps) => (tells === 0 ? [] : tells < 3 ? [[4, 4], [8, 8]] : gaps.map((g, i) => [g, 4 * (i + 1)]));      // tells: 0 nothing, 1 kinds in order, 2 windmills after every four, 3 windmills anywhere
+const allGaps = () => range(11).flatMap(a => range(11).filter(b => b > a).map(b => [a + 1, b + 1]));
+const offMean = tells => once("off " + tells, () => (tells < 3 ? offOf(resetsOf(tells, [])) : mean(allGaps().map(g => offOf(resetsOf(3, g))))));
+function crowd(seed, resets, k, n = 100) {      // a hundred caterpillars in box k, each with its own memory: in which box do they think they are?
+  const out = Array(N_BOX).fill(0); for (let m = 0; m < n; m++) { const r = lots(seed + "|walker " + m); let c = 0; for (let i = 1; i < k; i++) { const v = r(); c += v < FORGET ? 0 : v < 2 * FORGET ? 2 : 1; const s = resets.find(q => q[0] === i); if (s) c = s[1]; } out[Math.min(c, N_BOX - 1)]++; } return out;
+}
+// ---------------------------------------------------------------------------
+// Which way did I come? It looks through both holes. Every thing in which the two neighbours differ helps with a chance of a half; without help it tosses a coin
+// ---------------------------------------------------------------------------
+function differ(a, b, see) { if (a === START || b === START || BOXES[a].kind > 2 || BOXES[b].kind > 2) return 4; const p = BOXES[a], q = BOXES[b]; return (p.kind !== q.kind) + (see[0] && p.light !== q.light) + (see[1] && sizeOf(p) !== sizeOf(q)) + (see[2] ? 1 : 0); }
+const wrong = d => 0.5 ** (d + 1), wrongInKind = see => mean(range(3).flatMap(k => range(6).flatMap(a => range(6).filter(b => b !== a).map(b => wrong(differ(k * 6 + a, k * 6 + b, see))))));
+const wrongOfWay = (list, see = [1, 1, 1]) => mean(list.flatMap((b, i) => (b < MILL ? [wrong(differ(i ? list[i - 1] : START, list[i + 1], see))] : [])));
+// ---------------------------------------------------------------------------
+// Matchboxes: six on the way. p: the chance that one holds a berry. promise: after an empty one the next is full. Two empty ones in a row, and a caterpillar looks no more
+// ---------------------------------------------------------------------------
+function looks(p, promise) {      // for each of the six: how many still look, how many find something, how many are surprised (whoever knows the chances guesses before; a wrong guess is a surprise)
+  const out = []; let fresh = 1, once_ = 0, gone = 0;      // fresh: the last one was full or there was none. once_: the last one was empty
+  for (let i = 0; i < 6; i++) { const a = fresh * p + once_ * (promise ? 1 : p), look = fresh + once_, s = fresh * Math.min(p, 1 - p) + (promise ? 0 : once_ * Math.min(p, 1 - p)); out.push({ look, full: a, empty: look - a, surprise: s, gone }); const e = fresh * (1 - p), f = promise ? 0 : once_ * (1 - p); gone += f; fresh = a; once_ = e; } return out;
+}
+function matchboxes(seed, n, p, promise) { const r = lots(seed + "|boxes " + n), out = []; let last = true; for (let i = 0; i < 6; i++) { const full = r() < p || promise && !last; out.push(full); last = full; } let gave = 6; for (let i = 1; i < 6; i++) if (!out[i] && !out[i - 1]) { gave = i + 1; break; } return { full: out, gave }; }
+// ---------------------------------------------------------------------------
+// Joins: from every way out to every way in that can follow it. The way out of one box and the way in of one windmill lie too far apart
+// ---------------------------------------------------------------------------
+const kindRow = k => range(GROUP).map(i => k * GROUP + i), millRow = () => range(MILLS).map(i => MILL + i);
+const BLOCKS = [[[START], kindRow(0)], [kindRow(0), kindRow(0)], [kindRow(0), millRow()], [millRow(), kindRow(1)], [kindRow(1), kindRow(1)], [kindRow(1), millRow()], [millRow(), kindRow(2)], [kindRow(2), kindRow(2)], [kindRow(2), [PEAR]]];
+const JOINS = BLOCKS.flatMap(([a, b], k) => a.flatMap(i => b.filter(j => j !== i).map(j => ({ a: i, b: j, k })))), joinName = (a, b) => a + ">" + b, BAD = JOINS.filter(j => !passes(j.a, j.b));
+const joinsOf = way => way.map((b, i) => joinName(i ? way[i - 1] : START, b)), stuckAt = way => way.findIndex((b, i) => !passes(i ? way[i - 1] : START, b));
+const chanceWalk = (seed, n) => { const r = lots(seed + "|test " + n); return withMills(draw12(true, r), [4, 8], r); };
+function waysThatStick() {      // exactly, over all 746,496,000 ways
+  const per = k => { const m = new Map(), go = l => { if (l.length === EACH) { const key = l[0] + "," + l[3]; m.set(key, (m.get(key) || 0) + 1); return; } for (const i of kindRow(k)) if (!l.includes(i) && (!l.length || passes(l[l.length - 1], i))) go([...l, i]); }; go([]); return m; };
+  let at = new Map([[START, 1]]); for (let k = 0; k < 3; k++) { const m = per(k), end = new Map(); for (const [key, n] of m) { const [a, b] = key.split(",").map(Number); for (const [q, c] of at) if (passes(q, a)) end.set(b, (end.get(b) || 0) + c * n); } if (k === 2) { let t = 0; for (const [b, c] of end) if (passes(b, PEAR)) t += c; return 360 ** 3 * 16 - t; } at = new Map(); for (const m_ of millRow()) for (const [b, c] of end) if (passes(b, m_)) at.set(m_, (at.get(m_) || 0) + c); }
+}
+// ---------------------------------------------------------------------------
+// Seen it all? Which boxes come in walk after walk. rule: 0 by chance, 1 new ones first, 2 one new one a walk
+// ---------------------------------------------------------------------------
+function visits(name, rule, walks) {
+  const r = lots(name), seen = Array(18).fill(0), fresh = []; for (let n = 0; n < walks; n++) { let give = n === 0 ? 99 : rule === 2 ? 1 : 99, news = 0; const later = shuffled(range(3), r); for (const k of later) { const all = shuffled(kindRow(k), r), unseen = all.filter(i => !seen[i]), old = all.filter(i => seen[i]); let pick; if (n === 0 || rule === 0) pick = all.slice(0, EACH); else { const m = Math.min(unseen.length, EACH, give); give -= m; pick = [...unseen.slice(0, m), ...old].slice(0, EACH); } for (const i of pick) { if (!seen[i]) news++; seen[i]++; } } fresh.push(news); } return { seen, fresh };
+}
+const choose = (n, k) => { let v = 1; for (let i = 0; i < k; i++) v = v * (n - i) / (i + 1); return Math.round(v); };
+function allSeen(rule, most, kinds = true) {      // the share of caterpillars that have seen all 18 boxes after 1, 2, 3 … walks
+  if (rule === 1) return range(most).map(i => (i >= 1 ? 1 : 0)); if (rule === 2) return range(most).map(i => (i >= 6 ? 1 : 0));
+  const size = kinds ? GROUP : 18, take = kinds ? EACH : N_BOX; let p = Array(size + 1).fill(0); p[size] = 1; const out = []; for (let n = 0; n < most; n++) { const q = Array(size + 1).fill(0); p.forEach((v, u) => { if (v) for (let g = Math.max(0, take - (size - u)); g <= Math.min(u, take); g++) q[u - g] += v * choose(u, g) * choose(size - u, take - g) / choose(size, take); }); p = q; out.push(kinds ? p[0] ** 3 : p[0]); } return out;
+}
+const walksToAll = (rule, kinds) => 1 + sum(allSeen(rule, 200, kinds).map(v => 1 - v)), newIn = (rule, n) => (rule === 0 ? 18 * (1 / 3) ** (n - 1) * (2 / 3) : n === 1 ? 12 : rule === 1 ? (n === 2 ? 6 : 0) : n <= 7 ? 1 : 0);
+// ---------------------------------------------------------------------------
+// Colours and small helpers for drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 520], NB = "\u00a0", SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const THINGS_ = { water: "#6db3d6", waterLine: "#4a8fb4", leaf: "#4f9650", leafDark: "#2f6b3a", apple: "#d8483f", straw: "#e9b83f", strawDark: "#a8761b", cap: "#d98438", capDot: "#fff0d8", wood: "#a9743f", woodDark: "#6f4622", steel: "#aab4be", steelDark: "#5b6570", brass: "#d9a441", brassDark: "#8a6116", coal: "#33363d", coalEdge: "#71757f", potato: "#c9a05e", potatoDark: "#80602c", glass: "#3f8a63", glassDark: "#1f5038", iron: "#454a54", fire: "#ff9a3c", white: "#ffffff", red: "#cf4a45", blue: "#4478c4", pink: "#e58bb4", berry: "#c2284f", tray: "#f4ead2", sleeve: "#4a74b8", sleeveDark: "#2d4d82", pear: "#a9c23a", pearDark: "#6d8018", bug: "#8d4bb0", bugDark: "#54246f", bugSpot: "#f4c84a" };
+const PALETTES = {
+  light: { ...THINGS_, bg: "#f7f4ee", ink: "#262a31", muted: "#5c636d", cloth: "#dbe5ec", clothLine: "#c3d1db", card: "#ffffff", rim: "#cda67c", rimDark: "#8c6641", way: "#fdf6e4", wayEdge: "#d9c7a0", floors: [["#d3ebbb", "#aad08e", "#7fae6c"], ["#f7e1b6", "#e1be86", "#c39865"], ["#d9dded", "#afb6d0", "#858db0"]], mill: "#c5e4f0", plate: "#fff1c4", shadow: "rgba(40,50,60,.22)", grid: "#d8d5cc", good: "#2c7a4b", bad: "#b8322a", badFill: "rgba(200,50,40,.30)", accent: "#2b6cb0", bar: "#4a86c4", bar2: "#c9762b", pale: "#d5dae1", ghost: "#e9e5db", kinds: ["#4c8a3a", "#a56a1e", "#5b659a"], inn: "#1f7a45", out: "#b8591a", bugInk: "#7a3a9c" },
+  dark: { ...THINGS_, bg: "#1b1e24", ink: "#e7e9ec", muted: "#a9b0ba", cloth: "#29333f", clothLine: "#3a4756", card: "#22262e", rim: "#a27c55", rimDark: "#d0ab80", way: "#e9dfc6", wayEdge: "#a69670", floors: [["#7fa865", "#5b8549", "#3e6234"], ["#b8945f", "#916f41", "#6a4f2c"], ["#8088ad", "#5d658c", "#434a6b"]], mill: "#4c8aa5", plate: "#a8904d", shadow: "rgba(0,0,0,.45)", grid: "#363c46", good: "#6cc48c", bad: "#ff8f84", badFill: "rgba(255,110,95,.34)", accent: "#6fa8f0", bar: "#6ba3e0", bar2: "#e09a54", pale: "#3c434e", ghost: "#2b3038", kinds: ["#8fcf78", "#e0ab62", "#a3aee6"], inn: "#76d39b", out: "#f0a066", bug: "#a865cc", bugInk: "#d9b2f0" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let phone = false, hits = [], sharp = 1;
+function say(c, s, x, y, o = {}) { let size = o.size || 13; const font = () => { c.font = (o.bold ? "600 " : "") + size + "px " + SANS; }; font(); while (o.max && size > 11 && c.measureText(s).width > o.max) { size -= 0.5; font(); } c.fillStyle = o.color; c.textAlign = o.align || "left"; c.textBaseline = o.base || "middle"; c.fillText(s, x, y); return c.measureText(s).width; }
+function para(c, s, x, y, w, o = {}) { const size = o.size || 13, lh = o.lh || size * 1.35; c.font = (o.bold ? "600 " : "") + size + "px " + SANS; let l = ""; const out = []; for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && c.measureText(n).width > w) { out.push(l); l = t; } else l = n; } out.push(l); out.forEach((t, i) => say(c, t, x, y + i * lh, o)); return y + out.length * lh; }
+function rect(c, x, y, w, h, fill, stroke, lw = 1, r = 0) { c.beginPath(); if (r) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } }
+function disc(c, x, y, r, fill, stroke, lw = 1) { c.beginPath(); c.arc(x, y, Math.max(0.001, r), 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } }
+function oval(c, x, y, a, b, turn, fill, stroke, lw = 1) { c.beginPath(); c.ellipse(x, y, a, b, turn, 0, TAU); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } }
+function line(c, p, color, lw = 1, dash) { c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.strokeStyle = color; c.lineWidth = lw; c.lineJoin = c.lineCap = "round"; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); c.lineCap = "butt"; }
+function shape(c, p, fill, stroke, lw = 1) { c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.lineJoin = "round"; c.stroke(); } }
+function arrow(c, x, y, a, len, color, lw = 2) { c.save(); c.translate(x, y); c.rotate(a); line(c, [[-len / 2, 0], [len / 2 - lw, 0]], color, lw); shape(c, [[len / 2, 0], [len / 2 - lw * 2.6, -lw * 1.8], [len / 2 - lw * 2.6, lw * 1.8]], color); c.restore(); }
+function tick(c, x, y, r, color) { line(c, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], color, r * 0.42); }
+function cross(c, x, y, r, color) { line(c, [[x - r, y - r], [x + r, y + r]], color, r * 0.42); line(c, [[x + r, y - r], [x - r, y + r]], color, r * 0.42); }
+// ---------------------------------------------------------------------------
+// The things in the boxes, seen from above, each drawn in a circle of radius 1
+// ---------------------------------------------------------------------------
+const petals = (c, n, r, a, b, fill) => { for (let i = 0; i < n; i++) { const t = TAU * i / n; oval(c, Math.cos(t) * r, Math.sin(t) * r, a, b, t, fill); } };
+const THING = [
+  (c, p) => { oval(c, 0, 0, 1, 0.82, 0, p.water, p.waterLine, 0.08); oval(c, -0.45, 0.2, 0.24, 0.18, 0.3, p.leaf); oval(c, 0.35, -0.35, 0.22, 0.17, -0.4, p.leaf); oval(c, 0.42, 0.28, 0.16, 0.12, 0, p.leaf); c.save(); c.translate(-0.45, 0.2); petals(c, 5, 0.08, 0.07, 0.04, p.pink); c.restore(); c.beginPath(); c.arc(-0.1, -0.2, 0.22, 3.5, 5.6); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 0.05; c.stroke(); },
+  (c, p, n = 0) => { petals(c, 7, 0.58, 0.4, 0.24, [p.red, p.white, p.pink, p.straw, p.blue][n % 5]); disc(c, 0, 0, 0.34, n % 5 === 3 ? p.woodDark : p.straw); },
+  (c, p) => { for (let i = 0; i < 6; i++) { const t = TAU * i / 6 + 0.3; disc(c, Math.cos(t) * 0.5, Math.sin(t) * 0.5, 0.48, p.leaf, p.leafDark, 0.07); } disc(c, 0, 0, 0.5, "#8fc56f", p.leafDark, 0.07); disc(c, 0.05, 0.02, 0.24, "#b9dc96"); },
+  (c, p) => { for (let i = 0; i < 7; i++) { const t = TAU * i / 7; disc(c, Math.cos(t) * 0.52, Math.sin(t) * 0.52, 0.46, p.leafDark); } disc(c, 0, 0, 0.66, p.leaf); for (const [x, y] of [[-0.35, -0.3], [0.42, -0.12], [-0.08, 0.46], [0.1, -0.52]]) disc(c, x, y, 0.15, p.apple); },
+  (c, p) => { disc(c, 0, 0, 0.95, p.straw, p.strawDark, 0.1); disc(c, 0, 0, 0.63, null, p.strawDark, 0.09); disc(c, 0, 0, 0.3, p.strawDark); },
+  (c, p) => { for (const [x, y, r] of [[-0.28, -0.22, 0.62], [0.55, 0.3, 0.42], [-0.35, 0.65, 0.3]]) { disc(c, x, y, r, p.cap, "#8b4a14", 0.07); disc(c, x - r * 0.3, y - r * 0.3, r * 0.17, p.capDot); disc(c, x + r * 0.35, y - r * 0.1, r * 0.14, p.capDot); disc(c, x - r * 0.05, y + r * 0.42, r * 0.15, p.capDot); } },
+  (c, p) => { rect(c, -0.95, -0.75, 1.9, 1.5, p.wood, p.woodDark, 0.07, 0.08); line(c, [[-0.95, -0.25], [0.95, -0.25]], p.woodDark, 0.035); line(c, [[-0.95, 0.25], [0.95, 0.25]], p.woodDark, 0.035); shape(c, [[-0.7, -0.1], [0.35, -0.42], [0.42, -0.14], [-0.68, 0.06]], p.steel, p.steelDark, 0.04); rect(c, 0.36, -0.46, 0.36, 0.36, p.red, "#7c1f1b", 0.04, 0.1); rect(c, -0.7, 0.34, 0.5, 0.26, p.steelDark, null, 0, 0.05); disc(c, 0.25, 0.46, 0.12, p.brass, p.brassDark, 0.04); },
+  (c, p) => { for (const [x, y, k] of [[-0.45, -0.3, "red"], [0.5, -0.42, "blue"], [0.08, 0.5, "straw"]]) { disc(c, x, y, 0.44, p.steel, p.steelDark, 0.07); disc(c, x, y, 0.3, p[k]); } },
+  (c, p) => { [-0.62, 0, 0.62].forEach((y, i) => { rect(c, -1 + i * 0.1, y - 0.25, 1.85, 0.5, i % 2 ? "#c99559" : p.wood, p.woodDark, 0.06, 0.04); disc(c, 0.3 - i * 0.4, y, 0.08, p.woodDark); }); },
+  (c, p) => { rect(c, -0.85, -0.7, 1.7, 1.4, p.wood, p.woodDark, 0.09, 0.08); for (const [x, y, a] of [[-0.4, -0.25, 0.4], [0.25, -0.3, 2.2], [-0.1, 0.25, 1.1], [0.45, 0.25, -0.5], [-0.5, 0.35, 2.7]]) { const u = Math.cos(a) * 0.26, v = Math.sin(a) * 0.26; line(c, [[x - u, y - v], [x + u, y + v]], "#dfe5ea", 0.09); disc(c, x + u, y + v, 0.1, "#dfe5ea"); } },
+  (c, p) => { const q = []; for (let i = 0; i < 40; i++) { const t = TAU * i / 40, r = i % 5 < 2 ? 0.98 : i % 5 === 2 || i % 5 === 4 ? 0.78 : 0.74; q.push([Math.cos(t) * r, Math.sin(t) * r]); } shape(c, q, p.brass, p.brassDark, 0.06); disc(c, 0, 0, 0.5, null, p.brassDark, 0.05); disc(c, 0, 0, 0.2, p.brassDark); },
+  (c, p, n = 0) => { rect(c, -0.8, -0.9, 1.6, 0.3, p.wood, p.woodDark, 0.06, 0.06); rect(c, -0.8, 0.6, 1.6, 0.3, p.wood, p.woodDark, 0.06, 0.06); rect(c, -0.6, -0.6, 1.2, 1.2, [p.red, p.blue, p.leaf][n % 3]); for (const y of [-0.35, -0.1, 0.15, 0.4]) line(c, [[-0.6, y], [0.6, y - 0.08]], "rgba(255,255,255,.55)", 0.07); },
+  (c, p) => { disc(c, 0, 0, 0.95, p.wood, p.steelDark, 0.16); for (const y of [-0.5, -0.17, 0.17, 0.5]) line(c, [[-Math.sqrt(0.66 - y * y), y], [Math.sqrt(0.66 - y * y), y]], p.woodDark, 0.06); disc(c, 0.3, 0.33, 0.12, p.woodDark); },
+  (c, p) => { c.save(); c.rotate(TAU / 8); rect(c, -0.72, -0.72, 1.44, 1.44, p.red, "#7c1f1b", 0.07, 0.12); for (const t of [-0.48, -0.16, 0.16, 0.48]) { line(c, [[t, -0.68], [t, 0.68]], "rgba(255,255,255,.6)", 0.13); line(c, [[-0.68, t], [0.68, t]], "rgba(255,255,255,.6)", 0.13); } c.restore(); disc(c, 0, 0, 0.52, null, p.straw, 0.1); },
+  (c, p) => { for (const [x, y, r, a] of [[-0.62, 0.42, 0.36, 0.2], [0.62, 0.45, 0.36, 1], [0, 0.55, 0.38, 0.5], [-0.38, -0.12, 0.42, 0.9], [0.4, -0.08, 0.42, 0.1], [0, -0.58, 0.38, 0.6]]) { shape(c, range(6).map(i => [x + r * Math.cos(a + i * TAU / 6) * (i % 2 ? 0.86 : 1), y + r * Math.sin(a + i * TAU / 6)]), p.coal, p.coalEdge, 0.07); shape(c, range(3).map(i => [x + r * 0.45 * Math.cos(a + 3.4 + i * 0.9), y + r * 0.45 * Math.sin(a + 3.4 + i * 0.9)]), p.coalEdge); } },
+  (c, p) => { rect(c, -0.95, -0.8, 1.9, 1.6, p.woodDark, p.wood, 0.13, 0.06); for (const [x, y, a] of [[-0.55, -0.4, 0.3], [0.05, -0.42, -0.5], [0.58, -0.35, 0.9], [-0.35, 0.08, -0.2], [0.3, 0.08, 0.5], [-0.6, 0.45, 0.8], [0, 0.48, -0.1], [0.58, 0.42, -0.6]]) oval(c, x, y, 0.27, 0.2, a, p.potato, p.potatoDark, 0.05); },
+  (c, p) => { rect(c, -0.85, -0.85, 1.7, 1.7, p.iron, "#23262c", 0.08, 0.16); disc(c, -0.38, -0.4, 0.27, "#23262c", p.steelDark, 0.06); disc(c, 0.38, -0.4, 0.2, "#23262c", p.steelDark, 0.06); rect(c, -0.55, 0.14, 1.1, 0.5, p.fire, "#23262c", 0.06, 0.08); line(c, [[-0.2, 0.14], [-0.2, 0.64]], "#23262c", 0.06); line(c, [[0.2, 0.14], [0.2, 0.64]], "#23262c", 0.06); },
+  (c, p) => { [-0.6, 0, 0.6].forEach((x, i) => { rect(c, x - 0.23, -0.3, 0.46, 1.15, i === 1 ? "#8a4a3a" : p.glass, i === 1 ? "#4b2018" : p.glassDark, 0.06, 0.12); rect(c, x - 0.1, -0.85, 0.2, 0.58, i === 1 ? "#8a4a3a" : p.glass, i === 1 ? "#4b2018" : p.glassDark, 0.05, 0.04); rect(c, x - 0.23, 0.1, 0.46, 0.34, p.tray); }); },
+];
+const SAILS = [["#d8483f", "round"], ["#3f73c0", "square"], ["#e3a72c", "round"], ["#4a9550", "square"]];
+function windmill(c, p, look) {      // four designs: another colour, another roof, another angle
+  const [col, roof] = SAILS[look]; if (roof === "round") disc(c, 0, 0, 0.46, p.tray, p.woodDark, 0.07); else { c.save(); c.rotate(0.4); rect(c, -0.42, -0.42, 0.84, 0.84, p.tray, p.woodDark, 0.07, 0.05); c.restore(); }
+  c.save(); c.rotate(0.25 + look * 0.3); for (let i = 0; i < 4; i++) { c.rotate(TAU / 4); rect(c, 0.2, 0.02, 0.8, 0.32, col, "rgba(0,0,0,.45)", 0.04); for (const x of [0.46, 0.73]) line(c, [[x, 0.02], [x, 0.34]], "rgba(255,255,255,.75)", 0.04); line(c, [[0, 0], [1, 0]], p.woodDark, 0.09); } c.restore(); disc(c, 0, 0, 0.15, p.woodDark);
+}
+function pear(c, p) { disc(c, 0, 0, 0.95, p.white, p.steel, 0.08); disc(c, 0, 0, 0.7, null, p.steel, 0.04); shape(c, range(24).map(i => { const t = TAU * i / 24, r = 0.4 + 0.12 * Math.cos(t); return [Math.cos(t) * (r + (Math.cos(t) < 0 ? 0.14 : 0)) + 0.05, Math.sin(t) * r * (Math.cos(t) < 0 ? 0.72 : 1)]; }), p.pear, p.pearDark, 0.06); line(c, [[-0.46, 0], [-0.66, -0.12]], p.woodDark, 0.08); }
+function thingAt(c, p, i, x, y, r, n) { c.save(); c.translate(x, y); c.scale(r, r); if (i === PEAR) pear(c, p); else if (i >= MILL) windmill(c, p, i - MILL); else THING[i](c, p, n); c.restore(); }
+// where they lie in each box: x ahead, y to the right, radius
+const row = (y, r, ...xs) => xs.map(x => [x, y, r]);
+const PUT = [[[0.66, 0.66, 0.52]], row(0.21, 0.125, 0.25, 0.62, 1, 1.38, 1.75), [...row(1.12, 0.2, 0.36, 0.8, 1.24, 1.66), ...row(1.62, 0.2, 0.36, 0.8, 1.24, 1.66)], [[0.73, 0.3, 0.2]], row(0.21, 0.14, 0.35, 0.78, 1.21), [[0.68, 0.72, 0.21]],
+  [[0.72, 1.38, 0.52]], [[0.5, 0.79, 0.16]], [[0.62, 0.79, 0.17], [1.35, 0.8, 0.15]], [[0.73, 0.28, 0.19]], [[0.56, 0.62, 0.42], [1.45, 1.42, 0.42]], row(0.79, 0.15, 0.4, 0.85, 1.3), row(0.21, 0.14, 0.3, 0.77, 1.23, 1.7), [[0.7, 0.73, 0.2]], [[0.5, 0.79, 0.17]], [[0.7, 1.38, 0.5]], [[0.66, 0.66, 0.46]], [[0.45, 0.22, 0.15], [1.05, 0.22, 0.15]]];
+// ---------------------------------------------------------------------------
+// A box on the table: its rim, its floor, the way through it, and what's in it. One unit is one square
+// ---------------------------------------------------------------------------
+const MM = 0.3 / HOLE, floorOf = (pal, b) => (b.kind === 3 ? pal.mill : b.kind === 4 ? pal.plate : pal.floors[b.kind][b.light]);
+function through(b) {      // the middle of the way, from hole to hole
+  const y = b.from + 0.5, a = [0, y]; if (b.side === "-") return [a, [0.3, y]]; if (b.side === "E") { const e = b.at + 0.5; if (e === y) return [a, [b.w, y]]; return range(17).map(i => { const t = i / 16, s = t * t * (3 - 2 * t); return [b.w * t, y + (e - y) * s]; }); }
+  const x = b.at + 0.5, up = b.side === "N", end = up ? 0 : b.h, r = 0.42, s = up ? -1 : 1; return [a, ...range(9).map(i => { const t = i / 8 * TAU / 4; return [x - r + r * Math.sin(t), y + s * (r - r * Math.cos(t))]; }), [x, end]];
+}
+const worldOf = p => { const fx = DX[p.d], fy = DY[p.d], rx = DX[p.d + 1 & 3], ry = DY[p.d + 1 & 3], ox = p.x + 0.5 - 0.5 * fx, oy = p.y + 0.5 - 0.5 * fy, m = p.b.from + 0.5; return { to: ([i, j]) => [ox + fx * i + rx * (j - m), oy + fy * i + ry * (j - m)], m: [fx, fy, rx, ry, ox - rx * m, oy - ry * m] }; };
+const spotAt = (b, s) => { const i = +s[1] + 0.5; return s[0] === "N" ? [i, 0, 0, -1] : s[0] === "S" ? [i, b.h, 0, 1] : [b.w, i, 1, 0]; };
+function boxIn(c, pal, b, i, spots = [], o = {}) {      // drawn in the box's own directions
+  const gap = 0.3, hole = (x, y, side, mm, w = gap) => { const s = side === "E" ? [x - 0.13, y - w / 2 + mm, 0.15, w] : side === "W" ? [x - 0.02, y - w / 2 + mm, 0.15, w] : side === "N" ? [x - w / 2 + mm, y - 0.02, w, 0.15] : [x - w / 2 + mm, y - 0.13, w, 0.15]; rect(c, ...s, pal.way); };
+  rect(c, 0.025, 0.025, b.w - 0.05, b.h - 0.05, pal.rim, pal.rimDark, 0.03, 0.05); rect(c, 0.095, 0.095, b.w - 0.19, b.h - 0.19, floorOf(pal, b), pal.rimDark, 0.018, 0.02);
+  const way = through(b), near = ([x, y]) => way.reduce((a, q, k) => { if (!k) return a; const p = way[k - 1], l = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 || 1, t = clamp(((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / l, 0, 1), n = [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])], d = Math.hypot(n[0] - x, n[1] - y); return d < a[2] ? [...n, d] : a; }, [0, 0, 99]);
+  c.save(); c.beginPath(); c.rect(0, 0, b.w, b.h); c.clip(); for (const w of [0.27, 0.22]) { const col = w > 0.25 ? pal.wayEdge : pal.way; for (const s of spots) { const q = spotAt(b, s); line(c, [near(q).slice(0, 2), [q[0], q[1]]], col, w * 0.72); } line(c, [[way[0][0] - 0.2, way[0][1]], ...way], col, w); if (b.side !== "-") { const e = way[way.length - 1]; line(c, [e, b.side === "E" ? [e[0] + 0.2, e[1]] : [e[0], e[1] + (b.side === "N" ? -0.2 : 0.2)]], col, w); } } c.restore();
+  if (!o.bare) { if (i >= MILL) { if (i === PEAR) thingAt(c, pal, i, 0.54, 0.5, 0.34); else if (b.w === 1) thingAt(c, pal, i, 0.5, 0.26, 0.2); else thingAt(c, pal, i, 1, 0.72, 0.6); } else PUT[i].forEach(([x, y, r], n) => thingAt(c, pal, i, x, y, r, n)); }
+  hole(0, b.from + 0.5, "W", b.cutIn * MM); if (b.side === "E") hole(b.w, b.at + 0.5, "E", b.cutOut * MM); else if (b.side === "N") hole(b.at + 0.5, 0, "N", b.cutOut * MM); else if (b.side === "S") hole(b.at + 0.5, b.h, "S", -b.cutOut * MM);
+  for (const s of spots) { const [x, y] = spotAt(b, s); hole(x, y, s[0], 0, 0.2); }
+}
+function piece(c, pal, p, spots, o) { const m = worldOf(p).m; c.save(); c.transform(...m); boxIn(c, pal, p.b, p.i, spots, o); c.restore(); }
+function matchbox(c, pal, x, y, a, what) {      // what: full, empty, or shut
+  c.save(); c.translate(x, y); c.rotate(a); const open = what !== "shut"; rect(c, -0.3, -0.19, 0.6, 0.38, pal.tray, pal.rimDark, 0.025, 0.02); if (what === "full") { for (const [u, v] of [[-0.17, -0.04], [-0.07, 0.06], [-0.06, -0.08], [-0.16, 0.08]]) disc(c, u, v, 0.06, pal.berry); line(c, [[-0.02, -0.02], [0.03, 0.01]], pal.leafDark, 0.04); } if (what === "empty") line(c, [[-0.2, 0.05], [-0.1, -0.05]], pal.rim, 0.02); const s = open ? 0.06 : -0.3; rect(c, s, -0.21, open ? 0.26 : 0.6, 0.42, pal.sleeve, pal.sleeveDark, 0.025, 0.02); disc(c, s + (open ? 0.13 : 0.3), 0, 0.09, pal.bugSpot); c.restore();
+}
+function creep(c, pal, pts, s, k = 1) {      // a caterpillar with its head s squares along the way
+  const at = t => { let l = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (l + d >= t || i === pts.length - 1) { const f = d ? clamp((t - l) / d, 0, 1) : 0; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]; } l += d; } return pts[0]; };
+  for (let i = 7; i >= 0; i--) { const t = s - i * 0.105 * k; if (t < -0.02) continue; const [x, y] = at(t), swell = i === 0 ? 1.25 : 1 - i * 0.03; disc(c, x, y, 0.088 * k * swell, i ? pal.bug : pal.bugDark, i ? pal.bugDark : null, 0.018 * k); if (i % 2 && i) disc(c, x, y, 0.035 * k, pal.bugSpot); if (!i) { const [u, v] = at(s - 0.1), a = Math.atan2(y - v, x - u); for (const q of [-0.5, 0.5]) disc(c, x + Math.cos(a + q) * 0.07 * k, y + Math.sin(a + q) * 0.07 * k, 0.026 * k, pal.white); } }
+}
+const lineOf = way => way.flatMap(p => { const w = worldOf(p); return through(p.b).map(w.to); }), lengthOf = pts => pts.reduce((a, q, i) => (i ? a + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0), 0);
+function tableTop(c, pal, w, o) {      // o: x, y, u (pixels for a square), turned (the long side down), at (0 to 1), side, bad, marks
+  c.save(); c.translate(o.x, o.y); if (o.turned) c.transform(0, 1, -1, 0, TH * o.u, 0); c.scale(o.u, o.u); const m = o.margin ?? 0.12;
+  rect(c, -m, -m, TW + 2 * m, TH + 2 * m, pal.cloth, null, 0, 0.12); for (let i = 1; i < TW; i++) for (let j = 1; j < TH; j++) disc(c, i, j, 0.022, pal.clothLine); if (o.inside) { for (let i = 0; i <= TW; i++) line(c, [[i, 0], [i, TH]], pal.clothLine, 0.02); for (let j = 0; j <= TH; j++) line(c, [[0, j], [TW, j]], pal.clothLine, 0.02); }
+  const hull = p => { const xs = p.cells.map(q => q[0]), ys = p.cells.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) + 1, Math.max(...ys) + 1]; };
+  for (const p of w.way) { const [a, b, e, f] = hull(p), s = o.turned ? [0.09, -0.05] : [0.05, 0.09]; rect(c, a + s[0] + 0.02, b + s[1] + 0.02, e - a - 0.04, f - b - 0.04, pal.shadow, null, 0, 0.06); }
+  const spots = w.way.map(() => []); if (o.side) for (const q of w.side) spots[q.n].push(q.s); w.way.forEach((p, i) => piece(c, pal, p, spots[i], o)); if (o.side) w.side.forEach((q, i) => { const p = w.way[q.n], [x, y, vx, vy] = spotAt(p.b, q.s), z = worldOf(p), a = z.to([x, y]), b = z.to([x + vx * 0.35, y + vy * 0.35]); matchbox(c, pal, ...b, Math.atan2(b[1] - a[1], b[0] - a[0]), o.side[i]); });
+  if (w.way.length) { const p = w.way[0], q = worldOf(p).to([-0.02, p.b.from + 0.5]); shape(c, [[q[0] + 0.1, q[1]], [q[0] - 0.12, q[1] - 0.14], [q[0] - 0.12, q[1] + 0.14]], pal.inn); }
+  if (o.bad) for (const p of o.bad) { piece(c, pal, p, [], { bare: false }); for (const [x, y] of p.cells) { const off = x < 0 || y < 0 || x >= TW || y >= TH || w.taken[y * TW + x]; rect(c, x + 0.03, y + 0.03, 0.94, 0.94, off ? pal.badFill : null); if (off) cross(c, x + 0.5, y + 0.5, 0.22, pal.bad); } const [a, b, e, f] = hull(p); rect(c, a, b, e - a, f - b, null, pal.bad, 0.07, 0.05); }
+  if (o.at != null) { const pts = lineOf(w.way); creep(c, pal, pts, 0.75 + o.at * (lengthOf(pts) - 0.75), 1.15); }
+  if (o.inside) w.way.forEach((p, i) => { const [a, b, e, f] = hull(p); c.save(); c.translate((a + e) / 2, (b + f) / 2); if (o.turned) c.rotate(-TAU / 4); disc(c, 0, 0, 0.24, pal.card, pal.ink, 0.03); c.restore(); });
+  c.restore(); if (o.inside) w.way.forEach((p, i) => { const [a, b, e, f] = hull(p), x = (a + e) / 2, y = (b + f) / 2; say(c, String(i + 1), o.x + (o.turned ? TH - y : x) * o.u, o.y + (o.turned ? x : y) * o.u + 0.5, { size: Math.max(11, o.u * 0.27), bold: true, align: "center", color: pal.ink }); });
+}
+function mini(c, pal, i, x, y, s, o = {}) {      // a box as a small square, with the thing in the middle
+  const b = BOXES[i], lit = o.light === false && b.kind < 3 ? pal.floors[b.kind][1] : floorOf(pal, b); rect(c, x + 0.5, y + 0.5, s - 1, s - 1, pal.rim, pal.rimDark, 1, s * 0.08); rect(c, x + s * 0.1, y + s * 0.1, s * 0.8, s * 0.8, lit); if (o.thing !== false) thingAt(c, pal, i, x + s / 2, y + s / 2, s * 0.35);
+}
+// ---------------------------------------------------------------------------
+// The state of the page. Everything in it stands in the address
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, S_ = { BOX: 0, CHANCE: 1, ORDER: 2, STOP: 3, ALIKE: 4, FIT: 5, SIDE: 6, JOIN: 7, SEEN: 8, YOU: 9 };
+const PLAN = "ecfdslkghsmnor cebdtiglhtmqpn dabevljgiunpqr faebvglijsroqn dcfbsjhglsompq fabeuikgjuomrq dceaskjgisnqpm abdfujlhktnmqr badetkghjtrpqm eafcughjltonrp aefcvijhlvqmon dfacshjlgtprqo ecafsgkjhvopnr faebulgkivprno aedbtjkihurmqo adefvkhljvnpom feactlihgvmprn bdfathklgumopq ebcauhgjitqrnm fbcdvjigkvrqpo bdfavhilksqpmr badesihjkupoqr cbfdukilgspmor ceaftghjluqpmn".split(" ").map(w => [...[...w].map(q => q.charCodeAt(0) - 97), PEAR]);      // 24 walks that together use each of the 198 joins
+const DEFAULTS = { seed: "Rainy Tuesday", pick: 0, turn: 0, way: 1, at: 40, tells: 2, k: 11, light: 0, size: 0, thing: 0, help: 0, p: 5, promise: 0, tests: 10, planned: 0, walks: 3, rule: 0, order: 1, mills: 1, matches: 0, draw: 0, tried: 0, inside: false };
+const NUMBERS = { pick: [0, 17, 1], turn: [0, 3, 1], way: [1, 999, 1], at: [0, 100, 1], tells: [0, 3, 1], k: [1, 12, 1], light: [0, 1, 1], size: [0, 1, 1], thing: [0, 1, 1], help: [0, 3, 1], p: [0, 10, 1], promise: [0, 1, 1], tests: [0, 60, 1], planned: [0, 1, 1], walks: [1, 10, 1], rule: [0, 2, 1], order: [0, 1, 1], mills: [0, 2, 1], matches: [0, 1, 1], draw: [0, 2, 1], tried: [0, 1, 1] };
+const TICKBOX = ["inside"], GROUPS = { tells: 0, help: 0, promise: 0, planned: 0, rule: 0, order: 0, mills: 0, matches: 0, draw: 0, tried: 0 }, FLAGS = ["light", "size", "thing"];
+const SHOWN = { turnIt: [0], again: [1, 2, 4, 5, 9], at: [1, 2], tells0: [3], k: [3], flag_light: [4], help0: [5], p: [6], promise0: [6], tests: [7], planned0: [7], walks: [8], rule0: [8], order0: [9], mills0: [9], matches0: [9], draw0: [9], tried0: [9] };
+const KEYS = [["turnIt"], ["again", "at"], ["again", "at"], ["tells0", "k"], ["flag_light", "again"], ["help0", "again"], ["p", "promise0"], ["tests", "planned0"], ["walks", "rule0"], ["order0", "mills0"]];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (s, a, b) => { if (s === null || !/^-?\d+$/.test(s)) return null; return clamp(+s, a, b); };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); }
+  state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1);
+  if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What each step has to know before it can be drawn
+// ---------------------------------------------------------------------------
+const f1 = v => v.toFixed(1), pc = v => String(Math.round(v)), num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), plural = (n, w) => n + " " + w + (n === 1 ? "" : "s"), cap = s => s[0].toUpperCase() + s.slice(1);
+const WAYS = { chance: 8892185702400, order: 46656000 }, kindsOf = list => list.filter(i => i < MILL).map(i => BOXES[i].kind), changes = list => kindsOf(list).reduce((a, k, i, l) => a + (i && k !== l[i - 1] ? 1 : 0), 0);
+const dayWay = (P, kinds, mills) => onTable(P.seed + "|day " + P.way, !!kinds, mills);
+function pairsFor(P) { const r = lots(P.seed + "|pairs " + P.way), list = draw12(true, r); return range(3).flatMap(k => [1, 2].map(i => ({ before: list[4 * k + i - 1], here: list[4 * k + i], after: list[4 * k + i + 1] }))); }      // the boxes with a neighbour of their own kind on both sides
+function testRun(P) {      // which joins have been tried after so many test walks, and when the fault showed
+  const order = P.planned ? shuffled(range(24), lots(P.seed + "|plan")) : null, seen = new Set(), stuck = [], cap_ = P.planned ? Math.min(P.tests, 24) : P.tests;
+  for (let n = 0; n < cap_; n++) { const w = P.planned ? PLAN[order[n]] : chanceWalk(P.seed, n + 1); joinsOf(w).forEach(j => seen.add(j)); stuck.push(stuckAt(w) >= 0); } return { seen, stuck, first: stuck.indexOf(true), done: cap_ };
+}
+const joinCount = (kinds, mills) => (kinds ? (mills === 1 ? 198 : mills === 0 ? 174 : 318) : mills ? 486 : 342), waysOf = (kinds, mills) => (kinds ? WAYS.order : WAYS.chance) * (mills === 0 ? 1 : mills === 1 ? 16 : 16 * 55);
+const offYours = (kinds, mills) => once("yours " + [kinds, mills], () => { const own = kinds ? [[4, 4], [8, 8]] : []; return mills < 2 ? offOf(mills ? resetsOf(2) : own) : mean(allGaps().map(g => offOf([...own, ...resetsOf(3, g)]))); });
+function thousand(seed, kinds, mills) { return once("thousand " + [seed, kinds, mills], () => { let stuck = 0, lost = 0; for (let n = 0; n < 1000; n++) { const r = lots(seed + "|mine " + n), list = withMills(draw12(!!kinds, r), gapsFor(mills, r), r); stuck += stuckAt(list) >= 0; lost += wrongOfWay(list); } return { stuck, lost: lost / 10 }; }); }
+function yours(P) {      // the measures of step 10
+  const of = o => { const t = thousand(P.seed, o.order, o.mills), l = looks(0.5, !!o.matches); return { off: offYours(!!o.order, o.mills), lost: t.lost, stuck: o.tried ? 0 : t.stuck, joins: joinCount(o.order, o.mills), look: sum(l.map(q => q.look)), found: sum(l.map(q => q.full)), last: o.draw === 1 ? 2 : o.draw === 2 ? 7 : walksToAll(0, !!o.order), ways: waysOf(o.order, o.mills) }; }; return { now: of(P), plain: of({ order: 0, mills: 0, matches: 0, draw: 0, tried: 0 }) };
+}
+function measure(P) {
+  const D = { P, s: P.step }, s = P.step;
+  if (s === S_.CHANCE || s === S_.ORDER) { D.w = dayWay(P, s === S_.ORDER, 0); D.list = D.w.way.map(p => p.i); D.changes = changes(D.list); }
+  if (s === S_.STOP) { const r = lots(P.seed + "|stops " + P.way), kinds = P.tells === 1, gaps = gapsFor(P.tells === 2 ? 1 : P.tells === 3 ? 2 : 0, r); D.gaps = gaps; D.list = withMills(draw12(kinds, r), gaps, r); D.resets = resetsOf(P.tells, gaps); D.crowd = crowd(P.seed, D.resets, P.k); D.off = range(4).map(offMean); D.here = offAt(D.resets, P.k); D.said = sum(D.crowd.map((n, c) => n * Math.abs(c - P.k + 1))) / 100; }
+  if (s === S_.ALIKE) { D.see = [P.light, P.size, P.thing]; D.pairs = pairsFor(P); D.wrong = 100 * wrongInKind(D.see); D.here = D.pairs.map(q => 100 * wrong(differ(q.before, q.after, D.see))); }
+  if (s === S_.FIT) { D.t = trial(P.seed + "|try " + P.way, P.help); D.all = range(4).map(h => manyTrials(P.seed, h)); D.now = D.all[P.help]; }
+  if (s === S_.SIDE) { D.l = looks(P.p / 10, !!P.promise); D.look = sum(D.l.map(q => q.look)); D.found = sum(D.l.map(q => q.full)); D.surprise = sum(D.l.map(q => q.surprise)); D.dice = sum(looks(P.p / 10, false).map(q => q.surprise)); D.mine = matchboxes(P.seed, P.way, P.p / 10, !!P.promise); }
+  if (s === S_.JOIN) { D.run = testRun(P); D.miss = P.planned ? (24 - D.run.done) / 24 : (23 / 24) ** P.tests; }
+  if (s === S_.SEEN) { D.v = visits(P.seed + "|visits", P.rule, P.walks); D.share = allSeen(P.rule, 10); D.news = range(10).map(i => newIn(P.rule, i + 1)); D.seen = D.v.seen.filter(n => n).length; D.mean = P.rule === 0 ? walksToAll(0, true) : P.rule === 1 ? 2 : 7; }
+  if (s === S_.YOU) { D.w = dayWay(P, P.order, P.mills); D.list = D.w.way.map(p => p.i); D.y = yours(P); D.side = matchboxes(P.seed, P.way, 0.5, !!P.matches); }
+  return D;
+}
+// ---------------------------------------------------------------------------
+// The ten pictures
+// ---------------------------------------------------------------------------
+const hit = (x, y, w, h, go) => hits.push({ x, y, w, h, go });
+function strip(c, pal, list, x, y, s, gap, o = {}) { list.forEach((i, n) => mini(c, pal, i, x + n * (s + gap), y, s, o)); }
+function kindTag(c, pal, k, x, y, o = {}) { disc(c, x + 5, y, 5, pal.floors[k][1], pal.kinds[k], 1.5); return say(c, cap(KINDS[k]), x + 15, y, { size: 13, bold: true, color: pal.ink, ...o }) + 15; }
+function wayPicture(c, pal, D, news) {
+  const o = { at: D.P.at / 100, inside: D.P.inside };
+  if (!phone) { tableTop(c, pal, D.w, { ...o, x: 28, y: 14, u: 53.5 }); strip(c, pal, D.list, 14, 402, 31, 2.5); say(c, news[0], 456, 410, { size: 14, bold: true, color: pal.ink, max: 236 }); say(c, news[1], 456, 428, { size: 12.5, color: pal.muted, max: 236 }); }
+  else { tableTop(c, pal, D.w, { ...o, x: 10, y: 14, u: 38, turned: true }); strip2(c, pal, D.list, 300, 10, 34); say(c, news[0], 10, 490, { size: 14, bold: true, color: pal.ink, max: 352 }); say(c, news[1], 10, 508, { size: 12.5, color: pal.muted, max: 352 }); }
+}
+function strip2(c, pal, list, x, y, s) { const g = (462 - list.length * s) / (list.length - 1); list.forEach((i, n) => mini(c, pal, i, x + 14, y + n * (s + g), s)); }
+const PIC = [
+  (c, pal, D) => {      // the shelf, and one box large
+    const u = phone ? 27 : 40, x0 = phone ? 12 : 18, gap = phone ? 9 : 10; let y = phone ? 16 : 22;
+    range(3).forEach(k => { kindTag(c, pal, k, x0, y); y += phone ? 13 : 15; let x = x0; for (const i of kindRow(k)) { const b = BOXES[i], w = b.w * u, h = b.h * u, top = y + 2 * u - h; rect(c, x + 3, top + 4, w - 2, h - 2, pal.shadow, null, 0, 4); c.save(); c.translate(x, top); c.scale(u, u); boxIn(c, pal, b, i); c.restore(); if (i === D.P.pick) rect(c, x - 4, top - 4, w + 8, h + 8, null, pal.accent, 3, 6); hit(x - 4, top - 4, w + 8, h + 8, () => { state.pick = i; state.turn = 0; }); x += w + gap; } line(c, [[x0 - 4, y + 2 * u + 5], [x - gap + 4, y + 2 * u + 5]], pal.grid, 3); y += 2 * u + (phone ? 21 : 40); });
+    const b = BOXES[D.P.pick], U = phone ? 74 : 88, cx = phone ? 100 : 590, cy = phone ? 402 : 168; if (!phone) rect(c, 484, 14, 206, 412, pal.card, pal.grid, 1, 10); else rect(c, 8, 290, 356, 222, pal.card, pal.grid, 1, 10);
+    c.save(); c.translate(cx, cy); c.rotate(D.P.turn * TAU / 4); c.scale(U, U); c.translate(-b.w / 2, -b.h / 2); rect(c, 0.04, 0.05, b.w - 0.04, b.h - 0.04, pal.shadow, null, 0, 0.05); boxIn(c, pal, b, D.P.pick); c.restore();
+    const turn = ([x, y]) => { const t = D.P.turn * TAU / 4, p = (x - b.w / 2) * U, q = (y - b.h / 2) * U; return [cx + p * Math.cos(t) - q * Math.sin(t), cy + p * Math.sin(t) + q * Math.cos(t)]; }, way = through(b), e = way[way.length - 1], l = way[way.length - 2], a0 = D.P.turn * TAU / 4, out = Math.atan2(e[1] - l[1], e[0] - l[0]), aOut = b.side === "E" ? 0 : b.side === "N" ? -TAU / 4 : TAU / 4;
+    const [ax, ay] = turn([0.02, way[0][1]]), [bx, by] = turn([e[0], e[1]]), L = phone ? 24 : 26; arrow(c, ax - Math.cos(a0) * 2, ay - Math.sin(a0) * 2, a0, L, pal.inn, 5); arrow(c, bx + Math.cos(a0 + aOut) * 2, by + Math.sin(a0 + aOut) * 2, a0 + aOut, L, pal.out, 5);
+    const tx = phone ? 202 : 500, ty = phone ? 322 : 316; say(c, b.name, tx, ty, { size: 18, bold: true, color: pal.ink }); say(c, cap(KINDS[b.kind]) + ", " + SIZE[sizeOf(b)] + ", " + LIGHT[b.light], tx, ty + 22, { size: 13, color: pal.muted, max: 176 });
+    arrow(c, tx + 9, ty + 47, 0, 18, pal.inn, 4); say(c, "the hole to go in", tx + 26, ty + 47, { size: 13, color: pal.ink }); arrow(c, tx + 9, ty + 68, 0, 18, pal.out, 4); say(c, "the hole to come out", tx + 26, ty + 68, { size: 13, color: pal.ink }); say(c, b.side === "E" ? (b.w === 2 && b.h === 2 && b.from !== b.at ? "It leads on, a bit to the left" : "It leads straight on") : b.side === "N" ? "It turns to the left" : "It turns to the right", tx, ty + 92, { size: 13, color: pal.muted, max: phone ? 154 : 182 });
+    hit(cx - 100, cy - 100, 200, 200, () => { state.turn = (state.turn + 1) % 4; });
+  },
+  (c, pal, D) => wayPicture(c, pal, D, [plural(D.changes, "change") + " of kind on the way", "in order there would be 2"]),
+  (c, pal, D) => wayPicture(c, pal, D, [num(WAYS.order) + " ways", "any four of six boxes, three times"]),
+  (c, pal, D) => {      // a hundred caterpillars say where they are
+    const n = D.list.length, W = phone ? 372 : 700, pitch = (W - (phone ? 8 : 20)) / 15, s = pitch - (phone ? 2 : 4), x0 = (W - n * pitch) / 2, y = phone ? 42 : 46, slots = []; D.list.forEach((i, m) => { if (i < MILL) slots.push(m); }); const X = m => x0 + m * pitch + pitch / 2, k = D.P.k, here = X(slots[k - 1]);
+    say(c, "Here they all are: box " + k, clamp(here, phone ? 84 : 100, W - (phone ? 84 : 100)), 14, { size: 13.5, bold: true, color: pal.bugInk, align: "center" }); shape(c, [[here - 6, y - 17], [here + 6, y - 17], [here, y - 8]], pal.bug);
+    const top = y + s + 12, dots = phone ? 206 : 178, per = phone ? 3 : 5, dx = phone ? 6.6 : 7.6, dy = phone ? 6 : 8, r = phone ? 2.5 : 3.1; rect(c, here - pitch / 2 + 1, y - 5, pitch - 2, s + dots + 21, pal.ghost, null, 0, 6); D.list.forEach((i, m) => mini(c, pal, i, X(m) - s / 2, y, s));
+    slots.forEach((m, b) => { const count = D.crowd[b]; for (let q = 0; q < count; q++) { const rowN = Math.floor(q / per), inRow = Math.min(per, count - rowN * per), col = q % per; disc(c, X(m) + (col - (inRow - 1) / 2) * dx, top + 5 + rowN * dy, r, b === k - 1 ? pal.good : pal.bug); } if (count) say(c, String(count), X(m), top + 12 + Math.ceil(count / per) * dy, { size: 12, bold: true, align: "center", color: pal.ink }); hit(X(m) - pitch / 2, y - 6, pitch, s + dots, () => { state.k = b + 1; }); });
+    line(c, [[phone ? 8 : 12, top - 4], [W - (phone ? 8 : 12), top - 4]], pal.grid, 1); const by = phone ? 352 : 302, bx = phone ? 10 : 14, bw = phone ? 118 : 330, lx = phone ? 186 : 250; say(c, "How many boxes they're off, on average over the whole way", bx, by, { size: 13, bold: true, color: pal.ink, max: W - 20 });
+    ["Nothing tells them", "Kinds in order", "Windmill after four", "Windmills anywhere"].forEach((t, i) => { const yy = by + 26 + i * (phone ? 30 : 27), on = i === D.P.tells; if (on) rect(c, bx - 5, yy - 12, W - 2 * bx + 10, 24, pal.ghost, null, 0, 6); say(c, t, bx + 2, yy, { size: 13, bold: on, color: pal.ink, max: lx - bx - 8 }); rect(c, lx, yy - 6, bw * D.off[i] / 1.5, 12, on ? pal.bar2 : pal.bar, null, 0, 3); say(c, f1(D.off[i]) + " boxes", lx + bw * D.off[i] / 1.5 + 7, yy, { size: 13, bold: on, color: pal.ink }); hit(bx - 5, yy - 13, W - 2 * bx, 26, () => { state.tells = i; }); });
+  },
+  (c, pal, D) => {      // six times back from the side
+    const cols = phone ? 2 : 3, w = phone ? 178 : 224, h = phone ? 142 : 178, S = phone ? 50 : 62, order = phone ? [0, 1, 2, 3, 4, 5] : [0, 2, 4, 1, 3, 5];
+    order.forEach((q, n) => { const p = D.pairs[q], x = (phone ? 5 : 8) + (n % cols) * (w + (phone ? 6 : 6)), y = (phone ? 6 : 8) + Math.floor(n / cols) * (h + 6), mid = y + (phone ? 59 : 64), cx = x + w / 2; rect(c, x, y, w, h, pal.card, pal.grid, 1, 9); kindTag(c, pal, BOXES[p.here].kind, x + 9, y + 14, { size: 12.5 });
+      line(c, [[x + 10, mid + S * 0.25], [x + w - 10, mid + S * 0.25]], pal.wayEdge, 13); line(c, [[x + 10, mid + S * 0.25], [x + w - 10, mid + S * 0.25]], pal.way, 10); line(c, [[cx, mid + S * 0.27], [cx, mid + S * 0.8]], pal.way, 9);
+      const step = S + (phone ? 7 : 12); [p.before, p.here, p.after].forEach((i, m) => cardBox(c, pal, i, cx + (m - 1) * step, mid, S, D.see, m)); c.save(); c.translate(cx, mid + S * 0.25); c.scale(S, S); creep(c, pal, [[0, 0.8], [0, 0.08], [-0.02, 0]], 0.5, 1); c.restore(); c.save(); c.translate(cx, mid + S * 0.84 + (phone ? 6 : 8)); c.scale(S * 0.62, S * 0.62); matchbox(c, pal, 0, 0, TAU / 4, "empty"); c.restore();
+      const by = y + h - (phone ? 14 : 18), v = D.here[q]; say(c, "?", cx - S * 0.95, mid + S * 0.86, { size: 17, bold: true, align: "center", color: pal.bar2 }); say(c, "?", cx + S * 0.95, mid + S * 0.86, { size: 17, bold: true, align: "center", color: pal.bar2 }); say(c, pc(v) + " of 100 go wrong", x + 9, by, { size: 13, bold: true, color: v > 40 ? pal.bad : pal.ink }); const bx = x + (phone ? 143 : 138), bw = w - (phone ? 152 : 148); rect(c, bx, by - 5, bw, 10, pal.pale, null, 0, 3); rect(c, bx, by - 5, bw * v / 50, 10, v > 40 ? pal.bad : pal.bar2, null, 0, 3); });
+    const y = phone ? 462 : 392; say(c, "Over all pairs of neighbours of one kind: " + f1(D.wrong).replace(".0", "") + " of 100 go wrong", phone ? 186 : 350, y, { size: phone ? 13 : 15, bold: true, align: "center", color: pal.ink, max: phone ? 356 : 680 }); say(c, phone ? "Left: where it came from. Right: where it wants to go." : "On the left is where the caterpillar came from, on the right where it wants to go. Which is which?", phone ? 186 : 350, y + 24, { size: 12.5, align: "center", color: pal.muted, max: phone ? 356 : 680 });
+  },
+  (c, pal, D) => {      // does it fit?
+    const u = phone ? 28 : 39, o = { x: phone ? 18 : 26, y: phone ? 22 : 26, u, bad: D.t.ok ? null : D.t.bad.slice(-1), inside: D.P.inside, at: null }, W = phone ? 372 : 700; tableTop(c, pal, D.t, o);
+    const names = ["No help", "Another box", "Small windmill too", "Stepping back"], bx = phone ? 10 : 512, by = phone ? 250 : 28, lh = phone ? 24 : 62; if (!phone) say(c, "Of 1,000 ways fit", bx, by - 4, { size: 13, bold: true, color: pal.ink }); else say(c, "Of 1,000 ways fit", bx, by - 14, { size: 13, bold: true, color: pal.ink });
+    names.forEach((t, i) => { const on = i === D.P.help, v = D.all[i].ok; if (phone) { const yy = by + 8 + i * lh; if (on) rect(c, 5, yy - 11, 362, 22, pal.ghost, null, 0, 6); say(c, t, bx, yy, { size: 13, bold: on, color: pal.ink }); rect(c, 148, yy - 5, 150, 10, pal.pale, null, 0, 3); rect(c, 148, yy - 5, Math.max(1.5, 0.15 * v), 10, on ? pal.bar2 : pal.bar, null, 0, 3); say(c, num(v), 306, yy, { size: 13, bold: true, color: pal.ink }); hit(5, yy - 12, 362, 24, () => { state.help = i; }); } else { const yy = by + 18 + i * lh; if (on) rect(c, bx - 8, yy - 6, 190, 56, pal.ghost, null, 0, 8); say(c, t, bx, yy + 8, { size: 13, bold: on, color: pal.ink }); say(c, num(v), 686, yy + 8, { size: 15, bold: true, align: "right", color: on ? pal.bar2 : pal.ink }); rect(c, bx, yy + 24, 174, 11, pal.pale, null, 0, 3); rect(c, bx, yy + 24, Math.max(2, 0.174 * v), 11, on ? pal.bar2 : pal.bar, null, 0, 3); hit(bx - 8, yy - 6, 190, 56, () => { state.help = i; }); } });
+    const y0 = phone ? 366 : 318, pitch = (W - (phone ? 12 : 24)) / 15, x0 = phone ? 6 : 12, H = phone ? 74 : 40, base = y0 + 32 + H, top = Math.max(1, ...D.now.stuck); if (D.P.help === 3) { say(c, "No way got stuck for good.", W / 2, y0 + 18, { size: 15, bold: true, align: "center", color: pal.ink }); para(c, "It took " + pc(D.now.tried) + " tries on average to lay 15 pieces.", W / 2, y0 + 42, W - 20, { size: 13, align: "center", color: pal.muted }); } else say(c, "Where the others got stuck, piece by piece", x0, y0, { size: 13, bold: true, color: pal.ink });
+    range(15).forEach(i => { const x = x0 + i * pitch, v = D.now.stuck[i], h = H * v / top, mill = i === 4 || i === 9, k = i === 14 ? 4 : mill ? 3 : i < 4 ? 0 : i < 9 ? 1 : 2; if (D.P.help < 3) { rect(c, x + 2, base - h, pitch - 4, h, mill ? pal.bar2 : pal.bar, null, 0, 2); say(c, String(v), x + pitch / 2, base - h - 8, { size: phone ? 11 : 12, align: "center", bold: mill, color: pal.ink }); } const s = phone ? 20 : 28; if (mill || i === 14) mini(c, pal, i === 14 ? PEAR : MILL, x + (pitch - s) / 2, base + 5, s); else { rect(c, x + (pitch - s) / 2 + 1, base + 6, s - 2, s - 2, pal.floors[k][1], pal.rimDark, 1, 3); say(c, String(i < 4 ? i + 1 : i < 9 ? i : i - 1), x + pitch / 2, base + 5 + s / 2, { size: phone ? 11 : 12.5, bold: true, align: "center", color: themeName() === "dark" ? "#fff" : "#20242a" }); } if (i === D.t.far && !D.t.ok) shape(c, [[x + pitch / 2 - 7, base + s + 16], [x + pitch / 2 + 7, base + s + 16], [x + pitch / 2, base + s + 7]], pal.bad); });
+  },
+  (c, pal, D) => {      // matchboxes
+    const W = phone ? 372 : 700, pitch = phone ? 60 : 68, x0 = phone ? 6 : 14, uB = phone ? 74 : 86, yb = phone ? 50 : 52; say(c, "One caterpillar on its way", x0, 14, { size: 13, bold: true, color: pal.ink }); line(c, [[x0, yb + 34], [x0 + 6 * pitch, yb + 34]], pal.wayEdge, 12); line(c, [[x0, yb + 34], [x0 + 6 * pitch, yb + 34]], pal.way, 9);
+    range(6).forEach(i => { const x = x0 + (i + 0.5) * pitch, open = i < D.mine.gave; line(c, [[x, yb + 34], [x, yb + 18]], pal.way, 7); c.save(); c.translate(x, yb); c.scale(uB, uB); c.globalAlpha = open ? 1 : 0.45; matchbox(c, pal, 0, 0, 0, open ? (D.mine.full[i] ? "full" : "empty") : "shut"); c.restore(); }); const gx = x0 + (D.mine.gave - 0.5) * pitch; c.save(); c.translate(x0, yb + 34); c.scale(phone ? 52 : 60, phone ? 52 : 60); creep(c, pal, [[0, 0], [20, 0]], (gx - x0) / (phone ? 52 : 60) + 0.2, 1); c.restore();
+    if (D.mine.gave < 6) say(c, "gives up", clamp(gx + (phone ? 22 : 26), 0, x0 + 6 * pitch - 50), yb + 56, { size: 12.5, bold: true, color: pal.bad }); else say(c, "looked into all six", x0 + 6 * pitch - 6, yb + 56, { size: 12.5, align: "right", color: pal.muted });
+    const yt = phone ? 134 : 136, H = phone ? 118 : 226, base = yt + 20 + H; say(c, "Of 100 caterpillars, at each matchbox", x0, yt, { size: 13, bold: true, color: pal.ink }); D.l.forEach((q, i) => { const x = x0 + i * pitch + 6, w = pitch - 12, a = H * q.full, b = H * q.empty; rect(c, x, yt + 20, w, H, pal.ghost); rect(c, x, base - a, w, a, pal.berry); rect(c, x, base - a - b, w, b, pal.bar); if (q.full > 0.1) say(c, pc(100 * q.full), x + w / 2, base - a / 2, { size: 12.5, bold: true, align: "center", color: "#fff" }); if (q.empty > 0.1) say(c, pc(100 * q.empty), x + w / 2, base - a - b / 2, { size: 12.5, bold: true, align: "center", color: themeName() === "dark" ? "#10151c" : "#fff" }); if (1 - q.look > 0.12) say(c, pc(100 * (1 - q.look)), x + w / 2, yt + 20 + H * (1 - q.look) / 2, { size: 12.5, align: "center", color: pal.muted }); });
+    const ly = base + 16; let lx = x0 + 4; for (const [col, t] of [[pal.berry, "berry"], [pal.bar, "empty"], [pal.ghost, "looks no more"]]) { rect(c, lx, ly - 6, 12, 12, col, pal.muted, 0.7, 2); lx += 18 + say(c, t, lx + 17, ly, { size: 12.5, color: pal.ink }) + 14; }
+    const R = phone ? { x: 30, y: 331, w: 330, h: 144 } : { x: 462, y: 44, w: 222, h: 300 }, py = v => R.y + R.h - R.h * v / 6, px = v => R.x + R.w * v, both = [0, 1].map(m => range(21).map(i => { const l = looks(i / 20, !!m); return { look: sum(l.map(q => q.look)), surprise: sum(l.map(q => q.surprise)) }; })); say(c, "Per walk, of six", R.x - 18, R.y - 20, { size: 13, bold: true, color: pal.ink });
+    for (const v of [0, 2, 4, 6]) { line(c, [[R.x, py(v)], [R.x + R.w, py(v)]], pal.grid, 1); say(c, String(v), R.x - 8, py(v), { size: 12, align: "right", color: pal.muted }); } const m = D.P.promise; for (const [key, col] of [["look", pal.bar], ["surprise", pal.bar2]]) { line(c, both[1 - m].map((q, i) => [px(i / 20), py(q[key])]), col, 1.3, [4, 4]); line(c, both[m].map((q, i) => [px(i / 20), py(q[key])]), col, 3); }
+    const X = px(D.P.p / 10); line(c, [[X, R.y - 6], [X, R.y + R.h]], pal.ink, 1, [2, 3]); disc(c, X, py(D.look), 5, pal.bar, pal.card, 1.5); disc(c, X, py(D.surprise), 5, pal.bar2, pal.card, 1.5); say(c, "0%", R.x, R.y + R.h + 14, { size: 12, align: "center", color: pal.muted }); say(c, "100% hold a berry", R.x + R.w + 4, R.y + R.h + 14, { size: 12, align: "right", color: pal.muted });
+    if (!phone) { rect(c, 446, 372, 244, 58, pal.card, pal.grid, 1, 8); disc(c, 460, 390, 5, pal.bar); say(c, "looked into: " + lookWord(D.look), 472, 390, { size: 13, bold: true, color: pal.ink }); disc(c, 460, 412, 5, pal.bar2); say(c, "surprises: " + f1(D.surprise), 472, 412, { size: 13, bold: true, color: pal.ink }); line(c, [[590, 412], [612, 412]], pal.muted, 1.3, [4, 4]); say(c, m ? "by dice" : "promise", 617, 412, { size: 12.5, color: pal.muted }); }
+    else { disc(c, 16, 507, 5, pal.bar); say(c, "looked into: " + f1(D.look), 26, 507, { size: 13, bold: true, color: pal.ink }); disc(c, 146, 507, 5, pal.bar2); say(c, "surprises: " + f1(D.surprise), 156, 507, { size: 13, bold: true, color: pal.ink }); line(c, [[270, 507], [290, 507]], pal.muted, 1.3, [4, 4]); say(c, m ? "by dice" : "promise", 295, 507, { size: 12.5, color: pal.muted }); }
+  },
+  (c, pal, D) => {      // the joins as a flight of stairs
+    const q = phone ? 11.4 : 14.2, ox = phone ? 30 : 30, oy = phone ? 28 : 30, cols = [...kindRow(0), ...millRow(), ...kindRow(1), ...millRow(), ...kindRow(2), PEAR], colAt = [0, 0, 6, 10, 10, 16, 20, 20, 26], rowAt = [0, 1, 1, 7, 11, 11, 17, 21, 21], cell = (k, r_, c_) => [ox + (colAt[k] + c_) * q, oy + (rowAt[k] + r_) * q], floor = i => (i === START ? pal.inn : BOXES[i].kind > 2 ? floorOf(pal, BOXES[i]) : pal.floors[BOXES[i].kind][1]);
+    BLOCKS.forEach(([a, b], k) => a.forEach((i, r_) => b.forEach((j, c_) => { if (i === j) return; const [x, y] = cell(k, r_, c_), done = D.run.seen.has(joinName(i, j)), bad = !passes(i, j); rect(c, x + 0.7, y + 0.7, q - 1.4, q - 1.4, bad && done ? pal.bad : done ? pal.good : pal.pale); if (bad && !done) rect(c, x + 0.7, y + 0.7, q - 1.4, q - 1.4, null, pal.bad, 1.6); if (bad && done) rect(c, x - 3, y - 3, q + 6, q + 6, null, pal.bad, 2.2, 3); })));
+    cols.forEach((i, m) => { rect(c, ox + m * q + 0.7, oy - 11, q - 1.4, 8, floor(i)); }); [START, ...cols.slice(0, -1)].forEach((i, m) => { rect(c, ox - 11, oy + m * q + 0.7, 8, q - 1.4, floor(i)); }); say(c, "into …", ox, 10, { size: 12, color: pal.muted }); c.save(); c.translate(9, oy + 2); c.rotate(-TAU / 4); say(c, "out of …", 0, 0, { size: 12, align: "right", color: pal.muted }); c.restore();
+    const lab = (t, x, y, al = "left") => say(c, t, x, y, { size: 12.5, align: al, color: pal.ink }); { const [x, y] = cell(2, 0, 4); lab("garden box into windmill", x + 6, y + 3 * q); } { const [x, y] = cell(4, 0, 0); lab(phone ? "in the workshop" : "workshop to workshop", x - 7, y + 3.4 * q, "right"); } { const [, y] = cell(7, 0, 0), x = cell(7, 0, 0)[0]; lab(phone ? "in the cellar" : "cellar to cellar", x - 7, y + 3.4 * q, "right"); }
+    const P = D.P, n = D.run.done, found = D.run.first >= 0, big = phone ? { x: 8, y: 344, u: 60, w: 176, h: 168 } : { x: 438, y: 14, u: 100, w: 252, h: 208 };
+    c.save(); c.beginPath(); c.roundRect(big.x, big.y, big.w, big.h, 9); c.clip(); rect(c, big.x, big.y, big.w, big.h, pal.cloth); jointClose(c, pal, big.x + big.w * 0.42, big.y + big.h * (phone ? 0.46 : 0.52), big.u); c.restore(); rect(c, big.x, big.y, big.w, big.h, null, pal.bad, 1.5, 9); { const hb = phone ? 38 : 25; c.save(); c.beginPath(); c.roundRect(big.x + 1, big.y + 1, big.w - 2, big.h - 2, 8); c.clip(); c.globalAlpha = 0.9; rect(c, big.x, big.y + big.h - hb, big.w, hb, pal.card); rect(c, big.x, big.y, big.w, 24, pal.card); c.restore(); } say(c, "The bad join", big.x + 9, big.y + 14, { size: 13, bold: true, color: pal.bad }); if (phone) { say(c, "beehives,", big.x + 8, big.y + big.h - 27, { size: 12, color: pal.ink }); say(c, "then windmill 3", big.x + 8, big.y + big.h - 12, { size: 12, color: pal.ink }); } else say(c, "out of the beehives, into windmill 3", big.x + 9, big.y + big.h - 13, { size: 12.5, color: pal.ink });
+    const tx = phone ? 194 : 438, ty = phone ? 351 : 246, tw = phone ? 172 : 252; say(c, n + (P.planned ? " planned" : "") + (n === 1 ? " walk" : " walks") + (P.planned ? "" : " by chance"), tx, ty, { size: 15, bold: true, color: pal.ink, max: tw }); say(c, D.run.seen.size + " of 198 joins tried", tx, ty + 21, { size: 13, color: pal.ink }); say(c, found ? "Stuck on walk " + (D.run.first + 1) : "The fault hasn't shown", tx, ty + 41, { size: 13, bold: true, color: found ? pal.bad : pal.muted });
+    const per = phone ? 12 : 15, sq = tw / per; range(P.planned ? 24 : 60).forEach(i => { const x = tx + (i % per) * sq, y = ty + (phone ? 53 : 56) + Math.floor(i / per) * sq, on = i < n; rect(c, x + 1, y + 1, sq - 2, sq - 2, on ? (D.run.stuck[i] ? pal.bad : pal.good) : pal.pale, null, 0, 2); if (on && D.run.stuck[i]) cross(c, x + sq / 2, y + sq / 2, sq * 0.22, themeName() === "dark" ? "#1b1e24" : "#fff"); if (i < 24 || !P.planned) hit(x, y, sq, sq, () => { state.tests = i + 1; }); }); para(c, P.planned ? (n >= 24 ? "Every join was tried once. No fault of this sort can hide." : "Each walk brings joins that are still missing.") : "So many walks by chance miss it " + pc(100 * D.miss) + " times in 100.", tx, ty + (phone ? 65 : 72) + (P.planned ? 2 : phone ? 5 : 4) * sq, tw, { size: 13, color: pal.muted });
+  },
+  (c, pal, D) => {      // seen it all?
+    const s = phone ? 44 : 62, x0 = phone ? 10 : 14, g = phone ? 6 : 8, P = D.P; let y = phone ? 28 : 34; say(c, "Seen after " + plural(P.walks, "walk") + ": " + D.seen + " of 18", x0, 13, { size: 14, bold: true, color: pal.ink }); range(3).forEach(k => { kindRow(k).forEach((i, m) => { const x = x0 + m * (s + g), n = D.v.seen[i]; if (n) { mini(c, pal, i, x, y, s); disc(c, x + s - 7, y + s - 7, phone ? 8 : 9.5, pal.card, pal.ink, 1); say(c, String(n), x + s - 7, y + s - 6.5, { size: phone ? 11 : 12, bold: true, align: "center", color: pal.ink }); } else { rect(c, x + 1, y + 1, s - 2, s - 2, pal.ghost, pal.muted, 1, 5); say(c, "?", x + s / 2, y + s / 2, { size: phone ? 16 : 20, bold: true, align: "center", color: pal.muted }); } }); y += s + g; });
+    if (!phone) { say(c, "The small number tells how often.", x0, 260, { size: 12.5, color: pal.muted }); say(c, "Different ways, with windmills in four designs", x0, 306, { size: 13, color: pal.ink }); say(c, num(WAYS.order * 16), x0, 332, { size: 24, bold: true, color: pal.ink }); say(c, "All made of", x0, 374, { size: 13, color: pal.ink }); say(c, "18 boxes", x0, 400, { size: 24, bold: true, color: pal.ink }); }
+    const R = phone ? { x: 26, w: 338, y: 206, h: 118 } : { x: 460, w: 230, y: 34, h: 150 }, Q = phone ? { ...R, y: 372, h: 112 } : { ...R, y: 252, h: 150 }, pw = R.w / 10; say(c, "New boxes in each walk", R.x - 16, R.y - 14, { size: 13, bold: true, color: pal.ink }); say(c, "Have seen all 18, of 100 caterpillars", Q.x - 16, Q.y - 14, { size: 13, bold: true, color: pal.ink, max: Q.w + 16 });
+    range(10).forEach(i => { const x = R.x + i * pw, on = i === P.walks - 1; if (on) { rect(c, x, R.y - 2, pw, R.h + 20, pal.ghost); rect(c, x, Q.y - 2, pw, Q.h + 20, pal.ghost); } for (const [B, v, top, col] of [[R, D.news[i], 12, pal.bar2], [Q, D.share[i] * 100, 100, pal.bar]]) { const H = (B.h - 14) * v / top; rect(c, x + 2, B.y + B.h - H, pw - 4, H, col, null, 0, 2); const t = B === R ? (v === 0 ? "0" : v < 0.05 ? "" : v % 1 ? f1(v) : String(v)) : v > 99.5 && v < 100 ? ">99" : pc(v); say(c, t, x + pw / 2, B.y + B.h - H - 7, { size: phone ? 12 : 11.5, align: "center", color: pal.ink }); say(c, String(i + 1), x + pw / 2, B.y + B.h + 9, { size: 12, align: "center", bold: on, color: pal.muted }); hit(x, B.y - 4, pw, B.h + 24, () => { state.walks = i + 1; }); } }); for (const B of [R, Q]) line(c, [[B.x, B.y + B.h], [B.x + B.w, B.y + B.h]], pal.muted, 1); say(c, "walk", Q.x + Q.w, Q.y + Q.h + 24, { size: 12, align: "right", color: pal.muted });
+  },
+  (c, pal, D) => {      // the reader's own way
+    const { now: a, plain: b } = D.y, u = phone ? 28.6 : 30, P = D.P; tableTop(c, pal, D.w, { x: phone ? 14 : 16, y: phone ? 8 : 12, u, side: D.side.full.map((f, i) => (i < D.side.gave ? (f ? "full" : "empty") : "shut")), inside: false, at: null });
+    const tx = phone ? 10 : 396, ty = phone ? 226 : 24; const big = a.ways >= 1e15 ? f1(a.ways / 1e15) + " thousand million million" : a.ways >= 1e12 ? (a.ways / 1e12 >= 100 ? pc(a.ways / 1e12) : f1(a.ways / 1e12)) + " million million" : num(a.ways / 1e6) + " million"; say(c, big + " ways", tx, ty, { size: phone ? 15 : 17, bold: true, color: pal.ink, max: phone ? 352 : 296 });
+    if (!phone) { [["Fixed", [P.order ? "kinds in order" : null, P.mills === 1 ? "windmill after every four" : null, P.matches ? "never two empty matchboxes in a row" : null, P.draw ? (P.draw === 1 ? "new boxes come first" : "one new box a walk") : null]], ["Left to chance", [P.order ? "which boxes of each kind" : "every box", P.mills === 2 ? "where the windmills stand" : null, P.mills ? "which windmills" : null, P.matches ? null : "every matchbox"]]].reduce((y, [t, l]) => { say(c, t, tx, y, { size: 13, bold: true, color: t === "Fixed" ? pal.bar : pal.bar2 }); l = l.filter(Boolean); if (!l.length) l = ["nothing"]; return para(c, cap(l.join(", ")) + ".", tx, y + 18, 290, { size: 13, color: pal.ink }) + 10; }, 56); say(c, "Mark on each bar: all left to chance", tx, 214, { size: 12.5, color: pal.muted }); line(c, [[tx + 222, 205], [tx + 222, 223]], pal.ink, 2.5); }
+    else { say(c, "Mark: all by chance", 362, ty, { size: 12, align: "right", color: pal.muted }); }
+    const rows = [["Off by, in boxes", a.off, b.off, 1.5, f1, 0], ["Wrong turns in 100", a.lost, b.lost, 12, f1, 0], ["Stuck of 1,000", a.stuck, b.stuck, 60, pc, 0], ["Joins to try", a.joins, b.joins, 500, pc, 0], ["Matchboxes looked into", a.look, b.look, 6, f1, 1], ["Berries found", a.found, b.found, 6, f1, 1], ["Walks until all is seen", a.last, b.last, 8, f1, 1]];
+    if (phone) say(c, "Less is better", 10, 250, { size: 12.5, bold: true, color: pal.bar }); else say(c, "Less is better", 16, 250, { size: 13, bold: true, color: pal.bar }); const put = (r, x, y, w) => { const [t, v, v0, top, f, more] = r, W = w * Math.min(1, v / top); say(c, t, x, y, { size: 13, color: pal.ink }); say(c, f(v), x + w, y, { size: 13.5, bold: true, align: "right", color: pal.ink }); rect(c, x, y + 10, w, 9, pal.pale, null, 0, 3); rect(c, x, y + 10, W, 9, more ? pal.bar2 : pal.bar, null, 0, 3); const X = x + w * Math.min(1, v0 / top); line(c, [[X, y + 7], [X, y + 22]], pal.ink, 2.5); };
+    if (phone) { rows.slice(0, 4).forEach((r, i) => put(r, 10 + (i % 2) * 182, 270 + Math.floor(i / 2) * 40, 170)); say(c, "More is better", 10, 356, { size: 12.5, bold: true, color: pal.bar2 }); rows.slice(4).forEach((r, i) => put(r, 10, 376 + i * 40, 352)); } else { rows.slice(0, 4).forEach((r, i) => put(r, 16, 272 + i * 42, 320)); say(c, "More is better", 364, 250, { size: 13, bold: true, color: pal.bar2 }); rows.slice(4).forEach((r, i) => put(r, 364, 272 + i * 42, 320)); para(c, "The counts of wrong turns and stuck ways are from 1,000 ways of this name.", 364, 400, 326, { size: 12, color: pal.muted }); }
+  },
+];
+function cardBox(c, pal, i, x, y, S, see, m) {      // a neighbour as the caterpillar sees it: size, light and things only if they're switched on
+  const b = BOXES[i], z = see[1] ? [0.74, 0.9, 1.08][sizeOf(b)] : 0.88, w = S * (see[1] && sizeOf(b) === 1 ? 1.08 : z), h = S * (see[1] && sizeOf(b) === 1 ? 0.74 : z), top = y + S * 0.42 - h, left = x - w / 2, wayY = y + S * 0.25;
+  rect(c, left, top, w, h, pal.rim, pal.rimDark, 1, 4); rect(c, left + 4, top + 4, w - 8, h - 8, see[0] ? pal.floors[b.kind][b.light] : pal.floors[b.kind][1], pal.rimDark, 0.8, 1); rect(c, left - 1, wayY - 5, w + 2, 10, pal.way); if (m === 1) rect(c, x - 4, wayY, 8, y + S * 0.42 - wayY + 2, pal.way);
+  if (see[2]) { const room = wayY - 5 - (top + 4), r = Math.min(S * 0.27, room / 2 - 1.5, w / 2 - 6); thingAt(c, pal, i, x, wayY - 5 - room / 2, r); }
+}
+function jointClose(c, pal, cx, cy, u) {      // the two holes that don't meet, seen large
+  const a = lay(BOXES[4], 0, 0, 3), b = lay(BOXES[MILL + 2], ...a.next), [x, y] = worldOf(a).to([a.b.at + 0.5, a.b.h]); a.i = 4; b.i = MILL + 2; c.save(); c.translate(cx, cy); c.scale(u, u); c.translate(-x, -y); piece(c, pal, b); piece(c, pal, a); const pts = lineOf([a]); pts[pts.length - 1][1] += 3 * MM; creep(c, pal, pts, lengthOf(pts) - 0.1, 1.05); rect(c, x + 0.015, y + 4 * MM, 0.09, 6 * MM, pal.bad); c.restore();
+}
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const c = canvas.getContext("2d"), pal = palette(); c.save(); c.setTransform(sharp, 0, 0, sharp, 0, 0); rect(c, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); PIC[P.step](c, pal, D); c.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const off_ = v => f1(v) + " boxes";
+const fits_ = n => (n === 0 ? "none of 1,000 ways fits" : n === 1 ? "only 1 of 1,000 ways fits" : num(n) + " of 1,000 ways fit"), lookWord = v => (v > 5.9999 ? "all 6" : f1(v) + " of 6");
+const seeWords = D => { const l = ["light", "size", "things"].filter((_, i) => D.see[i]); return l.length === 0 ? "nothing" : l.length === 1 ? l[0] : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; };
+const STEPS = [
+  ["Boxes", D => "Eighteen small places, each made by hand",
+    D => "A school class has built eighteen small places in shoeboxes without lids: gardens, workshops and cellars. Each box has a hole to go in and a hole to come out. Tap one to see it large, and tap it there to turn it. Chance will never change what’s inside a box; it only decides which box comes next.",
+    D => { const b = BOXES[D.P.pick]; return b.name + ": a " + SIZE[sizeOf(b)] + " " + KINDS[b.kind] + " box. In at the green arrow, out at the orange one."; }],
+  ["Chance", D => "All by chance: always new, and never a story",
+    D => "Twelve of the eighteen boxes, drawn by lot, make a way to the pear. Press “Another way” as often as you like: there are 8.9 million million of them. But gardens, workshops and cellars come as they please, and here the kind changes " + plural(D.changes, "time") + ". Such a way has no beginning, no middle and no end.",
+    D => "Way " + D.P.way + " changes its kind " + plural(D.changes, "time") + ". Try another one: they’re all different, and all alike."],
+  ["Order", D => "First the garden, then the workshop, then the cellar",
+    D => "Now the order of the kinds is fixed, four boxes of each. Chance still picks which ones, and that leaves 46,656,000 ways. Whoever walked one a minute, day and night, would need 89 years. With everything left to chance, only one way in 190,590 would come in this order.",
+    D => "The kinds are fixed, the boxes aren’t: still 46,656,000 ways."],
+  ["Windmill", D => ["Nothing tells them how far they’ve come", "A new kind of place tells them too", "A windmill after every four boxes", "Windmills anywhere are worse than none"][D.P.tells],
+    D => "A hundred caterpillars count the boxes behind them. At each box one in five forgets to count, and one in five counts twice. Each dot stands under the box where one of them thinks it is. " + ["On average over the whole way they’re off by " + off_(D.off[0]) + ".", "The first workshop box tells everybody: four are behind us. So the order of the kinds does the same as a windmill, and they’re off by " + off_(D.off[1]) + " in place of " + f1(D.off[0]) + ".", "At each windmill everybody knows again where they are. It comes in four designs, and nobody takes one for anything else. They’re off by " + off_(D.off[2]) + " in place of " + f1(D.off[0]) + ".", "Here two windmills stand anywhere, and the caterpillars still believe that each comes after four boxes. They’re off by " + off_(D.off[3]) + ", without windmills by " + f1(D.off[0]) + ": it’s the fixed place that helps, not the windmill."][D.P.tells],
+    D => "In box " + D.P.k + " they’re off by " + off_(D.here) + " on average, over the whole way by " + f1(D.off[D.P.tells]) + (D.P.tells ? "; with nothing to tell them it’s " + f1(D.off[0]) + "." : ".")],
+  ["Alike", D => (D.wrong === 50 ? "All alike: half of them go the wrong way" : "With " + seeWords(D) + ", " + f1(D.wrong).replace(".0", "") + " of 100 go wrong"),
+    D => "A caterpillar comes back from a matchbox at the side and sees two holes. Which one did it come from? Each difference between the two neighbours helps with a chance of a half; without help it tosses a coin. Switch on light, size and things: wrong turns fall from 50 of 100 to 9.",
+    D => (D.wrong === 50 ? "Nothing differs, so 50 of 100 go back where they came from. Switch something on." : "The neighbours can differ in " + seeWords(D) + ".")],
+  ["Table", D => ["Until now we hid something: they hardly ever fit", "Another box helps, but there’s no other windmill", "A smaller windmill helps a little", "One step back, and in the end it fits"][D.P.help],
+    D => "Boxes must not overlap or hang over the edge (red). With no help " + fits_(D.all[0].ok) + ". " + ["The boxes that you saw were laid with a lot of help.", "If a box doesn’t fit, another of its kind is tried, and that makes " + num(D.all[1].ok) + ". But the windmill is fixed: nothing may take its place, and more ways get stuck there than anywhere else.", "With other boxes and a windmill of one square in place of four, it’s " + num(D.all[2].ok) + " instead of " + num(D.all[1].ok) + ". The windmill is no longer the worst place, but the others are left.", "Here the program takes the last box away and tries another one there, as often as it must. That’s how all the ways before this step were laid."][D.P.help],
+    D => (D.t.ok ? "This way fits after " + plural(D.t.tried, "try").replace("trys", "tries") + "." : "This way gets stuck at piece " + (D.t.far + 1) + " of 15.") + (D.now.ok === 1000 ? " So do all of 1,000 ways." : " Of 1,000 ways " + num(D.now.ok) + (D.now.ok === 1 ? " fits." : " fit."))],
+  ["Matchbox", D => { const p = D.P.p; return p === 10 ? "Always a berry: everybody looks, nobody is surprised" : p === 0 && !D.P.promise ? "Never a berry: soon nobody looks" : D.P.promise ? "A promise: never two empty ones in a row" : p < 4 ? "Mostly empty, and they stop looking" : p < 7 ? "A berry or nothing, as chance will have it" : "Mostly full: they look, but they know what’s coming"; },
+    D => "Six matchboxes lie beside the way, and each holds a berry with a chance of " + D.P.p * 10 + "%" + (D.P.promise ? ", but after an empty one the next is always full. So nobody gives up. " : ". After two empty ones in a row a caterpillar looks no more. ") + "On average " + lookWord(D.look) + " are looked into. Whoever knows the chances guesses before each look" + (D.surprise < 0.05 ? " and is never wrong here" : ", and is wrong " + f1(D.surprise) + " times a walk") + ": that’s our measure of surprise" + (D.P.promise ? " (by dice " + f1(D.dice) + ")" : "") + ".",
+    D => "With " + D.P.p * 10 + "% berries" + (D.P.promise ? " and the promise" : "") + ", " + lookWord(D.look) + " are looked into, and " + (D.surprise < 0.05 ? "none" : f1(D.surprise)) + " of them " + (D.surprise < 0.05 ? "is" : "are") + " a surprise."],
+  ["Joins", D => (D.P.planned ? (D.run.done >= 24 ? "24 planned walks try every join" : "Planned walks leave nothing out") : D.run.first >= 0 ? "Stuck on test walk " + (D.run.first + 1) : D.run.done ? "One bad join, and " + plural(D.run.done, "test walk") + " missed it" : "One bad join among 198"),
+    D => "Two holes were cut askew: whoever leaves the beehives can’t get into windmill 3. Each small square is a join, and only this one of 198 is bad; still, 42 of 1,000 ways hold it. Ten test walks by chance miss it 65 times in 100, and 24 still miss it 36 times. But 24 planned walks can try every join, and then nothing is missed.",
+    D => !D.run.done ? "Nobody has walked yet. Move the slider." : D.run.done + (D.P.planned ? " planned" : "") + (D.run.done === 1 ? " walk" : " walks") + (D.P.planned ? "" : " by chance") + " tried " + D.run.seen.size + " of 198 joins" + (D.run.first >= 0 ? " and met the bad one." : "; the bad one isn’t among them.")],
+  ["Seen", D => ["After about four walks they’ve seen it all", "New ones first: all seen after two walks", "One new box a walk lasts for seven walks"][D.P.rule],
+    D => "With windmills in four designs there are 746,496,000 ways, but only 18 boxes. " + ["Drawn by chance, a caterpillar has seen them all after " + f1(D.mean) + " walks on average.", "Here the boxes that a caterpillar hasn’t seen come first, and after two walks nothing is new any more.", "Here each walk after the first holds one box that this caterpillar hasn’t seen, and that lasts for seven walks."][D.P.rule] + " No rule can make more new boxes. It can only spread them over the walks.",
+    D => "After " + plural(D.P.walks, "walk") + " this caterpillar has seen " + D.seen + " of 18 boxes."],
+  ["Yours", D => "What do you fix, and what do you leave to chance?",
+    D => { const a = D.y.now, b = D.y.plain, l = [a.off < b.off - 0.05 ? "they know better how far they are" : a.off > b.off + 0.05 ? "they know less well how far they are" : null, a.lost > b.lost + 0.2 ? "more take a wrong turn" : a.lost < b.lost - 0.2 ? "fewer take a wrong turn" : null, a.joins > b.joins ? "there are more joins to try" : a.joins < b.joins ? "there are fewer joins to try" : null, a.stuck > b.stuck ? "some ways get stuck at a windmill" : null].filter(Boolean); return "Choose, and look at the bars. " + (l.length ? "Against a way with everything left to chance, " + (l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0]) + ". " : "") + "What’s fixed tells the walkers something, and what’s left to chance surprises them. No choice wins on every bar."; },
+    D => "Off by " + off_(D.y.now.off) + ", " + f1(D.y.now.lost) + " wrong turns in 100, " + D.y.now.stuck + " of 1,000 ways stuck, " + D.y.now.joins + " joins to try."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D), stop_ = t => (/[.?!]$/.test(t) ? "" : ".");
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what counts, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep = [phone, hits, sharp]; phone = false; hits = []; paint(); [phone, hits, sharp] = keep; }      // drawing outside the picture leaves no trace in it
+const COUNTS = [
+  D => "Six boxes of each kind. They may be turned on the table, but not mirrored.",
+  D => "18 × 17 × … × 7 ways: twelve boxes one after another, none twice. Few of them fit on the table; step 6 is about that. The strip shows the order.",
+  D => "360 × 360 × 360 ways: in each kind 6 × 5 × 4 × 3. On this table fit 2,626,408 of them; step 6 is about that.",
+  D => "The caterpillars know that there are twelve boxes. The bars are worked out exactly, over all twelve boxes of the way" + (D.P.tells === 3 ? " and all places for two windmills" : "") + ". The dots are a hundred with their own luck: here they’re off by " + off_(D.said) + ".",
+  D => "Shown are the six boxes of one way that have a neighbour of their own kind on both sides. Next to a windmill hardly anybody goes wrong.",
+  D => "Fifteen pieces: twelve boxes, two windmills and the pear. A box can lie in one way only, because its hole must meet the last one. Every way begins in one of seven places at the left edge. The 1,000 ways are drawn anew for each name.",
+  D => "Bars: worked out exactly. Upper row: one caterpillar. Thick lines: the rule you chose. Thin dashes: the other one.",
+  D => "A hole is 14 mm wide and a caterpillar 9 mm thick. Holes were cut by hand, up to 3 mm beside the middle. Here they’re 6 mm apart.",
+  D => "Left: one caterpillar of this name. Right: all caterpillars, worked out exactly. Of the 746,496,000 ways 5,869,008 fit on our table.",
+  D => "Matchboxes: a berry with a chance of a half. Light, size and things all differ, as at the end of step 5. A way is stuck if it holds the bad join.",
+];
+const LEGENDS = [["in", "out"], ["start", "bug", "kinds"], ["start", "bug", "kinds"], ["dot", "right", "mill"], ["bug", "matchbox"], ["over", "mill"], ["berry", "empty", "shut"], ["tried", "untried", "bad"], ["seen", "unseen"], ["berry", "empty", "shut", "mark"]];
+const SIGNS = {
+  in: [(c, p) => arrow(c, 19, 11, 0, 24, p.inn, 4), "the hole to go in"], out: [(c, p) => arrow(c, 19, 11, 0, 24, p.out, 4), "the hole to come out"], start: [(c, p) => shape(c, [[24, 11], [13, 4], [13, 18]], p.inn), "here the way begins"],
+  bug: [(c, p) => { c.save(); c.translate(3, 11); c.scale(30, 30); creep(c, p, [[0, 0], [2, 0]], 0.95, 1.2); c.restore(); }, "a caterpillar"], kinds: [(c, p) => range(3).forEach(k => rect(c, 2 + k * 12, 5, 11, 12, p.floors[k][1], p.kinds[k], 1, 2)), "garden, workshop, cellar"],
+  dot: [(c, p) => { for (const x of [12, 19, 26]) disc(c, x, 11, 3.1, p.bug); }, "where one of them thinks it is"], right: [(c, p) => { for (const x of [12, 19, 26]) disc(c, x, 11, 3.1, p.good); }, "and is right"], mill: [(c, p) => mini(c, p, MILL, 9, 1, 20), "a windmill"],
+  matchbox: [(c, p) => { c.save(); c.translate(19, 11); c.scale(40, 40); matchbox(c, p, 0, 0, 0, "empty"); c.restore(); }, "the matchbox at the side"], over: [(c, p) => { rect(c, 10, 2, 18, 18, p.badFill, p.bad, 1.5, 2); cross(c, 19, 11, 4, p.bad); }, "overlaps, or is off the table"],
+  berry: [(c, p) => { c.save(); c.translate(19, 11); c.scale(42, 42); matchbox(c, p, 0, 0, 0, "full"); c.restore(); }, "a berry"], empty: [(c, p) => { c.save(); c.translate(19, 11); c.scale(42, 42); matchbox(c, p, 0, 0, 0, "empty"); c.restore(); }, "empty"], shut: [(c, p) => { c.save(); c.translate(19, 11); c.scale(42, 42); matchbox(c, p, 0, 0, 0, "shut"); c.restore(); }, "not looked into"],
+  tried: [(c, p) => rect(c, 12, 4, 14, 14, p.good), "a join that was tried"], untried: [(c, p) => rect(c, 12, 4, 14, 14, p.pale), "not yet"], bad: [(c, p) => rect(c, 12, 4, 14, 14, p.pale, p.bad, 2), "the bad one (filled once it’s met)"], seen: [(c, p) => mini(c, p, 5, 9, 1, 20), "seen, and how often"], unseen: [(c, p) => { rect(c, 10, 2, 18, 18, p.ghost, p.muted, 1, 3); say(c, "?", 19, 11.5, { size: 12, bold: true, align: "center", color: p.muted }); }, "not seen yet"], mark: [(c, p) => line(c, [[19, 3], [19, 19]], p.ink, 2.5), "all left to chance"],
+};
+function renderSide(D) {
+  const side = $("side"), { s, P } = D, pal = palette(), p = x => side.append(el("p", x)), h3 = t => side.append(el("h3", t)); side.textContent = ""; h3("Legend");
+  aside(() => { const lg = el("ul", null, "legend"); for (const k of LEGENDS[s]) { const li = el("li"), cv = el("canvas"); cv.width = 76; cv.height = 44; cv.style.width = "38px"; cv.style.height = "22px"; cv.style.flex = "none"; const c = cv.getContext("2d"); c.scale(2, 2); SIGNS[k][0](c, pal); li.append(cv, el("span", SIGNS[k][1])); lg.append(li); } side.append(lg); });
+  h3("What counts"); p(COUNTS[s](D)); if (!P.inside) { p("Tick “Show the inside” for the numbers behind this step."); return; } h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(r => r.map(String)), wd = hd.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => (i ? c.padStart(wd[i]) : c.padEnd(wd[i]))).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); side.append(w); };
+  const nm = i => (i === START ? "start" : BOXES[i].name), turnOf = b => ({ E: "on", N: "left", S: "right", "-": "end" })[b.side];
+  if (s === S_.BOX) { p("How many millimetres beside the middle each hole was cut:"); table(["box", "in", "out"], range(18).map(i => [nm(i), BOXES[i].cutIn, BOXES[i].cutOut])); }
+  if (s === S_.CHANCE || s === S_.ORDER) { p("Laid after " + D.w.tried + " tries, with stepping back."); table(["no. box", "kind", "turn"], D.w.way.map((q, i) => [i + 1 + " " + nm(q.i), KINDS[q.b.kind] || "", turnOf(q.b)])); }
+  if (s === S_.STOP) { p("Off by, on average, in each box:"); table(["box", "now", "without"], range(12).map(i => [i + 1, offAt(D.resets, i + 1).toFixed(2), offAt([], i + 1).toFixed(2)])); }
+  if (s === S_.ALIKE) table(["before / after", "differ", "wrong"], D.pairs.map((q, i) => [nm(q.before) + " / " + nm(q.after), differ(q.before, q.after, D.see), D.here[i].toFixed(1)]));
+  if (s === S_.FIT) { p("Tried at the last place, piece " + ((D.t.ok ? 14 : D.t.far) + 1) + ": " + (D.t.ok ? "the pear, and it fits" : [...new Set(D.t.bad.map(q => nm(q.i)))].join(", ")) + "."); table(["stuck at", ...["none", "other", "small", "back"]], range(15).map(i => [i + 1, ...D.all.map(q => q.stuck[i])])); }
+  if (s === S_.SIDE) table(["no.", "look", "berry", "surprise"], D.l.map((q, i) => [i + 1, ...[q.look, q.full, q.surprise].map(v => v.toFixed(3))]));
+  if (s === S_.JOIN) { p("Holes this far apart (mm), and how many joins:"); table(["apart", "joins"], range(7).map(g => [g, JOINS.filter(j => Math.abs(slip(j.a, j.b)) === g).length])); p("Up to 5 mm a caterpillar gets through."); }
+  if (s === S_.SEEN) table(["walk", "chance", "new 1st", "one new"], range(10).map(i => [i + 1, ...range(3).map(r => (100 * allSeen(r, 10)[i]).toFixed(1))]));
+  if (s === S_.YOU) table(["", "yours", "chance"], [["off by", D.y.now.off.toFixed(3), D.y.plain.off.toFixed(3)], ["wrong", D.y.now.lost.toFixed(2), D.y.plain.lost.toFixed(2)], ["stuck", D.y.now.stuck, D.y.plain.stuck], ["joins", D.y.now.joins, D.y.plain.joins], ["looks", D.y.now.look.toFixed(2), D.y.plain.look.toFixed(2)], ["berries", D.y.now.found.toFixed(2), D.y.plain.found.toFixed(2)], ["walks", D.y.now.last.toFixed(2), D.y.plain.last.toFixed(2)]]);
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return; const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk("div", "cnav"), key = mk("div", "ckey"), capt = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore"); key.id = "ckey"; capt.id = "ccap"; more.id = "more"; capt.setAttribute("aria-live", "polite"); capt.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk("div"), right = mk("div"); left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls); right.append($("side")); more.append(left, right); stage.after(nav, capt, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const e = $("ccap"), t = state.step + 1 + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (e.dataset.now === now) return; e.dataset.now = now; e.textContent = ""; e.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it's another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash; $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; update(); }
+const SLIDERS = { at: v => v + "%", k: v => String(v), p: v => v * 10 + "%", tests: v => String(v), walks: v => String(v) };
+function buildControls() { STEPS.forEach(([name], i) => { const b = el("button", i + 1 + ". " + name); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); for (const [k, v] of Object.entries(GROUPS)) document.querySelector("[data-" + k + "='" + v + "']").id = k + v; for (const k of FLAGS) document.querySelector("[data-flag='" + k + "']").id = "flag_" + k; }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---- The film runs only after a click and stops by itself. If less motion is wished for, each click goes on by a tenth instead ----
+let frame = 0, playing = false, from_ = 0, startAt = 0, lastAt = 0; const FILM = 9, hasFilm = () => state.step === S_.CHANCE || state.step === S_.ORDER;
+function halt() { cancelAnimationFrame(frame); frame = 0; playing = false; }
+function play() { if (!hasFilm()) return; if (playing) { halt(); update(); return; } if (calm.matches) { state.at = state.at >= 100 ? 0 : Math.min(100, state.at + 10); update(); return; } if (state.at >= 100) state.at = 0; playing = true; from_ = state.at; startAt = lastAt = 0; update("run"); frame = requestAnimationFrame(goOn); }
+function goOn(now) { if (!playing) return; if (!startAt) startAt = now; const v = Math.min(100, from_ + (now - startAt) / 1000 / FILM * 100); if (now - lastAt > 30) { lastAt = now; state.at = v; if (v >= 100) { halt(); update(); return; } update("run"); } frame = requestAnimationFrame(goOn); }
+let renderCount = 0, galleryTimer = 0, galleryFor = "", shown = null;
+const SOME_NAMES = ["Foggy Monday", "Windy Wednesday", "Sunny Thursday", "Snowy Friday", "Grey Saturday", "Mild Sunday", "First Monday", "Last Friday"];
+function drawGallery() {      // other names
+  const g = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; g.textContent = "";
+  SOME_NAMES.forEach((seed, i) => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 504; cv.height = 304; b.append(cv, el("span", seed)); g.appendChild(b); b.addEventListener("click", () => { halt(); Object.assign(state, { step: clamp(S_.ORDER, state.lo, state.hi), seed, way: 1 }); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; aside(() => { const c = cv.getContext("2d"), pal = palette(); c.setTransform(2, 0, 0, 2, 0, 0); rect(c, 0, 0, 252, 152, pal.bg); tableTop(c, pal, dayWay({ seed, way: 1 }, 1, 0), { x: 6, y: 6, u: 20, at: null }); }); }, 40 * i); });
+}
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["Eighteen shoeboxes from above in three rows, gardens, workshops and cellars, and one of them large with its two holes", "A table with twelve shoeboxes joined into a winding way for a caterpillar, drawn all by chance", "A table with a winding way of four garden, four workshop and four cellar boxes", "A row of boxes with a hundred dots below them, each under the box where a caterpillar thinks it is, and four bars", "Six cards, each with a box, its two neighbours and a caterpillar that comes back from the side", "A table on which a way gets stuck or fits, how many of 1,000 ways fit with each kind of help, and where the others got stuck", "Six matchboxes in a row, bars that show how many caterpillars still look, and two curves by the share of berries", "A flight of stairs of 198 small squares, one for each join, two boxes whose holes don’t meet, and the test walks", "Eighteen boxes, seen or not yet seen, and two charts over ten walks", "A table with your own way, and seven bars that compare it with a way left to chance"];
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; if (s === S_.JOIN && state.planned) state.tests = Math.min(state.tests, 24); for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); for (const k of FLAGS) $("flag_" + k).setAttribute("aria-pressed", String(!!state[k]));
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("play").textContent = playing ? "Stop" : state.at >= 100 ? "Again" : calm.matches ? "Go on" : "Walk"; if (!playing) state.at = Math.round(state.at); $("tests").max = state.planned ? 24 : 60; $("wayOut").textContent = "no. " + state.way; $("back1").disabled = state.way <= 1;
+  for (const [k, f] of Object.entries(SLIDERS)) { const e = $(k), t = f(Math.round(state[k])); e.value = state[k]; $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); }
+  syncLayout(); if (!quiet) writeHash();      // while a film runs, the address waits
+  const { D, ms } = draw(view, state), title = titleOf(D); shown = D; for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if ((!state.embed || state.more) && quiet !== "run") renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"; if (quiet !== "run") view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop_(title) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; clearTimeout(galleryTimer); if (!state.embed && !playing) galleryTimer = setTimeout(drawGallery, 400);
+}
+// ---- By hand: tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under = (x, y) => hits.findLast(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+const BY_KEY = [["pick", "turn"], ["at", "way"], ["at", "way"], ["k", "tells"], ["way", "way"], ["help", "way"], ["p", "promise"], ["tests", "planned"], ["walks", "rule"], ["mills", "order"]];      // A and D turn the first thing of the step, W and S the second
+function byKey(e) { const key = e.key.toLowerCase(), dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0; if (!dx && !dy) return false; const k = BY_KEY[state.step][dx ? 0 : 1], [a, b] = NUMBERS[k], d = (dx || dy) * (k === "at" ? 5 : 1); if (k === "turn") { set(k, (state.turn + d + 4) % 4); return true; } if (k === "pick") state.turn = 0; set(k, clamp(Math.round(state[k]) + d, a, k === "tests" && state.planned ? 24 : b)); return true; }
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("play", play); on("again", () => set("way", state.way >= 999 ? 1 : state.way + 1)); on("back1", () => set("way", Math.max(1, state.way - 1))); on("turnIt", () => set("turn", (state.turn + 1) % 4)); on("nextBox", () => { state.turn = 0; set("pick", (state.pick + 1) % 18); });
+  on("reroll", () => { const a = ["Rainy", "Foggy", "Windy", "Sunny", "Snowy", "Grey", "Mild", "Frosty", "Long", "Quiet", "Busy", "Golden"], b = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], r = crypto.getRandomValues(new Uint32Array(3)); state.way = 1; set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn't follow from the seed
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k)))); for (const k of FLAGS) on("flag_" + k, () => set(k, 1 - state[k]));
+  view.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; view.style.cursor = under(...placeAt(e)) ? "pointer" : ""; }); view.addEventListener("click", e => { const h = under(...placeAt(e)); if (h) { halt(); h.go(); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (e.key === " " && hasFilm() && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) play(); return; } if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); for (const q of [darkQuery, calm]) q.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

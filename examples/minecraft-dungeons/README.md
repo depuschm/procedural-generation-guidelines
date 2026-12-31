@@ -65,6 +65,14 @@ What the sources don't say: how many rooms there are, how many each mission is s
 
 Before the release two designers explained the mix in one video. Pontus Hammarberg says that the rooms are like puzzle pieces, which the engine arranges in a way that the team lays down, or more at random. Christian Berg says what the engine can't do: "what procedural generation doesn't take into account is pacing, what kind of encounters you will have" ([Environments video](https://www.youtube.com/watch?v=4k8CzSaReU8), names from [PC Gamer, 2020](https://www.pcgamer.com/new-minecraft-dungeons-video-is-all-about-the-blocky-environments/)). So the rhythm of a fight sits inside the hand-made room, and the program strings such rooms together. The mix still leaves room for surprise. Nisshagen, the producer, came upon a secret room while he showed the game to a reporter, and said: "I haven't seen it in this level" ([Engadget, April 2020](https://www.engadget.com/minecraft-dungeons-preview-interview-130029404.html)).
 
+The demo turns this mix into a table with shoeboxes. A caterpillar walks through hand-made boxes to a pear, and you decide what is fixed and what is left to chance. How the game joins its rooms isn't published, so the boxes, the habits of the caterpillars and all counts are the demo's own.
+
+<div class="demo" data-demo="four-boxes-then-the-windmill" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: four boxes, then the windmill, steps 1 to 10](../../demos/four-boxes-then-the-windmill.html#step=4&steps=1-10)
+
+</div>
+
 ### Super cows
 
 Chance also made something that nobody had planned. Some mobs are enchanted, which makes them much stronger and gives them special effects. The cows and sheep that graze in the levels belong to the same group as the enemies, so they can be enchanted as well. De Llorens found a sheep that set things on fire while it ate grass, and liked it ([The road to Dungeons, 2020](https://www.minecraft.net/en-us/article/the-road-dungeons)).
