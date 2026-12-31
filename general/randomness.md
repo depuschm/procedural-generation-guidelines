@@ -121,6 +121,14 @@ A single random number can also feed several choices at once if it is cut into p
 
 </div>
 
+The parts can also be syllables. [Populous](../examples/populous/README.md#what-a-name-holds) cuts 15 bits into three pieces of five, and each piece picks one of 32 syllables. So every world has a name that a player can write down and type in again, and the game gets the number of the world back from it ([Exploring Populous, level format](https://tetracorp.github.io/populous/analysis/level-format.html)).
+
+<div class="demo" data-demo="five-hundred-worlds-from-a-table" data-step="4" data-steps="3-8" markdown>
+
+[Interactive demo: How a short table becomes five hundred worlds, steps 3 to 8](../demos/five-hundred-worlds-from-a-table.html#step=4&steps=3-8)
+
+</div>
+
 The code of Star Control II shows what a slip in the generator and unfair draws look like in a finished game. Its generator has Park and Miller's constants but an unsigned state, so about one draw in 90 comes out 2 higher than their method gives, and the sequences part for good. Its number of planets is a draw modulo 10, drawn again on 0, and its planet types are a byte modulo the number of types, which favours the first types in the list ([random2.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/libs/math/random2.c?format=raw), [orbits.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/orbits.c?format=raw)).
 
 <div class="demo" data-demo="sc2-systems" data-step="4" data-steps="2-4" markdown>

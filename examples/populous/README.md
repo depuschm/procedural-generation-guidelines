@@ -78,6 +78,14 @@ Since only 1,001 of 32,768 combinations count, a name made up from the right syl
 
 That list ends with three numbers, 32, 173 and 65, as the distances at which the three parts of the names repeat. They can be checked. By this page's calculation the first syllable comes back after exactly 32 worlds, without exception. So worlds 1, 33, 65 and 97 all begin with HURT. Among worlds 0 to 494 the second is the same after 173 worlds in 311 of 322 cases, and the third after 65 worlds in 390 of 430. The reason for the first is simple. The game's generator multiplies and adds, and in such a generator the lowest five bits of the result depend only on the lowest five bits of the number that goes in. For names this does no harm. But it shows that players see such patterns, even in a list written by hand.
 
+The demo follows one world through all of this: from its number to its name and back, to its row, its seed and the next world. The steps and the two numbers of the generator are the game's. The syllables, the table and the shapes of the land are the demo's own.
+
+<div class="demo" data-demo="five-hundred-worlds-from-a-table" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: How a short table becomes five hundred worlds, steps 1 to 10](../../demos/five-hundred-worlds-from-a-table.html#step=4&steps=1-10)
+
+</div>
+
 ### How the difficulty rises
 
 By a table, not by the land. Strength and speed of the opponent are two numbers from 1 to 10 in each row, where 1 is the strongest and the fastest. Players normally see only words for them, from very poor to very good and from very slow to very fast. The other levers are what each side may do: which of six powers it has, how it may change the land, how many people it starts with, up to 30, and whether water and swamps only harm people or kill them ([Exploring Populous, level format](https://tetracorp.github.io/populous/analysis/level-format.html)). These rules change only every fifth world. Inside a group of five, only the land and the name differ (this page's reading).
@@ -117,14 +125,6 @@ Three rules then made the repair worth playing. Flat ground gives bigger houses,
 
 There is a price. Players smooth away what the generator made. The player who needed nine hours ended with "the entire world covered to a two layer depth" ([Usenet, July 1990](https://groups.google.com/g/comp.sys.amiga.games/c/xpy6doa-vbs)). So the worlds differ most at the start and are most alike at the end. That is this page's reading, and it goes with Maher's remark that they feel the same. The generated land counts most where the table forbids changing it, because there it has to be played as it came.
 
-The demo tries this out on camp sites. A warden levels 30 meadows to make room for tents, with rules and prices of the demo's own. As long as large tents bring no prize, most of the difference between the meadows stays, although the warden digs. With a prize for size they become alike for somebody who walks over them. The large heights last longer.
-
-<div class="demo" data-demo="room-for-one-more-tent" data-step="6" data-steps="3-8" markdown>
-
-[Interactive demo: Room for one more tent, steps 3 to 8](../../demos/room-for-one-more-tent.html#step=6&steps=3-8)
-
-</div>
-
 ### After Populous: a seed picked by hand, and a land saved as a film
 
 **Powermonger** (1990) grew out of an attempt by Corpes to do the engine of Populous with polygons. Its players can't change the land any more, and somebody at Bullfrog chose the land for them. That the one follows from the other is this page's reading. Alex Trowers, a newcomer who had tested games at weekends, made the islands with Corpes's landscape generator, and then set every item on them by hand. In the game's own editor all that could be changed about the land was the number that started the generator. Trowers clicked its digits up and down on tiny arrows, let the land be made, and looked at it. It "was and remains the worst editor I've ever used" ([Time Extension, 2024](https://www.timeextension.com/features/the-making-of-powermonger-bullfrogs-forgotten-rts-follow-up-to-populous)).
@@ -163,7 +163,7 @@ What came before and after, as far as sources say, as data from [lineage.csv](..
 | Lesson | Related rule | Source |
 | --- | --- | --- |
 | Look at a weak spot of your generator as a possible rule of play before you repair it. Raising and lowering land began as a cure for useless levels, or for walkers who got stuck, and became what players do most | [`TAX-34`](../../general/taxonomy.md#TAX-34) | [Corpes, 2013](https://amigatronics.com/2013/09/01/amigamers-interview-to-glenn-corpes-english-version/), [Molyneux, GDC 2011](https://www.youtube.com/watch?v=VIaK6y5kdro), [Maher, 2016](https://www.filfre.net/2016/06/peter-molyneuxs-kingdom-in-a-box/) |
-| If players may reshape generated land, make a shape valuable that the generator seldom gives. Flat ground brings bigger houses and more power here, so rough land is a task and not a fault. In the demo above, the difference between the meadows lasted best where the reward stopped growing at a small size | [Terrain](../../specific/terrain/README.md): no rule yet | [Molyneux, GDC 2011](https://www.youtube.com/watch?v=VIaK6y5kdro), [Dev Game Club, 2020](https://www.devgameclub.com/blog/2020/9/30/dgc-ep-230-bonus-interview-with-glenn-corpes) |
+| If players may reshape generated land, make a shape valuable that the generator seldom gives. Flat ground brings bigger houses and more power here, so rough land is a task and not a fault. | [Terrain](../../specific/terrain/README.md): no rule yet | [Molyneux, GDC 2011](https://www.youtube.com/watch?v=VIaK6y5kdro), [Dev Game Club, 2020](https://www.devgameclub.com/blog/2020/9/30/dgc-ep-230-bonus-interview-with-glenn-corpes) |
 | Judge the land also as players leave it. If everybody levels it, worlds that differ at the start end up alike | [`TERR-42`](../../specific/terrain/README.md#TERR-42), [`TAX-6`](../../general/taxonomy.md#TAX-6) | [Usenet, July 1990](https://groups.google.com/g/comp.sys.amiga.games/c/xpy6doa-vbs), [Maher, 2016](https://www.filfre.net/2016/06/peter-molyneuxs-kingdom-in-a-box/) |
 | Let a seed make the land, and keep the difficulty in a small table that a person writes. For the add-on disk, the file with the level info took Molyneux an hour | [`DESIGN-3`](../../specific/game-design/README.md#DESIGN-3) | [Exploring Populous, level format](https://tetracorp.github.io/populous/analysis/level-format.html), [Corpes, 2013](https://amigatronics.com/2013/09/01/amigamers-interview-to-glenn-corpes-english-version/) |
 | Set the number of worlds with the time for testing in mind. The publisher's testers had no time for almost 500, and trusted the rest | [`TAX-83`](../../general/taxonomy.md#TAX-83) | [Molyneux, GDC 2011](https://www.youtube.com/watch?v=VIaK6y5kdro) |

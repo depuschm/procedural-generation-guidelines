@@ -6,10 +6,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (155 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (156 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (127 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (156 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **Our own question** (155 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -176,7 +176,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-47 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+46 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- |
@@ -218,7 +218,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | [New seeds for an old garden](new-seeds-for-an-old-garden.html) | What an update of a generator does to land already seen, and what each way of keeping it costs. | Our own question | [Core Keeper](../examples/core-keeper/README.md), [Valheim](../examples/valheim/README.md) |
 | [One map, many hands](one-map-many-hands.html) | When jobs share one map, their order decides: only 9 of 720 orders always give a sound hill. | Our own question | [Terraria](../examples/terraria/README.md) |
 | [Past the edge of the drawing](past-the-edge-of-the-drawing.html) | How a program continues a hand-drawn map: a wide strip mixed in patches hides the seam. | Our own question | [Project Zomboid](../examples/project-zomboid/README.md) |
-| [Room for one more tent](room-for-one-more-tent.html) | If large level places pay best, players flatten all land alike; a limit on size keeps differences. | Our own question | [Populous](../examples/populous/README.md) |
 | [Six pictures a second](six-pictures-a-second.html) | How to split a fixed amount of work per second between land and figures while somebody moves. | Our own question | [Rescue on Fractalus!](../examples/rescue-on-fractalus/README.md) |
 | [The brook that jumped](the-brook-that-jumped.html) | Why a small change in one corner can move a river far away, although nothing is random. | Our own question | [Mapgen4](../examples/mapgen4/README.md) |
 | [The lump that stayed](the-lump-that-stayed.html) | A brush should change what people see, because strokes on a hidden wish sometimes do nothing. | Our own question | [Mapgen4](../examples/mapgen4/README.md) |
@@ -582,7 +581,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Seeds and randomness
 
-37 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
+38 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
 
 | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- |
@@ -594,6 +593,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | [A list used twice](a-list-used-twice.html) | Why a shuffled list is no longer fair after a first use, and how shuffling again mends it. | How the game does it | [A Link to the Past Randomizer](../examples/alttpr/README.md) |
 | [A random start that is always legal](legal-random-start.html) | How Chess960 draws one of 960 legal starts with a die, and why repairing is less fair. | How the game does it | [Chess960](../examples/chess960/README.md) |
 | [A spark that spoils the recording](a-spark-that-spoils-the-recording.html) | Why a recorded game goes wrong when an update draws just one more random number than before. | How the game does it | [Taisei Project](../examples/taisei-project/README.md) |
+| [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) | How a world's number gives its name, its row of rules and its seed, so 99 rows make 495 worlds. | How the game does it | [Populous](../examples/populous/README.md) |
 | [How many seeds are left?](seeds-left.html) | Why a galaxy of many stars has few different worlds: one step from place to seed loses most. | How the game does it | [Noctis](../examples/noctis/README.md) |
 | [Mine floors that change each day](stardew-floors.html) | Which parts of Stardew Valley's mine floors are fixed, which change each day, and which on every visit. | How the game does it | [Stardew Valley](../examples/stardew-valley/README.md) |
 | [One seed, a stream for each kind of draw](balatro-seed.html) | How one seed fixes Balatro's shops: every kind of draw gets its own row of random numbers. | How the game does it | [Balatro](../examples/balatro/README.md) |
@@ -794,6 +794,7 @@ Demos that no page shows any more. They still work, and each says why it is here
 
 | Demo | Since | Why it is here | See instead |
 | --- | --- | --- | --- |
+| [Room for one more tent](room-for-one-more-tent.html) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) |
 | [Which market shall we open?](which-market-shall-we-open.html) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [A place for the tea house](a-place-for-the-tea-house.html) |
 
 <!-- /overview -->

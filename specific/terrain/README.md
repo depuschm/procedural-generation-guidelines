@@ -122,13 +122,7 @@ Erosion can also go on during play. In [From Dust](../../examples/from-dust/READ
 
 The water level can move too, and show new land in steps ([`TERR-27`](#TERR-27)). [A demo of a bay at low tide](../../demos/the-last-low-tide.html#step=5) compares many small falls with a few large ones, and shows what is left at the end ([`TERR-42`](#TERR-42)).
 
-Players change the land as well. If they may level it, what is left of the differences that the generator made? The next demo compares six cures on 30 meadows of a camp site.
-
-<div class="demo" data-demo="room-for-one-more-tent" data-step="8" data-steps="5-8" markdown>
-
-[Interactive demo: Room for one more tent, steps 5 to 8](../../demos/room-for-one-more-tent.html#step=8&steps=5-8)
-
-</div>
+Players change the land as well. If they may level it, the differences that the generator made wear away, as [Populous](../../examples/populous/README.md#land-that-the-player-finishes) shows.
 
 An erosion filter fakes the look instead: it adds branching gullies and ridges along the slope of any height function as a kind of noise, so every point is still computed on its own and chunks are trivial to generate, but no water is simulated, so a gully sometimes stops halfway down a slope ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)).
 
