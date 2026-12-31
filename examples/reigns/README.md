@@ -91,19 +91,35 @@ So the dungeon isn't a second system. It is the first one with a filter in front
 
 The Devil steps in after 10 to 15 minutes, or about 100 cards. That is on purpose. By then players know how the game works, and so it is the best moment to break everything ([Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU)).
 
+The demo has such a bag, with letters to a hare who keeps a winter inn. Its letters, sizes and turns of rest are its own. Step 5 is the storm that crowds everything out, step 6 the filter, and step 7 the fixed order.
+
+<div class="demo" data-demo="ten-fat-letters-make-a-storm" data-step="5" data-steps="1-7" markdown>
+
+[Interactive demo: ten fat letters make a storm, steps 1 to 7](../../demos/ten-fat-letters-make-a-storm.html#step=5&steps=1-7)
+
+</div>
+
 ### Why nobody can tell what was planned
 
 With only 50 cards in the prototype, players already made up connections, for example between a famine and an offer of marriage. Nothing in the program joined the two. The team decided to build on this ([Alliot, October 2016](https://www.gamedeveloper.com/design/game-design-deep-dive-creating-an-adaptive-narrative-in-i-reigns-i-)).
 
-- **A few real consequences are enough.** Only a minority of the cards take earlier choices into account. But once players have noticed one, they can't tell the drawn cards from the planned ones. So every card might mean something ([Alliot, October 2016](https://www.gamedeveloper.com/design/game-design-deep-dive-creating-an-adaptive-narrative-in-i-reigns-i-)). In his article for Polygon, as Game Developer quotes it, Alliot says that it is enough to pull such a trick "three or four times in a session" ([Game Developer, September 2016](https://www.gamedeveloper.com/design/how-i-reigns-i-lead-developer-made-politics-feel-as-goofy-as-tinder)).
+- **A few real consequences are enough.** Only a minority of the cards take earlier choices into account. But once players have noticed one, they can't tell the drawn cards from the planned ones. So every card might mean something ([Alliot, October 2016](https://www.gamedeveloper.com/design/game-design-deep-dive-creating-an-adaptive-narrative-in-i-reigns-i-)). In an article for Polygon, as Game Developer quotes it, Alliot says that it is enough to pull such a trick "three or four times in a session" ([Game Developer, September 2016](https://www.gamedeveloper.com/design/how-i-reigns-i-lead-developer-made-politics-feel-as-goofy-as-tinder)).
 - **The values make chains that nobody wrote.** Short married to avoid a war, let the new wife give a feast, and the feast ruined the kingdom. The makers may not have thought of this row of events. It follows from the way the numbers move ([Short, August 2016](https://emshort.blog/2016/08/20/reigns/)).
 - **Words that point at things one never sees.** The kingdom itself is never shown, only the people who talk about it. One card names a garrison, a dungeon and an unknown body without hands, and players imagine the rest ([Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU)).
 
 It has a limit. Short finds the story a little thin. The draw is random, kings die all the time, and there isn't much to control. That made Short lean back rather than forward. The long story often didn't move on for several deaths in a row ([Short, August 2016](https://emshort.blog/2016/08/20/reigns/)).
 
+Can you tell them apart? Step 8 of the demo shows eight letters in a row, and some of them follow from an earlier answer. In its counts a row holds 0.8 planned letters on average, and 2.4 pairs that only look joined, because they share a guest or a thing.
+
+<div class="demo" data-demo="ten-fat-letters-make-a-storm" data-step="8" data-steps="8-10" markdown>
+
+[Interactive demo: ten fat letters make a storm, steps 8 to 10](../../demos/ten-fat-letters-make-a-storm.html#step=8&steps=8-10)
+
+</div>
+
 ### Four values that keep a reign short
 
-- **Both ends kill.** An army that is too strong is as deadly as one that is too weak. No way of playing can be kept up, since going steadily in any direction ends in death ([Short, January 2018](https://emshort.blog/2018/01/24/reigns-her-majesty/), [Alexander, GDC 2018](https://www.youtube.com/watch?v=qiV4Um77bnc)). Alliot had this in mind: power has to be balanced. Those who fill the treasury choke at their own feast, every single time. He received hate mail for it ([Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU)).
+- **Both ends kill.** An army that is too strong is as deadly as one that is too weak. No way of playing can be kept up, since going steadily in any direction ends in death ([Short, January 2018](https://emshort.blog/2018/01/24/reigns-her-majesty/), [Alexander, GDC 2018](https://www.youtube.com/watch?v=qiV4Um77bnc)). Alliot had this in mind: power has to be balanced. Those who fill the treasury choke at their own feast, every single time. Alliot received hate mail for it ([Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU)).
 - **The player can't act, only answer.** Somebody whose treasury is nearly full can't decide to spend. They have to hope for a card on which money can go ([Short, August 2016](https://emshort.blog/2016/08/20/reigns/)).
 - **Refusing has a price.** If a character is refused again and again, they blink faster, and the bad results of what they bring grow. Alliot likes small systems without much explanation: "If someone notices that's good, if not too bad" ([PC Gamer, November 2017](https://www.pcgamer.com/how-reigns-and-its-forthcoming-sequel-make-their-tinderocracy-work/)).
 - **The balance can't be held.** Alliot says that this is basically impossible, and means it as a comment on power ([Inverse, November 2016](https://www.inverse.com/gaming/23117-reigns-francois-alliot-nerial-developer-interview)). Two days after the release the best player had reached 201 years ([GamingTrend, August 2016](https://gamingtrend.com/interviews/one-night-with-the-king-reigns-developer-interviewed-on-games-success/)).
@@ -114,7 +130,7 @@ A game that kills so quickly must be able to go on after it. Alliot didn't want 
 
 ### One line in a table for each card
 
-Alliot wrote the game in a spreadsheet. The program in Unity reads it in. He kept as much as possible in this table, also the dungeon, and switched between writing and programming all the time. He makes no difference between the two ([Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU)).
+Alliot wrote the game in a spreadsheet. The program in Unity reads it in. Alliot kept as much as possible in this table, also the dungeon, and switched between writing and programming all the time. To Alliot there is no difference between the two ([Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU)).
 
 | Column | What it does | Source |
 | --- | --- | --- |
@@ -125,7 +141,7 @@ Alliot wrote the game in a spreadsheet. The program in Unity reads it in. He kep
 | Yes, and the same again for no | What the answer does to the four powers and to the rest of the state | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
 | Further results | In Her Majesty, for example, a card added to the deck or a condition that stays for good | [Alexander, GDC 2018](https://www.youtube.com/watch?v=qiV4Um77bnc) |
 
-For Her Majesty Alliot built an addition that brings the table on Google's servers straight into Unity. Alexander could change a card and see it in the running game, without a new build each time ([Game Developer, February 2018](https://www.gamedeveloper.com/design/the-importance-of-tools-when-writing-i-reigns-her-majesty-i-)). She decided on more than words. She proposed what each answer does to the values and which later cards it opens, and then the team balanced it together. Whether cards join into small stories depends as much on this balancing as on the text, she says ([Alexander, GDC 2018](https://www.youtube.com/watch?v=qiV4Um77bnc)). She calls the work "knitting in a spreadsheet" ([Game Developer, March 2018](https://www.gamedeveloper.com/design/there-is-no-right-way-to-be-queen-in-i-reigns-her-majesty-i-)).
+For Her Majesty Alliot built an addition that brings the table on Google's servers straight into Unity. Alexander could change a card and see it in the running game, without a new build each time ([Game Developer, February 2018](https://www.gamedeveloper.com/design/the-importance-of-tools-when-writing-i-reigns-her-majesty-i-)). Alexander decided on more than words. She proposed what each answer does to the values and which later cards it opens, and then the team balanced it together. Whether cards join into small stories depends as much on this balancing as on the text, says Alexander ([Alexander, GDC 2018](https://www.youtube.com/watch?v=qiV4Um77bnc)). She calls the work "knitting in a spreadsheet" ([Game Developer, March 2018](https://www.gamedeveloper.com/design/there-is-no-right-way-to-be-queen-in-i-reigns-her-majesty-i-)).
 
 - **Numbers tell a part of the story.** Nobody has to write that the church and magic are enemies. It is enough that the church's value falls whenever the queen does something magical ([Alexander, GDC 2018](https://www.youtube.com/watch?v=qiV4Um77bnc)).
 - **A card has the length of a tweet.** In this space it has to set up a situation, offer two answers that are clear opposites, and hint at what they will do ([Alexander, GDC 2018](https://www.youtube.com/watch?v=qiV4Um77bnc)).
@@ -138,11 +154,11 @@ People often asked for a version with real cards. Alexander thinks that would be
 | Problem | What they did | Source |
 | --- | --- | --- |
 | A tree of branches can't be written for hundreds of cards | Conditions and a draw. "It would be a crazy amount of work", says Alliot of the tree, for a game in which one makes a hundred decisions in five minutes | [Inverse, November 2016](https://www.inverse.com/gaming/23117-reigns-francois-alliot-nerial-developer-interview), [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
-| The tone. Alliot had studied literature and liked long sentences | He trained himself to write short ones. Only after the first 200 cards did he have the tone | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU), [GamesRadar, August 2019](https://www.gamesradar.com/how-reigns-convinced-two-million-people-to-swipe-right-to-rule-their-kingdom-and-captured-the-game-of-thrones-license/) |
+| The tone. Alliot had studied literature and liked long sentences | Practice in writing short ones. The tone was found only after the first 200 cards | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU), [GamesRadar, August 2019](https://www.gamesradar.com/how-reigns-convinced-two-million-people-to-swipe-right-to-rule-their-kingdom-and-captured-the-game-of-thrones-license/) |
 | Advisers repeat themselves a bit, and the kings seem to remember all that went before | A reason inside the story: a curse holds the dynasty in a loop, and only by tricking the Devil can one get out. The idea came relatively late | [PC Gamer, November 2017](https://www.pcgamer.com/how-reigns-and-its-forthcoming-sequel-make-their-tinderocracy-work/), [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
 | One waits "a very long time" for an important card, and only that card opens the hidden parts | In Her Majesty the player carries things and can play them on a character. Alliot calls them shortcuts in the story | [PC Gamer, November 2017](https://www.pcgamer.com/how-reigns-and-its-forthcoming-sequel-make-their-tinderocracy-work/) |
 | Cards come back too often | More than 1,200 cards in Her Majesty | [PC Gamer, November 2017](https://www.pcgamer.com/how-reigns-and-its-forthcoming-sequel-make-their-tinderocracy-work/) |
-| When is such a game finished? | Until very late Alliot didn't know. The number 770 is arbitrary, he says. Tests and his own feeling told him when to stop | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
+| When is such a game finished? | Until very late Alliot didn't know. The number 770 is arbitrary, says Alliot. Tests and a feeling for it decided when to stop | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
 | The system isn't balanced, and some things make little sense | They let it be. Alliot would rather explore an idea than finish a perfect machine | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU), [Alliot, October 2016](https://www.gamedeveloper.com/design/game-design-deep-dive-creating-an-adaptive-narrative-in-i-reigns-i-) |
 | People come back from the dead. In Three Kingdoms, scenes with characters who had already died came up, one warlord above all | Corrected in a patch, for this warlord not for the first time | [Patch notes, January 2024](https://store.steampowered.com/news/app/2437040/view/3966049540918553506), [Steam, January 2024](https://store.steampowered.com/news/app/2437040/view/3966049540921763017) |
 

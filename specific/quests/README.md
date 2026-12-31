@@ -197,6 +197,14 @@ The size of a goal can follow the player too. In [Dorfromantik](../../examples/d
 
 </div>
 
+**One bag for everything.** [Reigns](../../examples/reigns/README.md) fills a bag with all its cards before every draw, takes out what doesn't fit, and draws by size ([Alliot, 2016](https://www.gamedeveloper.com/design/game-design-deep-dive-creating-an-adaptive-narrative-in-i-reigns-i-)). The demo has such a bag for a hare's winter inn. Ten large letters make a storm without anything being thrown out, a name makes a small game of its own ([`QUEST-38`](#QUEST-38)), and a letter that is alone in the bag makes a fixed story.
+
+<div class="demo" data-demo="ten-fat-letters-make-a-storm" data-step="6" data-steps="4-8" markdown>
+
+[Interactive demo: ten fat letters make a storm, steps 4 to 8](../../demos/ten-fat-letters-make-a-storm.html#step=6&steps=4-8)
+
+</div>
+
 **Goals that luck can hold up.** A goal may need something that only the generator can hand out ([`QUEST-37`](#QUEST-37)). The makers of [Alto's Adventure](../../examples/altos-odyssey/README.md#goals-that-wait-for-the-terrain) found that some of their goals relied too heavily on chance ([Cash, 2015](https://ryancash.net/post/117092406765/the-story-behind-altos-adventure)). The next demo gives six kinds of help and tunes them all to the same average wait. They differ in what the unlucky tenth has to bear, and in how much each one changes the path.
 
 <div class="demo" data-demo="the-wish-that-waits-for-its-hill" data-step="10" data-steps="6-10" markdown>
