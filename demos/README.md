@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (154 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (155 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -716,7 +716,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Constraint solving
 
-12 demos. The guidelines: [Constraint solving](../general/constraint-solving.md).
+13 demos. The guidelines: [Constraint solving](../general/constraint-solving.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -725,6 +725,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Wave Function Collapse](wave-function-collapse.html) | How a computer fills a grid with tiles so that every pair of neighbours fits. | A known method | [Townscaper](../examples/townscaper/README.md) |
 | 9 | [What the little mosaic taught](what-the-little-mosaic-taught.html) | What a program learns from one tiny picture when it grows a larger one, and what it misses. | A known method | [WaveFunctionCollapse](../examples/wavefunctioncollapse/README.md) |
 | 8 | [Inherit first, then solve the rest](inherit-then-solve.html) | How a child gets some of its parents' traits, and a solver adds others that don't contradict them. | How the game does it | [City of Gangsters](../examples/city-of-gangsters/README.md) |
+| 8 | [A road that never turns sharply](a-road-that-never-turns-sharply.html) | Forbidding sharp turns leaves so few road shapes that ten pieces, turned and mirrored, can pave an endless road. | How the game does it, in outline | [Darkest Dungeon II](../examples/darkest-dungeon-ii/README.md) |
 | 8 | [Model synthesis and Wave Function Collapse](model-synthesis.html) | Why filling a large map in rows or small blocks can fail less often than Wave Function Collapse. | A known method |  |
 | 8 | [Nobody ordered that word](nobody-ordered-that-word.html) | Why a program that picks words at random still uses the same few again and again. | Our own question | [Crosswords by computer](../examples/crosswords/README.md) |
 | 8 | [Which two of the six?](which-two-of-the-six.html) | When wishes can't all be met, a program should name the few that clash, not just say no. | Our own question | [Tanagra](../examples/tanagra/README.md) |

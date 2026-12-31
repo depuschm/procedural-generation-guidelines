@@ -69,6 +69,16 @@ Wang tiles are the simplest case: square tiles with labelled edges, placed row b
 
 </div>
 
+### The fewest tiles for a road
+
+What the program may ask for decides how many tiles have to be drawn. The makers of [Darkest Dungeon II](../examples/darkest-dungeon-ii/README.md) forbade roads that turn by more than 45 degrees at once. Ten shapes, turned and mirrored, then pave every road, and a test that stopped at each missing tile showed that none was forgotten ([Fox and Towle, GDC 2025](https://www.youtube.com/watch?v=9j3I3owY8a8), [`CONS-1`](#CONS-1)). Step 7 of the demo takes one tile away:
+
+<div class="demo" data-demo="a-road-that-never-turns-sharply" data-step="7" data-steps="3-8" markdown>
+
+[Interactive demo: a road that never turns sharply, steps 3 to 8](../demos/a-road-that-never-turns-sharply.html#step=7&steps=3-8)
+
+</div>
+
 ### Learning the rules from an example
 
 Paul Merrell's model synthesis (2007) learned from an example model which parts may touch, mainly in 3D ([Merrell, Model Synthesis](https://paulmerrell.org/model-synthesis/)). Maxim Gumin's WFC (2016) focused on 2D images and pixel art. Its overlapping model requires every N×N window of the output to appear somewhere in a sample image ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)). The demo shows what it reads out of one small mosaic: the squares, how often each occurs, and which of them fit side by side.

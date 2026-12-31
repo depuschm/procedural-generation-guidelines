@@ -99,6 +99,14 @@ The first system was running before Fox joined in 2018, and from the technical s
 
 The way out was to forbid the problem. The team made the world, so it could rule that roads there never turn by 90 degrees. The price was that roads now cross the square tiles at a slant, which made it hard to see which shapes were needed. There was, Towle says, "no guidebook for a system like this" ([Fox and Towle, GDC 2025](https://www.youtube.com/watch?v=9j3I3owY8a8)).
 
+The demo takes a small circus wagon along the last three of these roads, and then along the one that works. After that it counts what the ban on sharp turns saves: 27 tiles become six. Slanted roads also cut the corners of the squares beside them, and with those it comes to ten shapes, as many as the makers have. Whether they are the same ten we don't know. With one free square between two ways instead of two, it would be eleven.
+
+<div class="demo" data-demo="a-road-that-never-turns-sharply" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: A road that never turns sharply, steps 1 to 8](../../demos/a-road-that-never-turns-sharply.html#step=4&steps=1-8)
+
+</div>
+
 ### Everybody was a tester
 
 A set of shapes is complete only if every road the program can plan has its tiles. Red Hook had two testers for the whole game. So Towle had the game build a new random region whenever anybody on the team tested it, and had it crash if a tile was missing. People came to his desk at once, and the crash left enough traces to make the same region again. With about 25 people, 20 tests a day and four years he arrives at hundreds of thousands of tests. The team didn't know about it. By his account the early access version came out with "zero generation bugs" ([Fox and Towle, GDC 2025](https://www.youtube.com/watch?v=9j3I3owY8a8)).
