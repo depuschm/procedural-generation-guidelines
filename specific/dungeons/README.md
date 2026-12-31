@@ -48,6 +48,8 @@ Another method scatters rooms that don't overlap, fills every gap between them w
 
 </div>
 
+How does a program find a free place for the next room? [NetHack](../../examples/nethack/README.md) keeps a list of free rectangles that may overlap, and cuts each new room out of every one that it lies in ([rect.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rect.c)). So rooms never touch, but the list is empty long before the map is full ([demo](../../demos/nethack-rooms.html#step=5)).
+
 Seen from the side, the same order makes a house. Before its release, the maker of [The Swindle](../../examples/the-swindle/README.md) told how its buildings begin as a solid block of tiles, out of which rooms and then corridors are cut. The outside is eaten away after that, and what each room is for is decided last ([PCGamesN, 2014](https://www.pcgamesn.com/the-swindle/interview-dan-marshall-on-rewiring-the-swindles-steampunk-ai)). The demo does it with a block of cheese:
 
 <div class="demo" data-demo="a-house-carved-from-a-block" data-step="3" data-steps="2-8" markdown>
