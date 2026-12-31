@@ -102,6 +102,14 @@ Ventrella calls it a broken law. By Newton's third law two things pull each othe
 - **Even tables aren't useless.** They end as still pictures of round cells and striped worms. Of the twelve pictures in lisyarus's gallery seven are made with even tables ([lisyarus, 2025](https://lisyarus.github.io/blog/posts/particle-life-simulation-in-browser-using-webgpu.html), [our model](#how-our-numbers-were-made)).
 - **It takes time.** After 60 seconds one of the 200 uneven tables had more than half of its dots in one clump, after 200 seconds 27. We let 30 of them run for 1,000 seconds, and none came to rest ([our model](#how-our-numbers-were-made)).
 
+The demo makes a garden party of it, with four kinds of hat in place of six colours and 320 guests in place of 1,600 dots. Its counts are its own and come out much the same: with every like returned 199 of 200 tables stand still after two minutes and the last one after three, and as drawn 5 of 200 do. Later steps show the slider, other starts, twins that part, and the growing bill.
+
+<div class="demo" data-demo="the-bowler-would-rather-not" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: the bowler would rather not, steps 1 to 10](../../demos/the-bowler-would-rather-not.html#step=4&steps=1-10)
+
+</div>
+
 **There are other ways to keep dots moving.** Particle Lenia has only one kind. Its dots needn't settle, because each lowers its own energy and not that of all ([Mordvintsev et al., 2022](https://google-research.github.io/self-organising-systems/particle-lenia/)). In the Primordial Particle System one kind runs at a fixed speed and turns by how many others are near ([Schmickl and Stefanec, 2015](https://arxiv.org/abs/1512.04478)). And Boids, the flocks of 1986, also see where their neighbours are heading ([Reynolds, Boids](https://www.red3d.com/cwr/boids/)).
 
 ## Can a program pick the good ones?
