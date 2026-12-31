@@ -82,12 +82,20 @@ In June 2011 Sergey Tikhonov began to rebuild the key features in the open. The 
 | 2 | **Join them by half cosines.** The line is level at every point, so the pieces meet without a bend. It is cut into short straight pieces for drawing and for the physics | Analysis: source code (rebuild) | [Terrain.mm](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Terrain.mm), [Kodeco, hills, page 2](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1/page/2) |
 | 3 | **Paint stripes.** An even number from 4 to 30, slanted or level by the toss of a coin. Each colour is drawn anew until it is bright and strong enough: the three channels add up to 450 of 765 or more, and the highest lies at least 150 above the lowest. Nothing compares a stripe with its neighbour | Analysis: source code (rebuild) | [Terrain.mm](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Terrain.mm) |
 | 4 | **Lay shade, light and noise over them.** Darker towards the bottom, a yellow light and a thin dark line along the top. The noise is a finished picture that ships with the program | Analysis: source code (rebuild) | [Terrain.mm](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Terrain.mm), [Kodeco, textures, page 2](https://www.kodeco.com/2724-how-to-create-dynamic-textures-with-ccrendertexture-in-cocos2d-2-x/page/2) |
-| 5 | **Hang the picture from the line of the hills.** Its upper edge follows the ground, so the stripes bend with every hill | Analysis of a rebuild | [Kodeco, hills, page 3](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1/page/3) |
+| 5 | **Hang the picture from the line of the hills.** Its upper edge follows the ground, so the stripes bend with every hill. In the rebuild a stripe keeps its thickness. The tutorial stretches the picture down to the edge of the screen instead, so there the stripes get thinner in the valleys | Analysis: source code (rebuild), and of the tutorial | [Terrain.mm](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Terrain.mm), [Kodeco, hills, page 3](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1/page/3) |
 | 6 | **Let the bird slide.** No friction, no bounce, a very light drag, never slower than 3 metres per second sideways. While the finger is down, an extra force pulls. With it the bird is 7.8 times as heavy (our sum) | Analysis: source code (rebuild) | [Hero.mm](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Hero.mm) |
 
 **The first try is the useful one.** The tutorial begins with points at equal steps and any height that fits on the screen. Then it lets the reader see why that fails: "sometimes the hills are too big and sometimes they are too small" ([Kodeco, hills](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1)). The repair is step 1 with a smaller range of heights, 60 to 99. In passing: the tutorial's text gives the width as 160 plus 0 to 40, while its code adds up to 79 ([Kodeco, hills, page 2](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1/page/2)).
 
 A press of the reset button in the rebuild draws new stripes and keeps the hills ([Terrain.mm](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Terrain.mm)), just as Chattam describes the original of that year.
+
+The demo goes through steps 1 to 3 and 5 with pins, thread and cloth. It begins with two mornings that look like two different landscapes. Take the cloth off, and the hills are the same. It shows the rebuild's way, with the rebuild's numbers, and not the game's own.
+
+<div class="demo" data-demo="the-same-hills-in-new-paint" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: How striped hills get a new look every morning, steps 1 to 8](../../demos/the-same-hills-in-new-paint.html#step=1&steps=1-8)
+
+</div>
 
 ## What the hills of the browser version look like
 

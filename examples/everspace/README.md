@@ -55,6 +55,14 @@ The table describes the game around its full release in 2017. The sources don't 
 | 11 | **Place the story with care.** Meetings with the characters were "carefully placed" along the way. A video of 2015 says that whom you meet, where and when, depends on how you play. How this fits the random map isn't told | Story beside the generator | Developer (2015, 2017) | [Schade, Unwinnable, 2017](https://unwinnable.com/2017/09/27/revving-the-engine-everspace/), [DevBlog 2, 2015](https://www.youtube.com/watch?v=Y1Ur0cXvIls) |
 | 12 | **Drive the player on.** Whoever stays too long meets alien forces, and in the end a huge warship. The aim was a run of one hour; the average became an hour and a half. Some players complained, because they wanted to see everything. Later the game offered ways to delay the arrival or prevent it | [A clock](../../specific/quests/README.md#QUEST-20) | Developer (2017) | [Kühl, 2017](https://www.gamedeveloper.com/design/game-design-deep-dive-managing-randomization-frustration-in-i-everspace-i-) |
 
+**One purse, two places.** The demo carries out step 6 in a small sea. Two places have 20 points each. One is a crowd, and the other looks nearly empty, because most of its points lie in ambush under the sand. Of 146 places with three things or fewer in sight, only 3 hide nothing. Of 147 with eight or more, 105 do. That surprise attacks are paid from the same points is our reading of the article, and the sea, its prices and the counts are ours.
+
+<div class="demo" data-demo="the-same-purse-for-every-place" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: One purse for a crowd and for an empty place, steps 1 to 8](../../demos/the-same-purse-for-every-place.html#step=1&steps=1-8)
+
+</div>
+
 ### More rules, fewer surprises
 
 Without many restrictions, "strange things will happen", Kühl writes ([Kühl, 2017](https://www.gamedeveloper.com/design/game-design-deep-dive-managing-randomization-frustration-in-i-everspace-i-)). Asteroids blocked doorways. Warships stood inside jump gates, and nobody could leave. Two stations of the same kind stood side by side. A black hole appeared beside a mining outpost and dragged everybody into it. Some missile turrets had an asteroid right in front of them and never hit anything else, and in 2017 that could still happen.

@@ -7,8 +7,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (171 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (175 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
-- **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
+- **How the game does it, in outline** (177 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **A known method** (108 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (151 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
@@ -84,10 +84,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Textures and sprites
 
-21 demos. The guidelines: [Textures and sprites](../specific/textures/README.md).
+22 demos. The guidelines: [Textures and sprites](../specific/textures/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [How striped hills get a new look every morning](the-same-hills-in-new-paint.html) | A flat striped picture, hung from a line of hills, is enough to make the same hills look new. | A known method | [Tiny Wings](../examples/tiny-wings/README.md) |
 | 9 | [One mountain, seen from far and near](one-mountain-from-far-and-near.html) | Why a mountain of snow and meadow can look like gravel from space, and how storing its variation repairs that. | How the game does it, in outline | [Star Citizen](../examples/star-citizen/README.md) |
 | 9 | [Swirls from curl noise on a sphere](curl-noise.html) | How noise makes swirls like a gas giant's: turn its slope arrows sideways and let coloured dots drift. | A known method | [Space Nerds In Space](../examples/space-nerds-in-space/README.md) |
 | 8 | [A crowd from one grey picture](crowd-from-one-picture.html) | How Left 4 Dead 2 gives a horde many looks: one grey picture, colour tables and random stains. | How the game does it | [Left 4 Dead 2](../examples/left-4-dead-2/README.md) |
@@ -259,7 +260,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-57 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+59 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -272,6 +273,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Rooms on a grid](room-floors.html) | How a Binding of Isaac floor grows from its start room, with the boss in a dead end. | How the game does it | [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) |
 | 9 | [Fewer corridors, longer walk](darkest-expedition.html) | With fewer corridors a map takes longer to explore, not shorter: dead ends send you back the same way. | How the game does it, in outline | [Darkest Dungeon](../examples/darkest-dungeon/README.md) |
 | 9 | [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
+| 9 | [One purse for a crowd and for an empty place](the-same-purse-for-every-place.html) | If every place spends the same points, a place that looks nearly empty hides the most. | How the game does it, in outline | [Everspace](../examples/everspace/README.md) |
+| 9 | [The same library in another house](the-same-library-in-another-house.html) | A room made once by hand becomes a new problem when its doors and guards are decided outside it. | How the game does it, in outline | [Monaco 2](../examples/monaco-2/README.md) |
 | 9 | [Rooms and mazes](rooms-and-mazes.html) | How a dungeon is made from scattered rooms, mazes between them, a few doors and filled-in dead ends. | A known method |  |
 | 8 | [A building from a list of layers](list-of-layers.html) | How a list of small steps builds a dungeon, and what breaks when two of them swap places. | How the game does it | [Space Station 14](../examples/space-station-14/README.md) |
 | 8 | [A cathedral level from a seed](diablo-cathedral.html) | How Diablo's cathedral levels grow from a central hall and come back the same on every visit. | How the game does it | [Diablo](../examples/diablo/README.md) |
