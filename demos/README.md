@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (166 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (134 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (135 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -126,10 +126,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dialogue and text
 
-14 demos. The guidelines: [Dialogue and text](../specific/dialogue-and-text/README.md).
+15 demos. The guidelines: [Dialogue and text](../specific/dialogue-and-text/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [How a program writes a card, letter by letter](a-card-letter-by-letter.html) | A program can write believable cards by guessing the next letter without knowing what a word or a price means. | How the game does it, in outline | [RoboRosewater](../examples/roborosewater/README.md) |
 | 8 | [One evening, many tellers](one-evening-many-tellers.html) | How a program tells the same events in many ways by changing who knows, who speaks and when. | How the game does it | [Curveship](../examples/curveship/README.md) |
 | 8 | [Planet descriptions that agree with a model](improv-planets.html) | How a generated description avoids contradicting itself: only phrases that agree with the known facts may be used. | How the game does it | [Voyageur](../examples/voyageur/README.md) |
 | 8 | [Who says what: dialogue from a rule database](dialogue-rules.html) | How game characters find a fitting line: of all rules that fit, the most detailed wins. | How the game does it | [Left 4 Dead](../examples/left-4-dead/README.md) |

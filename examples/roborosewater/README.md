@@ -59,6 +59,14 @@ These are the steps of the chain in Zorn's tutorial and code. For the account it
 | 9. Read back and test | The text becomes a card again, if it can. Programs mark broken cards and look for the nearest real one | [Generate and test](../../general/taxonomy.md) | Developer | [mtgencode, README](https://github.com/billzorn/mtgencode/blob/ee5f26590dc77cd252fa0ceb00d88b4665e2a9bf/README.md), [mtg_validate.py](https://github.com/billzorn/mtgencode/blob/ee5f26590dc77cd252fa0ceb00d88b4665e2a9bf/scripts/mtg_validate.py) |
 | 10. Choose and show | People choose, add a picture and post one card a day | Curation by hand | Press; who chose how isn't told | [Vice, July 2017](https://www.vice.com/en/article/these-surreal-magic-the-gathering-cards-were-made-by-a-robot/), [Gizmodo, July 2015](https://gizmodo.com/a-neural-network-designs-magic-the-gathering-cards-an-1719184054) |
 
+The demo follows steps 5 to 8 and 10 of the table with a small card game of our own, about boats, plans and places. A tiny network sits in the page and writes live. Drag through its training, and one and the same card grows from gibberish into something that could be printed:
+
+<div class="demo" data-demo="a-card-letter-by-letter" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: how a program writes a card, letter by letter, steps 1 to 8](../../demos/a-card-letter-by-letter.html#step=5&steps=1-8)
+
+</div>
+
 ## How must a card be written down?
 
 A person reads a card from its look. The network gets a row of characters, and each choice about that row helps or harms it. Zorn's list of changes is long. Here are the ones that can be carried over to other games.

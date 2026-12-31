@@ -112,6 +112,14 @@ If a program joins lines that others wrote, a rhyme from one line to the next ti
 
 A Markov chain has no rules written by hand. It counts in examples what follows what, and draws new text from the counts ([grammars](../../general/grammars.md), [demo](../../demos/markov-names.html#step=2)). [Caves of Qud](../../examples/caves-of-qud/README.md) trains one on its own text and on public-domain books, for books, dreams and graffiti ([Caves of Qud Wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain)).
 
+A small network goes further. It reads one letter after another and learns to bet on the next, and to write, it draws from its own bets. That is how the cards of [RoboRosewater](../../examples/roborosewater/README.md) came about: the program knew no English and no game ([Vice, June 2015](https://www.vice.com/en/article/the-ai-that-learned-magic-the-gathering/)). In the demo you spin the wheel for each letter yourself:
+
+<div class="demo" data-demo="a-card-letter-by-letter" data-step="4" data-steps="3-7" markdown>
+
+[Interactive demo: how a program writes a card, letter by letter, steps 3 to 7](../../demos/a-card-letter-by-letter.html#step=4&steps=3-7)
+
+</div>
+
 With a language model, a game has to build each request. [AI Dungeon](../../examples/ai-dungeon/README.md) puts in the required parts first, and shares the rest between notes, recent history and memories ([AI Dungeon, context](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai), [`DIAL-12`](#DIAL-12), [demo](../../demos/story-context.html#step=5)). Ubisoft's Ghostwriter works before release instead: it drafts barks, and writers choose and polish them ([Ubisoft](https://news.ubisoft.com/en-us/article/7Cm07zbBGy4Xml6WgYi25d/the-convergence-of-ai-and-creativity-introducing-ghostwriter)). Language-model characters are covered in [characters and NPCs](../characters/README.md).
 
 ### From words to a scene
