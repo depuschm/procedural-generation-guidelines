@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a wall breaks wherever you hit it</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; } .ckey .ctl output, .controls .ctl output { min-width: 1.7em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons for the keyboard and for screen readers. A finger or a mouse goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button.dot { border-radius: 50%; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 4.4em; }
+  .shapes .btn { padding-left: 11px; padding-right: 11px; }
+  #snip { min-width: 60px; } .ckey .ctl:has(#snip) { flex: 1 1 200px; max-width: 330px; } .ckey .ctl:has(#press) { flex: 0 0 auto; } #press { min-width: 5.4em; }
+  .side pre { white-space: pre; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a wall breaks wherever you hit it</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In the game Rainbow Six Siege, many walls break exactly where they are hit. How can a wall break anywhere, if nobody has drawn it broken? Find out with snowballs and a gingerbread house. <a href="../examples/rainbow-six-siege/#how-it-works">Our page on the game</a> tells more, and the guideline behind it is <a href="../specific/meshes/#MESH-33">MESH-33</a>, on making the pattern of the break and not the broken thing.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> L’Heureux’s talk on Rainbow Six Siege: outline minus cutter, triangles, close hits become one hole, loose parts let go, only the hit is sent, chance from its place. <b>Our own:</b> the gingerbread house, all shapes and sizes, turning the cutter, three hits for a big hole, finding loose parts.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="500" role="img" aria-label="A gingerbread house in the snow"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few tog"><div class="line"><button class="btn" id="way0" data-way="0" type="button">Swap two pictures</button><button class="btn" data-way="1" type="button">Cut on the spot</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="press" type="button">Cut</button></div></div>
+    <div class="ctl"><div class="line"><button class="btn go" id="play" type="button">Play</button><input type="range" id="snip" min="0" max="10" step="1" value="0" aria-label="Triangles snipped off so far"><output id="snipOut" for="snip"></output></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="join0" data-join="0" type="button">Each hit alone</button><button class="btn" data-join="1" type="button">Three make one</button></div></div>
+    <div class="ctl few tog"><span class="lx">Does the program check what holds?</span><span class="ls">What holds it?</span><div class="line"><button class="btn" id="look1" data-look="1" type="button">Check</button><button class="btn" data-look="0" type="button">Don’t check</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="dice0" data-dice="0" type="button">Chance from the place</button><button class="btn" data-dice="1" type="button">Own luck</button></div></div>
+    <div class="ctl few tog shapes"><span class="lx">Shape of the cutter</span><div class="line"><button class="btn" id="shape0" data-cut="crumbs" type="button">Crumbs</button><button class="btn" data-cut="star" type="button">Star</button><button class="btn" data-cut="heart" type="button">Heart</button><button class="btn" data-cut="round" type="button">Round</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="undo" type="button">Take one back</button><button class="btn" id="whole" type="button">Whole wall</button></div></div>
+    <label><span class="lx">Name of the street. It decides everything that chance does here</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the street, which decides everything that chance does here"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the wall as the program knows it)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> Draw the cutter, not the damage. A small shape and a few rules replace endless pictures of broken walls, and the hole always fits the hit. Other things that players may cut, dig or bite work the same way.</p>
+    <p><strong>What is the game’s.</strong> Julien L’Heureux of Ubisoft Montreal told it in a talk in 2016. The program turns the wall into a flat outline and takes the cutter’s outline out of it. The rest is divided into triangles, one corner after another. Hits close together become one big hole, which looks better and is faster. A part with no link to the rest becomes an object of its own, as L’Heureux says of the whole system behind it. Over the network goes the hit and not the hole, and chance starts from its place.</p>
+    <p><strong>What is ours.</strong> The house, all shapes and sizes, and that the cutter is turned by lot. Three hits as the number that makes a big hole, how close they must lie, and that it sits in their middle. The game looks for loose parts in a net of linked pieces. Here a part is loose if none of its edge belongs to the first edge of the wall.</p>
+    <p><strong>What we left out.</strong> The game’s walls have several layers. For wood an artist paints a large picture of splinters that repeats like wallpaper, and the place of the hit decides which part of it is cut out. Ready-made pieces are hung on the new edge.</p>
+    <p><strong>For those who want the exact words.</strong> The cut is a Boolean difference of two polygons, and the snipping is called ear clipping. A wall in one piece always gives as many triangles as it has corners, plus two for each hole, minus two. So sixteen new corners in a free place cost eighteen triangles, however large the hole is.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.youtube.com/watch?v=SjkQxowsL0I" target="_blank" rel="noopener">Julien L’Heureux, GDC 2016</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-hole-nobody-drew.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are told in
+      <a href="https://www.youtube.com/watch?v=SjkQxowsL0I">The Art of Destruction in Rainbow Six: Siege</a>, a talk by Julien L’Heureux of Ubisoft Montreal at GDC 2016. We read it as machine-made captions, which garble some words. That games commonly swap in a model that was broken beforehand, and that its pattern then can’t lie where the hit was, is told in <a href="https://matthias-research.github.io/pages/publications/fractureSG2013.pdf">Real Time Dynamic Fracture with Volumetric Approximate Convex Decompositions</a> by Matthias Müller, Nuttapong Chentanez and Tae-Yong Kim, 2013. Nothing here is taken from the game or its files, and this demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in another language, took all cutters out of the wall at once and not one after another. For 460 walls with 4,639 hits it found the same corners, the same holes, the same parts that hold, and as many triangles.</p>
+    <p>
+      The name, your cutter, your hits and all choices are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. What can go wrong when hits reach the computers in another order is shown in <a href="who-bit-first.html">Who bit first?</a>, and what a hole does to sound in <a href="what-does-a-mouse-hole-let-through.html">What does a mouse hole let through?</a>
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a text and a number, so the same address gives the same wall ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (key, n) => stir(Math.imul(n + 1, 0x9e3779b1) ^ key) / 4294967296;      // the n-th lot: a number from 0 up to 1
+const kept = new Map(); function once(key, make, most = 900) { if (!kept.has(key)) { if (kept.size >= most) for (const k of [...kept.keys()].slice(0, most / 3)) kept.delete(k); kept.set(key, make()); } return kept.get(key); }      // what was worked out once isn’t worked out again
+// ---------------------------------------------------------------------------
+// The wall. It is flat, and all the program knows of it is its outline: corners, joined by straight lines.
+// Places are whole numbers, 1024 to a unit, so that "left or right of this line?" is always answered exactly.
+// An outline that runs round some wall has a positive area, one that runs round a hole a negative one
+// ---------------------------------------------------------------------------
+const FINE = 1024, fine = v => Math.round(v * FINE), WALL_W = 480, WALL_H = 410, EAVES = 150;
+const FRONT = [[0, EAVES], [WALL_W / 2, 0], [WALL_W, EAVES], [WALL_W, WALL_H], [0, WALL_H]].map(p => p.map(fine));
+const side = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);      // above 0 on one side of the line from a to b, below 0 on the other
+const nameAt = p => p[0] + "," + p[1], samePlace = (a, b) => a[0] === b[0] && a[1] === b[1];
+const areaOf = loop => { let sum = 0; for (let i = 0; i < loop.length; i++) { const a = loop[i], b = loop[(i + 1) % loop.length]; sum += a[0] * b[1] - a[1] * b[0]; } return sum / 2 / FINE / FINE; };
+const edgesOf = loops => loops.flatMap(l => l.map((a, i) => [a, l[(i + 1) % l.length]]));
+function within(loops, x, y) {      // is this place inside? Count how often a line to the right crosses an outline
+  let is = false; for (const l of loops) for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const a = l[j], b = l[i]; if (a[1] > y !== b[1] > y && side(a, b, [x, y]) > 0 === b[1] > a[1]) is = !is; } return is;
+}
+// ---------------------------------------------------------------------------
+// The cut: the outline of the wall minus the outline of the cutter.
+// 1. Find all places where the two cross, and part the lines there. 2. Of the wall’s lines keep those outside the cutter.
+// 3. Of the cutter’s lines keep those inside the wall, turned round: they are the new edge. 4. Join them all up again
+// ---------------------------------------------------------------------------
+function parted(edges, others) {      // the edges, each cut into pieces at the places where another one meets it
+  const cuts = edges.map(() => []), cuts2 = others.map(() => []), on = (a, b, p) => Math.min(a[0], b[0]) <= p[0] && p[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= p[1] && p[1] <= Math.max(a[1], b[1]);
+  edges.forEach(([a, b], i) => others.forEach(([c, d], j) => {
+    if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) || Math.max(c[0], d[0]) < Math.min(a[0], b[0]) || Math.max(a[1], b[1]) < Math.min(c[1], d[1]) || Math.max(c[1], d[1]) < Math.min(a[1], b[1])) return;
+    const p = side(a, b, c), q = side(a, b, d), r = side(c, d, a), s = side(c, d, b);
+    if (p * q < 0 && r * s < 0) { const t = r / (r - s), x = [Math.round(a[0] + t * (b[0] - a[0])), Math.round(a[1] + t * (b[1] - a[1]))]; cuts[i].push(x); cuts2[j].push(x); return; }
+    if (p === 0 && on(a, b, c)) cuts[i].push(c); if (q === 0 && on(a, b, d)) cuts[i].push(d); if (r === 0 && on(c, d, a)) cuts2[j].push(a); if (s === 0 && on(c, d, b)) cuts2[j].push(b);      // they only touch
+  }));
+  const split = (list, at) => list.flatMap(([a, b], i) => { const far = p => (p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1]), row = [a, ...at[i].sort((p, q) => far(p) - far(q)), b], out = []; for (let k = 1; k < row.length; k++) if (!samePlace(row[k - 1], row[k])) out.push([row[k - 1], row[k]]); return out; });
+  return [split(edges, cuts), split(others, cuts2), cuts.flat()];
+}
+function joined(edges) {      // lines back to closed outlines. Where several go on from one corner, take the sharpest turn: parts that only touch in a point stay apart
+  const from = new Map(); for (const e of edges) { const k = nameAt(e[0]); if (!from.has(k)) from.set(k, []); from.get(k).push(e); } const loops = [], used = new Set();
+  for (const first of edges) {
+    if (used.has(first)) continue; const loop = []; let e = first; while (e && !used.has(e)) {
+      used.add(e); loop.push(e[0]); const next = (from.get(nameAt(e[1])) || []).filter(q => !used.has(q) || q === first); if (next.length < 2) { e = next[0]; continue; }
+      const back = Math.atan2(e[0][1] - e[1][1], e[0][0] - e[1][0]), turn = q => { const t = (back - Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0])) % TAU; return t <= 1e-12 ? t + TAU : t; }; e = next.reduce((p, q) => (turn(q) < turn(p) ? q : p));
+    }
+    if (e !== first) return null; if (loop.length > 2 && areaOf(loop) !== 0) loops.push(loop);
+  } return loops;
+}
+function minus(loops, cutter) {
+  const [wall, knife, crossings] = parted(edgesOf(loops), edgesOf([cutter])), key = (a, b) => nameAt(a) + " " + nameAt(b), mid = ([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], knives = new Set(knife.map(([a, b]) => key(a, b))), walls = new Set(wall.map(([a, b]) => key(a, b))), stays = [], gone = [], fresh = [];
+  for (const e of wall) (knives.has(key(e[1], e[0])) || !knives.has(key(...e)) && !within([cutter], ...mid(e)) ? stays : gone).push(e);
+  for (const e of knife) if (!walls.has(key(...e)) && !walls.has(key(e[1], e[0])) && within(loops, ...mid(e))) fresh.push([e[1], e[0]]);
+  return { loops: joined([...stays, ...fresh]), stays, gone, fresh, crossings: [...new Map(crossings.map(p => [nameAt(p), p])).values()] };
+}
+function cut(loops, cutter) { for (let i = 0; i < 9; i++) { const r = minus(loops, i ? cutter.map(p => [p[0] + i, p[1] + 2 * i]) : cutter); if (r.loops) return r; } return { loops, stays: edgesOf(loops), gone: [], fresh: [], crossings: [] }; }      // rounding could once spoil a corner. Then the cutter moves by a thousandth of a unit
+// ---------------------------------------------------------------------------
+// Parts: an outline with the holes in it. A part that has no piece of the wall’s first edge left hangs on nothing
+// ---------------------------------------------------------------------------
+function partsOf(loops) {
+  const parts = loops.filter(l => areaOf(l) > 0).map(outer => ({ outer, holes: [], size: areaOf(outer) })).sort((a, b) => a.size - b.size);
+  for (const h of loops) if (areaOf(h) < 0) { const own = parts.find(p => { for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (!p.outer.some((q, k) => side(q, p.outer[(k + 1) % p.outer.length], m) === 0)) return within([p.outer], ...m); } return true; }); if (own) own.holes.push(h); }
+  for (const p of parts) p.holds = p.outer.some((a, i) => { const b = p.outer[(i + 1) % p.outer.length]; return FRONT.some((c, j) => { const d = FRONT[(j + 1) % FRONT.length], len = Math.hypot(d[0] - c[0], d[1] - c[1]); return Math.abs(side(c, d, a)) / len < 3 && Math.abs(side(c, d, b)) / len < 3; }); }); return parts;
+}
+const loopsOf = parts => parts.flatMap(p => [p.outer, ...p.holes]);
+// ---------------------------------------------------------------------------
+// Triangles. First a slit from each hole to the outline around it, so that one single line runs round everything.
+// Then one corner after another is snipped off, as long as nothing else lies in it: the fattest one first
+// ---------------------------------------------------------------------------
+function slit(part) {
+  let line = [...part.outer]; const holes = [...part.holes], sees = (i, p) => { const a = line[(i + line.length - 1) % line.length], v = line[i], b = line[(i + 1) % line.length]; return side(a, v, b) > 0 ? side(a, v, p) > 0 && side(v, b, p) > 0 : side(a, v, p) > 0 || side(v, b, p) > 0; };
+  while (holes.length) {
+    let best = null; holes.forEach((h, n) => h.forEach((p, j) => line.forEach((q, i) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (best && d >= best.d || !d || !sees(i, p)) return; if (clear(p, q)) best = { d, n, j, i }; })));
+    function clear(p, q) { const free = l => { for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const a = l[j], b = l[i]; if (Math.max(a[0], b[0]) < Math.min(p[0], q[0]) || Math.max(p[0], q[0]) < Math.min(a[0], b[0]) || Math.max(a[1], b[1]) < Math.min(p[1], q[1]) || Math.max(p[1], q[1]) < Math.min(a[1], b[1])) continue; const s = side(p, q, a), t = side(p, q, b), u = side(a, b, p), v = side(a, b, q); if (s * t < 0 && u * v < 0) return false; if (s === 0 && !samePlace(a, p) && !samePlace(a, q) && (a[0] - p[0]) * (a[0] - q[0]) + (a[1] - p[1]) * (a[1] - q[1]) < 0) return false; if (u === 0 && !samePlace(a, p) && !samePlace(b, p) && (p[0] - a[0]) * (p[0] - b[0]) + (p[1] - a[1]) * (p[1] - b[1]) < 0) return false; if (v === 0 && !samePlace(a, q) && !samePlace(b, q) && (q[0] - a[0]) * (q[0] - b[0]) + (q[1] - a[1]) * (q[1] - b[1]) < 0) return false; } return true; }; return free(line) && holes.every(free); }
+    if (!best) break; const h = holes.splice(best.n, 1)[0]; line = [...line.slice(0, best.i + 1), ...h.slice(best.j), ...h.slice(0, best.j + 1), ...line.slice(best.i)];
+  } return line;
+}
+function snip(line) {
+  const n = line.length, next = range(n).map(i => (i + 1) % n), prev = range(n).map(i => (i + n - 1) % n), out = [], good = new Array(n), alive = new Array(n).fill(true);
+  const rate = i => {      // how good a triangle this corner would give: 0 if it can’t be snipped off now
+    const a = line[prev[i]], b = line[i], c = line[next[i]], twice = side(a, b, c); if (twice <= 0) return twice === 0 && samePlace(a, c) ? 1e-9 : 0; const x0 = Math.min(a[0], b[0], c[0]), x1 = Math.max(a[0], b[0], c[0]), y0 = Math.min(a[1], b[1], c[1]), y1 = Math.max(a[1], b[1], c[1]);
+    for (let k = next[next[i]]; k !== prev[i]; k = next[k]) { const p = line[k]; if (p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1 || samePlace(p, a) || samePlace(p, b) || samePlace(p, c)) continue; if (side(a, b, p) >= 0 && side(b, c, p) >= 0 && side(c, a, p) >= 0) return 0; }
+    const l = [[a, b], [b, c], [c, a]].map(([p, q]) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2); return twice / (l[0] + l[1] + l[2]);
+  };
+  for (let i = 0; i < n; i++) good[i] = rate(i); let left = n;
+  while (left > 2) {
+    let best = -1; for (let i = 0; i < n; i++) if (alive[i] && good[i] > 0 && (best < 0 || good[i] > good[best])) best = i; if (best < 0) { for (let i = 0; i < n && best < 0; i++) if (alive[i] && side(line[prev[i]], line[i], line[next[i]]) === 0) best = i; if (best < 0) break; }
+    const a = prev[best], c = next[best]; if (side(line[a], line[best], line[c]) > 0) out.push([line[a], line[best], line[c]]); alive[best] = false; next[a] = c; prev[c] = a; left--; good[a] = rate(a); good[c] = rate(c);
+  } return out;
+}
+const trianglesOf = parts => parts.flatMap(p => snip(slit(p)));
+// ---------------------------------------------------------------------------
+// The cutter: sixteen corners round a middle, each nearer or farther. An artist made it, or the reader
+// ---------------------------------------------------------------------------
+const CORNERS = 16, CUTTERS = { crumbs: "tmwjxrpzksyouqvl", star: "zgzgzgzgzgzgzgzg", heart: "grusolknwnklosur", round: "uuuuuuuuuuuuuuuu" }, FAR = "abcdefghijklmnopqrstuvwxyz", reach = ch => 0.28 + 0.92 * FAR.indexOf(ch) / 25;      // a: near the middle, z: far out
+const spoke = (i, turn = 0) => { const a = (i / CORNERS + turn) * TAU - TAU / 4; return [Math.cos(a), Math.sin(a)]; };
+const cutterAt = (shape, x, y, size, turn) => [...shape].map((ch, i) => { const [u, v] = spoke(i, turn), r = reach(ch) * size; return [fine(x + u * r), fine(y + v * r)]; });
+const turnAt = (seed, x, y, more = "") => lot(hash([seed, x, y, more].join(" ")), 0);      // chance starts from the place of the hit: the same place, the same turn
+// ---------------------------------------------------------------------------
+// The wall after a list of hits. Each hit cuts, and what hangs on nothing falls
+// ---------------------------------------------------------------------------
+const openAt = (loops, x, y) => !within(loops, fine(x) + 0.5, fine(y) + 0.5);
+function afterHits(o, hits) {      // o: seed, shape, size, big, close, join, still, look, more
+  if (!hits.length) return { loops: [FRONT], parts: partsOf([FRONT]), fell: [], tally: [], bigs: [], cuts: [] };
+  return once(["after", JSON.stringify(o), hits.join(" ")].join(), () => {
+    const was = afterHits(o, hits.slice(0, -1)), [x, y] = hits[hits.length - 1], n = hits.length - 1, tally = [...was.tally, n], bigs = [...was.bigs], cuts = [...was.cuts], fell = []; let loops = was.loops, parts;
+    const press = (X, Y, size) => { const c = cutterAt(o.shape, X, Y, size, o.still ? 0 : turnAt(o.seed, X, Y, o.more)); cuts.push(c); loops = cut(loops, c).loops; }; press(x, y, o.size);
+    if (o.join) { const near = tally.filter(i => Math.hypot(hits[i][0] - x, hits[i][1] - y) <= o.close); if (near.length >= 3) { const mean = d => Math.round(near.reduce((s, i) => s + hits[i][d], 0) / near.length); near.forEach(i => tally.splice(tally.indexOf(i), 1)); bigs.push([mean(0), mean(1), n]); press(mean(0), mean(1), o.big); } }
+    parts = partsOf(loops); if (o.look !== false) { fell.push(...parts.filter(p => !p.holds)); if (fell.length) { parts = parts.filter(p => p.holds); loops = loopsOf(parts); } } return { loops, parts, fell, tally, bigs, cuts };
+  }, 4000);
+}
+const countOf = W => W.parts.reduce((s, p) => s + p.outer.length + p.holes.reduce((q, h) => q + h.length + 2, 0) - 2, 0), cornersOf = W => W.loops.reduce((s, l) => s + l.length, 0);
+// ---------------------------------------------------------------------------
+// Drawing tools. Everything in the picture is drawn here, by code
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const PALETTES = {
+  light: { sky: ["#b9dcec", "#f6ecdc"], hill: ["#dcebf1", "#eef5f8"], snow: "#ffffff", snow2: "#dbe7ef", tree: "#7ea893", tree2: "#648f7c", panel: "#fff8ec", line: "#e2d2b8", ink: "#33271b", muted: "#6d5f4e", sign: "rgba(58,36,20,0.9)", accent: "#a8402a", stay: "#1f5fae", fresh: "#c8321e", gone: "#f2a99b", cross: "#ffd23e", flat: "#f3dcb6", paper: "#dfeaf0", dim: "rgba(238,246,250,0.8)", steel: "#8b98a3", steel2: "#dfe6ea", night: 0 },
+  dark: { sky: ["#161c38", "#40375f"], hill: ["#2c3357", "#3b446c"], snow: "#aebbdb", snow2: "#7f8db4", tree: "#2d4a55", tree2: "#233b47", panel: "#2b2430", line: "#55485a", ink: "#f5eadb", muted: "#c9b9a8", sign: "rgba(14,10,20,0.9)", accent: "#f0957a", stay: "#1f5fae", fresh: "#c8321e", gone: "#e59384", cross: "#ffd23e", flat: "#dcc096", paper: "#39415f", dim: "rgba(38,44,72,0.8)", steel: "#8b98a3", steel2: "#dfe6ea", night: 1 },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, labels = null;      // shape: the layout in use. labels: for the check that no two texts overlap
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "", max = 0 } = {}) {      // one line of text, y is its middle. It gets smaller only if it must
+  setFont(ctx, size, bold); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); setFont(ctx, size, bold); w = ctx.measureText(text).width; } ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5);
+  if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+function block(ctx, x, y, w, h, fill, stroke, width = 1, r = 8) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, width = 1.5) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function pill(ctx, text, x, y, { size = 13, fill = palette().sign, color = "#fff", max = 480, bold = false, pad = 11 } = {}) { setFont(ctx, size, bold); const w = Math.min(max, ctx.measureText(text).width + 2 * pad), h = size + 11; block(ctx, x - w / 2, y - h / 2, w, h, fill, null, 0, h / 2); say(ctx, text, x, y, { size, bold, align: "center", color, max: w - 2 * pad + 2 }); }
+const canvasOf = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * sharp)); c.height = Math.max(1, Math.round(h * sharp)); const ctx = c.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); return [c, ctx]; };
+const INK = "rgba(60,32,14,";
+function brush(ctx) {      // a few shapes with a thin dark rim, as in a picture book
+  const rim = (edge, w = 1) => { if (edge) { ctx.strokeStyle = INK + edge + ")"; ctx.lineWidth = w; ctx.stroke(); } }, g = {
+    ctx,
+    box(x, y, w, h, fill, r = 2, edge = 0.35) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    disc(x, y, r, fill, edge = 0.35) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    oval(x, y, a, b, fill, edge = 0.35, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    poly(points, fill, edge = 0.35) { ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); rim(edge); },
+    path(make, fill, edge = 0.35, w = 1) { ctx.beginPath(); make(ctx); if (fill) { ctx.fillStyle = fill; ctx.fill(); } rim(edge, w); },
+    line(points, colour, width = 1.5) { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); },
+    curve(x0, y0, x1, y1, x2, y2, colour, width = 1.5) { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke(); },
+    star(x, y, r, fill, edge = 0.35, n = 5, inner = 0.48) { g.poly(range(2 * n).map(i => { const q = i % 2 ? r * inner : r, b = i * Math.PI / n - Math.PI / 2; return [x + Math.cos(b) * q, y + Math.sin(b) * q]; }), fill, edge); },
+    heart(x, y, r, fill, edge = 0.35, w = 1) { g.path(c => { c.moveTo(x, y + r); c.bezierCurveTo(x - 1.7 * r, y - 0.1 * r, x - 0.9 * r, y - 1.25 * r, x, y - 0.45 * r); c.bezierCurveTo(x + 0.9 * r, y - 1.25 * r, x + 1.7 * r, y - 0.1 * r, x, y + r); c.closePath(); }, fill, edge, w); },
+    glow(x, y, r, colour) { const G = ctx.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, colour + "0.6)"); G.addColorStop(1, colour + "0)"); ctx.fillStyle = G; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); },
+  }; return g;
+}
+// ---------------------------------------------------------------------------
+// Behind the wall: a family of mice at home. The program never draws this wall broken, but somebody has to draw what stands behind it
+// ---------------------------------------------------------------------------
+function mouse(g, x, y, s, { fur = "#a99a8c", cloth = "#d8574a", hat = "", look = 0, asleep = false, arm = null, glasses = false } = {}) {      // x, y: its feet
+  const c = g.ctx; c.save(); c.translate(x, y); c.scale(s, s); if (!asleep) { g.curve(8, -5, 26, 2, 24, -14, "#d99a92", 2.4); g.path(q => { q.moveTo(-12, 0); q.quadraticCurveTo(-13, -26, 0, -27); q.quadraticCurveTo(13, -26, 12, 0); q.closePath(); }, cloth); g.oval(-6, 0, 6, 3, fur); g.oval(6, 0, 6, 3, fur); if (arm) g.line([[look * 5, -18], arm], fur, 5); }
+  for (const q of [-1, 1]) { g.disc(q * 10.5, -47, 8.2, fur); g.disc(q * 10.5, -46.4, 5, "#f0b9ae", 0); } g.oval(0, -35, 13.5, 12, fur); g.oval(look * 4, -31, 7.5, 5.6, "#f3e8dc", 0);
+  if (asleep) for (const q of [-1, 1]) g.curve(q * 5 + look * 3 - 3, -37, q * 5 + look * 3, -34, q * 5 + look * 3 + 3, -37, "#3a2a20", 1.5); else for (const q of [-1, 1]) { g.disc(q * 5 + look * 3, -37.5, 2.1, "#2d2019", 0); g.disc(q * 5 + look * 3 + 0.7, -38.3, 0.7, "#fff", 0); } if (glasses) for (const q of [-1, 1]) { c.beginPath(); c.arc(q * 5.4 + look * 3, -37.4, 4.4, 0, TAU); c.strokeStyle = "#5a4330"; c.lineWidth = 1.2; c.stroke(); }
+  g.disc(look * 5, -33.4, 2, "#d9685f", 0); g.curve(look * 5 - 3, -30, look * 5, -27.8, look * 5 + 3, -30, "#7a5140", 1.2); for (const q of [-1, 1]) g.disc(q * 9 + look * 3, -32.5, 2.4, "rgba(240,130,120,0.45)", 0);
+  if (hat) { g.path(q => { q.moveTo(-11, -44); q.quadraticCurveTo(-4, -62, 13, -60); q.quadraticCurveTo(9, -52, 11, -44); q.closePath(); }, hat); g.box(-12.5, -46.5, 25, 5, "#fff", 2.5); g.disc(14, -60, 3.6, "#fff"); } c.restore();
+}
+function paintHome(ctx, night) {
+  const g = brush(ctx), c = ctx, F = 228, B = 400;
+  // upstairs: the wall of the room, stars on it, the beam
+  c.fillStyle = "#8fcabf"; c.fillRect(0, 0, WALL_W, F); for (let i = 0; i < 17; i++) for (let j = 0; j < 8; j++) g.star(14 + i * 30 + (j % 2) * 15, 12 + j * 28, 3.2, "rgba(255,255,255,0.5)", 0);
+  g.path(q => { q.moveTo(-6, 160); q.lineTo(240, 4); q.lineTo(486, 160); q.lineTo(486, 144); q.lineTo(240, -14); q.lineTo(-6, 144); q.closePath(); }, "#a56a3a");
+  for (let i = 0; i < 16; i++) { const t = (i + 0.7) / 16.4, x = 34 + t * 412, y = 152 - 104 * (1 - (2 * t - 1) ** 2) + 26 * Math.sin(Math.PI * t * 2) ** 2; g.poly([[x - 9, y], [x + 9, y], [x, y + 17]], ["#e2574c", "#f3b53f", "#fff4dc", "#5b9ed0", "#e98fb0"][i % 5], 0.25); } 
+  g.line([[240, 8], [240, 52]], "#7a5140", 2); g.glow(240, 72, 62, "rgba(255,236,150,"); g.star(240, 74, 23, "#ffd85c", 0.4, 5, 0.52); g.disc(234, 72, 1.8, "#8a5a1c", 0); g.disc(246, 72, 1.8, "#8a5a1c", 0); g.curve(235, 77, 240, 82, 245, 77, "#8a5a1c", 1.6);
+  // the bed with the smallest mouse
+  g.box(32, 152, 12, 76, "#a4683a", 4); g.box(172, 176, 11, 52, "#a4683a", 4); g.box(40, 196, 136, 22, "#fff6e4", 4); g.oval(70, 186, 26, 13, "#ffffff"); mouse(g, 72, 220, 0.94, { asleep: true, hat: "#5b9ed0", look: 0.4 });
+  g.path(q => { q.moveTo(80, 198); q.quadraticCurveTo(124, 168, 172, 194); q.lineTo(174, 216); q.lineTo(62, 216); q.quadraticCurveTo(62, 198, 80, 198); q.closePath(); }, "#e2574c"); for (const [x, y, f] of [[96, 203, "#fff4dc"], [122, 194, "#f3b53f"], [148, 200, "#fff4dc"], [110, 212, "#f3b53f"], [136, 211, "#fff4dc"], [162, 211, "#f3b53f"]]) g.heart(x, y, 5, f, 0); say_(c, "z", 104, 160, 16); say_(c, "z", 116, 147, 21); say_(c, "z", 131, 131, 27);
+  // a round window, a chest of toys, a shelf
+  g.disc(330, 116, 27, "#f7ead0", 0.45); g.disc(330, 116, 21, night ? "#33406f" : "#bfe3f2", 0.4); if (night) { g.disc(337, 109, 8, "#ffe9a4", 0); g.disc(333.5, 106.5, 7, "#33406f", 0); for (const [x, y] of [[318, 108], [322, 126], [338, 126], [315, 118]]) g.star(x, y, 2.6, "#fff", 0); } else { g.disc(338, 108, 6, "#ffe49a", 0); for (const [x, y, r] of [[317, 124, 5], [323, 121, 6.5], [330, 124, 5]]) g.disc(x, y, r, "#fff", 0); } g.line([[330, 95], [330, 137]], "#f7ead0", 3); g.line([[309, 116], [351, 116]], "#f7ead0", 3);
+  g.box(222, 190, 74, 38, "#5b9ed0", 4); g.box(218, 184, 82, 11, "#79b7e2", 4); g.star(259, 211, 9, "#ffd85c"); g.disc(236, 174, 11, "#e2574c"); g.path(q => { q.moveTo(227, 168); q.quadraticCurveTo(236, 176, 246, 169); }, "", 0.35, 1.5); g.box(252, 166, 17, 18, "#f3b53f"); g.box(272, 170, 14, 14, "#7cb86a"); g.box(256, 152, 13, 14, "#e98fb0");
+  g.box(326, 158, 116, 7, "#a4683a", 2); g.box(332, 200, 116, 7, "#a4683a", 2); g.box(334, 207, 8, 21, "#8f5930", 1); g.box(436, 207, 8, 21, "#8f5930", 1); [["#e2574c", 26], ["#f3b53f", 22], ["#5b9ed0", 28], ["#7cb86a", 23], ["#fff4dc", 27], ["#e98fb0", 21]].forEach(([f, h], i) => g.box(342 + i * 10, 200 - h, 9, h, f, 1.5)); g.path(q => { q.moveTo(404, 200); q.lineTo(440, 200); q.quadraticCurveTo(437, 188, 444, 184); q.lineTo(400, 184); q.quadraticCurveTo(400, 194, 404, 200); q.closePath(); }, "#c9743d"); g.line([[421, 184], [421, 160]], "#7a5140", 2); g.poly([[423, 164], [423, 181], [439, 181]], "#fff4dc"); g.poly([[418, 168], [418, 181], [406, 181]], "#e2574c");
+  g.box(136, 92, 46, 36, "#c9964f", 2); g.box(141, 97, 36, 26, "#fdf0cf", 1); g.poly([[146, 119], [172, 119], [172, 109], [163, 103]], "#f3b53f"); g.disc(166, 113, 2.4, "#d58f24", 0); g.disc(155, 116, 1.8, "#d58f24", 0);
+  g.box(-4, F, WALL_W + 8, 13, "#9a5f33", 0, 0.5); for (let i = 0; i < 9; i++) g.line([[14 + i * 56, F + 5], [44 + i * 56, F + 6]], "rgba(60,30,10,0.25)", 1.4);
+  // downstairs: stripes, a floor, the hearth
+  c.fillStyle = "#f8d79a"; c.fillRect(0, F + 13, WALL_W, WALL_H); for (let i = 0; i < 24; i++) { c.fillStyle = "#f5c987"; c.fillRect(i * 20 + 4, F + 13, 9, WALL_H); } c.fillStyle = "#b8743f"; c.fillRect(0, B - 12, WALL_W, 40); for (let i = 0; i < 9; i++) g.line([[i * 58 - 10, WALL_H], [i * 56 + 6, B - 12]], "rgba(60,30,10,0.3)", 1.2);
+  g.glow(66, 352, 96, "rgba(255,170,70,"); g.box(18, 274, 98, 118, "#c98d77", 4); for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) g.box(21 + i * 24 + (j % 2) * 6 - 2, 291 + j * 14, 20, 11, ["#d79a84", "#bf7f6a", "#cf917c"][(i + j) % 3], 2, 0.15); g.box(10, 266, 114, 11, "#8f5930", 3); g.path(q => { q.moveTo(36, 392); q.lineTo(36, 342); q.quadraticCurveTo(67, 306, 98, 342); q.lineTo(98, 392); q.closePath(); }, "#432419"); 
+  g.path(q => { q.moveTo(45, 390); q.quadraticCurveTo(40, 362, 56, 346); q.quadraticCurveTo(58, 358, 65, 332); q.quadraticCurveTo(74, 352, 78, 346); q.quadraticCurveTo(94, 366, 89, 390); q.closePath(); }, "#ff8b35", 0); g.path(q => { q.moveTo(53, 390); q.quadraticCurveTo(52, 370, 66, 356); q.quadraticCurveTo(82, 372, 80, 390); q.closePath(); }, "#ffd24f", 0); g.box(44, 383, 46, 8, "#7a4a2a", 4); for (const [x, f] of [[30, "#e2574c"], [103, "#7cb86a"]]) { g.path(q => { q.moveTo(x - 6, 277); q.lineTo(x + 6, 277); q.lineTo(x + 6, 298); q.quadraticCurveTo(x + 14, 300, x + 11, 307); q.lineTo(x - 6, 307); q.closePath(); }, f); g.box(x - 7.5, 275, 15, 6, "#fff", 2); }
+  g.disc(67, 251, 13, "#fff4dc", 0.5); g.line([[67, 251], [67, 243]], "#5a3a22", 1.8); g.line([[67, 251], [73, 254]], "#5a3a22", 1.8); g.box(30, 252, 10, 14, "#fff4dc", 2); g.oval(35, 247, 2.6, 5, "#ffb13d", 0); g.box(94, 252, 10, 14, "#fff4dc", 2); g.oval(99, 247, 2.6, 5, "#ffb13d", 0);
+  // the shelf, the lamp, the table with two mice
+  g.box(170, 288, 128, 6, "#8f5930", 2); [["#d8433a", 178], ["#f3a53f", 199], ["#7cb86a", 220], ["#b36aa8", 241]].forEach(([f, x]) => { g.box(x, 268, 16, 20, f, 4); g.box(x + 1, 264, 14, 5, "#fff4dc", 1.5); }); g.box(264, 273, 26, 15, "#5b9ed0", 4); g.disc(293, 279, 4, "#5b9ed0"); g.oval(276, 272, 9, 3, "#fff4dc");
+  g.line([[318, 240], [318, 262]], "#7a5140", 2); g.glow(318, 290, 60, "rgba(255,232,150,"); g.path(q => { q.moveTo(300, 282); q.quadraticCurveTo(302, 262, 318, 261); q.quadraticCurveTo(334, 262, 336, 282); q.closePath(); }, "#e2574c"); g.oval(318, 283, 9, 4, "#fff2b8", 0);
+  g.box(140, 340, 9, 52, "#a4683a", 3); g.box(140, 366, 34, 8, "#a4683a", 2); mouse(g, 160, 390, 1.3, { fur: "#a0826a", cloth: "#5b9ed0", look: 0.8, arm: [18, -22] }); g.box(322, 340, 9, 52, "#a4683a", 3); g.box(298, 366, 32, 8, "#a4683a", 2); mouse(g, 312, 390, 1.3, { fur: "#8f8a88", cloth: "#7cb86a", look: -0.8, glasses: true, arm: [-18, -22] });
+  g.box(200, 352, 8, 40, "#8f5930", 1); g.box(264, 352, 8, 40, "#8f5930", 1); g.oval(236, 351, 53, 9, "#fff6e4"); g.path(q => { q.moveTo(183, 351); q.quadraticCurveTo(236, 374, 289, 351); q.lineTo(289, 360); q.quadraticCurveTo(236, 384, 183, 360); q.closePath(); }, "#e2574c", 0.3); g.box(214, 332, 44, 17, "#c9743d", 4); g.path(q => { q.moveTo(212, 336); q.quadraticCurveTo(212, 326, 236, 326); q.quadraticCurveTo(260, 326, 260, 336); q.quadraticCurveTo(254, 343, 249, 337); q.quadraticCurveTo(243, 345, 237, 337); q.quadraticCurveTo(230, 345, 224, 337); q.quadraticCurveTo(217, 343, 212, 336); q.closePath(); }, "#fff"); g.disc(236, 324, 4.4, "#d8433a"); g.box(192, 340, 12, 10, "#fff"); g.box(268, 340, 12, 10, "#fff");
+  // the tree, and a third mouse with a present
+  g.box(400, 378, 14, 16, "#8a5a34", 2); for (const [y, w, f] of [[376, 52, "#3f8a55"], [345, 43, "#4a9a60"], [316, 33, "#57a96b"]]) g.path(q => { q.moveTo(407, y - 50); q.quadraticCurveTo(407 + w * 0.5, y - 14, 407 + w, y); q.quadraticCurveTo(407, y + 11, 407 - w, y); q.quadraticCurveTo(407 - w * 0.5, y - 14, 407, y - 50); q.closePath(); }, f); g.star(407, 262, 12, "#ffd85c"); [[390, 312, 0], [421, 306, 1], [404, 328, 2], [382, 340, 3], [430, 338, 0], [412, 352, 3], [374, 370, 1], [396, 366, 0], [424, 368, 2], [445, 369, 3]].forEach(([x, y, i]) => g.disc(x, y, 4.6, ["#e2574c", "#ffd85c", "#fff4dc", "#5b9ed0"][i]));
+  mouse(g, 354, 397, 1, { fur: "#c2a58a", cloth: "#f3b53f", hat: "#e2574c", look: 0.7, arm: [17, -14] }); g.box(371, 380, 24, 20, "#b36aa8"); g.box(380, 380, 6, 20, "#ffd85c", 0, 0); g.disc(379, 377, 4, "#ffd85c"); g.disc(387, 377, 4, "#ffd85c"); g.box(430, 382, 30, 18, "#5b9ed0"); g.box(442, 382, 6, 18, "#fff4dc", 0, 0);
+}
+function say_(c, t, x, y, size) { c.save(); c.font = "600 " + size + "px " + FONT; c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,0.95)"; c.strokeStyle = INK + "0.35)"; c.lineWidth = 2.5; c.strokeText(t, x, y); c.fillText(t, x, y); c.restore(); }
+// ---------------------------------------------------------------------------
+// The front: gingerbread, and icing on it. The icing is cut along with the wall
+// ---------------------------------------------------------------------------
+const SWEETS = ["#e2473a", "#f3b53f", "#5b9ed0", "#7cb86a", "#e98fb0", "#fff4dc"], ICING = "#fffaf0";
+function paintDough(ctx, key) {
+  const g = brush(ctx), G = ctx.createLinearGradient(0, 0, 0, WALL_H); G.addColorStop(0, "#c5833f"); G.addColorStop(1, "#b87234"); ctx.fillStyle = G; ctx.fillRect(-20, -20, WALL_W + 40, WALL_H + 40);
+  for (let i = 0; i < 420; i++) { const x = lot(key, 3 * i) * WALL_W, y = lot(key, 3 * i + 1) * WALL_H, r = 0.6 + 2.2 * lot(key, 3 * i + 2) ** 3; g.oval(x, y, r * 1.3, r, i % 3 ? "rgba(110,58,20,0.2)" : "rgba(255,220,160,0.22)", 0); }
+}
+function paintIcing(ctx, key) {
+  const g = brush(ctx), pick = (n, i) => Math.floor(lot(key, 5000 + i) * n), first = pick(6, 0), sweet = i => SWEETS[(first + i) % 6], gem = (x, y, r, f) => { g.disc(x, y + 1.6, r, "rgba(80,38,10,0.4)", 0); g.disc(x, y, r, f, 0.3); g.oval(x - r * 0.3, y - r * 0.35, r * 0.34, r * 0.22, "rgba(255,255,255,0.75)", 0, -0.5); };
+  const ice = (points, w = 5) => { g.line(points.map(([x, y]) => [x, y + 1.6]), "rgba(80,38,10,0.35)", w); g.line(points, ICING, w); }, arch = (x, y, w, h, r) => { const p = [[x, y + h]]; for (let i = 0; i <= 14; i++) { const a = Math.PI + i * Math.PI / 14; p.push([x + w / 2 + Math.cos(a) * w / 2, y + r + Math.sin(a) * r]); } p.push([x + w, y + h]); return p; };
+  for (const x of [56, 334]) { g.poly(arch(x, 262, 90, 86, 28), "#e9b87a", 0); ice([...arch(x, 262, 90, 86, 28), [x, 348]]); ice([[x + 45, 262], [x + 45, 348]], 4); ice([[x, 306], [x + 90, 306]], 4); ice([[x - 8, 357], [x + 98, 357]], 8); for (let i = 0; i < 5; i++) gem(x + 5 + i * 20, 357, 5, sweet(i)); for (const [a, b] of [[22, 286], [68, 286], [22, 328], [68, 328]]) g.heart(x + a, b, 6, ICING, 0); }
+  g.poly(arch(200, 286, 80, 130, 38), "#a65f2a", 0); ice(arch(200, 286, 80, 130, 38), 6); g.heart(240, 336, 15, "#e2473a", 0.3); g.heart(240, 334, 8, "#f28a7e", 0); gem(268, 366, 4.6, "#f3b53f"); for (let i = 0; i < 7; i++) { const a = Math.PI * (1 + (i + 0.5) / 7); gem(240 + Math.cos(a) * 51, 324 + Math.sin(a) * 50, 5.4, sweet(i + 1)); }
+  const petal = 6 + pick(3, 1); g.disc(240, 118, 36, "#a65f2a", 0); ctx.beginPath(); ctx.arc(240, 119.6, 36, 0, TAU); ctx.strokeStyle = "rgba(80,38,10,0.35)"; ctx.lineWidth = 6; ctx.stroke(); ctx.beginPath(); ctx.arc(240, 118, 36, 0, TAU); ctx.strokeStyle = ICING; ctx.stroke(); for (let i = 0; i < petal; i++) { const a = i * TAU / petal - TAU / 4; ice([[240, 118], [240 + Math.cos(a) * 24, 118 + Math.sin(a) * 24]], 4); g.disc(240 + Math.cos(a) * 24, 118 + Math.sin(a) * 24, 4.4, ICING, 0); } gem(240, 118, 8, sweet(3));
+  const swirl = (x, y, d) => { const p = range(26).map(i => { const a = i * 0.36, r = 3 + i * 0.72; return [x + d * Math.cos(a) * r, y + Math.sin(a) * r]; }); ice(p, 3.6); }; swirl(118, 182, 1); swirl(362, 182, -1); for (const [x, y, i] of [[170, 206, 0], [310, 206, 1], [66, 196, 2], [414, 196, 3], [160, 118, 4], [320, 118, 5], [26, 232, 1], [454, 232, 0]]) gem(x, y, 7.5, sweet(i)); ice(range(49).map(i => [i * 10, 240 + 4.5 * Math.sin(i * Math.PI / 2)]), 4);
+  for (const x of [172, 308]) { g.star(x, 268, 11, ICING, 0, 6, 0.42); g.star(x, 316, 8, ICING, 0, 6, 0.42); } for (const x of [24, 456]) { g.star(x, 286, 10, ICING, 0, 6, 0.42); g.star(x, 334, 8, ICING, 0, 6, 0.42); } for (let i = 0; i < 24; i++) g.disc(10 + i * 20, 392, 3.4, i % 2 ? ICING : sweet(i), 0.2);
+}
+// ---------------------------------------------------------------------------
+// Around it: the sky, hills and trees, the roof, two sugar sticks, the snow. x, y, k: where the house stands, and how large it is
+// ---------------------------------------------------------------------------
+function paintAround(ctx, F, c, key) {
+  const g = brush(ctx), W = F.W, H = F.H, base = F.y + WALL_H * F.k, L = n => lot(key, 7000 + n), S = ctx.createLinearGradient(0, 0, 0, base); S.addColorStop(0, c.sky[0]); S.addColorStop(1, c.sky[1]); ctx.fillStyle = S; ctx.fillRect(0, 0, W, H);
+  if (c.night) { for (let i = 0; i < 60; i++) g.disc(L(i) * W, L(100 + i) * base * 0.75, 0.6 + L(200 + i) * 0.9, "rgba(255,246,214,0.85)", 0); g.disc(W * 0.9, 52, 19, "#ffeec0", 0); g.disc(W * 0.9 - 8, 46, 16, "#1c2242", 0); } else { g.glow(W * 0.9, 50, 70, "rgba(255,240,190,"); g.disc(W * 0.9, 50, 19, "#fff1c2", 0); }
+  g.path(q => { q.moveTo(0, base - 70); q.quadraticCurveTo(W * 0.2, base - 150, W * 0.45, base - 70); q.quadraticCurveTo(W * 0.75, base - 160, W, base - 90); q.lineTo(W, H); q.lineTo(0, H); q.closePath(); }, c.hill[0], 0); g.path(q => { q.moveTo(0, base - 30); q.quadraticCurveTo(W * 0.3, base - 90, W * 0.6, base - 34); q.quadraticCurveTo(W * 0.85, base - 70, W, base - 36); q.lineTo(W, H); q.lineTo(0, H); q.closePath(); }, c.hill[1], 0);
+  const fir = (x, y, s) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); g.box(-3, -8, 6, 12, "#7a5a40", 1, 0); for (const [b, w, h] of [[-4, 26, 34], [-24, 21, 30], [-42, 15, 26]]) { g.poly([[-w, b], [w, b], [0, b - h]], b % 8 ? c.tree : c.tree2, 0); g.path(q => { q.moveTo(0, b - h); q.lineTo(w * 0.42, b - h * 0.58); q.quadraticCurveTo(w * 0.2, b - h * 0.5, 0, b - h * 0.6); q.quadraticCurveTo(-w * 0.22, b - h * 0.5, -w * 0.42, b - h * 0.58); q.closePath(); }, c.snow, 0); } ctx.restore(); };
+  for (const [x, y, s] of F.trees) fir(x, base + y, s);
+}
+function paintShell(ctx, F, c) {      // roof, sticks and snow, in units of the wall
+  const g = brush(ctx), slope = EAVES / (WALL_W / 2), n = Math.hypot(1, slope), at = (d, up) => [d, d <= WALL_W / 2 ? EAVES - d * slope - up : EAVES - (WALL_W - d) * slope - up]; ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.k, F.k);
+  for (const x of [-9, WALL_W - 3]) { ctx.save(); ctx.beginPath(); ctx.roundRect(x, EAVES - 14, 12, WALL_H - EAVES + 22, 6); ctx.fillStyle = "#fff8f0"; ctx.fill(); ctx.clip(); for (let i = 0; i < 16; i++) g.poly([[x - 2, 132 + i * 20], [x + 14, 122 + i * 20], [x + 14, 132 + i * 20], [x - 2, 142 + i * 20]], "#d8433a", 0); ctx.restore(); ctx.beginPath(); ctx.roundRect(x, EAVES - 14, 12, WALL_H - EAVES + 22, 6); ctx.strokeStyle = INK + "0.4)"; ctx.lineWidth = 1; ctx.stroke(); }
+  g.box(352, 8, 40, 62, "#b0673a", 2); for (let i = 0; i < 4; i++) g.line([[354, 20 + i * 13], [390, 20 + i * 13]], "rgba(60,30,10,0.35)", 1.2); g.path(q => { q.moveTo(346, 14); q.quadraticCurveTo(350, -4, 372, -3); q.quadraticCurveTo(395, -4, 398, 14); q.quadraticCurveTo(388, 20, 380, 14); q.quadraticCurveTo(370, 22, 362, 14); q.quadraticCurveTo(352, 20, 346, 14); q.closePath(); }, c.snow, 0.2);
+  const roof = q => { q.moveTo(-26, EAVES + 26 * slope + 4); q.lineTo(-26, EAVES + 26 * slope - 18); q.quadraticCurveTo(-24, EAVES + 26 * slope - 26, -16, EAVES + 26 * slope - 32); q.lineTo(230, -27); q.quadraticCurveTo(240, -33, 250, -27); q.lineTo(WALL_W + 16, EAVES + 26 * slope - 32); q.quadraticCurveTo(WALL_W + 24, EAVES + 26 * slope - 26, WALL_W + 26, EAVES + 26 * slope - 18); q.lineTo(WALL_W + 26, EAVES + 26 * slope + 4); for (let i = 0; i < 13; i++) { const a = at(WALL_W + 26 - (i + 1) * 506 / 26 + 0, -5), b = at(WALL_W + 26 - (i + 0.5) * 506 / 26, -17 - (i % 3) * 4); q.quadraticCurveTo(b[0], b[1], a[0], a[1]); } for (let i = 13; i < 26; i++) { const a = at(WALL_W + 26 - (i + 1) * 506 / 26 - 0, i === 25 ? -4 : -5), b = at(WALL_W + 26 - (i + 0.5) * 506 / 26, -17 - (i % 3) * 4); q.quadraticCurveTo(b[0], b[1], a[0], a[1]); } q.closePath(); };
+  ctx.save(); ctx.shadowColor = "rgba(60,30,10,0.45)"; ctx.shadowBlur = 5 * sharp; ctx.shadowOffsetY = 3 * sharp; g.path(roof, c.snow, 0); ctx.restore(); for (let i = 0; i < 9; i++) for (const m of [0, 1]) { const d = 6 + i * 27, p = at(m ? WALL_W - d : d, 11); ctx.save(); ctx.translate(...p); ctx.rotate((m ? 1 : -1) * Math.atan(slope)); g.box(-8, -6, 16, 12, SWEETS[(i + m) % 6], 6, 0.3); g.oval(-3, -2.6, 3.4, 1.6, "rgba(255,255,255,0.7)", 0); ctx.restore(); }
+  g.star(240, -31, 15, "#ffd85c", 0.4); ctx.restore();
+}
+function paintSnow(ctx, F, c) {
+  const g = brush(ctx), base = F.y + WALL_H * F.k, W = F.W, H = F.H; g.path(q => { q.moveTo(0, base + 2); q.quadraticCurveTo(F.x * 0.5, base - 10, F.x + 10, base - 2); for (let i = 0; i < 8; i++) { const w = WALL_W * F.k / 8; q.quadraticCurveTo(F.x + (i + 0.5) * w, base - 7 + (i % 2) * 5, F.x + (i + 1) * w, base - 1); } q.quadraticCurveTo(W - 20, base - 9, W, base + 2); q.lineTo(W, H); q.lineTo(0, H); q.closePath(); }, c.snow, 0); g.path(q => { q.moveTo(0, base + 20); q.quadraticCurveTo(W * 0.3, base + 6, W * 0.62, base + 20); q.quadraticCurveTo(W * 0.84, base + 28, W, base + 14); q.lineTo(W, H); q.lineTo(0, H); q.closePath(); }, c.snow2, 0);
+  if (F.man) { const [x, k] = F.man, y = base + 12; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); g.oval(0, 2, 30, 6, "rgba(60,80,110,0.25)", 0); const s = c.night ? "#c9d4ee" : "#ffffff"; g.line([[17, -46], [38, -64]], "#7a5140", 3); g.line([[33, -60], [40, -56]], "#7a5140", 2.2); g.line([[-17, -44], [-34, -34]], "#7a5140", 3); g.disc(0, -20, 23, s, 0.3); g.disc(0, -52, 17, s, 0.3); g.disc(0, -78, 13.5, s, 0.3); g.path(q => { q.moveTo(-14, -68); q.quadraticCurveTo(0, -61, 14, -68); q.lineTo(14, -62); q.quadraticCurveTo(0, -55, -14, -62); q.closePath(); }, "#e2574c"); g.poly([[-11, -62], [-4, -60], [-8, -44], [-15, -46]], "#e2574c"); g.disc(-4, -81, 1.8, "#2d2019", 0); g.disc(5, -81, 1.8, "#2d2019", 0); g.poly([[1, -78], [15, -75], [1, -74]], "#f08a2e", 0.25); g.box(-13, -93, 26, 4, "#4a3b57", 2); g.box(-9, -108, 18, 16, "#4a3b57", 2); g.box(-9, -97, 18, 4, "#e2574c", 0, 0); for (const u of [-24, -10, 4]) g.disc(3, u - 24, 1.7, "#4a3b57", 0); for (const [u, v] of [[36, -5], [50, -5], [43, -16]]) g.disc(u, v, 8, s, 0.28); ctx.restore(); }
+}
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Honey Lane", MOST = 60, KIDS = ["Ida", "Ben", "Mia", "Tom"];
+const DEFAULTS = { seed: HOME, cut: CUTTERS.crumbs, way: 0, x: -1, y: -1, snip: -1, join: 0, look: 1, dice: 0, who: 0, inside: false };      // way: 0 swap two pictures, 1 cut. x, y: where the cutter lies in step 4. snip: triangles so far, -1 for all. look: does the program check what holds? who: the screen that was tapped last
+const NUMBERS = { way: [0, 1], x: [-1, WALL_W], y: [-1, WALL_H], snip: [-1, 9999], join: [0, 1], look: [0, 1], dice: [0, 1], who: [0, 3] }, TICKBOX = ["inside"], PASSING = ["way", "x", "y", "snip", "join", "look", "dice", "who"];      // PASSING: starts afresh with every step
+const SHOWN = { undo: range(N_STEPS), way0: [1], press: [3], play: [4], join0: [5], look1: [6], dice0: [7], shape0: [2, 3, 4, 5, 6, 7], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["undo"], ["way0", "undo"], ["shape0"], ["press", "undo"], ["play", "undo"], ["join0", "undo"], ["look1", "undo"], ["dice0", "undo"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, hits: null, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };      // hits: the reader’s, each as [across, down]. null: the ones that the step begins with
+const two = n => n.toString(36).padStart(2, "0"), pack = hits => (hits.length ? hits.map(([x, y]) => two(x) + two(y)).join("") : "0"), unpack = text => (text.length < 4 ? [] : (text.match(/[0-9a-z]{4}/g) || []).slice(0, MOST).map(q => [clamp(parseInt(q.slice(0, 2), 36), 0, WALL_W), clamp(parseInt(q.slice(2), 36), 0, WALL_H)]));
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  const c = q.get("cut") || ""; state.cut = Object.hasOwn(CUTTERS, c) ? CUTTERS[c] : /^[a-z]{16}$/.test(c) ? c : DEFAULTS.cut; state.hits = q.has("hits") ? unpack(q.get("hits")) : null;
+}
+function stateParams(full) {
+  const q = new URLSearchParams(), named = Object.keys(CUTTERS).find(k => CUTTERS[k] === state.cut); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  if (state.cut !== DEFAULTS.cut) q.set("cut", named || state.cut); for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.hits) q.set("hits", pack(state.hits)); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What a step begins with, and what it has to show
+// ---------------------------------------------------------------------------
+const SIZES = [42, 42, 42, 62, 46, 18, 30, 72], BIG = 80, CLOSE = 62;
+const optionsOf = P => ({ seed: P.seed, shape: P.cut, size: SIZES[P.step], big: BIG, close: CLOSE, join: P.step === 5 && P.join === 1, still: P.step === 3, look: P.step !== 6 || P.look === 1, more: "" });
+function ringOf(P) {      // step 7: hits round one of the two windows, with one gap. The model itself tests whether the last one sets it free
+  return once(["ring", P.seed, P.cut].join(), () => {
+    const key = hash(P.seed + " ring"), mx = lot(key, 0) < 0.5 ? 101 : 379, my = 304, gap = Math.floor(lot(key, 1) * 3) / 3 * 0.5 - 0.25 - 0.02; for (const shape of [P.cut, CUTTERS.crumbs]) for (let t = 0; t < 80; t++) {
+      const o = { ...optionsOf({ ...P, step: 6, look: 1, cut: shape }) }, n = 12 + Math.floor(t / 8), far = 80 - t % 4 * 2, all = range(n).map(i => { const a = (gap + i / n) * TAU, r = far + 6 * (lot(key, 50 + i + 40 * t) - 0.5); return [Math.round(mx + 1.02 * Math.cos(a) * r), Math.round(my + 0.98 * Math.sin(a) * r)]; }), last = all.shift();
+      const before = afterHits(o, all), free = d => afterHits(o, [...all, [last[0] + d[0], last[1] + d[1]]]).fell.some(p => within([p.outer], fine(mx) + 0.5, fine(my) + 0.5)), mid = W => !openAt(W.loops, mx, my); if (mid(before) && !before.fell.some(p => p.size > 200) && all.every((h, i) => !afterHits(o, all.slice(0, i + 1)).fell.some(p => p.size > 200)) && !openAt(before.loops, ...last) && [[0, 0], [13, 0], [-13, 0], [0, 13], [0, -13]].every(free)) return { hits: all, last, shape, mid: [mx, my] };
+    } return { hits: [], last: [mx, my], shape: P.cut, mid: [mx, my] };
+  });
+}
+const beginning = P => once(["begin", P.seed, P.step, P.cut].join(), () => {
+  const s = P.step, key = hash(P.seed + " step " + s), near = (x, y, d, i) => [Math.round(x + 2 * d * (lot(key, 2 * i) - 0.5)), Math.round(y + 2 * d * (lot(key, 2 * i + 1) - 0.5))];
+  if (s === 1) return [near(390, 320, 14, 0)]; if (s === 2) return [[104, 206], [240, 118], [372, 204], [106, 330], [244, 316], [386, 330]].map(([x, y], i) => near(x, y, 12, i)); if (s === 3) return [near(176, 232, 14, 0)]; if (s === 4) return [near(150, 220, 20, 0), near(335, 300, 24, 1)];
+  if (s === 5) return [[116, 214], [348, 204], [238, 322]].flatMap(([x, y], j) => { const a = lot(key, 90 + j) * TAU, [mx, my] = near(x, y, 9, 40 + j); return range(3).map(i => { const r = 30 + 3 * lot(key, 60 + 4 * j + i), b = a + i * TAU / 3 + 0.3 * lot(key, 80 + 4 * j + i); return [Math.round(mx + r * Math.cos(b)), Math.round(my + r * Math.sin(b))]; }); }).concat([near(58, 345, 12, 20), near(420, 330, 12, 21), near(236, 92, 10, 22)]);
+  if (s === 6) return ringOf(P).hits; if (s === 7) return [near(300, 300, 46, 0)]; return [];
+});
+const hitsOf = P => P.hits || beginning(P), drawnHole = P => { const key = hash(P.seed + " drawn"); return [Math.round(120 + 30 * lot(key, 0)), Math.round(210 + 40 * lot(key, 1))]; };
+function measure(P) {
+  const s = P.step, D = { s, P, c: palette(), hits: hitsOf(P), begun: !P.hits }; D.o = optionsOf(P); if (s === 6 && ringOf(P).shape !== P.cut) D.o.shape = ringOf(P).shape;
+  if (s === 1 && !P.way) { D.spot = drawnHole(P); D.o = { ...D.o, size: 66, shape: CUTTERS.crumbs }; D.broken = afterHits(D.o, [D.spot]); D.W = D.hits.length ? D.broken : afterHits(D.o, []); } else D.W = afterHits(D.o, D.hits);
+  if (s === 3) { const key = hash(P.seed + " cutter"); D.at = [P.x < 0 ? Math.round(236 + 14 * lot(key, 0)) : P.x, P.y < 0 ? Math.round(196 + 20 * lot(key, 1)) : P.y]; D.knife = cutterAt(P.cut, ...D.at, D.o.size, 0); D.cut = cut(D.W.loops, D.knife); D.bites = D.cut.fresh.length > 0; const ends = new Set(D.cut.fresh.flat().map(nameAt)), old = new Set(D.cut.stays.flat().map(nameAt)); D.crossings = D.cut.crossings.filter(p => ends.has(nameAt(p)) && old.has(nameAt(p))); }
+  if (s === 4) { D.triangles = once(["tri", JSON.stringify(D.o), D.hits.join(" ")].join(), () => trianglesOf(D.W.parts)); D.n = D.triangles.length; D.snip = P.snip < 0 ? D.n : Math.min(P.snip, D.n); }
+  if (s === 5) { D.triangles = once(["tri", JSON.stringify(D.o), D.hits.join(" ")].join(), () => trianglesOf(D.W.parts)); D.n = D.triangles.length; D.alone = countOf(afterHits({ ...D.o, join: false }, D.hits)); D.joined = countOf(afterHits({ ...D.o, join: true }, D.hits)); D.bigs = afterHits({ ...D.o, join: true }, D.hits).bigs; }
+  if (s === 6) { D.ring = ringOf(P); D.nearly = D.W.parts.some(p => p.holds && within([p.outer, ...p.holes], ...D.ring.mid.map(v => fine(v) + 0.5))) && D.ring.hits.every((h, i) => D.hits[i] && samePlace(h, D.hits[i])); D.bridge = D.nearly && !openAt(D.W.loops, ...D.ring.last); D.fell = fallsOf(D.o, D.hits); D.loose = D.W.parts.filter(p => !p.holds && p.size > 200); }
+  if (s === 7) { D.all = KIDS.map((_, i) => afterHits({ ...D.o, pc: i, more: P.dice ? "luck1 " + i : "" }, D.hits)); D.W = D.all[P.who]; }
+  return D;
+}
+const fallsOf = (o, hits) => range(hits.length).flatMap(i => afterHits(o, hits.slice(0, i + 1)).fell.map(p => ({ ...p, at: i }))).filter(p => p.size > 60);
+// ---------------------------------------------------------------------------
+// The layouts. big: the full page. emb: the frame in a page. phone: narrow. x, y, k: where the house stands, and how large a unit of the wall is
+// ---------------------------------------------------------------------------
+const FORMS = {
+  big: { W: 700, H: 500, full: { x: 122, y: 50, k: 0.98, man: [52, 0.95], trees: [[24, -14, 1.2], [84, -20, 0.9], [655, -6, 1.6], [684, 4, 1.1]] }, side: { x: 30, y: 98, k: 0.86, man: null, trees: [[500, -16, 1.5], [680, -10, 1.3]] }, panel: [484, 48, 204, 392] },
+  emb: { W: 700, H: 450, full: { x: 146, y: 46, k: 0.88, man: [66, 0.95], trees: [[26, -12, 1.2], [104, -20, 0.9], [650, -6, 1.5], [682, 4, 1.1]] }, side: { x: 30, y: 74, k: 0.82, man: null, trees: [[480, -16, 1.4], [680, -10, 1.2]] }, panel: [470, 14, 218, 386] },
+  phone: { W: 374, H: 450, full: { x: 19, y: 112, k: 0.7, man: null, trees: [[14, -60, 0.7], [360, -56, 0.8]] }, side: { x: 74, y: 28, k: 0.47, man: null, trees: [[24, -8, 1], [350, -8, 1.1]] }, panel: [8, 236, 358, 206] },
+};
+const frameOf = (s, form) => { const f = FORMS[form]; return { ...f, ...(s === 1 || s === 2 ? f.side : f.full), form }; };
+const screensOf = F => { const phone = F.form === "phone", w = phone ? 178 : 340, gap = phone ? 6 : 8, strip = phone ? 52 : 38, h = (F.H - 2 * gap - strip) / 2, k = Math.min((w - 20) / 538, (h - 22) / 462); return range(4).map(i => { const x = (F.W - 2 * w - gap) / 2 + (i % 2) * (w + gap), y = gap + (i > 1 ? h + strip : 0), low = 16; return { W: w, H: h, X: x, Y: y, x: (w - WALL_W * k) / 2, y: h - low - WALL_H * k, k, man: null, trees: phone ? [] : [[26, -6, 0.8], [w - 24, -6, 0.9]], form: F.form }; }); };
+const sheetOf = F => { const s = screensOf(F); return s[0].Y + s[0].H; };
+// ---------------------------------------------------------------------------
+// The wall: what stands behind it, its thickness, and the front, cut out along the outline that the program has worked out
+// ---------------------------------------------------------------------------
+function trace(ctx, loops, dx = 0, dy = 0) { ctx.beginPath(); for (const l of loops) { l.forEach((p, i) => (i ? ctx.lineTo(p[0] / FINE + dx, p[1] / FINE + dy) : ctx.moveTo(p[0] / FINE + dx, p[1] / FINE + dy))); ctx.closePath(); } }
+const picture = (what, k, seed) => once([what, k, seed, sharp, themeName()].join(), () => {
+  const [cv, g] = canvasOf(WALL_W * k, WALL_H * k), c = palette(), key = hash(seed + " front"); g.scale(k, k); if (what === "home") { paintHome(g, c.night); if (c.night) { g.fillStyle = "rgba(255,190,90,0.10)"; g.fillRect(0, 0, WALL_W, WALL_H); } return cv; }
+  if (what === "flat") { g.fillStyle = c.flat; g.fillRect(0, 0, WALL_W, WALL_H); return cv; } paintDough(g, key); if (what === "front") paintIcing(g, key); if (c.night) { g.fillStyle = "rgba(26,14,52,0.42)"; g.fillRect(0, 0, WALL_W, WALL_H); } return cv;
+});
+function drawWall(ctx, F, D, W, { front = "front", splats = true, dim = false } = {}) {
+  const c = D.c, night = c.night; ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.k, F.k); ctx.beginPath(); trace(ctx, [FRONT]); ctx.save(); ctx.clip(); ctx.drawImage(picture("home", F.k, ""), 0, 0, WALL_W, WALL_H); if (dim) { ctx.fillStyle = c.dim; ctx.fillRect(0, 0, WALL_W, WALL_H); }
+  const thick = 9; if (front !== "flat") for (let t = thick; t > 0; t -= 1) { ctx.save(); trace(ctx, W.loops, -0.55 * t, -t); if (t === thick) { ctx.shadowColor = "rgba(40,16,4,0.6)"; ctx.shadowBlur = 9 * sharp * F.k; ctx.shadowOffsetX = 3 * sharp * F.k; ctx.shadowOffsetY = 5 * sharp * F.k; } const q = 1 - t / thick; ctx.fillStyle = night ? `rgb(${Math.round(112 + 66 * q)},${Math.round(66 + 50 * q)},${Math.round(44 + 32 * q)})` : `rgb(${Math.round(150 + 84 * q)},${Math.round(92 + 86 * q)},${Math.round(46 + 72 * q)})`; ctx.fill("evenodd"); ctx.restore(); }
+  ctx.save(); trace(ctx, W.loops); ctx.clip("evenodd"); ctx.drawImage(picture(front, F.k, D.P.seed), 0, 0, WALL_W, WALL_H);
+  if (splats) for (const [x, y] of D.hits) { const key = hash("splat " + x + " " + y); for (let i = 0; i < 9; i++) { const a = lot(key, 3 * i) * TAU, r = D.o.size * (0.95 + 0.5 * lot(key, 3 * i + 1)); disc(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r, 1.4 + 2.6 * lot(key, 3 * i + 2), night ? "#c9d4ee" : "#ffffff"); } } ctx.restore();
+  if (front !== "flat") { trace(ctx, W.loops); ctx.strokeStyle = night ? "rgba(255,200,130,0.55)" : "rgba(86,42,12,0.75)"; ctx.lineWidth = 1.4; ctx.lineJoin = "round"; ctx.stroke(); } ctx.restore(); ctx.restore();
+}
+function around(ctx, F, D) { const pic = once(["around", F.W, F.H, F.x, F.y, F.k, D.P.seed, sharp, themeName()].join(), () => { const [cv, g] = canvasOf(F.W, F.H); paintAround(g, F, D.c, hash(D.P.seed + " sky")); return cv; }); ctx.drawImage(pic, 0, 0, F.W, F.H); }
+function shell(ctx, F, D) { const pic = once(["shell", F.W, F.H, F.x, F.y, F.k, sharp, themeName()].join(), () => { const [cv, g] = canvasOf(F.W, F.H); paintShell(g, F, D.c); paintSnow(g, F, D.c); return cv; }); ctx.drawImage(pic, 0, 0, F.W, F.H); }
+// ---------------------------------------------------------------------------
+// What lies in the snow: crumbs under each hit, and parts that fell. t: how far they have fallen, 1 is the ground
+// ---------------------------------------------------------------------------
+function drawCrumbs(ctx, F, D, t = 1) {
+  const base = F.y + WALL_H * F.k; D.hits.forEach(([x, y], h) => { const key = hash("crumbs " + x + " " + y + " " + h), last = h === D.hits.length - 1 && t < 1; for (let i = 0; i < 6; i++) { const r = (2 + 3.4 * lot(key, 4 * i)) * Math.max(0.75, F.k) * clamp(D.o.size / 42, 0.7, 1.2), X = F.x + (x + (lot(key, 4 * i + 1) - 0.5) * 2.2 * D.o.size) * F.k, Y = base + 5 + lot(key, 4 * i + 2) * (F.H - base - 14), fall = last ? clamp(t * (1.1 + 0.4 * lot(key, 4 * i + 3)), 0, 1) ** 2 : 1, y0 = F.y + (y + (lot(key, 4 * i + 3) - 0.5) * D.o.size) * F.k, a = lot(key, 4 * i + 3) * TAU + (last ? 5 * (1 - t) : 0); ctx.beginPath(); for (let j = 0; j < 5; j++) { const q = a + j * TAU / 5, z = r * (0.7 + 0.5 * lot(key, 100 + 5 * i + j)); ctx.lineTo(X + Math.cos(q) * z, y0 + (Y - y0) * fall + Math.sin(q) * z * 0.8); } ctx.closePath(); ctx.fillStyle = D.c.night ? "#8a5a36" : ["#b87234", "#d9984f", "#a5622a"][i % 3]; ctx.fill(); ctx.strokeStyle = INK + "0.35)"; ctx.lineWidth = 0.8; ctx.stroke(); } });
+}
+function drawFallen(ctx, F, D, falls, t = 1) {
+  const n = D.hits.length - 1; for (const p of falls) {
+    const key = hash("part " + p.outer[0].join()), pts = p.outer.map(q => [q[0] / FINE, q[1] / FINE]), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2, last = p.at === n && t < 1, end = (0.16 + 0.24 * lot(key, 0)) * (lot(key, 1) < 0.5 ? -1 : 1), a = last ? end * clamp(t * 1.2, 0, 1) : end;
+    const low = Math.max(...pts.map(([x, y]) => (x - mx) * Math.sin(end) + (y - my) * Math.cos(end))), goal = WALL_H + 20 - low, q = last ? clamp(t * 1.15, 0, 1) ** 2 : 1, x = mx + (last ? q : 1) * (lot(key, 2) - 0.5) * 24, y = my + (goal - my) * q, all = [p.outer, ...p.holes];
+    ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.k, F.k); ctx.translate(x, y); ctx.rotate(a); ctx.translate(-mx, -my); for (let d = 7; d > 0; d--) { ctx.save(); trace(ctx, all, 0.4 * d, d); if (d === 7) { ctx.shadowColor = "rgba(30,20,40,0.45)"; ctx.shadowBlur = 10 * sharp; ctx.shadowOffsetY = 4 * sharp; } ctx.fillStyle = D.c.night ? "#7d4f33" : d > 3 ? "#a5662f" : "#d9a263"; ctx.fill("evenodd"); ctx.restore(); }
+    ctx.save(); trace(ctx, all); ctx.clip("evenodd"); ctx.drawImage(picture(D.s === 4 || D.s === 5 ? "dough" : "front", F.k, D.P.seed), 0, 0, WALL_W, WALL_H); ctx.restore(); trace(ctx, all); ctx.strokeStyle = INK + "0.6)"; ctx.lineWidth = 1.3; ctx.stroke(); ctx.restore();
+  }
+}
+// ---------------------------------------------------------------------------
+// Lines and dots, as the program sees the wall
+// ---------------------------------------------------------------------------
+function strokes(ctx, F, edges, colour, width, dash = null, halo = "") { ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round"; for (const [col, w] of halo ? [[halo, width + 3], [colour, width]] : [[colour, width]]) { ctx.beginPath(); for (const [a, b] of edges) { ctx.moveTo(F.x + a[0] / FINE * F.k, F.y + a[1] / FINE * F.k); ctx.lineTo(F.x + b[0] / FINE * F.k, F.y + b[1] / FINE * F.k); } ctx.setLineDash(dash || []); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); } ctx.restore(); }
+const dots = (ctx, F, points, r, fill, rim, w = 1.5) => { for (const p of points) disc(ctx, F.x + p[0] / FINE * F.k, F.y + p[1] / FINE * F.k, r, fill, rim, w); };
+function drawInside(ctx, F, D, W) { strokes(ctx, F, edgesOf(W.loops), D.c.stay, 2, null, "rgba(255,255,255,0.9)"); dots(ctx, F, W.loops.flat(), 2.6, "#fff", D.c.stay, 1.3); }
+function drawTriangles(ctx, F, D, list) {
+  ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.k, F.k); const tones = D.c.night ? ["#8a5a3a", "#a06c44", "#76492c", "#b17d50"] : ["#d99a55", "#e6b070", "#c98643", "#efc48c"]; list.forEach((t, i) => { const key = hash("tone " + t.flat().join()); trace(ctx, [t]); ctx.fillStyle = tones[key % 4]; ctx.fill(); }); ctx.lineJoin = "round"; ctx.strokeStyle = D.c.night ? "#f6e9d4" : "#fffaf0"; ctx.lineWidth = 1.5 / F.k; list.forEach(t => { trace(ctx, [t]); ctx.stroke(); }); ctx.restore();
+}
+function ball(ctx, x, y, r, night) { const G = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); G.addColorStop(0, night ? "#eef2ff" : "#ffffff"); G.addColorStop(1, night ? "#9fadd2" : "#c9d9e6"); ctx.save(); ctx.shadowColor = "rgba(30,40,70,0.35)"; ctx.shadowBlur = 8 * sharp; ctx.shadowOffsetY = 3 * sharp; disc(ctx, x, y, r, G); ctx.restore(); disc(ctx, x, y, r, null, "rgba(80,100,130,0.45)", 1); }
+function target(ctx, x, y, r, c, strong = false) { for (const [col, w] of [["rgba(50,24,8,0.75)", strong ? 7 : 6], ["#ffd23e", strong ? 4 : 3]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash([9, 6]); ctx.stroke(); } ctx.setLineDash([]); }
+function cross(ctx, x, y) { for (const [col, w] of [["rgba(40,18,6,0.9)", 6], ["#ffffff", 2.6]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(x, y, 15, 0, TAU); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { ctx.moveTo(x + a * 9, y + b * 9); ctx.lineTo(x + a * 23, y + b * 23); } ctx.stroke(); } }
+function splat(ctx, x, y, r, night) { const key = hash("splat"); ctx.fillStyle = night ? "#d5def3" : "#ffffff"; ctx.strokeStyle = "rgba(80,100,130,0.6)"; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 18; i++) { const a = i * TAU / 18, q = r * (i % 2 ? 0.62 : 0.95 + 0.4 * lot(key, i)); ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
+// ---------------------------------------------------------------------------
+// Cards beside the house: the two pictures of step 2, and the cutter of step 3
+// ---------------------------------------------------------------------------
+function card(ctx, r, c) { ctx.save(); ctx.shadowColor = "rgba(40,25,10,0.3)"; ctx.shadowBlur = 9 * sharp; ctx.shadowOffsetY = 3 * sharp; block(ctx, ...r, c.panel, null, 0, 12); ctx.restore(); block(ctx, ...r, null, c.line, 1, 12); }
+function knifeShape(ctx, shape_, x, y, size, c, { width = 5 } = {}) { const pts = cutterAt(shape_, 0, 0, size, 0).map(p => [x + p[0] / FINE, y + p[1] / FINE]), way = () => { ctx.beginPath(); pts.forEach(p => ctx.lineTo(...p)); ctx.closePath(); }; ctx.save(); ctx.lineJoin = "round"; ctx.shadowColor = "rgba(30,30,50,0.4)"; ctx.shadowBlur = 6 * sharp; ctx.shadowOffsetY = 3 * sharp; way(); ctx.strokeStyle = c.steel; ctx.lineWidth = width + 1.5; ctx.stroke(); ctx.restore(); ctx.save(); ctx.lineJoin = "round"; way(); ctx.strokeStyle = c.steel2; ctx.lineWidth = width * 0.45; ctx.stroke(); ctx.restore(); return pts; }
+function small(ctx, x, y, w, D, W, what) { const k = w / 540, h = 462 * k + 8, F = { W: w, H: h, x: 30 * k, y: h - 8 - WALL_H * k, k, man: null, trees: [], form: "" }; ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 7); ctx.clip(); ctx.translate(x, y); around(ctx, F, D); drawWall(ctx, F, D, W, { splats: false }); shell(ctx, F, D); ctx.restore(); return h; }
+function drawTwo(ctx, F, D) {
+  const [x, y, w, h] = F.panel, c = D.c, phone = F.form === "phone", cw = phone ? 158 : F.form === "emb" ? 156 : w - 40, whole = afterHits(D.o, []), hh = 462 * cw / 540 + 8, spots = phone ? [[x + 14, y + 36], [x + w - 14 - cw, y + 36]] : [[x + (w - cw) / 2, y + 40], [x + (w - cw) / 2, y + 40 + hh + 32]]; card(ctx, F.panel, c); say(ctx, "Made beforehand:", x + 16, y + 21, { bold: true, max: w - 30 });
+  spots.forEach(([X, Y], i) => { const on = D.P.way ? false : (D.hits.length > 0) === (i === 1); if (i && D.P.way) { block(ctx, X, Y, cw, hh, c.paper, null, 0, 7); knifeShape(ctx, D.P.cut, X + cw / 2, Y + hh / 2, hh * 0.36, c); } else small(ctx, X, Y, cw, D, i ? D.broken : whole); block(ctx, X, Y, cw, hh, null, on ? c.accent : c.line, on ? 4 : 1, 7); say(ctx, i ? (D.P.way ? "the cutter" : "the broken wall") : "the whole wall", X + cw / 2, Y + hh + 14, { size: 13, align: "center", bold: on, color: on ? c.accent : c.ink, max: cw }); });
+}
+const benchOf = F => { const [x, y, w, h] = F.panel; return F.form === "phone" ? F.panel : [x, y + (h - 318) / 2, w, 318]; }, ringAt = F => { const [x, y, w, h] = benchOf(F), phone = F.form === "phone"; return phone ? { x: x + w / 2 + 60, y: y + h / 2, size: 74 } : { x: x + w / 2, y: y + h / 2 - 8, size: w / 2.76 }; };
+const handles = (F, shape_) => { const R = ringAt(F); return [...shape_].map((ch, i) => { const [u, v] = spoke(i), r = reach(ch) * R.size; return [R.x + u * r, R.y + v * r]; }); };
+function drawBench(ctx, F, D, o) {      // the artist’s table
+  const [x, y, w, h] = benchOf(F), c = D.c, R = ringAt(F), phone = F.form === "phone"; card(ctx, [x, y, w, h], c); if (phone) { ["The cutter.", "Pull the dots", "and look at", "the holes."].forEach((t, i) => say(ctx, t, x + 14, y + 66 + i * 22, { size: 14, bold: !i, max: 112 })); } else { say(ctx, "The cutter", x + w / 2, y + 24, { bold: true, size: 15, align: "center" }); say(ctx, "Pull the dots and look", x + w / 2, y + h - 40, { size: 13, align: "center", color: c.muted }); say(ctx, "at the holes in the wall.", x + w / 2, y + h - 22, { size: 13, align: "center", color: c.muted }); }
+  disc(ctx, R.x, R.y, 1.2 * R.size + 7, c.paper); ctx.save(); ctx.strokeStyle = c.line; ctx.lineWidth = 1; for (let i = 0; i < CORNERS; i++) { const [u, v] = spoke(i); ctx.beginPath(); ctx.moveTo(R.x + u * 0.28 * R.size, R.y + v * 0.28 * R.size); ctx.lineTo(R.x + u * 1.2 * R.size, R.y + v * 1.2 * R.size); ctx.stroke(); } ctx.restore();
+  knifeShape(ctx, D.P.cut, R.x, R.y, R.size, c, { width: 6 }); handles(F, D.P.cut).forEach(([X, Y], i) => disc(ctx, X, Y, o.dot === i ? 9 : 7, o.dot === i ? "#ffd23e" : "#fff", c.accent, 2.4));
+}
+// ---------------------------------------------------------------------------
+// The picture of a step. o: what moves right now: ball, fall, aim, dot, said, slip
+// ---------------------------------------------------------------------------
+function strip(ctx, F, D, items) {      // a legend in the picture, on the snow
+  const y = F.H - 17, size = 13; setFont(ctx, size, true); const ws = items.map(([, t]) => ctx.measureText(t).width + 30), gap = Math.min(22, (F.W - 16 - ws.reduce((a, b) => a + b, 0)) / Math.max(1, items.length - 1)), all = ws.reduce((a, b) => a + b, 0) + gap * (items.length - 1); let x = (F.W - all) / 2; block(ctx, x - 10, y - 13, all + 20, 26, D.c.sign, null, 0, 13);
+  items.forEach(([mark, t], i) => { if (mark === "dot") disc(ctx, x + 11, y, 5.5, D.c.cross, "#5a3a00", 1.5); else if (mark === "gone") { block(ctx, x + 2, y - 7, 18, 14, D.c.gone, null, 0, 3); } else { ctx.strokeStyle = mark; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + 18, y); ctx.stroke(); } say(ctx, t, x + 26, y, { size, bold: true, color: "#fff" }); x += ws[i] + gap; });
+}
+const BRIGHT = { stay: "#7fb4ff", fresh: "#ff8a73" };
+function drawCut(ctx, F, D) {
+  const c = D.c, C = D.cut; drawWall(ctx, F, D, D.W, { front: "flat", splats: false, dim: true }); ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.k, F.k); trace(ctx, D.W.loops); ctx.clip("evenodd"); trace(ctx, [D.knife]); ctx.fillStyle = c.gone; ctx.fill(); ctx.restore();
+  strokes(ctx, F, C.gone, "rgba(110,60,50,0.75)", 1.8, [4, 5]); const outer = edgesOf([D.knife]); if (!D.bites) strokes(ctx, F, outer, c.fresh, 3, [7, 6], "rgba(255,255,255,0.8)"); else strokes(ctx, F, outer, "rgba(150,70,60,0.8)", 1.8, [4, 5]); strokes(ctx, F, C.stays, c.stay, 4, null, "rgba(255,255,255,0.85)"); strokes(ctx, F, C.fresh, c.fresh, 4, null, "rgba(255,255,255,0.85)");
+  dots(ctx, F, C.stays.map(e => e[0]), 3.6, "#fff", c.stay, 2); dots(ctx, F, C.fresh.map(e => e[0]), 3.6, "#fff", c.fresh, 2); dots(ctx, F, D.crossings, 6.5, c.cross, "#5a3a00", 2);
+}
+const rimOf = loops => edgesOf(loops).filter(([a, b]) => !FRONT.some((p, j) => { const q = FRONT[(j + 1) % FRONT.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]); return Math.abs(side(p, q, a)) / len < 3 && Math.abs(side(p, q, b)) / len < 3; }));      // the edges that were cut
+function drawScreens(ctx, F, D, o) {
+  const c = D.c, list = screensOf(F), last = D.hits[D.hits.length - 1]; ctx.fillStyle = c.night ? "#241d2b" : "#efe3d0"; ctx.fillRect(0, 0, F.W, F.H); list.forEach((S, i) => {
+    const late = o.slip !== undefined && i !== D.P.who, W = late ? afterHits({ ...D.o, pc: i, more: D.P.dice ? "luck1 " + i : "" }, D.hits.slice(0, -1)) : D.all[i]; ctx.save(); block(ctx, S.X, S.Y, S.W, S.H, "#3b3442", null, 0, 12); ctx.beginPath(); ctx.roundRect(S.X + 5, S.Y + 5, S.W - 10, S.H - 10, 8); ctx.clip(); ctx.translate(S.X, S.Y); around(ctx, S, D); drawWall(ctx, S, D, W, { splats: false }); if (!D.P.inside) strokes(ctx, S, rimOf(W.loops), "#ffd23e", 2.2, null, "rgba(50,24,8,0.75)"); shell(ctx, S, D); if (D.P.inside) drawInside(ctx, S, D, W); ctx.restore(); if (i === D.P.who && D.hits.length) block(ctx, S.X + 1.5, S.Y + 1.5, S.W - 3, S.H - 3, null, "#ffd23e", 3, 11);
+    const phone = F.form === "phone"; setFont(ctx, 12.5, true); const w = ctx.measureText(KIDS[i]).width + 18; block(ctx, S.X + 9, S.Y + 9, w, 21, "rgba(30,20,34,0.85)", null, 0, 10); say(ctx, KIDS[i], S.X + 9 + w / 2, S.Y + 19.5, { size: 12.5, bold: true, align: "center", color: "#fff" });
+  });
+  const y = sheetOf(F) + (F.form === "phone" ? 26 : 19); if (!last) say(ctx, "Tap one of the four walls", F.W / 2, y, { bold: true, align: "center", size: 14 }); else if (o.slip === undefined) { const t = KIDS[D.P.who] + " sends only the place: " + last[0] + " across, " + last[1] + " down"; if (F.form === "phone") { slip(ctx, KIDS[D.P.who] + " sends only the place:", F.W / 2, y - 10, 0, false); slip(ctx, last[0] + " across, " + last[1] + " down", F.W / 2, y + 12, 0); } else slip(ctx, t, F.W / 2, y, 0); }
+  if (o.slip !== undefined) { const at = S => [S.X + S.W / 2, S.Y + S.H * 0.55], from = at(list[D.P.who]); list.forEach((S, i) => { if (i === D.P.who) return; const to = at(S), q = soft(clamp(o.slip, 0, 1)); slip(ctx, last[0] + " | " + last[1], from[0] + (to[0] - from[0]) * q, from[1] + (to[1] - from[1]) * q - 18 * Math.sin(Math.PI * q), 0.06 * Math.sin(q * 9)); }); }
+}
+function slip(ctx, text, x, y, turn, paper = true) { setFont(ctx, 13.5, true); const w = ctx.measureText(text).width + 22; ctx.save(); ctx.translate(x, y); ctx.rotate(turn); if (paper) { ctx.save(); ctx.shadowColor = "rgba(30,20,40,0.4)"; ctx.shadowBlur = 5 * sharp; ctx.shadowOffsetY = 2 * sharp; block(ctx, -w / 2, -12, w, 24, "#fffdf4", null, 0, 4); ctx.restore(); block(ctx, -w / 2, -12, w, 24, null, "#d9c9a8", 1, 4); } if (labels) labels.push({ s: text, size: 13.5, x: x - w / 2 + 11, y: y - 8, w: w - 22, h: 16 }); const keep = labels; labels = null; say(ctx, text, 0, 0, { size: 13.5, bold: true, align: "center", color: paper ? "#33271b" : palette().ink }); labels = keep; ctx.restore(); }
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), D = o.D || measure(P), F = frameOf(D.s, P.form), s = D.s, c = D.c; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(F.W * sharp) || canvas.height !== Math.round(F.H * sharp)) { canvas.width = Math.round(F.W * sharp); canvas.height = Math.round(F.H * sharp); }
+  const ctx = canvas.getContext("2d"), at = ([x, y]) => [F.x + x * F.k, F.y + y * F.k]; ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, F.W, F.H); shape = F; D.F = F;
+  if (s === 7) drawScreens(ctx, F, D, o); else {
+    around(ctx, F, D); if (s === 3) drawCut(ctx, F, D); else { const plain = s === 4 || s === 5; drawWall(ctx, F, D, D.W, { front: plain ? "dough" : "front", splats: !plain && s !== 2 && !(s === 1 && !P.way) }); if (s === 4) drawTriangles(ctx, F, D, D.triangles.slice(0, D.snip)); if (s === 5) drawTriangles(ctx, F, D, D.triangles); }
+    if (s === 4 && D.snip < D.n) { strokes(ctx, F, edgesOf(D.W.loops), c.stay, 2.6, null, "rgba(255,255,255,0.85)"); } else if (P.inside && s !== 3) { if (s === 6 && D.loose.length) for (const p of D.loose) { ctx.save(); ctx.translate(F.x, F.y); ctx.scale(F.k, F.k); trace(ctx, [p.outer, ...p.holes]); ctx.fillStyle = "rgba(214,60,40,0.45)"; ctx.fill("evenodd"); ctx.restore(); } drawInside(ctx, F, D, D.W); }
+    shell(ctx, F, D); if (s !== 3) { drawCrumbs(ctx, F, s === 1 && !P.way ? { ...D, hits: [] } : D, o.fall ?? 1); drawFallen(ctx, F, D, s === 1 && !P.way ? [] : fallsOf(D.o, D.hits), o.fall ?? 1); }
+    if (s === 1) { if (!P.way && D.hits.length && !o.ball) { const a = at(D.hits[D.hits.length - 1]), b = at(D.spot), d = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], r = 66 * F.k * 0.4; D.hits.forEach(h => splat(ctx, ...at(h), 15 * Math.max(0.75, F.k), c.night)); if (d > 110 * F.k) { const p = [a[0] + u[0] * 21, a[1] + u[1] * 21], q = [b[0] - u[0] * r, b[1] - u[1] * r]; for (const [col, w] of [["rgba(50,24,8,0.8)", 7], ["#ffd23e", 3.5]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.moveTo(q[0] - u[0] * 12 - u[1] * 8, q[1] - u[1] * 12 + u[0] * 8); ctx.lineTo(...q); ctx.lineTo(q[0] - u[0] * 12 + u[1] * 8, q[1] - u[1] * 12 - u[0] * 8); ctx.stroke(); } pill(ctx, "hit", a[0] - u[0] * 34, Math.max(20, a[1] - u[1] * 30), { size: 13, bold: true, pad: 9 }); } } drawTwo(ctx, F, D); }
+    if (s === 2) drawBench(ctx, F, D, o); if (s === 3) strip(ctx, F, D, [[BRIGHT.stay, "stays"], [BRIGHT.fresh, "new edge"], ["dot", "they cross"], ["gone", "goes"]]);
+    if (s === 5) pill(ctx, D.n + " triangles", F.form === "phone" ? F.W / 2 : F.x + 72 * F.k, F.form === "phone" ? 34 : F.y + 34, { size: 17, bold: true }); if (s === 4) pill(ctx, D.snip < D.n ? D.snip + " of " + D.n + " triangles" : D.n + " triangles", F.form === "phone" ? F.W / 2 : F.x + 72 * F.k, F.form === "phone" ? 34 : F.y + 34, { size: 17, bold: true });
+    if (s === 0 && !D.hits.length && !o.ball) { const [x, y] = at([240, 214]); target(ctx, x, y, 24, c); pill(ctx, "Tap the wall", x, y + 44, { size: 15, bold: true }); }
+    if (s === 6 && D.bridge && !o.ball) { const [x, y] = at(D.ring.last); target(ctx, x, y, 27 * F.k + 3, c, true); }
+  }
+  if (o.ball) { const b = o.ball, q = b.t, S = s === 7 ? (z => ({ x: z.X + z.x, y: z.Y + z.y, k: z.k }))(screensOf(F)[P.who]) : F, to = [S.x + b.x * S.k, S.y + b.y * S.k], from = F.man ? [F.man[0] + 40, F.y + WALL_H * F.k - 40] : s === 7 ? [to[0], Math.min(F.H, to[1] + 90)] : [F.x + WALL_W * F.k * 0.5, F.H + 20]; ball(ctx, from[0] + (to[0] - from[0]) * q, from[1] + (to[1] - from[1]) * q - 60 * S.k * Math.sin(Math.PI * q), (30 - 16 * q) * Math.max(0.6, S.k), c.night); }
+  if (o.aim) { const S = s === 7 ? (z => ({ x: z.X + z.x, y: z.Y + z.y, k: z.k }))(screensOf(F)[P.who]) : F; cross(ctx, S.x + o.aim[0] * S.k, S.y + o.aim[1] * S.k); }
+  if (o.said) pill(ctx, o.said, s === 7 ? F.W / 2 : F.x + WALL_W * F.k / 2, s === 7 ? sheetOf(F) + 19 : F.y + WALL_H * F.k - 20, { size: 14, bold: true, max: F.W - 16 }); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, and one sentence for the frame in a page
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }, view = $("view");
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), many = (n, one, more) => (n === 1 ? "1 " + one : num(n) + " " + (more || one + "s"));
+const STEPS = [
+  ["Throw", D => (D.hits.length ? "The hole is exactly where the snowball hit" : "Tap the wall, and it breaks right there"),
+    D => (D.hits.length ? "Nobody drew this wall broken beforehand, and still it breaks wherever you hit it. Through the holes you can see who lives here. How does the program do that? The next steps take the trick apart." : "This house is made of gingerbread. Tap the wall wherever you like: a snowball flies there and makes a hole. Nobody drew this wall broken beforehand. So how can it break anywhere?"),
+    D => (D.hits.length ? "Nobody drew this wall broken beforehand. Tap it again, anywhere." : "A snowball makes a hole exactly there. Who lives behind the wall?")],
+  ["Two pictures", D => (!D.hits.length ? "Two pictures: the whole wall and the broken one" : D.P.way ? "Cut on the spot, the hole is where the ball hit" : "Drawn beforehand, the hole is always in the same place"),
+    D => (D.P.way ? "Now nothing is swapped. Only the whole wall and a cutter were made beforehand, and the program cuts the hole at the moment of the hit. So one small drawing is enough for every place on the wall. The next step looks at that cutter." : "Most games break things like this: somebody draws the wall twice, whole and broken, and a hit swaps the two pictures. Tap the wall: wherever the ball lands, the same hole opens. For holes anywhere you’d need a drawing for every place. Now press “Cut on the spot”."),
+    D => (D.P.way ? "Now one small cutter is enough for every place." : "A hit only swaps two pictures. Tap, then press “Cut on the spot”.")],
+  ["The cutter", D => (Object.values(CUTTERS).includes(D.P.cut) ? "An artist made the cutter, not the broken wall" : "Your cutter, and every hole has its shape"),
+    () => "The cutter is a shape that an artist draws, like a biscuit cutter. The program presses it through the wall wherever something hits, and turns it by lot, so that the holes don’t all look alike. Be the artist: pull a dot, or choose another shape. All holes change at once.",
+    () => "Pull a dot or choose a shape: all holes change with it."],
+  ["The cut", D => (D.bites ? "What lies under the cutter is taken away" : "Nothing is left to take away here"),
+    D => (D.bites ? "To the program the wall is only a line from dot to dot, and so is the cutter. Drag the cutter over the edge of a hole. The blue line stays, the red one becomes the new edge, and a yellow dot marks each place where the two cross. Then press “Cut”." : "What is blue now is all that the program keeps of the wall: a line from dot to dot. Drag the cutter on and cut again. Holes may touch and overlap as you like."),
+    D => (D.bites ? "Drag the cutter over the edge of a hole, then press “Cut”." : "The blue line is all that the program keeps. Drag the cutter on.")],
+  ["Triangles", D => (D.snip < D.n ? "Snipped off so far: " + many(D.snip, "triangle") : "What is left of the wall is divided into triangles"),
+    D => "Computers draw a wall like this out of triangles. So the program snips them off what is left of the wall, one corner after another, until nothing remains. Press “Play” to watch. Then tap the wall to make one more hole, and compare the number.",
+    () => "The program snips off one corner after another. Press “Play”."],
+  ["One big hole", D => (!D.bigs.length ? "No three hits lie close together yet" : D.P.join ? (D.joined < D.alone ? "One big hole needs fewer triangles than three small ones" : "Here a big hole saves no triangles") : "Many small holes need many triangles"),
+    D => (!D.bigs.length ? "Each hit here has a hole of its own. Tap three times close together, or press “Start again”. Then compare the two buttons." : D.P.join ? "As soon as three hits lie close together, the program cuts one big hole in their middle. It swallows the small ones, and their triangles with them. " + (D.joined < D.alone ? "So more of the wall is open, and yet it needs only " + many(D.joined, "triangle") + ", not " + num(D.alone) + "." : "Mostly that saves triangles. Here it doesn’t: " + num(D.joined) + " with the big hole, " + num(D.alone) + " without.") : "These snowballs were small and hit close together. Around every hole the wall needs a whole ring of triangles, and each one is work for the computer. The wall also looks like cheese. Now press “Three make one”."),
+    D => (!D.bigs.length ? "Tap three times close together, then compare." : D.P.join ? (D.joined < D.alone ? "More of the wall is open, but it needs " : "Here it doesn’t save any: it needs ") + num(D.joined) + " triangles, not " + num(D.alone) + "." : "Every small hole needs its own ring of triangles. Press “Three make one”.")],
+  ["It falls", D => { const out = D.fell.some(p => p.size > 1500); return D.loose.some(p => p.size > 1500) ? "If nobody checks, the piece hangs in the air" : out ? "Nothing holds the window any more, so it falls" : D.bridge ? "This window hangs on by one last bridge" : D.nearly ? "The window still hangs on a little bit of wall" : "What still hangs on the edge of the wall stays"; },
+    D => { const out = D.fell.some(p => p.size > 1500); return D.loose.some(p => p.size > 1500) ? "The holes are cut correctly, but nobody asks what holds the piece in the middle. So it stays where it is, with nothing around it. Press “Check”, and it falls." : out ? "After each cut the program checks which parts still hang together with the edge of the wall. This one doesn’t any more. So it becomes a thing of its own, and falls. Now press “Don’t check”, and see what happens without this rule." : (D.bridge ? "Snowballs have hit all around this window. Only one narrow bridge still joins it to the rest of the wall. Break the bridge: tap the yellow ring." : D.nearly ? "The bridge is nearly gone. Look where the window still touches the rest of the wall, and hit it there once more." : "After each cut the program checks which parts still hang together with the edge of the wall. Cut out a piece all around, and it falls."); },
+    D => (D.loose.some(p => p.size > 1500) ? "The piece touches nothing. Press “Check”, and it falls." : D.fell.some(p => p.size > 1500) ? "It hangs together with nothing any more. Now try “Don’t check”." : D.bridge ? "Break the bridge: tap the yellow ring." : D.nearly ? "Hit it once more where it still touches the wall." : "Cut out a piece all around, and it falls.")],
+  ["Four screens", D => (!D.hits.length ? "Four children, four computers, one wall" : D.P.dice ? "If each has their own luck, the holes differ" : "Only the hit is sent, and everybody gets the same hole"),
+    D => (D.P.dice && D.hits.length ? "The place is still the same, but every computer now turns the cutter by its own luck. So one child can look through where another still sees wall. That’s why chance has to follow from the place of the hit: everybody knows it." : "Four children play together, each at their own computer. Tap one of the walls. The new wall isn’t sent, only the place of the hit" + (D.hits.length ? ": two numbers, where the new wall has " + many(cornersOf(D.W), "corner") : "") + ". Each computer cuts for itself. How the cutter is turned follows from the place, too, so all four get the same hole."),
+    D => (D.P.dice && D.hits.length ? "The place is the same, but each computer turned the cutter its own way." : "Tap a wall. Each computer gets only the place, and cuts for itself.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, one thing that is good to know, and the inside
+// ---------------------------------------------------------------------------
+function renderSide(D) {
+  const side_ = $("side"), s = D.s, c = D.c, P = D.P; side_.textContent = ""; const keep = labels; labels = null; const ul = el("ul", "", "legend");
+  const row = (paint, text) => { const li = el("li"), [cv, g] = canvasOf(28, 28); cv.className = "sw"; cv.setAttribute("aria-hidden", "true"); g.fillStyle = c.panel; g.fillRect(0, 0, 28, 28); paint(g); li.append(cv, el("span", text)); ul.append(li); };
+  const line = (col, dotted) => g => { g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.moveTo(3, 20); g.lineTo(25, 8); g.stroke(); if (dotted) for (const [x, y] of [[5, 19], [23, 9]]) disc(g, x, y, 3.4, "#fff", col, 1.8); }, bit = (what, x, y, w) => g => g.drawImage(picture(what, 1, P.seed), x * sharp, y * sharp, w * sharp, w * sharp, 0, 0, 28, 28), dotIn = (fill, rim) => g => disc(g, 14, 14, 7, fill, rim, 2.4), tri = g => { g.fillStyle = "#d99a55"; g.fillRect(0, 0, 28, 28); g.beginPath(); g.moveTo(4, 23); g.lineTo(24, 20); g.lineTo(11, 4); g.closePath(); g.fillStyle = "#efc48c"; g.fill(); g.strokeStyle = "#fffaf0"; g.lineWidth = 2; g.stroke(); };
+  side_.append(el("h3", "Legend"), ul);
+  if (s === 0 || s === 2) { row(bit("front", 200, 280, 80), "the wall, gingerbread with icing"); row(bit("home", 130, 330, 62), "what stands behind it"); } if (s === 1) { row(g => splat(g, 14, 14, 9, c.night), P.way ? "a snowball" : "here a snowball hit"); if (!P.way) row(g => { for (const [col, w] of [["rgba(50,24,8,0.8)", 6], ["#ffd23e", 3]]) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(23, 7); g.lineTo(6, 20); g.moveTo(8, 12); g.lineTo(6, 20); g.lineTo(14, 21); g.stroke(); } }, "from there to the hole that was drawn"); }
+  if (s === 2) row(dotIn("#fff", c.accent), "a corner of the cutter: pull it in or out"); if (s === 3) { row(line(c.stay, 1), "the edge of the wall that stays"); row(line(c.fresh, 1), "the new edge, cut by the cutter"); row(dotIn(c.cross, "#5a3a00"), "here the two lines cross"); row(g => { g.fillStyle = c.gone; g.fillRect(0, 0, 28, 28); }, "is taken away"); }
+  if (s === 4 || s === 5) row(tri, "one triangle of the wall"); if (s === 4) row(line(c.stay), "the edge of the wall, while you watch"); if (s === 6) { row(g => { g.setLineDash([5, 3.4]); disc(g, 14, 14, 9, null, "#d39a00", 3); }, "the last bridge: tap it"); row(bit("front", 334, 262, 88), "the window that may fall"); } if (s === 7) { row(g => block(g, 4, 6, 20, 16, "#3b3442", "#ffd23e", 3, 4), "who threw the snowball"); row(g => { block(g, 3, 9, 22, 11, "#fffdf4", "#d9c9a8", 1, 2); }, "what is sent"); }
+  const p = t => side_.append(el("p", t)); side_.append(el("h3", "Good to know"));
+  p(["Without a mouse: press Tab until the crosshair shows, aim with the arrow keys, throw with Enter.", P.way ? "The hole is cut out of the picture of the whole wall." : "The broken wall has its hole where somebody drew it.", "Your cutter comes along into the next steps.", "In this step the cutter isn’t turned, so it keeps still while you drag it.", "It begins with the corners that give the fattest triangles.", "Which hits count as close, and how big the big hole is, we chose ourselves.", "Roof, sugar sticks and snow hold the edge of the wall.", "It would work the same for ten children, or a hundred."][s]);
+  if (P.inside) {
+    side_.append(el("h3", "The inside")); const W = D.W, open = 100 - 100 * W.loops.reduce((a, l) => a + areaOf(l), 0) / areaOf(FRONT); p(s === 1 && !P.way ? "Stored are two finished walls, and which of them is shown now." : "Blue is all that the program knows of the wall: " + many(cornersOf(W), "corner") + " in " + many(W.loops.length, "closed line") + ". They make " + many(countOf(W), "triangle") + ". " + (open < 0.05 ? "Nothing" : open.toFixed(1) + " % of the wall") + " is open.");
+    if (s === 6 && D.loose.length) p("Red parts hang together with nothing."); if (D.hits.length) { const box = el("div", "", "long"), pre = el("pre"); pre.textContent = D.hits.map(([x, y], i) => String(i + 1).padStart(2) + ". " + String(x).padStart(3) + " | " + String(y).padStart(3) + (D.o.still || s === 1 && !P.way ? "" : ", turned " + String(Math.round(360 * turnAt(P.seed, x, y, D.o.more || (s === 7 && P.dice ? "luck1 " + P.who : "")))).padStart(3) + "°")).join("\n"); box.tabIndex = 0; box.setAttribute("role", "region"); box.setAttribute("aria-label", "The hits"); box.append(pre); p("The hits, across and down" + (s === 7 ? ", on " + KIDS[P.who] + "’s computer:" : ":")); side_.append(box); }
+  } labels = keep;
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => el(tag_, text, cls), stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); for (const k of PASSING) state[k] = DEFAULTS[k]; state.hits = null; state.step = to; update(); }      // every step begins with a wall of its own. Your cutter comes along
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---------------------------------------------------------------------------
+// Throwing. The snowball flies, then the hole is there and the crumbs fall. Nothing moves by itself
+// ---------------------------------------------------------------------------
+let film = 0, over = {}, renderCount = 0, shown = null, playing = false, aim = [240, 214], dot = 0;
+function halt() { cancelAnimationFrame(film); film = 0; playing = false; over = {}; }
+const soft = t => t * t * (3 - 2 * t);
+function play(ms, frame, done) { if (calm.matches) { done(); return; } let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else { film = 0; done(); } }; film = requestAnimationFrame(go); }
+const seenBy = () => { const id = document.activeElement && document.activeElement.dataset.id; if (!id || !document.activeElement.matches(":focus-visible")) return {}; return id === "aim" ? { aim } : id === "bench" ? { dot } : {}; };
+const show = (o = {}) => draw(view, state, { ...seenBy(), ...o });
+function hush(text) { halt(); update(); over = { said: text }; show(over); }
+function throwAt(x, y, who = state.who) {
+  halt(); x = Math.round(x); y = Math.round(y); const P = state, D = measure({ ...P, who }), swap = P.step === 1 && !P.way; if (!within([FRONT], fine(x) + 0.5, fine(y) + 0.5)) { hush("Missed! Aim at the gingerbread."); return; } if (!swap && openAt(D.W.loops, x, y)) { hush("It flew through the hole."); return; } if (D.hits.length >= MOST) { hush("That’s enough snowballs for one wall."); return; }
+  const before = { ...state, who, hits: D.hits }; state.who = who; state.hits = [...D.hits, [x, y]]; state.snip = -1; update(); const was = measure(before), now = shown.D;
+  if (calm.matches) return; play(300, t => show0(before, { D: was, ball: { x, y, t } }), () => { if (P.step === 7) { play(900, t => show0(state, { D: now, slip: t }), update); return; } play(620, t => show0(state, { D: now, fall: t }), update); });
+}
+const show0 = (P, o) => draw(view, P, { ...seenBy(), ...o });
+function pressCutter() { const D = shown.D; if (!D.bites) { hush("Nothing to cut here: drag the cutter on"); return; } if (D.hits.length >= MOST) { hush("That’s enough for one wall."); return; } halt(); state.x = D.at[0]; state.y = D.at[1]; state.hits = [...D.hits, D.at]; update(); }
+function snipOn() {
+  if (playing) { halt(); update(); return; } halt(); const n = shown.D.n; if (state.snip < 0 || state.snip >= n) state.snip = 0; if (calm.matches) { state.snip = Math.min(n, state.snip + 1); if (state.snip >= n) state.snip = -1; update(); return; }      // with less movement: one triangle for each press
+  const from = state.snip, ms = clamp(110 * (n - from), 900, 9000); playing = true; update(); play(ms, t => { const now = from + Math.floor(t * (n - from)); if (now !== state.snip) { state.snip = now; $("snip").value = now; show(); } }, () => { playing = false; state.snip = -1; update(); });
+}
+const NAME_A = ["Honey", "Ginger", "Cinnamon", "Sugar", "Snow", "Fir", "Robin", "Lantern", "Almond", "Star"], NAME_B = ["Lane", "Hill", "Corner", "Row", "Yard", "Bridge", "Mill", "Gate"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A gingerbread house in the snow, and a snowman with snowballs", "A gingerbread house, and two small pictures: what was made beforehand", "A gingerbread house with holes, and the cutter with sixteen dots", "The wall as lines and dots, with the cutter lying over it", "The wall, divided into triangles", "The wall with many holes, divided into triangles", "A gingerbread house with holes all around one window", "Four screens with the same gingerbread house"];
+const HOTS = s => (s === 3 ? [["knife", "The cutter. The arrow keys move it, Enter cuts"]] : s === 2 ? [["bench", "The dots of the cutter. Left and right choose a dot, up and down pull it out or in"], ["aim", "The wall. The arrow keys aim, Enter throws a snowball"]] : [["aim", "The wall. The arrow keys aim, Enter throws a snowball"]]);
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const box = $("hots"), want = HOTS(state.step), had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.id : ""; if ([...box.children].map(b => b.dataset.id).join() !== want.map(w => w[0]).join()) { box.textContent = ""; for (const [id, label] of want) { const b = el("button", label); b.type = "button"; b.dataset.id = id; b.setAttribute("aria-label", label); b.addEventListener("click", () => { if (id === "aim") throwAt(...aim); if (id === "knife") pressCutter(); }); b.addEventListener("keydown", e => steer(e, id)); b.addEventListener("focus", () => { if (!film) show(over); }); b.addEventListener("blur", () => { if (!film) draw(view, state, over); }); box.append(b); } if (had) (box.querySelector('[data-id="' + had + '"]') || box.firstChild).focus({ preventScroll: true }); }
+  for (const b of box.children) { const F = shape, S = state.step === 7 ? (z => ({ x: z.X + z.x, y: z.Y + z.y, k: z.k }))(screensOf(F)[state.who]) : F, r = b.dataset.id === "bench" ? benchOf(F) : [S.x, S.y, WALL_W * S.k, WALL_H * S.k]; b.style.cssText = "left:" + r[0] / F.W * 100 + "%;top:" + r[1] / F.H * 100 + "%;width:" + r[2] / F.W * 100 + "%;height:" + r[3] / F.H * 100 + "%"; }
+}
+function steer(e, id) {
+  const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!way || e.altKey || e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); const far = e.shiftKey ? 30 : 10; halt();
+  if (id === "aim") { aim = [clamp(aim[0] + way[0] * far, 0, WALL_W), clamp(aim[1] + way[1] * far, 0, WALL_H)]; show(); } if (id === "knife") { const [x, y] = shown.D.at; state.x = clamp(x + way[0] * far, 0, WALL_W); state.y = clamp(y + way[1] * far, 0, WALL_H); update(); } if (id === "bench") { if (way[0]) { dot = (dot + way[0] + CORNERS) % CORNERS; show(); } else pull(dot, FAR.indexOf(state.cut[dot]) - way[1]); }
+}
+function pull(i, to, live = false) { const ch = FAR[clamp(Math.round(to), 0, 25)]; if (ch === state.cut[i]) return; state.cut = state.cut.slice(0, i) + ch + state.cut.slice(i + 1); if (live) { const { D } = show({ dot: i }); shown = { D }; sayTexts(D); } else update(); }
+function sayTexts(D) { for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; syncCaption(D); document.querySelectorAll("[data-cut]").forEach(b => b.setAttribute("aria-pressed", String(CUTTERS[b.dataset.cut] === state.cut))); }
+function update() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); writeHash();
+  const { D, ms } = show(), title_ = titleOf(D); shown = { D }; for (const k of ["way", "join", "look", "dice"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[k] === state[k]))); $("undo").disabled = !D.hits.length; $("whole").textContent = s === 6 ? "Put it back" : s === 5 ? "Start again" : "Whole wall"; $("whole").disabled = s === 5 || s === 6 ? D.begun : !D.hits.length;
+  if (s === 4) { $("snip").max = D.n; $("snip").value = D.snip; $("play").textContent = playing ? "Stop" : "Play"; $("snipOut").textContent = D.snip; } sayTexts(D); if (!state.embed || state.more) renderSide(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = s === 1 && !state.way ? "" : D.hits.length ? many(D.hits.length, "hit") : "No hole yet"; view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- A finger, a mouse, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.H / r.height]; }, onWall = ([x, y], S) => [(x - S.x) / S.k, (y - S.y) / S.k];
+function grip(q) {      // what a finger here would drag: a dot of the cutter, or the cutter itself
+  if (state.step === 2) { let best = -1, far = 26; handles(shape, state.cut).forEach(([x, y], i) => { const d = Math.hypot(x - q[0], y - q[1]); if (d < far) { far = d; best = i; } }); return best < 0 ? null : { dot: best }; }
+  if (state.step === 3) { const [x, y] = onWall(q, shape); if (x < -20 || x > WALL_W + 20 || y < 0 || y > WALL_H + 10) return null; const [a, b] = shown.D.at, near = Math.hypot(a - x, b - y) < 1.3 * shown.D.o.size; return { knife: near ? [a - x, b - y] : [0, 0] }; } return null;
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1));
+  on("undo", () => { halt(); state.hits = shown.D.hits.slice(0, -1); state.snip = -1; update(); }); on("whole", () => { halt(); state.hits = state.step === 5 || state.step === 6 ? null : []; state.snip = -1; update(); }); on("press", pressCutter); on("play", snipOn); $("snip").addEventListener("input", e => { const v = +e.target.value; set("snip", v >= shown.D.n ? -1 : v); });
+  for (const k of ["way", "join", "look", "dice"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => { const v = +b.dataset[k]; if (v === state[k]) return; const falls = k === "look" && v && shown.D.loose.length; set(k, v); if (falls && !calm.matches) { const D = { ...shown.D }, big = fallsOf(D.o, D.hits); if (big.some(p => p.at === D.hits.length - 1)) play(700, t => show0(state, { D, fall: t }), update); } }));
+  document.querySelectorAll("[data-cut]").forEach(b => b.addEventListener("click", () => set("cut", CUTTERS[b.dataset.cut]))); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = seed => { for (const k of PASSING) state[k] = DEFAULTS[k]; state.hits = null; set("seed", seed); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(2)); fresh(NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  let drag = null, dragged = false; const move = q => { dragged = true; if (drag.dot !== undefined) { const R = ringAt(shape), [u, v] = spoke(drag.dot); pull(drag.dot, (((q[0] - R.x) * u + (q[1] - R.y) * v) / R.size - 0.28) * 25 / 0.92, true); } else { const [x, y] = onWall(q, shape); state.x = clamp(Math.round(x + drag.knife[0]), 0, WALL_W); state.y = clamp(Math.round(y + drag.knife[1]), 0, WALL_H); const { D } = show(); shown = { D }; sayTexts(D); } };
+  view.addEventListener("touchstart", e => { if (e.touches.length === 1 && grip(placeAt(e.touches[0]))) e.preventDefault(); }, { passive: false });      // only a finger on a dot or on the cutter keeps the page from scrolling
+  view.addEventListener("pointerdown", e => { if (e.button) return; const q = placeAt(e); dragged = false; drag = grip(q); if (!drag) { if (e.pointerType === "touch") return; return; } halt(); view.setPointerCapture(e.pointerId); if (drag.dot !== undefined) { dot = drag.dot; show({ dot }); } else move(q); });
+  view.addEventListener("pointermove", e => { const q = placeAt(e); if (drag) { move(q); return; } if (e.pointerType !== "mouse") return; const g = grip(q); view.style.cursor = g ? "grab" : wallUnder(q) ? "crosshair" : ""; });
+  for (const end of ["pointerup", "pointercancel"]) view.addEventListener(end, () => { if (!drag) return; drag = null; dragged = true; update(); });
+  const wallUnder = q => { if (state.step === 3) return null; const list = state.step === 7 ? screensOf(shape).map((z, i) => [{ x: z.X + z.x, y: z.Y + z.y, k: z.k }, i]) : [[shape, state.who]]; for (const [S, i] of list) { const [x, y] = onWall(q, S); if (x >= -30 && x <= WALL_W + 30 && y >= -30 && y <= WALL_H + 12) return [x, y, i]; } return null; };
+  view.addEventListener("click", e => { if (dragged) { dragged = false; return; } const w = wallUnder(placeAt(e)); if (!w) return; let [x, y, i] = w; x = clamp(x, 0, WALL_W); y = clamp(y, 0, WALL_H); throwAt(x, y, i); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

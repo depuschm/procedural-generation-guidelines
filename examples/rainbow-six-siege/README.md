@@ -61,6 +61,14 @@ L'Heureux tells the parts and not one list, so the order of the later steps is t
 
 It began with one material. In late 2012 the team was asked for window panes that break by program. The panes convinced the project, wood and brick followed, and early in 2013 there was a playable demo ([L'Heureux, GDC 2016](https://www.youtube.com/watch?v=SjkQxowsL0I)). The designer Andrew Witts tells it from the other side: the new Rainbow Six started again in January 2013, saw the breakthrough and "just grabbed it" ([PC Gamer, 2014](https://www.pcgamer.com/rainbow-six-siege-interview-how-destruction-works-moddability-hostage-design/)). The demo wasn't robust, wasn't online and had no tools. The basic idea hardly changed in the three years to the release. The work went into everything around it ([L'Heureux, GDC 2016](https://www.youtube.com/watch?v=SjkQxowsL0I)).
 
+In the demo you throw snowballs at a gingerbread house. It shows the way from the cutter to the triangles, close hits that become one hole, a part that comes loose, and four screens that get only the place of the hit. The shapes, the sizes and the number of hits for a big hole are ours:
+
+<div class="demo" data-demo="a-hole-nobody-drew" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: how a wall breaks wherever you hit it, steps 1 to 8](../../demos/a-hole-nobody-drew.html#step=1&steps=1-8)
+
+</div>
+
 ### What is prepared, and what is worked out
 
 | Part | Prepared by people | Worked out during play | Source |

@@ -116,6 +116,14 @@ An edit rarely touches everything. In [Tiny Glade](../../examples/tiny-glade/REA
 
 </div>
 
+Damage is an edit, too. [Rainbow Six Siege](../../examples/rainbow-six-siege/README.md) keeps a wall as a flat outline. It takes the shape of the hole out of it at the place of the hit, and divides what is left into triangles ([L'Heureux, GDC 2016](https://www.youtube.com/watch?v=SjkQxowsL0I), [`MESH-33`](#MESH-33)). Hits close together become one large hole, because every small one adds triangles ([`MESH-32`](#MESH-32)):
+
+<div class="demo" data-demo="a-hole-nobody-drew" data-step="4" data-steps="1-7" markdown>
+
+[Interactive demo: how a wall breaks wherever you hit it, steps 1 to 7](../../demos/a-hole-nobody-drew.html#step=4&steps=1-7)
+
+</div>
+
 More demos on this topic, best first: [all demos on meshes and models](../../demos/README.md#meshes-and-models).
 
 ## Techniques
