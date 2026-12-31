@@ -50,6 +50,14 @@ Spore and Borderlands join parts that people made ([Rigblocks](https://www.cs.cm
 
 Where two parts meet, three things must agree at each point: the place, the direction in which the surface faces, and the bones that move it ([demo](../../demos/the-lizard-with-the-borrowed-tail.html#step=6)). Things that grow at open connectors can turn into long sticks for two reasons, and each needs its own cure ([`MESH-34`](#MESH-34), [demo](../../demos/the-load-that-grew-into-a-pole.html#step=4)).
 
+[Avorion](../../examples/avorion/README.md) builds its spaceships in this way: a first block, then in many rounds one part after another on an open connector ([cepheni, May 2022](https://community.boxelware.com/index.php?/topic/8795-stylegeneratorlua/)). In the demo you hang the first parts yourself:
+
+<div class="demo" data-demo="a-ship-grows-from-one-block" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: how a spaceship grows from a single block, steps 1 to 8](../../demos/a-ship-grows-from-one-block.html#step=1&steps=1-8)
+
+</div>
+
 ### Bodies that grow
 
 A creature also needs a skeleton. Spore wraps a skin around a spine that the player shapes, and tags each bone with what it can do, so that animations can find hands and mouths on any body ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf), [Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626), [`MESH-15`](#MESH-15)). The animals of [No Man's Sky](../../examples/no-mans-sky/README.md) start from "blueprints", templates of a few skeletons on which lengths, parts and colours vary ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [demo](../../demos/creature-blueprints.html#step=2)).

@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (166 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (136 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (137 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -108,12 +108,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Meshes and models
 
-11 demos. The guidelines: [Meshes and models](../specific/meshes/README.md).
+12 demos. The guidelines: [Meshes and models](../specific/meshes/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [Which way does this face look?](a-mill-by-its-faces.html) | How a generator asks each wall which way it looks before it places doors, wheels and chimneys. | How the game does it | [Spaceship Generator](../examples/spaceship-generator/README.md) |
 | 8 | [One outline, many pots](one-outline-many-pots.html) | How one fixed set of points gives many shapes, and when a combined shape must be drawn too. | How the game does it | [MakeHuman](../examples/makehuman/README.md) |
+| 8 | [How a spaceship grows from a single block](a-ship-grows-from-one-block.html) | How a program builds spaceships by hanging ready-made parts on open points. | How the game does it, in outline | [Avorion](../examples/avorion/README.md) |
 | 8 | [A mesh that loses its cheapest edges first](mesh-simplify.html) | How a landscape of triangles gets by with far fewer: always merge the two corners whose merging does least damage. | A known method |  |
 | 8 | [Bodies grown from a graph](creature-graphs.html) | How a small graph grows into a body of boxes, and how two such graphs have children. | A known method | [Evolved Virtual Creatures](../examples/evolved-virtual-creatures/README.md) |
 | 7 | [Build from simple solids, finish the whole](whole-shape-bevel.html) | How Limit Theory's code builds a ship from simple solids and rounds all its edges in one go. | How the game does it | [Limit Theory](../examples/limit-theory/README.md) |

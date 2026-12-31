@@ -53,6 +53,14 @@ The order is partly this page's. No source gives the whole of it. The steps desc
 | 9 | **Bring it into play.** The plan of blocks took 80 to 98 in 100 parts of the time that a new ship needed. So since August 2017 it's made beside the running game | [A budget for work during play](../../general/taxonomy.md#TAX-3) | Developer (August 2017, before the new generator) | [koonschi, August 2017](https://community.boxelware.com/index.php?/topic/3588-dev-progress-multithreading-update/) |
 | 10 | **Leave the known world alone.** New styles only appear in sectors that nobody has seen yet. The same held for new parts in 2022: "only affects newly discovered factions" | [Old land stays](../../specific/terrain/README.md#TERR-43) | Developer (February 2020, July 2022) | [koonschi, February 2020](https://community.boxelware.com/index.php?/topic/5993-beta-branch-patch-032-generator-improvements-endgame-content-and-tons-more/), [koonschi, July 2022](https://community.boxelware.com/index.php?/topic/8886-update-22-into-the-rift-dlc-patch-notes/) |
 
+The demo shows steps 3 to 7 with a box of eight parts of our own. Hang the first ship together by hand, then let the program draw the parts, and at last take two parts out of the box and see the ships turn into sticks:
+
+<div class="demo" data-demo="a-ship-grows-from-one-block" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: how a spaceship grows from a single block, steps 1 to 8](../../demos/a-ship-grows-from-one-block.html#step=3&steps=1-8)
+
+</div>
+
 ## How the makers fought bad ships
 
 The ship generator is older than the game. By Fox's summary of the interview, Kronfeldner wanted a game like the X series with generated ships and first wrote a program for them. Then they showed it to a friend: all these ships made of little boxes! The friend asked why players shouldn't build with the boxes ([forum, February 2017](https://community.boxelware.com/index.php?/topic/2142-interview-with-koonschi-german-entwickler-interview-mit-koonschi-deutsch/)).

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a spaceship grows from a single block</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; } .ckey .ctl output, .controls .ctl output { min-width: 1.7em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons for the keyboard and for screen readers. A finger or a mouse goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button.dot { border-radius: 50%; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #1f6fe0; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 4.4em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a spaceship grows from a single block</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In the space game Avorion, a program builds the ships of the peoples you meet. It begins with one block and hangs ready-made parts on it, again and again. How can that end in something that looks like a ship? Build one by hand, then let the program do the same. <a href="../examples/avorion/">Our page on the game</a> tells more. The guidelines behind it are <a href="../specific/meshes/#MESH-11">MESH-11</a>, on parts with marked places, and <a href="../specific/characters/#CHAR-32">CHAR-32</a>, on families that share a look.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> the makers of Avorion: a first block, hand-made parts, connector points, many rounds, a style for each people and kind, two reasons for stick-shaped ships. <b>Our own:</b> all parts and their points, the box, the lots, twelve parts, the ends, the mirror halves, every count.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="440" role="img" aria-label="One block in space with open points, and a box of parts"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few"><div class="line"><button class="btn" id="undo" type="button">Take a part back</button><button class="btn" id="clear" type="button">Start again</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="nextPart" type="button">Next part</button><button class="btn" id="oneBack" type="button">One back</button><button class="btn" id="fromStart" type="button">Start again</button></div></div>
+    <div class="ctl"><span class="lx">How many parts</span><span class="ls">Parts</span><div class="line"><input type="range" id="size" min="2" max="20" step="1" aria-label="How many parts are hung on by lot"><output id="sizeOut"></output></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="another" type="button">Another ship</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="change" type="button">Other colours</button><button class="btn" id="change1" type="button">Other favourite</button><button class="btn" id="change2" type="button">Other feature</button></div></div>
+    <div class="ctl few tog"><div class="line" id="kinds"><button class="btn" data-kind="0" type="button">All three</button><button class="btn" data-kind="1" type="button">Freighters</button><button class="btn" data-kind="2" type="button">Miners</button><button class="btn" data-kind="3" type="button">Carriers</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="branch" type="button">Take out hub and wing</button></div></div>
+    <div class="ctl few tog"><span class="lx">Where does the next part go?</span><span class="ls">Next part goes to</span><div class="line"><button class="btn" id="tip0" data-tip="0" type="button">Any point</button><button class="btn" data-tip="1" type="button">The farthest</button></div></div>
+    <label><span class="lx">Name of the people. It decides their ships and their style</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the people, which decides their ships and their style"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (which part hangs on which, and the lots)</span><span class="ls">Show what hangs on what</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> The program never plans a ship. It only knows its parts and which points are open. So whoever fills the box decides what can come out: enough parts with several points, or everything ends up in one long line.</p>
+    <p><strong>What is the game’s, and what is ours.</strong> A member of the team told the outline in the forum in 2022: people built many parts by hand, among them engines, noses and arms with solar panels. Each has connector points. A first block is made, and in many rounds parts are hung on, only at such points. The rest isn’t told, because the makers keep that script to themselves. So we filled the gaps in the simplest way: the eight parts and their points, how many of each lie in the box, the lots, twelve parts for a ship, how it’s finished, and the mirror halves. A part that has no room isn’t hung. The last open point never gets a part that brings none, or the ship would end too early.</p>
+    <p><strong>A style.</strong> The game’s ships have “faction styles”: all ships of a people share colours, structure and features such as spikes. How a style is stored isn’t told. A favourite part, of which three more lie in the box, is our way to give ships a common structure. The game also has styles for freighters, miners and carriers. Extra crates, drills and hangars are our way of doing that, and one of them is always hung first.</p>
+    <p><strong>What is a stick?</strong> We call a ship a stick if it’s at least six times as long as it’s wide on average. The limit is ours.</p>
+    <p><strong>More on the second reason.</strong> “End points” could also mean the end of the longest chain. <a href="the-load-that-grew-into-a-pole.html">The load that grew into a pole</a> tries both, and measures what helps.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://community.boxelware.com/index.php?/topic/8795-stylegeneratorlua/" target="_blank" rel="noopener">cepheni, Boxelware, 2022</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-ship-grows-from-one-block.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The outline is from three posts by the makers of Avorion in their forum:
+      <a href="https://community.boxelware.com/index.php?/topic/8795-stylegeneratorlua/">stylegenerator.lua</a> by cepheni, May 2022 (parts, connector points, the first block, the rounds, and the two reasons for the sticks),
+      <a href="https://community.boxelware.com/index.php?/topic/5937-new-ship-generator-teaser-trailer/">New Ship Generator Teaser Trailer</a> by koonschi, January 2020 (what the ships of a faction share), and
+      <a href="https://community.boxelware.com/index.php?/topic/5993-beta-branch-patch-032-generator-improvements-endgame-content-and-tons-more/">Beta Branch Patch 0.32</a> by koonschi, February 2020 (styles for ships, miners, freighters and carriers). No file of the game was used or looked at, no ship here is taken from it, and this demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in another language, built the same ships from the rules above: 728 fleets for 104 peoples. It found the same sticks in every fleet, and for four of the peoples the same number of sticks among 1,000 ships.</p>
+    <p>
+      The name, your ship and all choices are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. See also <a href="a-village-at-its-open-ends.html">A village that grows at its open ends</a>, where streets and houses grow in the same way.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a name and a number, so the same name gives the same ships ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (key, n) => stir(Math.imul(n + 1, 0x9e3779b1) ^ key) / 4294967296;      // the n-th lot of a ship: a number from 0 up to 1
+// ---------------------------------------------------------------------------
+// The box of parts. A ship lies on squares, seen from above. x: forwards, y: away from the middle line. Only the half with y >= 0 is
+// kept, the other half is its mirror image. Directions: 0 forwards, 1 outwards, 2 backwards, 3 inwards
+// ---------------------------------------------------------------------------
+const WAYS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const PARTS = "hwctnesa", BRINGS = { h: 3, w: 2, c: 1, t: 1, n: 0, e: 0, s: 0, a: 0, b: 1, d: 0, g: 1 };
+const FITS = { h: [0, 1, 2, 3], w: [1], c: [0, 1, 2, 3], t: [0, 1, 2, 3], n: [0], e: [1, 2, 3], s: [1], a: [1], b: [0, 1, 2, 3], d: [0, 1, 3], g: [1, 3] };      // b crate (freighter), d drill (miner), g hangar (carrier)
+const spot = (x, y) => x + "," + Math.abs(y);
+function cellsOf(kind, x, y, d) { const [a, b] = WAYS[d], n = kind === "t" || kind === "w" ? 2 : kind === "s" ? 2 : 1; return range(n).map(i => [x + a * i, y + b * i]); }
+function laneOf(kind, x, y) { return kind === "e" ? [[x - 1, y], [x - 2, y]] : kind === "n" || kind === "d" ? [[x + 1, y]] : []; }      // room that has to stay free: behind an engine, in front of a nose
+function pointsOf(kind, x, y, d) {
+  const c = cellsOf(kind, x, y, d), [u, v] = c[c.length - 1];
+  if (kind === "h") return [0, 1, 2, 3].filter(q => q !== (d + 2) % 4).map(q => ({ x, y, d: q }));
+  if (kind === "w") return [{ x: u, y: v, d: 1 }, { x: u, y: v, d: 2 }];
+  return BRINGS[kind] ? [{ x: u, y: v, d }] : [];
+}
+const targetOf = p => [p.x + WAYS[p.d][0], p.y + WAYS[p.d][1]];
+function newShip() { return { parts: [{ kind: "0", x: 0, y: 0, d: 0, by: -1 }], full: new Set([spot(0, 0)]), lane: new Set(), open: [{ x: 0, y: 0, d: 0, by: 0 }, { x: 0, y: 0, d: 1, by: 0 }, { x: 0, y: 0, d: 2, by: 0 }], lids: [], log: [] }; }
+const copyShip = s => ({ parts: [...s.parts], full: new Set(s.full), lane: new Set(s.lane), open: [...s.open], lids: [...s.lids], log: [...s.log] });
+function hasRoom(s, kind, p) {      // does this part fit on this point?
+  if (!FITS[kind].includes(p.d)) return false; const [x, y] = targetOf(p), c = cellsOf(kind, x, y, p.d);
+  return c.every(([a, b]) => b >= 0 && !s.full.has(spot(a, b)) && !s.lane.has(spot(a, b))) && laneOf(kind, x, y).every(([a, b]) => !s.full.has(spot(a, b)));
+}
+const stillOpen = (s, p) => { const [x, y] = targetOf(p); return y >= 0 && !s.full.has(spot(x, y)) && !s.lane.has(spot(x, y)); };
+function hang(s, kind, p) {      // hang a part on an open point: the point is used up, and the part brings its own
+  const [x, y] = targetOf(p), by = s.parts.length; s.parts.push({ kind, x, y, d: p.d, by: p.by }); for (const [a, b] of cellsOf(kind, x, y, p.d)) s.full.add(spot(a, b)); for (const [a, b] of laneOf(kind, x, y)) s.lane.add(spot(a, b));
+  s.open = [...s.open.filter(q => q !== p), ...pointsOf(kind, x, y, p.d).map(q => ({ ...q, by }))].filter(q => stillOpen(s, q)); return s;
+}
+// ---------------------------------------------------------------------------
+// The program: one round after the other. box: how many of each part lie in it, such as { h: 3, w: 2 }
+// ---------------------------------------------------------------------------
+const farOf = p => { const [x, y] = targetOf(p); return x * x + y * y; };
+function oneRound(s, box, key, n, tip, must) {      // must: the part that has to come now, such as the crate of a freighter
+  if (!s.open.length) return false; let list = s.open; if (must) { list = list.filter(p => hasRoom(s, must, p)); box = { [must]: 1 }; } if (tip) { const m = Math.max(...list.map(farOf)); list = list.filter(p => farOf(p) === m); }
+  const p = list[Math.floor(lot(key, 2 * n) * list.length)], last = s.open.length === 1;
+  const can = Object.keys(box).filter(k => box[k] > 0 && hasRoom(s, k, p) && (!last || hang(copyShip(s), k, p).open.length > 0)), sum = can.reduce((a, k) => a + box[k], 0);
+  if (!can.length) { s.open = s.open.filter(q => q !== p); s.lids.push(p); s.log.push({ p, kind: "" }); return true; }
+  let t = lot(key, 2 * n + 1) * sum, kind = can[can.length - 1]; for (const k of can) { t -= box[k]; if (t < 0) { kind = k; break; } } hang(s, kind, p); s.log.push({ p, kind }); return true;
+}
+function grow(box, key, rounds, tip, must) { const s = newShip(); for (let n = 0; n < rounds; n++) if (!oneRound(s, box, key, n, tip, n ? "" : must)) break; return s; }
+function finish(s, box) {      // what is still open gets an end: a nose in front, an engine at the back, a lid everywhere else
+  s.grown = s.parts.length; for (const p of [...s.open]) { if (!s.open.includes(p)) continue; const k = p.d === 0 ? "n" : p.d === 2 ? "e" : ""; if (k && box[k] > 0 && hasRoom(s, k, p)) hang(s, k, p); else { s.open = s.open.filter(q => q !== p); s.lids.push(p); } } return s;
+}
+function sizeOf(s) { let a = 0, b = 0, w = 0; for (const t of s.full) { const [x, y] = t.split(",").map(Number); a = Math.min(a, x); b = Math.max(b, x); w = Math.max(w, y); } const long = b - a + 1, wide = 2 * w + 1; return { long, wide, slim: Math.max(long, wide) / Math.min(long, wide) }; }
+// ---------------------------------------------------------------------------
+// Solid shapes with light and shadow. Every shape is a list of flat faces. A small painter of our own draws them dot by dot:
+// what is nearer covers what is farther, a lamp far away throws shadows, and narrow gaps get a little darker
+// ---------------------------------------------------------------------------
+const lin = c => c.map(v => (v / 255) ** 2.2), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mixed = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const mat = (h, o = {}) => ({ c: lin(typeof h === "string" ? hex(h) : h), e: 0, s: 0.25, ...o });      // e: how strongly it shines by itself, s: how shiny it is
+const unit = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); };
+function face(out, p, m, mid) {      // mid: a point inside the solid, so that we know which side of the face is outside
+  let n = [0, 0, 0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); }); n = unit(n);
+  if (mid) { const c = [0, 1, 2].map(k => p.reduce((s, a) => s + a[k], 0) / p.length); if ((c[0] - mid[0]) * n[0] + (c[1] - mid[1]) * n[1] + (c[2] - mid[2]) * n[2] < 0) n = n.map(v => -v); } out.push({ p, n, m });
+}
+function block(out, [x, y, z], [a, b, c], m, k = 0.05) {      // a box with bevelled edges. a, b, c: how long, wide and high it is
+  const h = [a / 2, b / 2, c / 2], mid = [x, y, z], at = (sx, sy, sz, f) => [x + sx * (h[0] - (f === 0 ? 0 : k)), y + sy * (h[1] - (f === 1 ? 0 : k)), z + sz * (h[2] - (f === 2 ? 0 : k))], S = [-1, 1], put = (p, q = m) => face(out, p, q, mid);
+  for (const s of S) { put([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => at(s, u, v, 0))); put([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => at(u, s, v, 1))); put([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => at(u, v, s, 2))); }
+  if (!k) return; for (const s of S) for (const t of S) { put([at(s, t, -1, 0), at(s, t, 1, 0), at(s, t, 1, 1), at(s, t, -1, 1)]); put([at(s, -1, t, 0), at(s, 1, t, 0), at(s, 1, t, 2), at(s, -1, t, 2)]); put([at(-1, s, t, 1), at(1, s, t, 1), at(1, s, t, 2), at(-1, s, t, 2)]); for (const r of S) put([at(s, t, r, 0), at(s, t, r, 1), at(s, t, r, 2)]); }
+}
+const ALONG = [(l, u, v) => [l, u, v], (l, u, v) => [u, l, v], (l, u, v) => [u, v, l]];      // shapes that are pulled along x, y or z
+function pull(out, axis, rings, m, ends = Array.isArray(m) ? [m[0], m[m.length - 1]] : [m, m]) {      // a tube from ring to ring. A ring: { at, u, v, w, h, cut } is a rectangle with cut corners, { at, u, v, r, n } a circle
+  const to = ALONG[axis], pts = rings.map(({ at, u = 0, v = 0, w, h, cut = 0, r, n = 14 }) => (r != null ? range(n).map(i => to(at, u + r * Math.cos((i + 0.5) / n * TAU), v + r * Math.sin((i + 0.5) / n * TAU))) : [[w - cut, -h], [w, -h + cut], [w, h - cut], [w - cut, h], [cut - w, h], [-w, h - cut], [-w, cut - h], [cut - w, -h]].map(([a, b]) => to(at, u + a, v + b))));
+  const mids = rings.map(({ at, u = 0, v = 0 }) => to(at, u, v)), half = i => mids[i].map((q, k) => (q + mids[i + 1][k]) / 2);
+  for (let i = 0; i + 1 < pts.length; i++) { const n = pts[i].length; for (let j = 0; j < n; j++) face(out, [pts[i][j], pts[i][(j + 1) % n], pts[i + 1][(j + 1) % n], pts[i + 1][j]], Array.isArray(m) ? m[i] : m, half(i)); }
+  if (ends[0]) face(out, pts[0], ends[0], half(0)); if (ends[1]) face(out, pts[pts.length - 1], ends[1], half(pts.length - 2));
+}
+function plate(out, axis, poly, lo, hi, m, side = m) {      // a flat piece with a given outline. axis: the direction in which it’s thin
+  const to = axis === 2 ? (a, b, t) => [a, b, t] : (a, b, t) => [a, t, b], A = poly.map(([a, b]) => to(a, b, lo)), B = poly.map(([a, b]) => to(a, b, hi)), mid = [0, 1, 2].map(k => [...A, ...B].reduce((s, q) => s + q[k], 0) / A.length / 2); face(out, A, m, mid); face(out, B, m, mid); A.forEach((a, i) => { const j = (i + 1) % A.length; face(out, [a, A[j], B[j], B[i]], side, mid); });
+}
+function spike(out, base, tip, r, m) { const d = unit(tip.map((v, i) => v - base[i])), a = unit(Math.abs(d[2]) > 0.8 ? [1, 0, 0] : [-d[1], d[0], 0]), b = [d[1] * a[2] - d[2] * a[1], d[2] * a[0] - d[0] * a[2], d[0] * a[1] - d[1] * a[0]], q = range(5).map(i => base.map((v, k) => v + r * (Math.cos(i / 5 * TAU) * a[k] + Math.sin(i / 5 * TAU) * b[k]))), mid = base.map((v, k) => v * 0.7 + tip[k] * 0.3); q.forEach((p, i) => face(out, [p, q[(i + 1) % 5], tip], m, mid)); }
+function dome(out, [x, y, z], r, h, m, n = 12, k = 4) { const at = (i, j) => { const a = i / n * TAU, b = j / k * Math.PI / 2; return [x + r * Math.cos(a) * Math.cos(b), y + r * Math.sin(a) * Math.cos(b), z + h * Math.sin(b)]; }; for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) face(out, j === k - 1 ? [at(i, j), at(i + 1, j), at(0, k)] : [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], Array.isArray(m) ? m[j] : m, [x, y, z]); }
+// ---- The eye looks down at an angle, from behind: the ship flies away to the upper right ----
+const EYE_A = -0.42, EYE_E = 0.92, CA = Math.cos(EYE_A), SA = Math.sin(EYE_A), SE = Math.sin(EYE_E), CE = Math.cos(EYE_E);
+const flat = (x, y, z) => { const h = y * CA - x * SA; return [x * CA + y * SA, -(h * SE + z * CE), z * SE - h * CE]; };      // across, down, and how near
+const LAMP = unit([0.15, 0.62, 0.95]), LA = unit([LAMP[1], -LAMP[0], 0]), LB = [LAMP[1] * LA[2] - LAMP[2] * LA[1], LAMP[2] * LA[0] - LAMP[0] * LA[2], LAMP[0] * LA[1] - LAMP[1] * LA[0]], RIM = unit([-0.7, -0.6, 0.15]);
+const SHINE = unit([LAMP[0] + SA * CE, LAMP[1] - CA * CE, LAMP[2] + SE]);      // halfway between the lamp and the eye
+const TO_S = Uint8ClampedArray.from({ length: 4097 }, (_, i) => Math.round(255 * (i / 4096) ** (1 / 2.2)));
+// ---- The faces of one part, cut into triangles and packed tightly, so that nine ships can be painted at once ----
+function pack(faces) {
+  let n = 0; for (const f of faces) n += f.p.length - 2; const pos = new Float32Array(n * 9), nor = new Float32Array(n * 3), of = new Uint16Array(n), mats = []; let t = 0;
+  faces.forEach((f, i) => { mats.push(f.m); for (let k = 1; k + 1 < f.p.length; k++, t++) { of[t] = i; nor.set(f.n, t * 3); pos.set(f.p[0], t * 9); pos.set(f.p[k], t * 9 + 3); pos.set(f.p[k + 1], t * 9 + 6); } }); return { n, pos, nor, of, mats, edge: null };
+}
+function boundsOf(list) {      // list: packed parts, each { shape, x, y, flip }. How far they reach across and down, in squares
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9, far = 0; for (const q of list) { const { pos } = q.shape, s = q.flip ? -1 : 1; for (let i = 0; i < pos.length; i += 3) { const x = pos[i] + q.x, y = (pos[i + 1] + q.y) * s, z = pos[i + 2], h = y * CA - x * SA, u = x * CA + y * SA, v = -(h * SE + z * CE); if (u < a) a = u; if (u > c) c = u; if (v < b) b = v; if (v > d) d = v; const r = x * x + y * y + z * z; if (r > far) far = r; } } return { x: a, y: b, w: c - a, h: d - b, far: Math.sqrt(far) };
+}
+function fillTri(buf, W, H, ax, ay, az, bx, by, bz, cx, cy, cz, id, ids) {      // one triangle into a buffer that remembers how near each dot is
+  const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (area < 1e-7 && area > -1e-7) return; const y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), y1 = Math.min(H - 1, Math.floor(Math.max(ay, by, cy) - 0.5)), gx = ((bz - az) * (cy - ay) - (by - ay) * (cz - az)) / area, gy = ((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) / area;
+  for (let y = y0; y <= y1; y++) {
+    const Y = y + 0.5; let lo = 1e9, hi = -1e9, x; if ((ay <= Y) !== (by <= Y)) { x = ax + (Y - ay) * (bx - ax) / (by - ay); if (x < lo) lo = x; if (x > hi) hi = x; } if ((by <= Y) !== (cy <= Y)) { x = bx + (Y - by) * (cx - bx) / (cy - by); if (x < lo) lo = x; if (x > hi) hi = x; } if ((cy <= Y) !== (ay <= Y)) { x = cx + (Y - cy) * (ax - cx) / (ay - cy); if (x < lo) lo = x; if (x > hi) hi = x; }
+    const x0 = Math.max(0, Math.ceil(lo - 0.5)), x1 = Math.min(W - 1, Math.ceil(hi - 0.5) - 1); let z = az + (x0 + 0.5 - ax) * gx + (Y - ay) * gy, k = y * W + x0; for (x = x0; x <= x1; x++, k++, z += gx) if (z > buf[k]) { buf[k] = z; if (ids) ids[k] = id; }
+  }
+}
+const AIR = [0.1, 0.12, 0.19], SIDE = [0.4, 0.44, 0.58], SUN = [1.12, 1.03, 0.9];
+function solid(list, scale, dense) {      // paints the parts: scale dots of the page for one square, dense dots of the screen for one dot of the page. Gives a picture and where its corner lies
+  const B = boundsOf(list), S = 2, pad = 2, w = Math.ceil(B.w * scale * dense) + 2 * pad, h = Math.ceil(B.h * scale * dense) + 2 * pad, W = w * S, H = h * S, f = scale * dense * S, ox = pad * S - B.x * f, oy = pad * S - B.y * f, near = new Float32Array(W * H).fill(-1e9), ids = new Uint32Array(W * H);
+  const SHADE = scale * dense < 24 ? 256 : 512, map = new Float32Array(SHADE * SHADE).fill(-1e9), g = SHADE / 2 / (B.far + 0.1), mid = SHADE / 2; let all = 1; for (const q of list) all += q.shape.mats.length; const light = new Float32Array(all * 10); let first = 1; const [L0, L1, L2] = LAMP, [A0, A1] = LA, [B0, B1, B2] = LB, P = new Float64Array(9), Q = new Float64Array(9);
+  for (const q of list) {
+    const { n, pos, nor, of, mats } = q.shape, s = q.flip ? -1 : 1; let was = -1, seen = false, facing = false, shines = false;
+    for (let t = 0; t < n; t++) {
+      if (of[t] !== was) {      // a new face: how bright is it?
+        was = of[t]; const nx = nor[t * 3], ny = nor[t * 3 + 1] * s, nz = nor[t * 3 + 2], m = mats[was], key = nx * L0 + ny * L1 + nz * L2, rim = Math.max(0, nx * RIM[0] + ny * RIM[1] + nz * RIM[2]), up = nz * 0.5 + 0.5, o = (first + was) * 10, sp = m.s * Math.max(0, nx * SHINE[0] + ny * SHINE[1] + nz * SHINE[2]) ** 24 * 0.5; seen = nz * SE - (ny * CA - nx * SA) * CE > 0; facing = key > 0; shines = m.e > 0;
+        for (let k = 0; k < 3; k++) { light[o + k] = m.c[k] * (AIR[k] * (0.55 + up * 0.9) + rim * SIDE[k]); light[o + 3 + k] = m.c[k] * Math.max(0, key) * SUN[k] + sp; light[o + 7 + k] = m.c[k]; } light[o + 6] = m.e;
+      }
+      if (!seen && !facing) continue; for (let k = 0; k < 3; k++) { const i = t * 9 + k * 3, x = pos[i] + q.x, y = (pos[i + 1] + q.y) * s, z = pos[i + 2], hh = y * CA - x * SA; P[k * 3] = (x * CA + y * SA) * f + ox; P[k * 3 + 1] = -(hh * SE + z * CE) * f + oy; P[k * 3 + 2] = z * SE - hh * CE; Q[k * 3] = mid + g * (x * A0 + y * A1); Q[k * 3 + 1] = mid + g * (x * B0 + y * B1 + z * B2); Q[k * 3 + 2] = x * L0 + y * L1 + z * L2; }
+      if (seen) fillTri(near, W, H, P[0], P[1], P[2], P[3], P[4], P[5], P[6], P[7], P[8], first + was, ids); if (facing && !shines) fillTri(map, SHADE, SHADE, Q[0], Q[1], Q[2], Q[3], Q[4], Q[5], Q[6], Q[7], Q[8], 0, null);
+    } first += mats.length;
+  }
+  const img = new ImageData(w, h), to = img.data, bw = Math.ceil(w / 4), bh = Math.ceil(h / 4), glow = new Float32Array(bw * bh * 3); let lit = false; const reach = 0.16 * f, OFF = [[1, 0.2], [-0.8, 0.6], [0.3, -1], [-0.4, -0.7], [0.6, 0.8], [-1, -0.1]].map(([a, b]) => [Math.round(a * reach), Math.round(b * reach)]), S2 = S * S, bias = 0.05;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let R = 0, G = 0, Bl = 0, A = 0, er = 0, eg = 0, eb = 0;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const X = x * S + i, Y = y * S + j, k = Y * W + X, id = ids[k]; if (!id) continue; A++; const o = id * 10, z = near[k];
+      if (light[o + 6]) { const e = light[o + 6], m0 = light[o + 7], m1 = light[o + 8], m2 = light[o + 9]; R += m0 * e; G += m1 * e; Bl += m2 * e; er += m0 * e; eg += m1 * e; eb += m2 * e; lit = true; continue; }
+      const u = (X + 0.5 - ox) / f, v = -(Y + 0.5 - oy) / f, hh = v * SE - z * CE, pz = v * CE + z * SE, px = u * CA - hh * SA, py = u * SA + hh * CA, a = mid + g * (px * A0 + py * A1), b = mid + g * (px * B0 + py * B1 + pz * B2), d = px * L0 + py * L1 + pz * L2 + bias; let sun = 0;
+      for (let t = 0; t < 4; t++) { const q = Math.round(a + (t & 1 ? 0.9 : -0.9)), r_ = Math.round(b + (t & 2 ? 0.9 : -0.9)); if (map[r_ * SHADE + q] < d) sun += 0.25; }
+      let shut = 0; for (const [p, q] of OFF) { const X2 = X + p, Y2 = Y + q; if (X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H) continue; const dz = near[Y2 * W + X2] - z; if (dz > 0.06 && dz < 0.9) shut++; } const open = 1 - shut * 0.085;
+      let edge = 1; if (X > 0 && Y > 0) { const n1 = ids[k - 1], n2 = ids[k - W]; if ((n1 !== id && Math.abs(near[k - 1] - z) < 0.03) || (n2 !== id && Math.abs(near[k - W] - z) < 0.03)) edge = 1.1; else if (near[k - 1] - z > 0.12 || near[k - W] - z > 0.12 || (X + 1 < W && near[k + 1] - z > 0.12)) edge = 0.72; }
+      const q = open * edge, s = sun * q; R += light[o] * q + light[o + 3] * s; G += light[o + 1] * q + light[o + 4] * s; Bl += light[o + 2] * q + light[o + 5] * s;
+    }
+    if (!A) continue; const k = (y * w + x) * 4; to[k] = TO_S[Math.min(4096, R / A * 4096 | 0)]; to[k + 1] = TO_S[Math.min(4096, G / A * 4096 | 0)]; to[k + 2] = TO_S[Math.min(4096, Bl / A * 4096 | 0)]; to[k + 3] = Math.round(255 * A / S2); if (er + eg + eb) { const b = ((y >> 2) * bw + (x >> 2)) * 3; glow[b] += er / S2 / 16; glow[b + 1] += eg / S2 / 16; glow[b + 2] += eb / S2 / 16; }
+  }
+  const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h; canvas.getContext("2d").putImageData(img, 0, 0); let halo = null; const d = scale * dense, m = Math.max(2, Math.round(d * 0.3 / 4));
+  if (lit) {      // a soft shine around lit windows: the bright dots, blurred
+    const e = 3 * m, gw = bw + 2 * e, gh = bh + 2 * e; let a = new Float32Array(gw * gh * 3), t = new Float32Array(gw * gh * 3); for (let y = 0; y < bh; y++) for (let x = 0; x < bw * 3; x++) a[((y + e) * gw + e) * 3 + x] = glow[y * bw * 3 + x];
+    for (let pass = 0; pass < 3; pass++) for (const [n, l, step, jump] of [[gh, gw, 3, gw * 3], [gw, gh, gw * 3, 3]]) { for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) { let sum = 0; const o = i * jump + q; for (let j = -m; j < l; j++) { if (j + m < l) sum += a[o + (j + m) * step]; if (j - m - 1 >= 0) sum -= a[o + (j - m - 1) * step]; if (j >= 0) t[o + j * step] = sum / (2 * m + 1); } } [a, t] = [t, a]; }
+    const pic = new ImageData(gw, gh); for (let i = 0; i < gw * gh; i++) { for (let q = 0; q < 3; q++) pic.data[i * 4 + q] = Math.min(255, Math.max(0, a[i * 3 + q]) * 230); pic.data[i * 4 + 3] = 255; } halo = document.createElement("canvas"); halo.width = gw; halo.height = gh; halo.getContext("2d").putImageData(pic, 0, 0); halo.off = e;
+  }
+  return { canvas, halo, dense, x: B.x * scale - pad / dense, y: B.y * scale - pad / dense, w: w / dense, h: h / dense };
+}
+function putSolid(ctx, s, x, y, k = 1) {      // x, y: where the middle of the ship’s first block lies on the page
+  ctx.drawImage(s.canvas, x + s.x * k, y + s.y * k, s.w * k, s.h * k); if (!s.halo) return; const q = 4 / s.dense * k; ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(s.halo, x + s.x * k - s.halo.off * q, y + s.y * k - s.halo.off * q, s.halo.width * q, s.halo.height * q); ctx.restore();
+}
+// ---------------------------------------------------------------------------
+// What the parts look like, built from solid shapes. All of it is ours
+// ---------------------------------------------------------------------------
+const COLOURS = [      // of a people: the hull, a second colour, the trim, the light behind the windows, the glow of the engines
+  { name: "cream and rust", hull: "#e9dfc9", two: "#b9512f", trim: "#f0a63c", win: "#ffd27a", fire: "#58c8ff" },
+  { name: "white and teal", hull: "#dfe9ea", two: "#1f8f8c", trim: "#ff7d5c", win: "#fff0b0", fire: "#7dffd8" },
+  { name: "plum and gold", hull: "#ab8cc4", two: "#5b3f7e", trim: "#f2c14e", win: "#ffd98c", fire: "#ff8ad4" },
+  { name: "sand and blue", hull: "#d9b98a", two: "#35609c", trim: "#f4f0e2", win: "#a8f0ff", fire: "#ffb44a" },
+  { name: "moss and orange", hull: "#a9ba86", two: "#4d6a45", trim: "#f58a3a", win: "#ffe59a", fire: "#9dff7a" },
+  { name: "rose and grey", hull: "#e4a5a0", two: "#5b6273", trim: "#fff1e0", win: "#ffe08a", fire: "#b49bff" },
+];
+const FEATURES = ["spikes", "fins", "rings", "domes"], LIKES = ["w", "t", "s", "c"];      // the special feature of a people, and the part it likes best
+const paints = [];
+function paintOf(i) { if (paints[i]) return paints[i]; const c = COLOURS[i]; return paints[i] = { hull: mat(c.hull), two: mat(c.two), trim: mat(c.trim, { s: 0.4 }), dark: mat("#3a3f4c", { s: 0.5 }), steel: mat("#8b93a3", { s: 0.6 }), win: mat(c.win, { e: 1 }), fire: mat(c.fire, { e: 1 }), core: mat("#ffffff", { e: 1 }), cell: mat("#1d3a86", { s: 0.3 }), grid: mat("#b9c6dc"), glass: mat("#16243c", { s: 1 }), red: mat("#ff5a4a", { e: 1 }), green: mat("#5dff9a", { e: 1 }) }; }
+const oct = (at, w, h, cut, u = 0, v = 0) => ({ at, w, h, cut, u, v }), circ = (at, r, u = 0, v = 0, n = 14) => ({ at, r, u, v, n });
+function windows(o, x0, x1, n, y, z, w, h, m) { for (let i = 0; i < n; i++) { const x = n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1); for (const s of [-1, 1]) block(o, [x, s * y, z], [w, 0.03, h], m, 0); } }      // a row of lit windows on both sides
+const DRAW = {
+  0(o, p) {      // the first block
+    block(o, [0, 0, 0], [0.98, 0.98, 0.6], p.hull, 0.09); block(o, [0, 0, 0.3], [0.74, 0.74, 0.1], p.two, 0.04); pull(o, 2, [circ(0.34, 0.27), circ(0.46, 0.27), circ(0.5, 0.22)], p.trim); pull(o, 2, [circ(0.5, 0.17), circ(0.52, 0.17)], p.win); windows(o, -0.24, 0.24, 3, 0.49, 0.02, 0.14, 0.13, p.win); for (const s of [-0.24, 0, 0.24]) block(o, [-0.49, s, 0.02], [0.03, 0.14, 0.13], p.win, 0);
+  },
+  h(o, p) {      // the hub
+    block(o, [0, 0, -0.02], [0.92, 0.92, 0.46], p.hull, 0.12); pull(o, 2, [circ(0.2, 0.34, 0, 0, 16), circ(0.31, 0.34, 0, 0, 16), circ(0.34, 0.3, 0, 0, 16)], p.two); pull(o, 2, [circ(0.33, 0.13, 0, 0, 10), circ(0.4, 0.1, 0, 0, 10)], p.trim); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) block(o, [a * 0.4, b * 0.4, 0.2], [a ? 0.1 : 0.3, b ? 0.1 : 0.3, 0.06], p.trim, 0.02);
+  },
+  c(o, p) {      // the cabin, with many windows
+    block(o, [0, 0, -0.04], [0.96, 0.8, 0.42], p.hull, 0.07); pull(o, 0, [oct(-0.38, 0.28, 0.1, 0.05, 0, 0.25), oct(0.2, 0.28, 0.12, 0.05, 0, 0.27), oct(0.4, 0.2, 0.05, 0.03, 0, 0.21)], p.two); block(o, [-0.08, 0, 0.4], [0.36, 0.3, 0.06], p.trim, 0.02);
+    windows(o, -0.34, 0.34, 5, 0.405, -0.01, 0.09, 0.12, p.win); windows(o, -0.24, 0.1, 3, 0.282, 0.27, 0.1, 0.07, p.win); for (const s of [-0.22, 0, 0.22]) block(o, [-0.485, s, -0.01], [0.03, 0.13, 0.12], p.win, 0);
+  },
+  t(o, p, d) {      // the tank: two squares long, lying in the direction in which it was hung
+    const a = d % 2, k = WAYS[d][a]; const at = v => v * k, r = 0.37; pull(o, a, [circ(at(-0.46), 0.2), circ(at(-0.36), 0.32), circ(at(-0.2), r), circ(at(1.2), r), circ(at(1.36), 0.32), circ(at(1.46), 0.2)], [p.two, p.two, p.hull, p.two, p.two]); for (const v of [-0.12, 0.5, 1.12]) pull(o, a, [circ(at(v - 0.05), r + 0.035), circ(at(v + 0.05), r + 0.035)], p.trim);
+  },
+  n(o, p) {      // the nose
+    pull(o, 0, [oct(-0.5, 0.4, 0.23, 0.08), oct(-0.1, 0.37, 0.21, 0.08), oct(0.42, 0.2, 0.12, 0.05, 0, -0.04), oct(0.62, 0.09, 0.06, 0.02, 0, -0.06)], [p.hull, p.hull, p.trim]); pull(o, 0, [oct(-0.36, 0.23, 0.05, 0.03, 0, 0.23), oct(-0.12, 0.22, 0.09, 0.05, 0, 0.23), oct(0.2, 0.12, 0.02, 0.01, 0, 0.13)], [p.two, p.win]); for (const s of [-1, 1]) block(o, [-0.2, s * 0.4, 0], [0.3, 0.04, 0.08], p.trim, 0.01);
+  },
+  e(o, p) {      // the engine. Its fire is painted later
+    pull(o, 0, [oct(0.46, 0.2, 0.16, 0.06), oct(0.34, 0.33, 0.26, 0.1), oct(-0.12, 0.35, 0.28, 0.11), oct(-0.2, 0.27, 0.22, 0.09)], [p.two, p.hull, p.two]); pull(o, 0, [circ(-0.18, 0.2), circ(-0.46, 0.31)], p.dark, [null, null]); pull(o, 0, [circ(-0.2, 0.18), circ(-0.44, 0.27)], p.fire, [p.core, null]); pull(o, 0, [circ(-0.42, 0.33), circ(-0.48, 0.33)], p.steel, [null, null]); face(o, range(14).map(i => [-0.4, 0.26 * Math.cos((i + 0.5) / 14 * TAU), 0.26 * Math.sin((i + 0.5) / 14 * TAU)]), p.fire, [0, 0, 0]); face(o, range(14).map(i => [-0.41, 0.15 * Math.cos((i + 0.5) / 14 * TAU), 0.15 * Math.sin((i + 0.5) / 14 * TAU)]), p.core, [0, 0, 0]); block(o, [0.1, 0, 0.28], [0.36, 0.16, 0.08], p.trim, 0.03);
+  },
+  s(o, p) {      // the arm with solar panels, two squares long
+    block(o, [0, 0.52, 0], [0.09, 2, 0.09], p.steel, 0.02); block(o, [0, -0.34, 0], [0.3, 0.26, 0.24], p.two, 0.04); for (const y of [0.18, 1.02]) { block(o, [0, y, 0.05], [0.94, 0.78, 0.04], p.grid, 0); for (const a of [-1, 0, 1]) for (const b of [-0.5, 0.5]) block(o, [a * 0.305, y + b * 0.37, 0.07], [0.28, 0.34, 0.03], p.cell, 0); } block(o, [0, 1.5, 0.02], [0.14, 0.08, 0.1], p.trim, 0.02);
+  },
+  a(o, p) {      // the antenna
+    block(o, [0, -0.18, 0], [0.34, 0.6, 0.26], p.two, 0.05); pull(o, 2, [circ(0.1, 0.06, 0, 0.02, 8), circ(0.36, 0.05, 0, 0.02, 8)], p.steel); const n = 14, ring = (r, z, dx) => range(n).map(i => { const a = (i + 0.5) / n * TAU; return [0.02 + dx + r * Math.cos(a) * 0.86 , 0.02 + r * Math.sin(a), z + r * Math.cos(a) * -0.5]; }), A = ring(0.07, 0.4, 0), B = ring(0.27, 0.47, 0.03), C = ring(0.4, 0.58, 0.07); for (let i = 0; i < n; i++) { const j = (i + 1) % n; face(o, [A[i], A[j], B[j], B[i]], p.hull, [0, 0, -5]); face(o, [B[i], B[j], C[j], C[i]], p.hull, [0, 0, -5]); } face(o, A, p.trim, [0, 0, -5]); spike(o, [0.03, 0.02, 0.42], [0.2, 0.02, 0.86], 0.035, p.steel); block(o, [0.2, 0.02, 0.86], [0.08, 0.08, 0.08], p.red, 0.02);
+  },
+  w(o, p) {      // the wing, two squares long
+    plate(o, 2, [[0.46, -0.5], [0.24, 0.6], [-0.02, 1.48], [-0.47, 1.48], [-0.47, -0.5]], -0.07, 0.07, p.hull); plate(o, 2, [[0.47, -0.5], [0.25, 0.6], [-0.01, 1.48], [-0.13, 1.48], [0.13, 0.6], [0.33, -0.5]], -0.09, 0.09, p.two); plate(o, 2, [[0.02, 0.1], [-0.08, 0.5], [-0.4, 0.5], [-0.4, 0.1]], 0.07, 0.1, p.trim); block(o, [-0.06, -0.3, 0], [0.8, 0.44, 0.24], p.hull, 0.07); block(o, [-0.24, 1.36, 0], [0.5, 0.22, 0.2], p.two, 0.05); block(o, [0.03, 1.36, 0.02], [0.06, 0.12, 0.08], p.green, 0);
+  },
+  b(o, p) { block(o, [0, 0, 0.04], [0.94, 0.94, 0.72], p.trim, 0.04); for (const x of [-0.3, 0, 0.3]) block(o, [x, 0, 0.04], [0.07, 0.98, 0.76], p.two, 0.02); block(o, [0, 0, 0.42], [0.5, 0.34, 0.03], p.hull, 0.01); },      // the crate of a freighter
+  d(o, p) {      // the drill of a miner
+    pull(o, 0, [oct(-0.5, 0.36, 0.26, 0.1), oct(-0.16, 0.36, 0.26, 0.1), oct(-0.1, 0.28, 0.2, 0.08)], [p.hull, p.two]); const z = [[-0.1, 0.36], [0.08, 0.31], [0.08, 0.27], [0.28, 0.22], [0.28, 0.18], [0.46, 0.13], [0.46, 0.09], [0.7, 0.01]]; pull(o, 0, z.map(([a, r]) => circ(a, r, 0, 0, 10)), z.map((_, i) => (i % 2 ? p.dark : i % 4 ? p.steel : p.trim)));
+  },
+  g(o, p) {      // the hangar of a carrier
+    block(o, [0, 0, -0.16], [0.98, 0.98, 0.2], p.hull, 0.05); block(o, [0.32, 0, 0.12], [0.32, 0.98, 0.4], p.hull, 0.06); for (const s of [-1, 1]) block(o, [-0.12, s * 0.42, 0.06], [0.72, 0.12, 0.3], p.two, 0.04); block(o, [0.14, 0, 0.06], [0.05, 0.66, 0.26], p.win, 0); block(o, [-0.2, 0, -0.05], [0.5, 0.05, 0.02], p.trim, 0); for (const s of [-0.24, 0.24]) for (const x of [-0.4, -0.2, 0]) block(o, [x, s, -0.05], [0.07, 0.05, 0.02], p.win, 0);
+  },
+};
+const HIGH = { 0: 0.5, h: 0.38, c: 0.42, b: 0.4, n: 0.2, t: 0.38, e: 0.3, g: 0.3 };
+function dress(o, kind, f, p) {      // the special feature of a people: every closed block of its ships carries it
+  if (!"0hcbg".includes(kind)) return; const z = HIGH[kind] - 0.08;
+  if (f === 0) { for (const [x, s] of [[0.26, 0.34], [0.0, 0.5], [-0.28, 0.68]]) spike(o, [x, 0, z], [x - s * 0.55, 0, z + s], 0.09, p.trim); for (const s of [-1, 1]) spike(o, [-0.3, s * 0.3, z - 0.12], [-0.62, s * 0.56, z + 0.3], 0.08, p.trim); }
+  if (f === 1) plate(o, 1, [[0.38, z - 0.05], [-0.22, z + 0.72], [-0.58, z + 0.72], [-0.4, z - 0.05]], -0.045, 0.045, p.trim);
+  if (f === 2) { const n = 20, r = 0.7, q = 0.055, at = (i, a, b) => { const t = i / n * TAU; return [a, (r + b) * Math.cos(t), (r + b) * Math.sin(t) * 0.92]; }; for (let i = 0; i < n; i++) { const j = i + 1, m = [0, at(i + 0.5, 0, 0)[1], at(i + 0.5, 0, 0)[2]]; face(o, [at(i, -q, q), at(j, -q, q), at(j, q, q), at(i, q, q)], p.trim, m); face(o, [at(i, -q, -q), at(j, -q, -q), at(j, q, -q), at(i, q, -q)], p.trim, m); for (const s of [-q, q]) face(o, [at(i, s, -q), at(j, s, -q), at(j, s, q), at(i, s, q)], p.trim, m); } }
+  if (f === 3) { pull(o, 2, [circ(z - 0.04, 0.33, 0, 0, 14), circ(z + 0.08, 0.33, 0, 0, 14)], p.trim); dome(o, [0, 0, z + 0.07], 0.28, 0.3, [0.3, 0.42, 0.56, 0.75].map(e => mat(COLOURS[p.id].fire, { e }))); }
+}
+COLOURS.forEach((_, i) => { paintOf(i).id = i; });
+const shapes = {}, packed = (key, make) => shapes[key] || (shapes[key] = pack(make()));
+const shapeOf = (kind, d, look) => packed([kind, kind === "t" ? d : 0, look.colour, look.feature].join(), () => { const o = []; DRAW[kind](o, paintOf(look.colour), d); if (look.feature >= 0) dress(o, kind, look.feature, paintOf(look.colour)); return o; });
+const neckOf = (a, look) => packed("neck" + [a, look.colour], () => { const o = []; block(o, [0, 0, -0.02], [a ? 0.26 : 0.44, a ? 0.44 : 0.26, 0.3], paintOf(look.colour).dark, 0.04); return o; });      // what joins two parts
+const lidOf = (d, look) => packed("lid" + [d, look.colour], () => { const o = [], [a, b] = WAYS[d], P = paintOf(look.colour); block(o, [0, 0, 0], [a ? 0.08 : 0.4, b ? 0.08 : 0.4, 0.26], P.steel, 0.03); block(o, [a * 0.05, b * 0.05, 0], [0.09, 0.09, 0.09], P.win, 0); return o; });
+function piecesOf(ship, look, from = 0, to = 1e9) {      // all pieces of a ship, or only of some of its parts
+  const out = [], put = (shape, x, y, pair) => { out.push({ shape, x, y, flip: false }); if (pair) out.push({ shape, x, y, flip: true }); };
+  ship.parts.forEach((q, i) => { if (i < from || i >= to) return; put(shapeOf(q.kind, q.d, look), q.x, q.y, q.y > 0); const [a, b] = WAYS[q.d]; if (q.kind !== "0") put(neckOf(a ? 1 : 0, look), q.x - a / 2, q.y - b / 2, q.y > 0 || b); });
+  if (!from && to >= ship.parts.length) for (const l of ship.lids) { const [a, b] = WAYS[l.d]; put(lidOf(l.d, look), l.x + a * 0.5, l.y + b * 0.5, l.y > 0 || b); } return out;
+}
+const enginesOf = ship => ship.parts.filter(q => q.kind === "e").flatMap(q => (q.y ? [[q.x, q.y], [q.x, -q.y]] : [[q.x, 0]]));
+function flame(ctx, x, y, scale, colour, power = 1) {      // the fire behind an engine
+  const [dx, dy] = flat(-1, 0, 0), l = Math.hypot(dx, dy), a = Math.atan2(dy, dx), [r, g, b] = hex(colour), col = t => "rgba(" + [r, g, b, t].join() + ")", L = 1.5 * scale * l * power, w = 0.34 * scale; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = "lighter";
+  const G = ctx.createLinearGradient(0, 0, L, 0); G.addColorStop(0, col(0.6)); G.addColorStop(0.35, col(0.24)); G.addColorStop(1, col(0)); ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(0, -w * 0.78); ctx.quadraticCurveTo(L * 0.5, -w * 0.7, L, 0); ctx.quadraticCurveTo(L * 0.5, w * 0.7, 0, w * 0.78); ctx.fill();
+  const K = ctx.createLinearGradient(0, 0, L * 0.5, 0); K.addColorStop(0, "rgba(255,255,255,0.8)"); K.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = K; ctx.beginPath(); ctx.moveTo(0, -w * 0.4); ctx.quadraticCurveTo(L * 0.25, -w * 0.3, L * 0.5, 0); ctx.quadraticCurveTo(L * 0.25, w * 0.3, 0, w * 0.4); ctx.fill();
+  const R = ctx.createRadialGradient(0, 0, 0, 0, 0, scale * 0.95); R.addColorStop(0, col(0.38)); R.addColorStop(0.4, col(0.1)); R.addColorStop(1, col(0)); ctx.fillStyle = R; ctx.fillRect(-scale, -scale, 2 * scale, 2 * scale); ctx.restore();
+}
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Nimvera", ROUNDS = 12, FLEET = 9, MOST_OWN = 20, SHORT = 6;      // a ship of the fleet stops after 12 parts. From 6 times as long as wide on average it’s called a stick
+const DEFAULTS = { seed: HOME, pick: 0, n: 4, size: ROUNDS, ship: 1, col: -1, like: -1, feat: -1, kind: 0, out: "", tip: 0, one: 0, inside: false };      // n: parts hung so far in step 3, size: parts of the ship in step 4. -1: as the name of the people decides
+const NUMBERS = { pick: [0, 7], n: [0, ROUNDS], size: [2, 20], ship: [1, 999], col: [-1, COLOURS.length - 1], like: [-1, LIKES.length - 1], feat: [-1, FEATURES.length - 1], kind: [0, 3], tip: [0, 1], one: [0, FLEET] }, TICKBOX = ["inside"];
+const SHOWN = { undo: [0], nextPart: [2], size: [3], another: [3], change: [4], kinds: [5], branch: [6], tip0: [7], inside: [0, 1, 2, 3, 4, 5, 6, 7] };      // which controls belong to which step
+const KEYS = [["undo"], ["inside"], ["nextPart"], ["size", "another"], ["change"], ["kinds"], ["branch"], ["tip0"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, own: [], step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1"; state.out = [...PARTS].filter(k => (q.get("out") || "").includes(k)).join("");
+  state.own = []; for (const [, k, i] of (q.get("own") || "").matchAll(/([a-z])(\d+)/g)) if (PARTS.includes(k) && state.own.length < MOST_OWN) state.own.push([k, +i]);      // the reader’s own ship, such as h0w1: a hub on open point 0, then a wing on open point 1
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.out) q.set("out", state.out); if (state.own.length) q.set("own", state.own.map(o => o.join("")).join("")); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// The people and its box of parts. Only the name decides, unless the reader has chosen
+// ---------------------------------------------------------------------------
+const BOX = { h: 7, w: 2, c: 2, t: 1, n: 1, e: 2, s: 1, a: 1 }, EXTRA = 3, TRADE = ["", "b", "d", "g"];      // how many of each part lie in the box
+function peopleOf(P) { const k = hash(P.seed + " style"); return { colour: P.col >= 0 ? P.col : k % COLOURS.length, like: P.like >= 0 ? P.like : (k >>> 8) % LIKES.length, feature: P.feat >= 0 ? P.feat : (k >>> 16) % FEATURES.length }; }
+function boxOf(people, kind = 0, out = "") { const b = { ...BOX }; if (people) b[LIKES[people.like]] += EXTRA; if (kind) b[TRADE[kind]] = 5; for (const k of out) b[k] = 0; return b; }
+const shipKey = (seed, i, kind = 0) => hash(seed + " " + TRADE[kind] + i);
+const cellCount = s => { let a = 0; for (const t of s.full) a += t.endsWith(",0") ? 1 : 2; return a; };
+const slimOf = s => { const z = sizeOf(s); return Math.max(z.long, z.wide) ** 2 / cellCount(s); }, isStick = s => slimOf(s) >= SHORT;      // how many times as long as wide, where “wide” is the average along the ship
+const kept = new Map(), pictures = new Map(); function once(key, make, store = kept, most = 240) { if (!store.has(key)) { if (store.size >= most) for (const k of [...store.keys()].slice(0, most / 3)) store.delete(k); store.set(key, make()); } return store.get(key); }      // what was worked out once isn’t worked out again
+function ownShip(own) { const s = newShip(), done = []; for (const [k, i] of own) { const p = s.open[i]; if (!p || !hasRoom(s, k, p)) break; hang(s, k, p); done.push([k, i]); } s.own = done; return s; }
+const sticksOf = (seed, box, tip, n = 1000) => once(["many", seed, Object.values(box), tip, n].join(), () => range(n).filter(i => isStick(finish(grow(box, shipKey(seed, i + 1), ROUNDS, tip), box))).length);
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), cap = t => t[0].toUpperCase() + t.slice(1);
+const NAMES = { 0: "first block", h: "hub", w: "wing", c: "cabin", t: "tank", n: "nose", e: "engine", s: "solar arm", a: "antenna", b: "crate", d: "drill", g: "hangar" }, MANY = { w: "wings", t: "tanks", s: "solar arms", c: "cabins" }, WORD = ["no", "one", "two", "three", "four"], KINDS = ["", "Freighters", "Miners", "Carriers"], aOf = k => (/^[aeiou]/.test(NAMES[k]) ? "an " : "a ") + NAMES[k];
+const WHERE_FITS = { h: "anywhere", c: "anywhere", t: "anywhere", n: "only in front", e: "behind or at the sides", w: "only at the sides", s: "only at the sides", a: "only at the sides" };
+const STEPS = [
+  ["By hand", D => (!D.ship.open.length ? "No open point is left: your ship is finished" : D.ship.parts.length > 1 ? "Your ship grows from its open points" : "Every ship begins with one block"),
+    D => (!D.ship.open.length ? "A part can only hang on an open point, and all of them are used up. So this ship can’t grow any more. Take a part back, or start again and build another one." : "The bright dots are the open points of the ship. Choose a part from the box, then tap a dot: the part hangs there and brings new dots of its own. What you hang on one side also appears on the other, as in a mirror."),
+    D => (!D.ship.open.length ? "Every point is used up. Take a part back, or start again." : "Choose a part from the box, then tap a bright dot.")],
+  ["New points", D => cap(NAMES[D.kind]) + ": " + (BRINGS[D.kind] ? WORD[BRINGS[D.kind]] + " new point" + (BRINGS[D.kind] > 1 ? "s" : "") : "no new point, the end of the line"),
+    D => "Every part uses up the point it hangs on. Some bring new points in return: the hub three, the wing two, the cabin and the tank one. The other four bring none, so nothing can follow behind them. Tap the parts in the box and compare.",
+    D => "Tap the parts in the box: some bring new points, others none."],
+  ["By lot", D => (D.now ? "Part " + D.P.n + " came by lot: " + aOf(D.now.kind) : "Now the program builds"),
+    D => "The program does the same as you, but it draws lots, like slips of paper from a hat. One lot picks an open point, another picks a part that fits there. The program doesn’t know what a spaceship looks like. Press “Next part” and watch.",
+    D => "Press “Next part”: one lot picks an open point, another lot picks the part."],
+  ["Finished", D => "After " + D.P.size + " parts the program stops",
+    D => "Then it only closes what’s still open: with a nose in front, an engine at the back, and a lid where neither fits. So every ship looks finished, small or large. Slide to let the same ship grow, or press “Another ship”.",
+    D => "What’s still open gets a nose, an engine or a lid. Slide to let the ship grow."],
+  ["A people", D => "Three choices, and nine ships belong together",
+    D => "All nine ships grew by lot, and " + (D.alike ? "hardly any two" : "no two") + " are the same. Yet you see at once that they belong to one people. This people has made three choices for all its ships: the colours, a favourite part and a special feature. Tap a choice to change it, and the whole fleet changes.",
+    D => "Tap one of the three choices, and the whole fleet changes."],
+  ["Kinds", D => (D.P.kind ? KINDS[D.P.kind] + " of the same people" : "The same people, three kinds of ships"),
+    D => "Freighters carry goods, miners drill into rocks, carriers hold small craft. So each kind has a box of its own, with crates, drills or hangars added. The colours and the " + FEATURES[D.look.feature] + " stay, because it’s the same people. Tap a kind to see nine ships of it.",
+    D => "Each kind has its own box of parts. Tap a kind to see nine ships of it."],
+  ["Sticks", D => (D.noBranch ? (D.sticks === FLEET ? "All nine ships have become sticks" : D.sticks ? D.sticks + " of 9 ships have become sticks" : "Too little is left in the box") : D.P.out ? (D.P.out.length > 3 ? "Hardly anything is left in the box" : "The box without the " + [...D.P.out].map(k => NAMES[k]).join(" and the ")) : "What happens without the hub and the wing?"),
+    D => (D.noBranch && !D.sticks ? "With so few parts to choose from, the ships stay tiny. Put all parts back, then take only the hub and the wing out." : D.noBranch ? "Now no part brings more than one new point, so a ship never has more open points than at the start. Every nose or engine uses one up for good, and soon hardly any are left. All other parts have to go there, one behind the other. Put the two parts back, and the ships branch out again."
+      : "The game’s old ship generator made lots of ships as long and thin as sticks. The team later said why: there weren’t enough parts with several points. Try it: take the hub and the wing out of the box."),
+    D => (D.noBranch && !D.sticks ? "The ships stay tiny. Put all parts back." : D.noBranch ? "No part brings more than one new point now, so no ship can branch out." : "Take the two parts with several points out of the box.")],
+  ["The tip", D => (D.P.tip ? "The box is full, and still " + (!D.sticks ? "the ships look odd" : D.sticks === 1 ? "1 of 9 ships is a stick" : D.sticks + " of 9 ships are sticks") : "What if the program always goes to the tip?"),
+    D => (D.P.tip ? "All parts are in the box, hubs and wings too. But the point is no longer drawn by lot: every part goes to the one farthest out. What’s long gets longer, and the points near the middle hardly get a turn. Switch back, and the ships fill out again."
+      : "The team named a second reason: the program took “end points” far too often. We read that as the open points farthest from the first block. Here every open point still has the same chance. Now send each part to the farthest one."),
+    D => (D.P.tip ? "Every part goes to the point farthest out, so what’s long gets longer." : "Send each part to the open point that’s farthest out.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Colours and small drawing tools
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const PALETTES = {
+  light: { bg: "#fbfaf7", sky: ["#1c2b57", "#33477f", "#5a6aa6"], cloud: 0.3, panel: "#eef2f8", card: "#ffffff", on: "#dbe9fa", ink: "#1f2328", muted: "#5a616b", line: "#c6cfdc", accent: "#2b6cb0", gone: "#e4e7ec" },
+  dark: { bg: "#15171c", sky: ["#080c1a", "#101a35", "#232d57"], cloud: 0.2, panel: "#1a202d", card: "#262d3f", on: "#31507a", ink: "#e9ebee", muted: "#b2bac7", line: "#3c465b", accent: "#6fa8f0", gone: "#1f2430" },
+}, POINT = "#c9ff4a", POINT_INK = "#1d2a05", WARN = "#ff9b6b", FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const palette = () => PALETTES[themeName()], WIDE = [700, 440], PHONE = [374, 522];
+let phone = false, sharp = 1, hits = [], labels = null;
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "#fff", max = 0 } = {}) {      // one line of text, y is its middle. It gets smaller only if it must
+  setFont(ctx, size, bold); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); setFont(ctx, size, bold); w = ctx.measureText(text).width; } ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color; ctx.fillText(text, x, y + 0.5); if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 8) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, width = 1.5) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function pill(ctx, text, x, y, { size = 14, fill = "rgba(8,12,26,0.72)", color = "#fff", max = 480, align = "left", bold = false, pad = 11 } = {}) { setFont(ctx, size, bold); const w = Math.min(max, ctx.measureText(text).width + 2 * pad), h = size + 12, X = align === "center" ? x - w / 2 : align === "right" ? x - w : x; box(ctx, X, y - h / 2, w, h, fill, null, 0, h / 2); say(ctx, text, X + w / 2, y, { size, bold, align: "center", color, max: w - 2 * pad + 2 }); return { x: X, y: y - h / 2, w, h }; }
+const canvasOf = (w, h) => { const c = document.createElement("canvas"); c.width = Math.round(w * sharp); c.height = Math.round(h * sharp); const ctx = c.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); return [c, ctx]; };
+// ---------------------------------------------------------------------------
+// Space: the sky, some clouds, stars, and a planet the ships fly away from. Drawn once for each name
+// ---------------------------------------------------------------------------
+const CLOUDS = [["#8a4fd0", "#2f8fd0"], ["#d0567f", "#6a5ae0"], ["#2fa7a0", "#5a6ae8"], ["#e08a4a", "#8a4fb8"], ["#4a8ae8", "#c05ab0"]], WORLDS = [["#d98f5a", "#8a4a3a"], ["#6fb3c9", "#2f5a86"], ["#b7a6e0", "#5b4a92"], ["#9cc487", "#3f6f58"], ["#e2c08a", "#a0654a"]];
+function backdrop(P, W, H) {
+  return once(["sky", P.seed, W, H, sharp, themeName()].join(), () => {
+    const [canvas, ctx] = canvasOf(W, H), c = palette(), key = hash(P.seed + " sky"), L = n => lot(key, n), rgba = (h, a) => "rgba(" + hex(h).join() + "," + a + ")", g = ctx.createLinearGradient(W, 0, 0, H); c.sky.forEach((q, i) => g.addColorStop(i / 2, q)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const pair = CLOUDS[key % CLOUDS.length]; for (let i = 0; i < 9; i++) { const x = L(i * 4) * W, y = L(i * 4 + 1) * H, r = (0.25 + 0.4 * L(i * 4 + 2)) * Math.max(W, H) * 0.8, G = ctx.createRadialGradient(x, y, 0, x, y, r), q = pair[i % 2]; G.addColorStop(0, rgba(q, c.cloud * (0.5 + 0.5 * L(i * 4 + 3)))); G.addColorStop(1, rgba(q, 0)); ctx.fillStyle = G; ctx.fillRect(0, 0, W, H); }
+    for (let i = 0; i < W * H / 1500; i++) { const q = L(200 + i * 4), r = q > 0.97 ? 1.5 : q > 0.8 ? 1 : 0.6, x = L(201 + i * 4) * W, y = L(202 + i * 4) * H; ctx.globalAlpha = 0.35 + 0.6 * L(203 + i * 4); disc(ctx, x, y, r, "#ffffff"); if (r > 1.2) { ctx.globalAlpha = 0.16; disc(ctx, x, y, 4.5, "#cfe0ff"); } } ctx.globalAlpha = 1;
+    const [a, b] = WORLDS[(key >>> 8) % WORLDS.length], R = phone ? 120 : 165, x = phone ? 26 : 40, y = (phone ? 340 : H) + R * 0.3, halo = ctx.createRadialGradient(x, y, R * 0.94, x, y, R * 1.2); halo.addColorStop(0, rgba(a, 0.5)); halo.addColorStop(1, rgba(a, 0)); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, R * 1.2, 0, TAU); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip(); ctx.fillStyle = a; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); for (let i = 0; i < 9; i++) { ctx.globalAlpha = 0.16 + 0.2 * L(60 + i); ctx.fillStyle = i % 2 ? b : "#ffffff"; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.32); ctx.beginPath(); ctx.ellipse(0, -R + (i + 0.3 + 0.5 * L(70 + i)) * R * 0.22, R * 1.1, R * (0.03 + 0.05 * L(80 + i)), 0, 0, TAU); ctx.fill(); ctx.restore(); } ctx.globalAlpha = 1;
+    const S = ctx.createRadialGradient(x + R * 0.35, y - R * 0.55, R * 0.2, x, y, R * 1.05); S.addColorStop(0, "rgba(255,255,255,0.16)"); S.addColorStop(0.45, "rgba(8,12,30,0.12)"); S.addColorStop(1, "rgba(8,12,30,0.86)"); ctx.fillStyle = S; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); ctx.restore(); return canvas;
+  });
+}
+// ---------------------------------------------------------------------------
+// One ship in its frame
+// ---------------------------------------------------------------------------
+const single = (kind, d, look) => [{ shape: shapeOf(kind, d, look), x: 0, y: 0, flip: false }], signOf = s => s.parts.map(q => q.kind + q.x + "." + q.y + q.d).join("") + "/" + s.lids.map(q => q.x + "." + q.y + q.d).join(""), lookKey = l => l.colour + "." + l.feature;
+const roomOf = (s, look) => once("room " + signOf(s) + lookKey(look), () => boundsOf(piecesOf(s, look)));
+const shipPic = (s, look, scale, from = 0, to = 1e9) => once(["pic", signOf(s), lookKey(look), scale, sharp, from, to].join(), () => solid(piecesOf(s, look, from, to), scale, Math.min(2, sharp)), pictures, 42);
+const partPic = (kind, look, w, h) => once(["part", kind, lookKey(look), w, h, sharp].join(), () => { const d = kind === "0" ? 0 : FITS[kind][0], f = single(kind, d, look), B = boundsOf(f), k = Math.min(w / B.w, h / B.h); return { pic: solid(f, k, Math.min(2, sharp)), x: -(B.x + B.w / 2) * k, y: -(B.y + B.h / 2) * k }; });
+function drawPart(ctx, kind, look, x, y, w, h) { const p = partPic(kind, look, w, h); putSolid(ctx, p.pic, x + p.x, y + p.y); if (kind === "e") { const [u, v] = flat(-0.44, 0, 0), k = p.pic.w / boundsOf(single("e", 1, look)).w; flame(ctx, x + p.x + u * k, y + p.y + v * k, k * 0.62, COLOURS[look.colour].fire, 0.8); } }
+function placesOf(p) {      // where an open point is drawn, in squares: once, or on both sides of the ship
+  const [a, b] = WAYS[p.d], q = [p.x + a * 0.5, p.y + b * 0.5, a, b, p.tight]; return p.y || b ? [q, [q[0], -q[1], a, -b, p.tight]] : [q];
+}
+function fitShip(s, look, R, most, dots) {      // the frame: how large the ship is drawn, and where its first block lies
+  const B = roomOf(s, look); let a = B.x, b = B.y, c = B.x + B.w, d = B.y + B.h; const add = (x, y, m) => { const [u, v] = flat(x, y, 0); a = Math.min(a, u - m); b = Math.min(b, v - m); c = Math.max(c, u + m); d = Math.max(d, v + m); }; for (const [x, y] of enginesOf(s)) add(x - 1.1, y, 0.1); if (dots) for (const p of s.open) for (const [x, y, u, v] of placesOf(p)) add(x + u * 0.62, y + v * 0.62, 0.28);
+  const k = Math.floor(Math.min(most, R.w / (c - a), R.h / (d - b)) * 2) / 2; return { k, x: R.x + R.w / 2 - (a + c) / 2 * k, y: R.y + R.h / 2 - (b + d) / 2 * k };
+}
+function drawShip(ctx, s, look, F) { const k = Math.max(4, F.real || F.k), pic = shipPic(s, look, k); putSolid(ctx, pic, F.x, F.y, F.k / k); const c = COLOURS[look.colour].fire; for (const [x, y] of enginesOf(s)) { const [u, v] = flat(x - 0.44, y, 0); flame(ctx, F.x + u * F.k, F.y + v * F.k, F.k, c); } }
+function ringPart(ctx, s, look, F, i, colour = "#ffffff") {      // a bright line around one part
+  const k = F.real || F.k, pic = shipPic(s, look, k, i, i + 1), key = ["ring", signOf(s), i, lookKey(look), k, sharp, colour].join(), m = 4, line = once(key, () => { const [c, q] = canvasOf(pic.w + 2 * m, pic.h + 2 * m), [t, r] = canvasOf(pic.w, pic.h); r.drawImage(pic.canvas, 0, 0, pic.w, pic.h); r.globalCompositeOperation = "source-in"; r.fillStyle = colour; r.fillRect(0, 0, pic.w, pic.h); for (let j = 0; j < 16; j++) q.drawImage(t, m + 2.6 * Math.cos(j / 16 * TAU), m + 2.6 * Math.sin(j / 16 * TAU), pic.w, pic.h); q.globalCompositeOperation = "destination-out"; q.drawImage(t, m, m, pic.w, pic.h); return c; }), z = F.k / k;
+  ctx.drawImage(line, F.x + (pic.x - m) * z, F.y + (pic.y - m) * z, (pic.w + 2 * m) * z, (pic.h + 2 * m) * z);
+}
+const dotAt = (F, [x, y, a, b, tight]) => { const [u, v] = flat(x, y, 0), [p, q] = flat(a, b, 0), l = Math.hypot(p, q), far = tight ? 0.27 * l * F.k : Math.max(0.46 * l * F.k, phone ? 13 : 15); return [F.x + u * F.k + p / l * far, F.y + v * F.k + q / l * far, F.x + u * F.k, F.y + v * F.k]; };
+function drawDot(ctx, F, place, { r = 11, look = "plus", text = "" } = {}) {      // an open point: a bright dot on a short stem
+  const [x, y, u, v] = dotAt(F, place); ctx.strokeStyle = look === "dim" ? "rgba(255,255,255,0.4)" : POINT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(u, v); ctx.lineTo(x, y); ctx.stroke();
+  if (look === "dim") { disc(ctx, x, y, 4.5, "rgba(20,28,52,0.9)", "rgba(255,255,255,0.65)", 1.5); return; } const G = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 2.1); G.addColorStop(0, "rgba(201,255,74,0.5)"); G.addColorStop(1, "rgba(201,255,74,0)"); ctx.fillStyle = G; ctx.fillRect(x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); disc(ctx, x, y, r, POINT, "rgba(20,30,10,0.55)", 1);
+  if (look === "num") { say(ctx, text, x, y, { size: Math.max(12, r * 1.25), bold: true, align: "center", color: POINT_INK }); return; } if (look === "plus") { ctx.strokeStyle = POINT_INK; ctx.lineWidth = Math.max(1.8, r * 0.2); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - r * 0.45, y); ctx.lineTo(x + r * 0.45, y); ctx.moveTo(x, y - r * 0.45); ctx.lineTo(x, y + r * 0.45); ctx.stroke(); }
+}
+function drawTree(ctx, s, F, numbers) {      // the inside: which part hangs on which, in the order in which they came
+  const at = (q, side = 1) => { const c = cellsOf(q.kind === "0" ? "h" : q.kind, q.x, q.y, q.d), x = c.reduce((a, p) => a + p[0], 0) / c.length, y = c.reduce((a, p) => a + p[1], 0) / c.length, [u, v] = flat(x, y * side, 0.42); return [F.x + u * F.k, F.y + v * F.k]; }, thin = F.k < 26;
+  for (const [color, width] of [["rgba(8,12,26,0.8)", thin ? 3.4 : 5], ["#ffffff", thin ? 1.4 : 2]]) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); s.parts.forEach((q, i) => { if (!i) return; const up = s.parts[q.by]; for (const m of q.y ? [1, -1] : [1]) { ctx.moveTo(...at(up, m)); ctx.lineTo(...at(q, m)); } }); ctx.stroke(); }
+  s.parts.forEach((q, i) => { for (const m of q.y ? [1, -1] : [1]) { const [x, y] = at(q, m); if (thin || !numbers) disc(ctx, x, y, i ? 2 : 3.6, i ? "#ffffff" : POINT, "rgba(8,12,26,0.8)", 1); else { disc(ctx, x, y, 9.5, i ? "#ffffff" : POINT, "rgba(8,12,26,0.8)", 1.5); say(ctx, String(i), x, y, { size: 12, bold: true, align: "center", color: "#141a2c" }); } } });
+}
+// ---------------------------------------------------------------------------
+// The cards beside the picture
+// ---------------------------------------------------------------------------
+const tap = (id, x, y, w, h, label, go, on) => hits.push({ id, x, y, w, h, label, go, on });
+function frameCards(D, rows, cols, title) {      // the box: gives the places of its cards
+  const { ctx, c } = D, R = phone ? { x: 0, y: 340, w: 374, h: 182 } : { x: 500, y: 0, w: 200, h: 440 }; ctx.fillStyle = c.panel; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.fillStyle = c.line; if (phone) ctx.fillRect(R.x, R.y, R.w, 1); else ctx.fillRect(R.x, R.y, 1, R.h);
+  if (phone) [rows, cols] = [cols, rows]; const head = phone ? 26 : 30, m = 8, gap = phone ? 6 : 7; say(ctx, title, R.x + m + 1, R.y + (phone ? 14 : 16), { size: phone ? 13.5 : 14, bold: true, color: c.ink, max: R.w - 2 * m }); const w = (R.w - 2 * m - (cols - 1) * gap) / cols, h = (R.h - head - m - (rows - 1) * gap) / rows; return i => ({ x: R.x + m + (i % cols) * (w + gap), y: R.y + head + Math.floor(i / cols) * (h + gap), w, h });
+}
+function partCard(D, r, kind, { on, gone, label, go, hint }) {      // one part, its name, and a dot for every point it brings
+  const { ctx, c, plain } = D; box(ctx, r.x, r.y, r.w, r.h, gone ? c.gone : on ? c.on : c.card, on ? c.accent : c.line, on ? 2.5 : 1, 9); const small = r.h < 84, foot = small ? 31 : 36, top = r.h - foot; ctx.save(); ctx.beginPath(); ctx.roundRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, 8); ctx.clip(); ctx.globalAlpha = gone ? 0.25 : 1; drawPart(ctx, kind, plain, r.x + r.w / 2 + (kind === "e" ? 6 : 0), r.y + top / 2 + 3, r.w - 26, top - 8); ctx.restore();
+  say(ctx, cap(NAMES[kind]), r.x + r.w / 2, r.y + r.h - (small ? 23 : 27), { size: 13.5, bold: on, align: "center", color: gone ? c.muted : c.ink, max: r.w - 6 }); const n = BRINGS[kind], y = r.y + r.h - (small ? 9 : 11), dots = themeName() === "light" ? "#6f9e00" : POINT;
+  if (gone) say(ctx, "taken out", r.x + r.w / 2, y, { size: 12, align: "center", color: c.muted }); else if (n) for (let i = 0; i < n; i++) disc(ctx, r.x + r.w / 2 + (i - (n - 1) / 2) * 13, y, 4.2, dots); else say(ctx, "end", r.x + r.w / 2, y, { size: 12, align: "center", color: c.muted }); if (hint) box(ctx, r.x - 2, r.y - 2, r.w + 4, r.h + 4, null, WARN, 2.5, 11); tap("part " + kind, r.x, r.y, r.w, r.h, label, go, on);
+}
+function boxCards(D, o) { const at = frameCards(D, 4, 2, o.title || "The box of parts"); [...PARTS].forEach((k, i) => partCard(D, at(i), k, o.card(k, i))); }
+// ---------------------------------------------------------------------------
+// The scenes
+// ---------------------------------------------------------------------------
+const mainOf = all => (phone ? { x: 0, y: 0, w: 374, h: all ? 522 : 340 } : { x: 0, y: 0, w: all ? 700 : 500, h: 440 }), shipRoom = (all, head = 0) => { const M = mainOf(all), m = phone ? 14 : 18; return { x: m, y: m + head, w: M.w - 2 * m, h: M.h - 2 * m - (phone ? 34 : 36) - head }; }, statusAt = (D, text, o = {}) => { const M = mainOf(D.s === 3); return pill(D.ctx, text, M.x + M.w / 2, M.y + M.h - (phone ? 20 : 24), { align: "center", max: M.w - 16, size: phone ? 13.5 : 14.5, ...o }); };
+const dotsOpen = s => s.open.reduce((a, p) => a + placesOf(p).length, 0), SIDE_WORD = ["in front of", "at the side of", "behind", "on the inner side of"], pointName = (s, p) => SIDE_WORD[p.d] + " the " + NAMES[s.parts[p.by].kind];
+function sceneHand(D, F) {
+  const { ctx, ship, kind, P, look } = D; drawShip(ctx, ship, look, F); if (D.over != null && ship.open[D.over] && hasRoom(ship, kind, ship.open[D.over])) { const s = hang(copyShip(ship), kind, ship.open[D.over]); ctx.globalAlpha = 0.6; putSolid(ctx, shipPic(s, look, F.real || F.k, s.parts.length - 1, s.parts.length), F.x, F.y, F.k / (F.real || F.k)); ctx.globalAlpha = 1; }
+  if (P.inside) drawTree(ctx, ship, F, true); const r = clamp(F.k * 0.21, 8.5, 13), full = P.own.length >= MOST_OWN; ship.open.forEach((p, i) => { const fits = !full && hasRoom(ship, kind, p); placesOf(p).forEach((q, j) => { drawDot(ctx, F, q, { r, look: fits ? "plus" : "dim" }); const [x, y] = dotAt(F, q); hits.push({ id: "point " + i + (j ? "b" : ""), x, y, r: Math.max(r + 6, 20), point: i, fits, label: j ? "" : (fits ? "Hang the " + NAMES[kind] + " " : "The " + NAMES[kind] + " doesn’t fit ") + pointName(ship, p), go: () => hangHere(i) }); }); });
+  const some = ship.open.filter(p => hasRoom(ship, kind, p)).length, n = dotsOpen(ship); statusAt(D, D.said || (!ship.open.length ? "No open point is left" : full ? "20 parts are enough. Take one back or start again" : !some ? cap(aOf(kind)) + " fits nowhere now. Choose another part" : some < ship.open.length ? n + " open points. " + cap(aOf(kind)) + " fits " + WHERE_FITS[kind] : n + " open points. " + cap(aOf(kind)) + " fits on every one"));
+  boxCards(D, { card: (k, i) => ({ on: i === P.pick, label: cap(NAMES[k]) + ", brings " + WORD[BRINGS[k]] + " new point" + (BRINGS[k] === 1 ? "" : "s"), go: () => { state.pick = i; } }) });
+}
+function sceneBrings(D, F) {
+  const { ctx, ship, kind, P, look } = D, mine = ship.open.filter(p => p.by === 1); drawShip(ctx, ship, look, F); ringPart(ctx, ship, look, F, 1); if (P.inside) drawTree(ctx, ship, F, true);
+  for (const p of ship.open) if (p.by !== 1) for (const q of placesOf(p)) drawDot(ctx, F, q, { look: "dim" }); let n = 0; mine.forEach((p, i) => placesOf(p).forEach(q => drawDot(ctx, F, q, { r: phone ? 13 : 15, look: "num", text: String(ship.parts[1].y ? i + 1 : ++n) })));      // a pair of parts: each side counts for itself
+  statusAt(D, "The " + NAMES[kind] + " uses up 1 point and brings " + (BRINGS[kind] ? BRINGS[kind] + " new " + (BRINGS[kind] > 1 ? "ones" : "one") : "none") + (ship.parts[1].d === 1 ? ", on each side" : ""));
+  boxCards(D, { title: "Tap a part", card: (k, i) => ({ on: i === P.pick, label: cap(NAMES[k]) + ", brings " + WORD[BRINGS[k]] + " new point" + (BRINGS[k] === 1 ? "" : "s"), go: () => { state.pick = i; } }) });
+}
+function sceneLot(D, F) {
+  const { ctx, ship, P, look, now } = D; drawShip(ctx, ship, look, F); if (now) ringPart(ctx, ship, look, F, ship.parts.length - 1); if (P.inside) drawTree(ctx, ship, F, true); const r = clamp(F.k * 0.16, 6, 10); ship.open.forEach((p, i) => placesOf(p).forEach(q => drawDot(ctx, F, q, P.inside && r > 8 ? { r: Math.max(r, 9.5), look: "num", text: String(i + 1) } : { r, look: "" })));
+  statusAt(D, !now ? "Only the first block. Press “Next part”" : P.n >= ROUNDS ? ROUNDS + " parts hang. The next step finishes the ship" : cap(aOf(now.kind)) + " " + pointName(ship, now.p)); boxCards(D, { title: "The program’s box", card: k => ({ on: !!now && now.kind === k, label: "", go: null }) });
+}
+function sceneDone(D, F) {
+  const { ctx, ship, P, look } = D; drawShip(ctx, ship, look, F); if (P.inside) drawTree(ctx, ship, F, true); const n = ship.parts.length - ship.grown, noses = ship.parts.slice(ship.grown).filter(q => q.kind === "n").length;
+  statusAt(D, P.size + " parts by lot, then " + (n ? n + (n > 1 ? " more ends" : " more end") + ": " + [noses ? noses + (noses > 1 ? " noses" : " nose") : "", n - noses ? n - noses + (n - noses > 1 ? " engines" : " engine") : ""].filter(Boolean).join(" and ") : "only lids"));
+}
+const cellOf = i => { const M = mainOf(), w = M.w / 3, h = (M.h - (phone ? 38 : 46)) / 3; return { x: M.x + (i % 3) * w, y: M.y + 4 + Math.floor(i / 3) * h, w, h }; }, spotOf = (i, o) => { const r = cellOf(i), a = o.heads ? 17 : 5, b = o.mark ? 14 : 5; return { x: r.x + 6, y: r.y + a, w: r.w - 12, h: r.h - a - b }; };
+function drawFleet(D, o = {}) {      // nine ships, all at one scale. Only a very long one is made smaller to fit
+  const { ctx, fleet, look, P } = D; const fits = fleet.map((s, i) => fitShip(s, look, spotOf(i, o), 40)), usual = [...fits.map(f => f.k)].sort((a, b) => a - b)[4];
+  fleet.forEach((s, i) => { const r = cellOf(i), F = fitShip(s, look, spotOf(i, o), usual); if (D.overShip === i) box(ctx, r.x + 3, r.y + 2, r.w - 6, r.h - 4, "rgba(255,255,255,0.09)", "rgba(255,255,255,0.35)", 1, 10); drawShip(ctx, s, look, F); if (P.inside) drawTree(ctx, s, F, false); const stick = o.mark && isStick(s); if (stick) pill(ctx, "stick", r.x + r.w / 2, r.y + r.h - 9, { size: 12.5, bold: true, fill: WARN, color: "#331204", align: "center", pad: 9 }); if (P.inside && o.mark) say(ctx, slimOf(s).toFixed(1) + " ×", r.x + 8, r.y + 11, { size: 12.5, bold: true }); tap("ship " + i, r.x, r.y, r.w, r.h, "Ship " + (i + 1) + " of 9" + (stick ? ", a stick" : "") + ". Show it large", () => { state.one = i + 1; }); });
+}
+function drawOne(D) { const { ctx, fleet, look, P } = D, s = fleet[P.one - 1], F = fitShip(s, look, shipRoom(), phone ? 60 : 78); drawShip(ctx, s, look, F); if (P.inside) drawTree(ctx, s, F, true); const M = mainOf(), q = pill(ctx, "← Back to the fleet", M.x + 10, M.y + 22, { size: 14, bold: true, fill: "rgba(255,255,255,0.92)", color: "#17202f" }); tap("back", M.x, M.y, M.w, M.h - 46, "Back to the fleet", () => { state.one = 0; }); return q; }
+function choiceCard(D, r, id, head, text, draw_, label, go, on) { const { ctx, c } = D; box(ctx, r.x, r.y, r.w, r.h, on ? c.on : c.card, on ? c.accent : c.line, on ? 2.5 : 1, 9); say(ctx, head, r.x + r.w / 2, r.y + 14, { size: phone ? 13 : 13.5, align: "center", color: c.muted, max: r.w - 8 }); draw_(r.x + r.w / 2, r.y + (r.h - 6) / 2 + 2, r.w - 24, r.h - 56); say(ctx, text, r.x + r.w / 2, r.y + r.h - 14, { size: phone ? 13 : 14, bold: true, align: "center", color: c.ink, max: r.w - 8 }); tap(id, r.x, r.y, r.w, r.h, label, go, on); }
+const nextOf = (k, now, list) => () => { state[k] = (now + 1) % list.length; };
+function scenePeople(D) {
+  const { ctx, look, people, P } = D, col = COLOURS[look.colour]; if (P.one) drawOne(D); else drawFleet(D); statusAt(D, P.one ? "Ship " + P.one + " of 9" : "Nine ships of the " + P.seed); const at = frameCards(D, 3, 1, phone ? "Tap a choice to change it" : "Three choices. Tap to change");
+  choiceCard(D, at(0), "colour", "Colours", col.name, (x, y, w, h) => { const r = Math.min(h / 2 - 1, w / 6.4, 24); [col.hull, col.two, col.trim, col.fire].forEach((q, i) => disc(ctx, x + (i - 1.5) * r * 1.5, y, r, q, D.c.card, 2.5)); }, "Colours: " + col.name + ". Change", nextOf("col", look.colour, COLOURS));
+  const like = LIKES[people.like], f = FEATURES[look.feature]; choiceCard(D, at(1), "like", phone ? "Favourite" : "Favourite part", MANY[like], (x, y, w, h) => drawPart(ctx, like, { ...look, feature: -1 }, x, y, w, h), "Favourite part: " + MANY[like] + ". Change", nextOf("like", people.like, LIKES)); choiceCard(D, at(2), "feat", phone ? "Feature" : "Special feature", f, (x, y, w, h) => drawPart(ctx, "h", look, x, y, w, h), "Special feature: " + f + ". Change", nextOf("feat", look.feature, FEATURES));
+}
+function sceneKinds(D) {
+  const { ctx, look, P } = D; if (P.one) drawOne(D); else { drawFleet(D, { heads: !P.kind }); if (!P.kind) for (const i of [0, 1, 2]) { const r = cellOf(i * 3); say(ctx, KINDS[i + 1], r.x + 10, r.y + 8, { size: 13.5, bold: true }); } } statusAt(D, P.one ? "Ship " + P.one + " of 9" : P.kind ? "Nine " + KINDS[P.kind].toLowerCase() + ", alike but never the same" : "Three of each kind"); const at = frameCards(D, 3, 1, phone ? "What’s added to the box. Tap a kind" : "Added to the box. Tap a kind");
+  [1, 2, 3].forEach((k, i) => choiceCard(D, at(i), "kind " + k, KINDS[k], "+ " + NAMES[TRADE[k]] + "s", (x, y, w, h) => drawPart(ctx, TRADE[k], { ...look, feature: -1 }, x, y, w, h), KINDS[k] + ", with " + NAMES[TRADE[k]] + "s added", () => { state.kind = P.kind === k ? 0 : k; state.one = 0; }, P.kind === k));
+}
+const stickLine = D => (D.sticks ? D.sticks + " of 9 ships " + (D.sticks === 1 ? "is a stick" : "are sticks") : "No stick among these 9 ships");
+function sceneSticks(D) {
+  const { P } = D; if (P.one) drawOne(D); else drawFleet(D, { mark: true }); statusAt(D, P.one ? "Ship " + P.one + (isStick(D.fleet[P.one - 1]) ? ": a stick" : ": not a stick") : stickLine(D)); boxCards(D, { title: phone ? "Tap a part to take it out" : "Tap to take a part out", card: k => { const gone = P.out.includes(k); return { gone, hint: !P.out && BRINGS[k] > 1, label: cap(NAMES[k]) + (gone ? ", taken out. Put it back" : ". Take it out of the box"), go: () => { state.out = [...PARTS].filter(q => (q === k ? !gone : P.out.includes(q))).join(""); }, on: false }; } });
+}
+function tipSketch(ctx, c, x, y, w, h, tip) {      // a small plan of a ship with its open points. Only the bright ones can be drawn by the lot
+  const u = Math.min(w / 9.2, h / 5.2), P = (i, j) => [x + (i - 3.2) * u, y + j * u], bright = themeName() === "light" ? "#6f9e00" : POINT; for (const [i, j] of [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [1, 1], [1, -1]]) { const [a, b] = P(i, j); box(ctx, a - u * 0.46, b - u * 0.46, u * 0.92, u * 0.92, i ? c.muted : c.accent, null, 0, 2.5); }
+  for (const [i, j, far] of [[6, 0, 1], [-1, 0], [1, 2], [1, -2], [3, 1], [3, -1], [2, 1], [2, -1]]) { const [a, b] = P(i - (i === 6 ? 0.2 : i < 0 ? -0.2 : 0), j - Math.sign(j) * 0.2); disc(ctx, a, b, u * (far && tip ? 0.4 : 0.27), tip && !far ? null : bright, tip && !far ? c.muted : null, 1.3); }
+}
+function sceneTip(D) {
+  const { ctx, c, P } = D; if (P.one) drawOne(D); else drawFleet(D, { mark: true }); statusAt(D, P.one ? "Ship " + P.one + (isStick(D.fleet[P.one - 1]) ? ": a stick" : ": not a stick") : stickLine(D)); const at = frameCards(D, 2, 1, phone ? "Where does the next part go?" : "Where does the next part go?");
+  [["Any open point", "each has a chance"], ["The farthest one", "only the tip"]].forEach(([a, b], i) => choiceCard(D, at(i), "tip " + i, b, a, (x, y, w, h) => tipSketch(ctx, c, x, y, w, h, i), a + ": " + b, () => { state.tip = i; state.one = 0; }, P.tip === i));
+}
+function flightSign(D) { const { ctx } = D, M = mainOf(), y = phone ? 15 : 17, x = M.w - 12, w = say(ctx, "flies this way", x - 24, y, { size: phone ? 13 : 13.5, align: "right", color: "rgba(255,255,255,0.85)" }); const [a, b] = flat(1, 0, 0), l = Math.hypot(a, b), u = a / l, v = b / l, p = x - 10, q = y, r = 8; ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(p - u * r, q - v * r); ctx.lineTo(p + u * r, q + v * r); ctx.moveTo(p + u * r - (u * 0.75 - v * 0.6) * 7, q + v * r - (v * 0.75 + u * 0.6) * 7); ctx.lineTo(p + u * r, q + v * r); ctx.lineTo(p + u * r - (u * 0.75 + v * 0.6) * 7, q + v * r - (v * 0.75 - u * 0.6) * 7); ctx.stroke(); return w; }
+const SCENES = [sceneHand, sceneBrings, sceneLot, sceneDone, scenePeople, sceneKinds, sceneSticks, sceneTip];
+// ---------------------------------------------------------------------------
+// One picture of the page
+// ---------------------------------------------------------------------------
+function measure(P) {
+  const s = P.step, people = peopleOf(P), plain = { colour: people.colour, feature: -1 }, look = s > 3 ? { colour: people.colour, feature: people.feature } : plain, D = { P, s, people, look, plain, c: palette(), kind: PARTS[P.pick] };
+  if (s === 0) D.ship = once("own " + P.own.map(o => o.join("")).join(), () => ownShip(P.own)); if (s === 1) D.ship = once("one " + D.kind, () => { const q = newShip(); return hang(q, D.kind, q.open.find(p => hasRoom(q, D.kind, p))); });
+  if (s === 2) { const make = n => once(["lot", P.seed, P.ship, n].join(), () => grow(boxOf(), shipKey(P.seed, P.ship), n, 0)); D.ship = make(P.n); D.now = P.n ? D.ship.log[P.n - 1] : null; if (D.now && !D.now.kind) D.now = null; }
+  if (s === 3) D.ship = once(["done", P.seed, P.ship, P.size].join(), () => finish(grow(boxOf(), shipKey(P.seed, P.ship), P.size, 0), boxOf()));
+  if (s > 3) { const kinds = range(FLEET).map(i => (s === 5 ? P.kind || 1 + Math.floor(i / 3) : 0)), out = s === 6 ? P.out : "", tip = s === 7 ? P.tip : 0; D.box = boxOf(people, 0, out); D.fleet = range(FLEET).map(i => once(["fleet", P.seed, people.like, kinds[i], out, tip, i].join(), () => { const b = boxOf(people, kinds[i], out); return finish(grow(b, shipKey(P.seed, i + 1, kinds[i]), ROUNDS, tip, TRADE[kinds[i]]), b); })); D.alike = new Set(D.fleet.map(signOf)).size < FLEET; D.sticks = D.fleet.filter(isStick).length; D.noBranch = P.out.includes("h") && P.out.includes("w"); if (P.one) D.ship = D.fleet[P.one - 1]; }
+  if (s < 3) { const goal = p => spot(...targetOf(p)); for (const p of D.ship.open) p.tight = D.ship.open.some(q => q !== p && goal(q) === goal(p)) || p.d === 3 && p.y === 1; }      // two points that look at the same place: their dots move apart
+  return D;
+}
+const frameFor = D => (D.s < 4 ? fitShip(D.ship, D.look, shipRoom(D.s === 3, D.s < 3 ? 12 : 0), phone ? 66 : 92, D.s < 3) : null);
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(); phone = P.narrow; sharp = Math.min(3, window.devicePixelRatio || 1); hits = []; const D = measure(P), [W, H] = phone ? PHONE : WIDE; Object.assign(D, { over: o.over, overShip: o.overShip, said: o.said }); if (canvas.width !== Math.round(W * sharp) || canvas.height !== Math.round(H * sharp)) { canvas.width = Math.round(W * sharp); canvas.height = Math.round(H * sharp); }
+  const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(backdrop(P, W, H), 0, 0, W, H); D.ctx = ctx; D.F = frameFor(D); if (D.s < 3) flightSign(D); SCENES[D.s](D, o.F ? { ...o.F, real: D.F.k } : D.F); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "A nose looks forwards and an engine backwards. So they don’t fit on every point, and neither do wings and solar arms.", () => "The small dots on each card show how many new points the part brings.", () => "In the box lie several hubs but only one nose. What’s there more often is drawn more often.", () => "With 6 parts it’s the same ship as with 12, only stopped sooner.",
+  () => "Tap a ship to see it large. Another name gives another people.", () => "Tap a ship to see it large. The game also has a style of its own for each type of station.", () => "You can take out any part. Without engines, for example, no ship would get anywhere.", () => "A ship is called a stick here if it’s at least six times as long as it’s wide on average.",
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P, c } = D, p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend"); const lg = el("ul", null, "legend"), row = (draw_, t) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 48; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = c.sky[1]; ctx.fillRect(0, 0, 24, 24); draw_(ctx); li.append(q, el("span", t)); lg.append(li); };
+  const plus = ctx => { disc(ctx, 12, 12, 8, POINT); ctx.strokeStyle = POINT_INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(8, 12); ctx.lineTo(16, 12); ctx.moveTo(12, 8); ctx.lineTo(12, 16); ctx.stroke(); }; if (s === 0) row(plus, "open point: here the chosen part fits"); if (s === 1) row(ctx => { disc(ctx, 12, 12, 8, POINT); say(ctx, "1", 12, 12, { size: 12, bold: true, align: "center", color: POINT_INK }); }, "new point, brought by this part"); if (s === 2) row(ctx => disc(ctx, 12, 12, 6, POINT), "open point"); if (s < 2) row(ctx => disc(ctx, 12, 12, 5, "rgba(20,28,52,0.9)", "rgba(255,255,255,0.7)", 1.6), s ? "the other open points" : "open point, but the chosen part doesn’t fit");
+  if (s === 1 || s === 2) row(ctx => box(ctx, 5, 5, 14, 14, null, "#fff", 2.4, 4), "the part that was hung last"); if (s !== 4 && s !== 5) row(ctx => drawPart(ctx, "0", D.plain, 12, 12, 20, 20), "the first block"); if (s === 3) row(ctx => { drawPart(ctx, "n", D.plain, 12, 12, 21, 18); }, "a nose closes a point in front"); if (s === 3) row(ctx => drawPart(ctx, "e", D.plain, 13, 12, 17, 16), "an engine closes a point at the back"); if (s > 3) row(ctx => drawPart(ctx, "n", D.look, 12, 12, 21, 18), "all ships fly to the upper right"); if (s > 5) row(ctx => box(ctx, 3, 8, 18, 9, WARN, null, 0, 4.5), "the ship is a stick");
+  if (P.inside) row(ctx => { for (const [color, w] of [["rgba(8,12,26,0.8)", 4], ["#fff", 1.8]]) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(4, 17); ctx.lineTo(12, 8); ctx.lineTo(20, 13); ctx.stroke(); } }, "which part hangs on which"); box_.append(lg); h3("Good to know"); p(GOOD[s](D)); if (!P.inside) return; h3("The inside");
+  const block_ = rows => { const w = el("div", null, "long"), pre = el("pre"); pre.textContent = rows.join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "List"); w.append(pre); box_.append(w); }, boxLine = b => Object.keys(b).filter(k => b[k]).map(k => b[k] + " " + NAMES[k] + (b[k] > 1 ? "s" : "")).join(", ") + ".";
+  if (s < 2 || s === 3) { p("All parts in the order in which they came. A part beside the middle line stands for a pair."); block_(D.ship.parts.map((q, i) => String(i).padStart(2) + " " + NAMES[q.kind] + (i ? ", " + SIDE_WORD[q.d] + " " + q.by : ""))); }
+  if (s === 2) { p("Both lots of every round. “Open” counts a pair as one."); block_(["part  open  lot 1  lot 2", ...range(P.n).map(n => { const before = grow(boxOf(), shipKey(P.seed, P.ship), n, 0), l = D.ship.log[n]; return String(n + 1).padStart(3) + String(before.open.length).padStart(6) + ("no. " + (before.open.findIndex(q => q.by === l.p.by && q.d === l.p.d && q.x === l.p.x && q.y === l.p.y) + 1)).padStart(8) + "   " + (l.kind ? NAMES[l.kind] : "no room"); })]); } if (s === 2 || s === 3) p("In the box: " + boxLine(boxOf()));
+  if (s === 4) p("In the box of this people: " + boxLine(D.box)); if (s === 5) p("The box of each kind is the box of the people with 5 crates, 5 drills or 5 hangars added. One of them is always the first part to be hung."); if (s > 5) { p("The number on each ship says how many times as long as wide it is, on average. From " + SHORT + " on it’s a stick."); p("Of 1,000 ships made in this way, " + num(sticksOf(P.seed, D.box, s === 7 ? P.tip : 0)) + " become sticks."); p("In the box: " + boxLine(D.box)); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); for (const k of ["pick", "kind", "out", "tip", "one"]) state[k] = DEFAULTS[k]; state.step = to; over = {}; update(); }      // your own ship, the style and the number of parts stay
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---------------------------------------------------------------------------
+// Hanging a part. It flies from the box to its point, then the picture finds its new frame. Nothing moves by itself
+// ---------------------------------------------------------------------------
+let film = 0, over = {}, said = "", renderCount = 0, shown = null;
+function halt() { cancelAnimationFrame(film); film = 0; }
+const soft = t => t * t * (3 - 2 * t);
+function fly(before, F0, still, P1) {      // before: the picture as it was, F0: its frame, P1: the new state
+  const D = measure(P1), F1 = frameFor(D), i = D.ship.parts.length - 1, kind = D.ship.parts[i].kind, card = hitOf(before, "part " + kind), pic = shipPic(D.ship, D.look, F0.k, i, i + 1), ctx = view.getContext("2d"), W = phone ? PHONE : WIDE, x1 = F0.x + pic.x + pic.w / 2, y1 = F0.y + pic.y + pic.h / 2, x0 = card ? card.x + card.w / 2 : x1, y0 = card ? card.y + card.h * 0.4 : y1, small = card ? Math.min(1, (card.w - 26) / pic.w) : 1; let start = 0;
+  const go = now => {
+    if (!start) start = now; const t = (now - start) / 340; if (t < 1) { const q = soft(t), k = small + (1 - small) * q, x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q - 46 * Math.sin(Math.PI * q); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still, 0, 0); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); putSolid(ctx, pic, x - (pic.x + pic.w / 2) * k, y - (pic.y + pic.h / 2) * k, k); film = requestAnimationFrame(go); return; }
+    const z = Math.min(1, (now - start - 340) / 230), q = soft(z), same = Math.abs(F1.k - F0.k) < 0.6 && Math.hypot(F1.x - F0.x, F1.y - F0.y) < 2; if (same || z >= 1) { film = 0; update(); return; } draw(view, P1, { F: { k: F0.k + (F1.k - F0.k) * q, x: F0.x + (F1.x - F0.x) * q, y: F0.y + (F1.y - F0.y) * q } }); film = requestAnimationFrame(go);
+  }; film = requestAnimationFrame(go);
+}
+const hitOf = (list, id) => list.find(h => h.id === id);
+function withFlight(change) {      // do something to the state, and show it as a flight if a part was added
+  halt(); update(); const n = shown.D.ship.parts.length, before = hits, F0 = shown.D.F, still = document.createElement("canvas"); still.width = view.width; still.height = view.height; still.getContext("2d").drawImage(view, 0, 0); change(); const D = measure({ ...state }); if (calm.matches || D.ship.parts.length !== n + 1) { update(); return; } update("fly"); draw(view, state, { F: F0 }); const ctx = view.getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(still, 0, 0); fly(before, F0, still, { ...state });
+}
+function hangHere(i) {      // step 1: hang the chosen part on open point number i
+  const s = ownShip(state.own), kind = PARTS[state.pick], p = s.open[i]; if (!p) return; if (s.own.length >= MOST_OWN) return; if (!hasRoom(s, kind, p)) { said = FITS[kind].includes(p.d) ? "There’s no room for " + aOf(kind) + " here" : cap(aOf(kind)) + " fits " + WHERE_FITS[kind]; update(); said = ""; return; }
+  over = {}; withFlight(() => { state.own = [...s.own, [kind, i]]; });
+}
+const NAME_A = ["On", "Ta", "Ve", "Ki", "So", "Mar", "Lu", "Fen", "Ju", "Bel", "Ora", "Nim"], NAME_B = ["da", "li", "ro", "ve", "mi", "ku", "sha", "to", "ne", "va"], NAME_C = ["ri", "ne", "th", "ni", "ra", "lo", "ks", "mar"];
+const isNarrow = () => view.closest(".board").clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A spaceship under construction with bright open points, and a box with eight parts", "The first block with one more part on it and its new points, and a box with eight parts", "A spaceship that grows part by part, its open points, and the box of parts", "A finished spaceship in space", "Nine spaceships of one people, and three cards with the choices of their style", "Nine spaceships, and three cards with the kinds of ships", "Nine spaceships, and a box from which parts can be taken out", "Nine spaceships, and two cards with rules for the next part"];
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const holder_ = $("hots"), W = phone ? PHONE : WIDE, want = hits.filter(h => h.label && h.go), old = new Map([...holder_.children].map(b => [b.dataset.id, b])), had = document.activeElement && holder_.contains(document.activeElement) ? document.activeElement.dataset.id : ""; for (const [id, b] of old) if (!want.some(h => h.id === id)) b.remove();
+  want.forEach((h, i) => { let b = old.get(h.id); if (!b) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => press(h.id)); } const r = h.r ? { x: h.x - 15, y: h.y - 15, w: 30, h: 30 } : h; b.className = h.r ? "dot" : ""; b.textContent = h.label; b.setAttribute("aria-label", h.label); if (h.on === undefined) b.removeAttribute("aria-pressed"); else b.setAttribute("aria-pressed", String(h.on)); if (h.fits === false) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); b.style.cssText = "left:" + r.x / W[0] * 100 + "%;top:" + r.y / W[1] * 100 + "%;width:" + r.w / W[0] * 100 + "%;height:" + r.h / W[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null); });
+  if (had) { const b = [...holder_.children].find(q => q.dataset.id === had) || (had.startsWith("point") ? [...holder_.children].filter(q => q.dataset.id.startsWith("point")).pop() : had.startsWith("ship") || had === "back" ? holder_.children[0] : null); if (b && b !== document.activeElement) b.focus({ preventScroll: true }); }
+}
+function press(id) { const h = hitOf(hits, id); if (!h || !h.go) return; if (h.point != null) { h.go(); return; } halt(); h.go(); over = {}; update(); }
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; if (s === 0) state.own = ownShip(state.own).own; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); if (quiet !== "drag") writeHash();      // while a slider is dragged, the address waits
+  const { D, ms } = draw(view, state, { ...over, said }), title_ = titleOf(D); shown = { D }; $("size").value = state.size; $("sizeOut").textContent = state.size; $("undo").disabled = $("clear").disabled = !state.own.length; $("oneBack").disabled = $("fromStart").disabled = !state.n; $("nextPart").disabled = state.n >= ROUNDS; $("branch").textContent = state.out ? (D.noBranch && state.out.length === 2 ? "Put them back" : "Put all parts back") : "Take out hub and wing";
+  document.querySelectorAll("[data-kind]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.kind === state.kind))); document.querySelectorAll("[data-tip]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.tip === state.tip)));
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if ((!state.embed || state.more) && quiet !== "drag") renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = ["Tap a part, then a dot. With the keyboard: Tab and Enter", "Tap the parts in the box", "Every press hangs one part", "The people of the " + state.seed, "Tap a card, or a ship", "Tap a card, or a ship", "Tap a part in the box, or a ship", "Tap a card, or a ship"][s]; view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- By hand: tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; };
+function under_(x, y) { let best = null, far = 1e9; for (const h of hits) if (h.r) { const d = Math.hypot(x - h.x, y - h.y) + (h.fits ? 0 : 8); if (d < h.r + (h.fits ? 6 : 0) && d < far) { far = d; best = h; } } return best || [...hits].reverse().find(h => !h.r && h.go && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h); }
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("undo", () => set("own", state.own.slice(0, -1))); on("clear", () => set("own", []));
+  on("nextPart", () => { if (state.n < ROUNDS) withFlight(() => { state.n++; }); }); on("oneBack", () => set("n", Math.max(0, state.n - 1))); on("fromStart", () => set("n", 0)); on("another", () => set("ship", state.ship % 999 + 1));
+  for (const [id, hit] of [["change", "colour"], ["change1", "like"], ["change2", "feat"]]) on(id, () => press(hit)); document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { state.one = 0; set("kind", +b.dataset.kind); })); document.querySelectorAll("[data-tip]").forEach(b => b.addEventListener("click", () => { state.one = 0; set("tip", +b.dataset.tip); })); on("branch", () => { state.one = 0; set("out", state.out ? "" : "hw"); }); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(3)); for (const k of ["col", "like", "feat", "ship", "one"]) state[k] = DEFAULTS[k]; set("seed", NAME_A[r[0] % NAME_A.length] + NAME_B[r[1] % NAME_B.length] + NAME_C[r[2] % NAME_C.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { for (const k of ["col", "like", "feat", "ship", "one"]) state[k] = DEFAULTS[k]; set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  let slow = 0, waiting = 0; $("size").addEventListener("input", e => { halt(); state.size = clamp(parseInt(e.target.value, 10) || ROUNDS, 2, 20); if (!waiting) waiting = requestAnimationFrame(() => { waiting = 0; update("drag"); }); clearTimeout(slow); slow = setTimeout(update, 220); });
+  view.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || film) return; const h = under_(...placeAt(e)); view.style.cursor = h && h.fits !== false ? "pointer" : ""; const to = h && h.fits ? { over: h.point } : h && h.id.startsWith("ship ") ? { overShip: +h.id.slice(5) } : {}; if (to.over !== over.over || to.overShip !== over.overShip) { over = to; draw(view, state, over); } });      // under the mouse a part shows how it would hang there
+  view.addEventListener("pointerleave", () => { if (!film && Object.keys(over).length) { over = {}; draw(view, state, {}); } }); view.addEventListener("click", e => { if (film) { halt(); update(); } const h = under_(...placeAt(e)); if (h) press(h.id); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
