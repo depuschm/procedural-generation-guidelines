@@ -167,19 +167,17 @@
     </div>
   </header>
   <p class="lede" data-full-only>
-    The multiplayer bots of Killzone 2 (Guerrilla Games, 2009) are planned in three layers: a commander for each side turns the game mode into objectives and
-    divides its bots into squads, a squad turns its objective into orders for its members, and every bot plans what to do next five times a second with a
-    hierarchical task network (HTN) planner. This page builds a small version one idea at a time, from Guerrilla's talk
-    <a href="https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.pdf">Killzone 2 Multiplayer Bots</a> (2009) and from
+    In the shooter Killzone 2 (Guerrilla Games, 2009) you can play against bots, soldiers that the computer controls, and they fight as a team. Who tells them what to do?
+    There are three layers: a commander for each side, the squads, and the single bot. This page builds a small version of them, after Guerrilla's talk
+    <a href="https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.pdf">Killzone 2 Multiplayer Bots</a> (2009) and
     <a href="https://www.guerrilla-games.com/media/News/Files/VUA07_Verweij_Hierarchically-Layered-MP-Bot_System.pdf">Tim Verweij's thesis</a> (2007) on the prototype.
-    The sources give the methods and very few numbers, so the level, the two sides (Orange and Blue), every weight and the whole fight are this page's own.
-    Click through the steps and change the settings.
+    The level, the two sides and nearly all numbers are this page's own.
   </p>
   <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Guerrilla&#x27;s talk of 2009 and Tim Verweij&#x27;s thesis: areas from waypoints, a commander, squads, influence, corridors, a planner five times a second. <b>Our own:</b> the level, the two sides, every weight and nearly all numbers.</div>
 
   <div class="stage">
     <div class="board">
-      <canvas id="view" width="720" height="426" role="img" aria-label="A level as a graph of waypoints"></canvas>
+      <canvas id="view" width="720" height="426" role="img" aria-label="A level with dots where a bot can stand"></canvas>
       <div class="field" id="frameLabel"><span><span class="lng">Time in the match</span><span class="sht">Time</span> <output id="frameOut"></output></span>
         <span class="row"><button class="btn" id="play" type="button">▶ Play</button><input type="range" id="frame" min="0" max="450" step="1" aria-label="Time in the match"></span>
       </div>
@@ -188,7 +186,7 @@
         <span id="summary"></span>
       </div>
     </div>
-    <div class="side" id="side" aria-label="Legend and internal state"></div>
+    <div class="side" id="side" aria-label="The picture in words"></div>
   </div>
 
   <div class="steps" id="steps" role="group" aria-label="Steps"></div>
@@ -208,10 +206,12 @@
     <label>Seed
       <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
     </label>
-    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span>Show the inside<span class="lng"> (link counts, the graph of areas, distances, influence values, costs, corridors and plans)</span></span></label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span>Show the inside<span class="lng"> (all numbers and costs, how the areas connect, and the lists that a bot works through)</span></span></label>
   </div>
 
   <div class="note" data-full-only>
+    <strong>For those who want the exact words.</strong> The dots are waypoints, the colours of step 5 an influence map, smoothed from area to area. Risky areas cost exponentially more.
+    A bot's questions are the branches of a hierarchical task network (HTN), and carrying on is a “continue branch”. A commander thinks every 6⅔ seconds, a squad twice a second.<br>
     <strong>How is this different from a planner that searches?</strong> The sibling demo <a href="goal-planner.html">A plan from goals and actions</a> shows F.E.A.R.'s planner:
     each action lists what it needs and what it changes, and a search finds a chain of actions that reaches a goal. An HTN planner is told how: a programmer wrote, for every task,
     the ways to break it into smaller tasks, in order of preference, and the planner only checks which way fits the facts right now. The thesis says Killzone 2's planner predicts no outcomes at all:
@@ -1155,7 +1155,7 @@ function squadCentres(sc, fr, f) {
   return out;
 }
 const clock = t => { const s = Math.floor(t / TPS); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-function drawMatch(ctx, sc, pal, frame, inside, mini) {
+function drawMatch(ctx, sc, pal, frame, inside, mini, calm) {
   const m = sc.model, fr = sc.match.frames[frame], meta = sc.match.meta, cen = squadCentres(sc, fr, 0), home = spawnPoint(0);
   if (inside) for (const q of fr.sq[0]) line(ctx, q.corridor.map(a => [m.areas[a].x, m.areas[a].y]), rgba(sqColour(pal, q.id), 0.55), 7);
   for (const q of fr.sq[0]) {
@@ -1187,12 +1187,14 @@ function drawMatch(ctx, sc, pal, frame, inside, mini) {
     else if (e.dir === "up") arrow(ctx, c.x, c.y, home.x, home.y, pal.bad, 3, [6, 5]);
     else if (e.dir === "order") disc(ctx, c.x, c.y, 16 + (frame - e.t), null, sqColour(pal, e.sq), 2);
   }
+  if (calm) label(ctx, "commander", home.x, home.y + 21, { size: 11.5, pad: 2, bold: true, colour: pal.side[0] });
   const placed = [];                                       // squad labels, moved up when two would overlap
   for (const q of fr.sq[0]) {
     const c = cen.get(q.id); let y = c.y - 16;
-    for (let n = 0; n < 4 && placed.some(p => Math.abs(p.x - c.x) < 62 * TS && Math.abs(p.y - y) < 15 * TS); n++) y -= 15 * TS;
+    for (let n = 0; n < 4 && placed.some(p => Math.abs(p.x - c.x) < (calm ? 118 : 62) * TS && Math.abs(p.y - y) < 15 * TS); n++) y -= 15 * TS;
     placed.push({ x: c.x, y });
-    label(ctx, q.id + " " + q.state, c.x, y, { size: 10, pad: 2, bold: true, colour: sqColour(pal, q.id) });
+    if (calm) label(ctx, "squad " + q.id + ": " + STATE[q.state] + (q.state === "attack" || q.state === "defend" ? " " + m.caps[q.cap].name : ""), c.x, y, { size: 11.5, pad: 2, bold: true, colour: sqColour(pal, q.id) });
+    else label(ctx, q.id + " " + q.state, c.x, y, { size: 10, pad: 2, bold: true, colour: sqColour(pal, q.id) });
   }
   return last;
 }
@@ -1311,15 +1313,169 @@ function drawCont(ctx, sc, pal, Wd, narrow, P, mini) {
 }
 function contHeight(sc, narrow, P) { const rows = outlineRows((P.cont ? sc.on : sc.off).ticks[P.tick - 1].res.tree, 0, []).length; return narrow ? 22 + 120 + 30 + 76 + rows * 14 + 8 + 22 + 3 * 14 + 8 : VH + BAR; }
 
+// ---- The calm pictures: only what the step's text speaks about. "Show the inside" brings the full ones back. ----
+const wantText = q => { const held = q.owners.filter(o => o === 0).length; return held > q.D.want ? "Orange holds " + held + " of the 3 places, more than it needs" : "Orange wants to hold " + q.D.want + " of the 3 places"; };
+const jobWord = o => (o.kind === "defend" ? "defend" : o.role === "scout" ? "scout" : "take");
+const LAYER = [null, null, "layer 1: the commander", "layer 2: the squads", "layer 2: the squads", "layer 2: the squads", "layer 3: the bots", "layer 3: the bots"];
+const STATE = { start: "waits", regroup: "gathers", attack: "takes", defend: "defends" };
+function star(ctx, pal, x, y, big) {
+  ctx.fillStyle = pal.side[0]; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const r = (i % 2 ? 5 : 11) * big, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+  ctx.closePath(); ctx.fill(); ctx.strokeStyle = pal.ground; ctx.lineWidth = 1.5; ctx.stroke();
+}
+function plainOrder(e) {                                   // an entry of the match's log in plain words
+  return e.text.replace(/^Commander → squad (\d+): /, "The commander tells squad $1: ").replace(/^(Squad \d+) → commander: order failed, (.*) lost at (\w)$/, "$1 tells the commander: we failed at $3, $2 lost")
+    .replace(/^(Squad \d+) → its (\d+ )?bots?: /, (_, q, n) => q + " tells its " + (n ? n + "bots" : "bot") + ": ").replace(/regroup at R\d+/, "gather").replace(/advance on |attack /, "take ");
+}
+function calmMap(ctx, sc, pal, P, frame, mini) {
+  const s = P.step, m = sc.model, home = spawnPoint(0), right = LAYER[s] || "";
+  const tag = (t, x, y, o) => { if (!mini) label(ctx, t, x, y, Object.assign({ size: 13, bold: true }, o)); };
+  if (s === S.WP) {
+    drawGround(ctx, m, pal, null, { links: true, dots: 3 }); drawSpawns(ctx, pal, true); drawCaps(ctx, m, null, pal);
+    for (const f of [0, 1]) tag(FACTION[f] + " starts here", spawnPoint(f).x, 3 * CELL - 11, { colour: pal.side[f] });
+    return [m.map.wps.length + " dots to stand on, " + m.map.links + " lines to walk along"];
+  }
+  if (s === S.AREAS) {
+    const dark = themeName() === "dark";
+    drawGround(ctx, m, pal, a => "hsla(" + (a * 67 + 20) % 360 + "," + (dark ? "45%,42%" : "60%,62%") + "," + (m.areas[a].wps.length > 1 ? 0.6 : 0.22) + ")", { borders: true, dots: 2, mark: P.prog < 100 ? m.lastArea : null });
+    return [!m.merges ? "Nothing is put together yet: " + m.areas.length + " single dots" : m.areas.length + " areas" + (P.prog < 100 ? " so far; the one with the thick border grew last" : ": each colour is one")];
+  }
+  if (s === S.OBJ || s === S.SQUADS) {
+    const q = sc.sq; drawGround(ctx, m, pal, null, {}); drawSpawns(ctx, pal, true); drawCaps(ctx, m, q.owners, pal);
+    if (s === S.OBJ) {
+      for (const o of q.objs) {
+        const C = m.caps[o.cap], a = Math.atan2(C.y - home.y, C.x - home.x);
+        if (o.kind === "defend") disc(ctx, C.x, C.y, 22, null, pal.side[0], 4); else arrow(ctx, home.x + 24 * Math.cos(a), home.y + 24 * Math.sin(a), C.x - 26 * Math.cos(a), C.y - 26 * Math.sin(a), pal.side[0], o.role === "scout" ? 2 : 5, o.role === "scout" ? [6, 6] : null);
+      }
+      star(ctx, pal, home.x, home.y, 1.4); tag("commander", home.x, home.y + 27, { colour: pal.side[0] });
+      for (const o of q.objs) { const C = m.caps[o.cap]; tag(jobWord(o) + " " + C.name + (o.role === "scout" ? ": one bot" : ""), C.x, C.y - 38, { size: 14, colour: pal.side[0] }); }
+      return [wantText(q), right];
+    }
+    for (const b of q.bots) { const sq = q.Sq.list.find(x => x.id === b.squad); if (sq) line(ctx, [[b.x, b.y], [m.caps[sq.cap].x, m.caps[sq.cap].y]], sqColour(pal, sq.id), 2, b.squad !== q.was[b.id] ? [6, 5] : null); }
+    m.caps.forEach((C, i) => { const col = q.owners[i] < 0 ? pal.neutral : pal.side[q.owners[i]]; disc(ctx, C.x, C.y, 11, col, pal.ground, 2); ctx.fillStyle = pal.ground; ctx.font = "700 13px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(C.name, C.x, C.y + 1); });
+    for (const b of q.bots) { disc(ctx, b.x, b.y, 10, null, b.squad != null ? sqColour(pal, b.squad) : pal.muted, 3); disc(ctx, b.x, b.y, 7, pal.side[0]); }
+    for (const o of q.objs) {
+      const C = m.caps[o.cap], size = q.sizes.get(o.cap), ids = q.Sq.list.filter(x => x.cap === o.cap).map(x => x.id);
+      tag(ids.length ? (ids.length > 1 ? "squads " + ids.join(" and ") : "squad " + ids[0]) + ": " + jobWord(o) + " " + C.name : "no bot left for " + C.name, C.x, C.y > 90 ? C.y - 72 : C.y + 72, { colour: ids.length ? sqColour(pal, ids[0]) : pal.muted });
+      if (ids.length) tag(size + (size === 1 ? " bot" : " bots"), C.x, C.y > 90 ? C.y - 72 + 17 * TS : C.y + 72 + 17 * TS, { size: 12, bold: false });
+    }
+    return [q.moved ? "dashed line: " + (q.moved === 1 ? "this bot has" : "these " + q.moved + " bots have") + " just changed squads" : "every bot stays in its squad", right];
+  }
+  if (s === S.INF) {
+    const fr = sc.fr, meta = sc.match.meta;
+    drawGround(ctx, m, pal, a => infColour(pal, sc.inf[a]), {}); drawCaps(ctx, m, fr.caps.map(c => c[0]), pal);
+    if (P.deaths) for (const d of sc.match.deaths) { if (d.t > T5 || (T5 - d.t) / TPS >= DEATH_FADE) continue; line(ctx, [[d.x - 5, d.y - 5], [d.x + 5, d.y + 5]], pal.side[d.f], 3); line(ctx, [[d.x - 5, d.y + 5], [d.x + 5, d.y - 5]], pal.side[d.f], 3); }
+    m.regroup.forEach(a => diamond(ctx, m.areas[a].x, m.areas[a].y, 9, pal.panel, pal.text));
+    fr.u.forEach((u, i) => drawUnit(ctx, pal, u[0], u[1], meta[i].f, meta[i].kind, u[2]));
+    for (const r of sc.regroup) {
+      const mem = fr.u.filter((u, i) => meta[i].f === 0 && u[3] === r.q.id && u[2] !== 2), c = middle(mem.map(u => ({ x: u[0], y: u[1] })), home), col = sqColour(pal, r.q.id), a = r.pick >= 0 ? m.areas[r.pick] : null;
+      if (a) { arrow(ctx, c.x, c.y, a.x, a.y - 11, col, 3); diamond(ctx, a.x, a.y, 10, col, pal.text); }
+      tag("squad " + r.q.id, c.x, c.y - 15, { size: 12, colour: col });
+    }
+    return [P.deaths ? "◇ a spot to gather   ✕ a bot has fallen here" : "◇ a spot to gather", right];
+  }
+  if (s === S.PATHS) {
+    const Q = sc.paths, W = m.map.wps;
+    drawGround(ctx, m, pal, a => (Q.base[a] < 0.97 ? rgba(pal.good, 0.08 + 0.4 * (1 - Q.base[a])) : Q.base[a] > 1.03 ? rgba(pal.bad, Math.min(0.7, 0.12 + 0.16 * Math.log(Q.base[a]))) : null), {});
+    disc(ctx, Q.goalCap.x, Q.goalCap.y, 20, pal.ground, pal.text, 3);
+    Q.squads.forEach((q, k) => line(ctx, q.wps.map(i => [W[i].x, W[i].y]), sqColour(pal, k + 1), 11 - 3.5 * k));
+    Q.squads.forEach((q, k) => { const w = W[q.wps[0]]; disc(ctx, w.x, w.y, 9, sqColour(pal, k + 1), pal.ground, 2); });
+    Q.squads.forEach((q, k) => { const w = W[q.wps[0]]; tag("squad " + (k + 1), w.x, w.y - 17, { size: 12, colour: sqColour(pal, k + 1) }); });
+    tag("all go to " + Q.goalCap.name, Q.goalCap.x, Q.goalCap.y + 32, { size: 13 });
+    return ["green: safe   red: risky", Q.routes === 1 ? "all three take the same way" : Q.routes + " different ways"];
+  }
+  const fr = sc.match.frames[frame];
+  drawGround(ctx, m, pal, null, {}); drawSpawns(ctx, pal, true); drawCaps(ctx, m, fr.caps.map(c => c[0]), pal, { prog: fr.caps });
+  const last = drawMatch(ctx, sc, pal, frame, false, mini, true);
+  return [last ? plainOrder(last) : "No orders yet", "Orange " + fr.score[0] + " · " + clock(frame) + " · Blue " + fr.score[1], last && last.dir === "up" ? pal.bad : null];
+}
+// ---- Step 7: what the bot sees, what it asks, and the plan that comes out ----
+const DO = { "!broadcast": "tell the others: I'm helping", "!fire_bullets_at": "shoot with the rifle", "!fire_rockets_at": "shoot with rockets", "!use_item_on": "help the teammate up", "!send_squad_message": "tell the squad: I'm here", "!capture_area": "take the place", "!scan_surroundings": "look around" };
+const planWords = res => res.plan.map(t => t[0] === "!walk_segment" ? (t[1].name.startsWith("teammate") ? "walk to the teammate" : "walk to place " + t[1].name.slice(-1)) : t[0] === "!select_weapon" ? "take out the medic's kit" : DO[t[0]]).filter(Boolean);
+const calmPlanHeight = narrow => (narrow ? 508 : VH + BAR);
+function calmPlan(ctx, sc, pal, Wd, narrow, P) {
+  const say = (t, x, y, o = {}) => { ctx.font = (o.bold ? "600 " : "") + (o.size || 13) + "px " + FONT; ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.colour || pal.text; ctx.fillText(o.w ? fit(ctx, t, o.w) : t, x, y); };
+  const m = 12, x0 = m + 26, X = d => x0 + (Wd - 2 * m - 50) * d / 80, gy = narrow ? 82 : 88, reach = P.threat === "other" ? ROCKET : RIFLE, foe = P.threat !== "none";
+  ctx.fillStyle = pal.ground; ctx.beginPath(); ctx.roundRect(m, 28, Wd - 2 * m, 104, 8); ctx.fill(); ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
+  say("What the bot sees", m, 14, { bold: true, size: 14 }); if (!narrow) say(LAYER[6], Wd - m, 14, { align: "right", colour: pal.muted });
+  if (foe) { ctx.fillStyle = rgba(P.dist < reach ? pal.good : pal.neutral, 0.22); ctx.fillRect(x0, gy - 13, X(reach) - x0, 26); line(ctx, [[X(reach), gy - 20], [X(reach), gy + 20]], pal.text, 1.5, [4, 4]); say((P.threat === "other" ? "rockets" : "the rifle") + (narrow ? " to here" : " can hit as far as this line"), X(reach) - 5, gy + 34, { align: "right", size: 12, colour: pal.muted }); }
+  line(ctx, [[x0, gy], [Wd - m - 14, gy]], pal.edge, 1.5);
+  disc(ctx, x0, gy, 11, pal.side[0], pal.ground, 2); if (P.medic) { line(ctx, [[x0 - 5, gy], [x0 + 5, gy]], pal.ground, 3); line(ctx, [[x0, gy - 5], [x0, gy + 5]], pal.ground, 3); }
+  say(P.medic ? "the bot, a medic" : "the bot", m + 8, gy - 36, { bold: true, size: 12.5, colour: pal.side[0] });
+  if (P.medic && P.down) { const x = X(12); disc(ctx, x, gy, 9, pal.ground, pal.side[0], 3); line(ctx, [[x - 5, gy], [x + 5, gy]], pal.side[0], 3); say(narrow ? "teammate, down" : "a teammate, down", x - 9, gy + (narrow ? 20 : 20), { size: 12, colour: pal.side[0] }); }
+  if (foe) { const x = X(P.dist), t = (P.threat === "other" ? "vehicle" : P.threat === "turret" ? "gun turret" : "soldier") + ", " + P.dist + " m"; if (P.threat === "soldier") disc(ctx, x, gy, 10, pal.side[1], pal.ground, 2); else { ctx.fillStyle = pal.side[1]; ctx.beginPath(); ctx.roundRect(x - (P.threat === "other" ? 16 : 10), gy - 10, P.threat === "other" ? 32 : 20, 20, 4); ctx.fill(); } ctx.font = "600 12.5px " + FONT; const w = ctx.measureText(t).width / 2; say(t, clamp(x, m + 8 + w + (P.dist < 30 ? 118 : 0), Wd - m - 8 - w), gy - 36, { bold: true, size: 12.5, align: "center", colour: pal.side[1] }); }
+  // the questions
+  const br = sc.res.tree.br, cw = narrow ? Wd - 2 * m : 420, ch = narrow ? 42 : 56, y0 = 178;
+  const asks = [["Can I shoot at an enemy?", !foe ? "no enemy here" : "it's too far away"], ["Can I help a teammate?", !P.medic ? "I'm no medic" : "nobody is down"], ["Do I have an order?", "no"], ["Nothing to do?", "no"]];
+  say("It asks from the top", m, y0 - 18, { bold: true, size: 14 });
+  asks.forEach(([q, no], i) => {
+    const r = br[i], won = r && r.chosen, y = y0 + i * (ch + 6);
+    ctx.fillStyle = won ? pal.side[1] : pal.panel; ctx.beginPath(); ctx.roundRect(m, y, cw, ch, 7); ctx.fill(); ctx.strokeStyle = won ? pal.side[1] : pal.line; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.globalAlpha = r ? 1 : 0.5; say((i + 1) + ".  " + q, m + 12, y + ch / 2 + 1, { bold: true, size: narrow ? 13 : 14.5, colour: won ? pal.bg : pal.text });
+    say(!r ? "not asked" : won ? "yes ✓" : "✕ " + no, m + cw - 12, y + ch / 2 + 1, { align: "right", bold: won, size: 13, colour: won ? pal.bg : r ? pal.bad : pal.muted }); ctx.globalAlpha = 1;
+  });
+  const px = narrow ? m : m + cw + 34, py = narrow ? y0 + 4 * (ch + 6) + 18 : y0 - 18, list = planWords(sc.res);
+  say("So its plan is", px, py, { bold: true, size: 14 });
+  list.forEach((t, i) => { const y = py + (narrow ? 26 : 36) + i * (narrow ? 25 : 36); disc(ctx, px + 10, y, 10, pal.side[1]); say(String(i + 1), px + 10, y + 1, { bold: true, size: 12, align: "center", colour: pal.bg }); say(t, px + 29, y + 1, { size: narrow ? 13 : 14 }); });
+}
+// ---- Step 8: a gun with three enemies, and which of them it aims at ----
+const calmContHeight = narrow => (narrow ? 400 : VH + BAR);
+function calmCont(ctx, sc, pal, Wd, narrow, P, mini) {
+  const run = P.cont ? sc.on : sc.off, k = P.tick - 1, t = run.ticks[k], m = 12, lab = narrow ? 74 : 96, gx = m + lab + 14, x1 = Wd - m, lane = narrow ? 42 : 50, y0 = 34, X = d => gx + 24 + (x1 - gx - 44) * clamp(d, 0, 50) / 50;
+  const say = (s, x, y, o = {}) => { if (mini && !o.keep) return; ctx.font = (o.bold ? "600 " : "") + (o.size || 13) + "px " + FONT; ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.colour || pal.text; ctx.fillText(s, x, y); };
+  say("The gun and three enemies after " + (k / TPS).toFixed(1) + " seconds", m, 15, { bold: true, size: 14 }); if (!narrow) say(LAYER[7], Wd - m, 15, { align: "right", colour: pal.muted });
+  ctx.fillStyle = pal.ground; ctx.beginPath(); ctx.roundRect(m, y0 - 4, Wd - 2 * m, 3 * lane + 8, 8); ctx.fill();
+  const mid = y0 + 1.5 * lane, near = t.threats.reduce((a, b) => (b.dist < a.dist ? b : a));
+  t.threats.forEach((th, i) => {
+    const y = y0 + (i + 0.5) * lane, x = X(th.dist), col = sqColour(pal, i + 1), hit = t.target === i;
+    line(ctx, [[gx + 14, y], [x1 - 14, y]], pal.line, 1);
+    if (hit) line(ctx, [[gx + 10, mid], [x - 12, y]], col, 4);
+    if (th.kind === "other") { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - 15, y - 9, 30, 18, 4); ctx.fill(); } else disc(ctx, x, y, 9, col, pal.ground, 2);
+    say(["soldier 1", "soldier 2", "vehicle"][i], m + 8, y, { bold: true, colour: col, size: narrow ? 12 : 13 });
+    if (hit) say(narrow ? "target" : "the gun's target", Math.min(x + 20, x1 - (narrow ? 50 : 112)), y - 14, { size: 12, bold: true }); else if (th === near) say("nearest", Math.min(x + 20, x1 - 54), y - 14, { size: 12, colour: pal.muted });
+  });
+  ctx.fillStyle = pal.text; ctx.fillRect(gx - 8, mid - 11, 20, 22); line(ctx, [[gx + 2, mid], [gx + 20, mid]], pal.text, 6);
+  const sy = y0 + 3 * lane + (narrow ? 48 : 56), cw = (x1 - m) / 50, sh = narrow ? 30 : 38;
+  [[sc.on, narrow ? "With the rule “carry on if it still works”" : "With the rule “carry on if the old plan still works”", !!P.cont], [sc.off, "Without the rule, always the nearest", !P.cont]].forEach(([r, name, on], j) => {
+    const y = sy + j * (sh + (narrow ? 54 : 56));
+    say(name + (narrow ? "" : ": " + r.switches + (r.switches === 1 ? " change" : " changes") + " of target"), m, y - 14, { bold: on, size: narrow ? 12.5 : 14 }); if (narrow) say(r.switches + "×", x1, y - 14, { bold: true, align: "right", size: 13 });
+    r.ticks.forEach((q, i) => { ctx.fillStyle = q.target < 0 ? pal.wall : sqColour(pal, q.target + 1); ctx.fillRect(m + i * cw, y, cw + 0.5, sh); });
+    r.ticks.forEach((q, i) => { if (q.switched) { ctx.fillStyle = pal.bg; ctx.fillRect(m + i * cw - 1.5, y, 3, sh); } });
+    if (on) { ctx.strokeStyle = pal.text; ctx.lineWidth = 2.5; ctx.strokeRect(m + k * cw - 1, y - 4, cw + 2, sh + 8); }
+  });
+  const by = sy + 2 * sh + (narrow ? 72 : 74); say("start", m, by, { size: 12, colour: pal.muted }); say("after 10 seconds", x1, by, { size: 12, colour: pal.muted, align: "right" }); say("colour: the gun's target", (m + x1) / 2, by, { size: 12, align: "center", colour: pal.muted });
+}
+// The same in words, for the panel beside the picture and for readers who can't see it.
+function calmWords(sc) {
+  const s = state.step, m = sc.model, n = (k, w) => k + " " + w + (k === 1 ? "" : "s");
+  if (s === S.WP) return ["This level has " + n(m.map.wps.length, "dot") + " and " + n(m.map.links, "line") + "."];
+  if (s === S.AREAS) return [m.merges ? "The " + m.map.wps.length + " dots now form " + n(m.areas.length, "area") + "." : "Each of the " + m.areas.length + " dots still stands alone."];
+  if (s === S.OBJ) return [wantText(sc.sq) + ".", "Its jobs: " + sc.sq.objs.map(o => jobWord(o) + " " + m.caps[o.cap].name).join(", ") + "."];
+  if (s === S.SQUADS) return [n(state.bots, "bot") + " in " + n(sc.sq.Sq.list.length, "squad") + ": " + sc.sq.objs.map(o => sc.sq.sizes.get(o.cap) + " to " + jobWord(o) + " " + m.caps[o.cap].name).join(", ") + ".", sc.sq.moved ? n(sc.sq.moved, "bot") + " changed squads." : "No bot had to change squads."];
+  if (s === S.INF) return ["28 seconds into the match of step 9.", sc.regroup.filter(r => r.pick >= 0).length ? n(sc.regroup.filter(r => r.pick >= 0).length, "Orange squad") + (sc.regroup.filter(r => r.pick >= 0).length === 1 ? " has" : " have") + " a spot to gather." : "No spot is free for a squad to gather."];
+  if (s === S.PATHS) return ["Three squads go to " + sc.paths.goalCap.name + " by " + n(sc.paths.routes, "way") + ".", "With the box “" + CHECKS.find(c => c[0] === "corr")[3] + "” " + (state.corr ? "unticked" : "ticked") + ", it would be " + sc.paths.routesOther + "."];
+  if (s === S.DOMAIN) return ["The plan: " + planWords(sc.res).join(", ") + "."];
+  if (s === S.CONT) return ["With the rule, the gun changes its target " + n(sc.on.switches, "time") + " in ten seconds, without it " + n(sc.off.switches, "time") + "."];
+  const fr = sc.match.frames[state.frame], out = ["Orange has " + n(fr.score[0], "point") + ", Blue " + fr.score[1] + ". Orange wants " + fr.want[0] + " of the 3 places."];
+  for (const q of fr.sq[0]) out.push("Squad " + q.id + ", " + n(q.n, "bot") + ": " + STATE[q.state] + (q.state === "attack" || q.state === "defend" ? " " + m.caps[q.cap].name : "") + ".");
+  return out;
+}
 function draw(canvas, sc, P, frame, mini, narrow) {
-  const s = P.step, pal = palette(), text = s === S.DOMAIN || s === S.CONT;
+  const s = P.step, pal = palette(), text = s === S.DOMAIN || s === S.CONT, calm = !P.inside || mini;
   TS = !mini && narrow && !text ? 1.8 : 1;
-  const Wd = mini ? VW / 2 : text && narrow ? 420 : VW, Ht = mini ? VH / 2 : text && narrow ? Math.ceil(s === S.DOMAIN ? domainHeight(sc, true) : contHeight(sc, true, P)) : VH + barHeight();
+  const Wd = mini ? VW / 2 : text && narrow ? 420 : VW, Ht = mini ? VH / 2 : text && narrow ? Math.ceil(calm ? (s === S.DOMAIN ? calmPlanHeight(true) : calmContHeight(true)) : s === S.DOMAIN ? domainHeight(sc, true) : contHeight(sc, true, P)) : VH + barHeight();
   if (canvas.width !== Wd || canvas.height !== Ht) { canvas.width = Wd; canvas.height = Ht; }
   const ctx = canvas.getContext("2d");
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = text ? pal.bg : pal.wall; ctx.fillRect(0, 0, Wd, Ht);
   if (mini) ctx.scale(0.5, 0.5);
+  if (calm) {
+    if (s === S.DOMAIN) return calmPlan(ctx, sc, pal, mini ? VW : Wd, narrow && !mini, P);
+    if (s === S.CONT) return calmCont(ctx, sc, pal, mini ? VW : Wd, narrow && !mini, P, mini);
+    const line_ = calmMap(ctx, sc, pal, P, frame, mini);
+    if (!mini) drawBar(ctx, pal, line_[0], line_[1] || "", line_[2]);
+    return;
+  }
   if (s === S.DOMAIN) return drawDomain(ctx, sc, pal, mini ? VW : Wd, narrow && !mini);
   if (s === S.CONT) return drawCont(ctx, sc, pal, mini ? VW : Wd, narrow && !mini, P, mini);
   const m = sc.model, inside = P.inside && !mini;
@@ -1358,65 +1514,65 @@ function draw(canvas, sc, P, frame, mini, narrow) {
 // The steps
 // ---------------------------------------------------------------------------
 const STEPS = [
-  ["Waypoints", "A level is a graph of waypoints",
-   "The bots don't see walls. They see waypoints, the points where a soldier can stand, and the links between them. This small level, its buildings and its three capture areas are the demo's own, made from the seed. Orange starts on the left and Blue on the right."],
-  ["Areas", "Areas are clustered from the waypoints",
-   "Strategy needs something coarser than waypoints, and it is made when the level is exported, not during play. Start with one waypoint per area, find the best two neighbouring areas to merge, and repeat until the number of areas asked for is left. The talk scores a merge by the area's size and its waypoint count squared, by the links between the two areas, and by how few connections the graph of areas keeps; the formula and weights here are the demo's own."],
-  ["Objectives", "The commander turns the game mode into objectives",
-   "In Capture and Hold, every area the faction holds gets a defend objective, the areas it still wants get advance objectives, and what is left goes to the less wanted areas as a lone scout. How many areas it wants is the prototype's rule: half the areas, plus the enemy's expected lead divided by twice the points one area earns until the end of the round. Neutral areas come before the enemy's, then the nearest, also as in the prototype. Orange is the side shown; the scores and the round are the demo's own."],
-  ["Squads", "Bots are divided into squads, for 1 to 14 bots",
-   "The talk's six steps run at every update: work out the ideal number of bots and squads for each objective, create squads, remove extra ones, give each squad an objective, take surplus bots out, and put free bots in the best squad, here the nearest. The picture starts from the squads made at the start of the round and applies the situation of step 3, so a squad whose objective is still wanted is kept. The sizes follow the prototype: a scout for each area not wanted and the other bots divided evenly, so 8 bots, 3 areas and 2 wanted areas give 4, 3 and 1. The largest squad, 4 bots, is the demo's own."],
-  ["Influence", "An influence map says who controls each area",
-   "Every area holds one number: positive where Orange is in control, negative where Blue is. It is worked out from all bots, turrets and deaths, smoothed over the graph of areas, and each new reading is weighted into the old ones. A squad regroups at the marked location with the most positive influence, skipping the ones other squads use and the ones it chose before. The values, the smoothing, the marks and this moment, 28 seconds into the match of step 9, are the demo's own."],
-  ["Corridors", "Squads take different corridors",
-   "Each squad searches the graph of areas once, outwards from its goal, and reads its path from the result. What an area costs comes from the influence map: safe areas are almost free and risky ones exponentially worse. Areas on an earlier squad's path count as neutral, not cheap, so the next squad looks for another way. Each bot then finds its waypoints inside its squad's areas. Sending three squads to one area and the base of the exponential are the demo's own."],
-  ["Domain", "A bot's plan is decomposed from one task",
-   "A domain has methods. A method has branches in a fixed order, each with preconditions and a list of tasks. Every plan starts as the one task behave: the planner takes the first branch whose preconditions hold, decomposes its tasks in turn, and backtracks to the next branch when one of them can't be decomposed. Tasks that start with ! are primitive, things the bot can simply do, and together they are the plan. The choice between bullets and rockets and the medic's revive plan follow the talk's examples; the rest of this small domain is the demo's own, and it doesn't use the seed."],
-  ["Continue", "Planning five times a second without twitching",
-   "A plan goes stale quickly in a fight, so the planner runs again five times a second. A continue branch keeps that from turning into twitching: its only task is !continue, and when the planner reaches it, the current plan is kept and nothing further is checked. This is the talk's turret, which remembers its active plan and keeps attacking the same target; without the branch it changes target whenever another threat looks a little nearer. The threats, an attack that lasts until its target is out of range, and the counts are the demo's own."],
-  ["Match", "Three layers in one short match",
-   "Both commanders, their squads and every bot now run together for 90 seconds. Orders go down: a commander gives each squad an objective, and a squad tells its members where to regroup, attack and defend. Feedback goes up: a squad that has lost more than half its members reports that its order failed. The rates are the prototype's: the commander every 6⅔ seconds, a squad twice a second, a bot five times a second. Moving, shooting, capturing and scoring are a small model of the demo's own."],
+  ["Dots", "Bots see dots, not walls",
+   "A bot is a soldier played by the computer. It doesn't see walls. It knows dots, where it can stand, and lines, along which it can walk from one dot to the next. The two teams, Orange and Blue, fight over the three places A, B and C."],
+  ["Areas", "Many dots become a few areas",
+   "For a plan of battle, single dots are too many. So neighbouring dots are put together, again and again, until only a few areas are left. This is done while the game is being made, not while you play. Move “Put together so far” from the left and watch the areas grow."],
+  ["Commander", "Layer 1: the commander hands out the jobs",
+   "Each team has a commander, a part of the program. It checks who holds the places. What its team holds must be defended, what it still needs must be taken, and to the rest it sends a lone scout. If Blue is far ahead and there's little time left, Orange needs all three. Choose who holds what."],
+  ["Squads", "Layer 2: the squads take over the jobs",
+   "The commander splits its bots into squads, one or more for each job. A scout goes alone, the others are shared out evenly. If the jobs change, a squad keeps its old one as long as it's still wanted, so only a few bots have to run elsewhere. Try 1, 5 or 14 bots."],
+  ["Safe or not", "The colours show where it's safe",
+   "Orange areas are in Orange's hands, blue ones in Blue's; the stronger the colour, the surer. Living bots make an area safer for their team, and fallen ones make it more dangerous. Before a squad attacks, it gathers at one of the diamonds: a free one near its goal, where its own colour is strongest."],
+  ["Ways", "Squads don't all come the same way",
+   "All three squads are sent to the same place. Each looks for the cheapest way: safe green areas cost almost nothing, risky red ones a lot. But a way that an earlier squad has taken is no longer cheap. So the next squad looks for another one, and the enemy is attacked from several sides."],
+  ["Own plan", "Layer 3: each bot makes its own plan",
+   "Now the single bot. It goes through a list of questions from the top and takes the first one it can say yes to. The enemy is in sight, but is it near enough to shoot? If not, is there a teammate to help? If not, it follows its squad's order. Change what the bot sees."],
+  ["Carry on", "A bot doesn't change its mind all the time",
+   "Bots make a new plan five times a second. An automatic gun that always aims at the nearest enemy would keep swinging back and forth. So its first question is: does my old plan still work? If yes, it carries on. In the upper strip the colour, the gun's target, changes less often."],
+  ["Match", "All three layers in one short match",
+   "Press Play. The star is Orange's commander. Arrows are its orders to the squads, and a ring that grows is a squad telling its bots what to do. News comes back up too: when a squad has lost more than half its bots, a red arrow tells the commander that it failed."],
 ];
 const SHORT = [
-  "Where a soldier can stand, and which points link up.",
-  "Merge the best two neighbouring areas until few are left.",
-  "Defend what is held, advance on what is wanted, scout the rest.",
-  "The same six steps divide any number of bots.",
-  "Orange where Orange is in control, blue where Blue is.",
-  "A used corridor is no longer cheap for the next squad.",
-  "The first branch that holds; backtrack when a task can't be done.",
-  "A branch that says: keep the plan you have.",
-  "Orders go down, failures go up.",
+  "A bot can stand on a dot, and walk along a line to the next one.",
+  "Neighbours are put together until only a few areas are left.",
+  "Defend what we hold, take what we need, scout the rest.",
+  "A scout goes alone, the other bots are shared out evenly.",
+  "Orange is strong in orange areas, Blue in blue ones. Diamonds: where squads gather.",
+  "A way that's taken is no longer cheap for the next one.",
+  "The bot asks from the top and takes the first question it can say yes to.",
+  "If the old plan still works, the gun carries on and doesn't swing about.",
+  "Orders go down, and bad news comes back up.",
 ];
 const pc = v => v + "%", pts = v => (v > 0 ? "+" : "") + v;
 // [id, min, max, step, default, long label, short label, how to show the value, steps that use it]
 const MAPSTEPS = [S.AREAS, S.OBJ, S.SQUADS, S.INF, S.PATHS, S.MATCH];
 const SLIDERS = [
-  ["areas", 6, 24, 1, 14, "Areas asked for", "Areas", v => v, MAPSTEPS],
-  ["prog", 0, 100, 5, 100, "Merges done so far", "Merges done", pc, [S.AREAS]],
-  ["lead", -300, 300, 10, 60, "Blue's lead in score (points)", "Blue's lead", pts, [S.OBJ, S.SQUADS]],
-  ["time", 30, 870, 30, 450, "Time left in the 15-minute round (seconds)", "Time left", v => v + " s", [S.OBJ, S.SQUADS]],
-  ["klead", 0, 100, 5, 0, "Blue's lead in points from kills so far", "Kill lead", v => v, [S.OBJ, S.SQUADS]],
+  ["areas", 6, 24, 1, 14, "How many areas there should be", "Areas", v => v, MAPSTEPS],
+  ["prog", 0, 100, 5, 100, "Put together so far", "Put together", pc, [S.AREAS]],
+  ["lead", -300, 300, 10, 60, "Points that Blue is ahead by", "Blue ahead by", pts, [S.OBJ, S.SQUADS]],
+  ["time", 30, 870, 30, 450, "Time left in the round of 15 minutes, in seconds", "Time left", v => v + " s", [S.OBJ, S.SQUADS]],
+  ["klead", 0, 100, 5, 0, "Points from shooting that Blue is ahead by", "From shooting", v => v, [S.OBJ, S.SQUADS]],
   ["bots", 1, 14, 1, 8, "Bots on each side", "Bots a side", v => v, [S.SQUADS, S.INF, S.PATHS, S.MATCH]],
-  ["smooth", 0, 4, 1, 2, "Smoothing passes over the graph of areas", "Smoothing", v => v, [S.INF, S.PATHS]],
-  ["blend", 10, 100, 10, 30, "Weight of each new reading", "New reading", pc, [S.INF, S.PATHS]],
-  ["base", 15, 40, 1, 20, "Base of the exponential cost of a risky area", "Cost base", v => (v / 10).toFixed(1), [S.PATHS, S.MATCH]],
-  ["dist", 5, 80, 1, 55, "Distance to the threat (metres)", "Distance", v => v + " m", [S.DOMAIN]],
-  ["tick", 1, 50, 1, 14, "Planning tick to look at (five a second)", "Tick", v => v, [S.CONT]],
+  ["smooth", 0, 4, 1, 2, "How far strength spreads to the areas around (for programmers)", "Spread", v => v, [S.INF, S.PATHS]],
+  ["blend", 10, 100, 10, 30, "How much each new look at the fight counts (for programmers)", "New look", pc, [S.INF, S.PATHS]],
+  ["base", 15, 40, 1, 20, "How much danger costs", "Danger costs", v => (v / 10).toFixed(1), [S.PATHS, S.MATCH]],
+  ["dist", 5, 80, 1, 55, "How far away the enemy is", "Enemy at", v => v + " m", [S.DOMAIN]],
+  ["tick", 1, 50, 1, 14, "Moment to look at (five a second)", "Moment", v => v, [S.CONT]],
 ];
 // [id, default, long label, short label, options, steps]
 const SELECTS = [
-  ["st", "one", "Who holds the areas", "Areas", [["nnn", "All three neutral (the start)"], ["onn", "Orange holds A"], ["one", "Orange holds A, Blue holds C"], ["oen", "Orange holds A, Blue holds B"], ["oee", "Orange holds A, Blue holds B and C"], ["ooe", "Orange holds A and B, Blue holds C"], ["ooo", "Orange holds all three"], ["eee", "Blue holds all three"]], [S.OBJ, S.SQUADS]],
-  ["goal", "2", "The area all three squads are sent to", "Goal", [["0", "Area A"], ["1", "Area B"], ["2", "Area C"]], [S.PATHS]],
-  ["threat", "soldier", "The threat in sight", "Threat", [["none", "No threat"], ["soldier", "A soldier"], ["turret", "A turret"], ["other", "Something else (a vehicle)"]], [S.DOMAIN]],
+  ["st", "one", "Who holds the places", "Places", [["nnn", "Nobody holds anything (the start)"], ["onn", "Orange holds A"], ["one", "Orange holds A, Blue holds C"], ["oen", "Orange holds A, Blue holds B"], ["oee", "Orange holds A, Blue holds B and C"], ["ooe", "Orange holds A and B, Blue holds C"], ["ooo", "Orange holds all three"], ["eee", "Blue holds all three"]], [S.OBJ, S.SQUADS]],
+  ["goal", "2", "The place all three squads are sent to", "Goal", [["0", "Place A"], ["1", "Place B"], ["2", "Place C"]], [S.PATHS]],
+  ["threat", "soldier", "The enemy in sight", "Enemy", [["none", "No enemy"], ["soldier", "A soldier"], ["turret", "A gun turret"], ["other", "A vehicle"]], [S.DOMAIN]],
 ];
 // [id, default, long label, short label, steps]
 const CHECKS = [
-  ["deaths", 1, "Count deaths in the influence map", "Count deaths", [S.INF, S.PATHS]],
-  ["corr", 1, "Earlier squads' corridors count as neutral", "Avoid earlier corridors", [S.PATHS, S.MATCH]],
+  ["deaths", 1, "Fallen bots make an area more dangerous", "Count fallen bots", [S.INF, S.PATHS]],
+  ["corr", 1, "A way that a squad has taken is no longer cheap", "Don't all take the same way", [S.PATHS, S.MATCH]],
   ["medic", 1, "The bot is a medic", "Medic", [S.DOMAIN]],
   ["down", 1, "A teammate is down 12 m away", "Teammate down", [S.DOMAIN]],
-  ["cont", 1, "Continue branches in the domains", "Continue branch", [S.CONT, S.MATCH]],
+  ["cont", 1, "Carry on as long as the old plan works", "Carry on if it still works", [S.CONT, S.MATCH]],
 ];
 const DEFAULTS = { seed: "weir", step: 1 };
 const state = { seed: DEFAULTS.seed, step: 0, frame: 0, inside: false, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", playing: false };
@@ -1430,6 +1586,19 @@ const view = $("view");
 function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
 function legendFor(s, inside, pal) {
   const L = [], add = (cls, colour, text) => L.push([cls, colour, text]);
+  if (!inside) {
+    if (s === S.DOMAIN || s === S.CONT) return L;
+    if (s === S.WP) { add("dot", pal.wp, "a dot to stand on"); add("ln", pal.line, "a line to walk along"); }
+    add("", pal.wall, "building"); if (s === S.AREAS) return L;
+    add("dot ring", pal.neutral, "place A, B or C, held by nobody");
+    if (s >= S.OBJ) { add("dot", pal.side[0], s >= S.INF ? "Orange's places and bots" : "held by Orange"); add("dot", pal.side[1], s >= S.INF ? "Blue's places and bots" : "held by Blue"); }
+    if (s === S.OBJ) { add("ln", pal.side[0], "thick arrow: go and take it"); add("ln", pal.side[0], "dashed arrow: a lone scout"); add("dot ring", pal.side[0], "ring: defend it"); }
+    if (s === S.SQUADS) add("dot ring", pal.sq[0], "colour of the ring: the bot's squad");
+    if (s === S.INF || s === S.MATCH) { add("", pal.side[0], "square: an automatic gun"); add("dot ring", pal.side[0], "hollow: down, but can still be helped up"); }
+    if (s === S.PATHS) { add("", rgba(pal.good, 0.4), "safe: costs almost nothing"); add("", rgba(pal.bad, 0.45), "risky: costs a lot"); }
+    if (s === S.MATCH) { add("ln", pal.side[0], "arrow: an order from the commander"); add("dot ring", pal.sq[1], "growing ring: a squad tells its bots"); add("ln", pal.bad, "red arrow: a squad reports that it failed"); }
+    return L;
+  }
   if (s === S.DOMAIN || s === S.CONT) {
     add("ln", pal.good, "branch: preconditions hold, taken"); add("ln", pal.bad, "branch: preconditions don't hold"); add("ln", pal.warn, "branch: held, then backtracked"); add("dot", pal.muted, "branch never looked at"); add("dot", pal.text, "primitive task");
     if (s === S.CONT) { THREATS.forEach((t, i) => add("ln", pal.sq[i], t[0] + ": its distance, and the target")); add("ln", pal.bad, "the range of bullets (dashed)"); }
@@ -1508,20 +1677,23 @@ function sideRows(sc) {
 }
 function renderSide(sc) {
   const s = state.step, pal = palette(), side = $("side");
-  const L = legendFor(s, state.inside, pal), sig = themeName() + JSON.stringify(L);
+  const L = legendFor(s, state.inside, pal), sig = themeName() + state.inside + JSON.stringify(L);
   if (sig !== legendSig) {
     legendSig = sig;
     side.textContent = "";
-    side.append(el("h3", "Legend"));
+    if (L.length) side.append(el("h3", "Legend"));
     const ul = el("ul", null, "legend");
     for (const [cls, colour, text] of L) { const li = el("li"), sw = el("span", null, "sw " + cls); if (cls.includes("ring")) sw.style.borderColor = colour; else sw.style.background = colour; li.append(sw, el("span", text)); ul.append(li); }
-    side.append(ul, el("h3", "Right now"), Object.assign(el("ul", null, "rows"), { id: "rows" }));
+    if (L.length) side.append(ul);
+    side.append(el("h3", "Right now"), Object.assign(el("ul", null, "rows"), { id: "rows" }));
+    if (!state.inside) { const hint = el("p", "Tick “Show the inside” for all numbers, costs and lists."); hint.style.color = "var(--muted)"; side.append(hint); }
   }
   const rows = $("rows");
-  rows.textContent = ""; for (const t of sideRows(sc)) rows.append(el("li", t));
+  rows.textContent = ""; for (const t of state.inside ? sideRows(sc) : calmWords(sc)) rows.append(el("li", t));
 }
 function describe(sc) {
   const s = state.step, m = sc.model;
+  if (!state.inside) return calmWords(sc).slice(0, s === S.MATCH ? 1 : 2).join(" ").replace(/\.$/, "");
   if (s === S.WP) return "a level of " + m.map.wps.length + " waypoints and " + m.map.links + " links, with three capture areas and two spawn areas";
   if (s === S.AREAS) return m.areas.length + " areas after " + m.merges + " merges";
   if (s === S.OBJ) return "Orange wants " + sc.sq.D.want + " of 3 areas: " + sc.sq.objs.map(o => objWord(o).replace(" · ", ", ") + " " + m.caps[o.cap].name).join("; ");
@@ -1599,7 +1771,7 @@ function syncCompact() {
   fitSteps();
 }
 // The controls that matter most at each step, most important first.
-const KEYS = [["insideLabel"], ["areasLabel", "progLabel"], ["stLabel", "leadLabel"], ["botsLabel", "stLabel"], ["smoothLabel", "blendLabel"], ["corrLabel", "baseLabel"], ["threatLabel", "distLabel"], ["contLabel", "tickLabel"], ["frameLabel", "insideLabel"]];
+const KEYS = [["insideLabel"], ["areasLabel", "progLabel"], ["stLabel", "leadLabel"], ["botsLabel", "stLabel"], ["deathsLabel", "insideLabel"], ["corrLabel", "insideLabel"], ["threatLabel", "distLabel"], ["contLabel", "tickLabel"], ["frameLabel", "insideLabel"]];
 const TALK = "https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.pdf";
 const THESIS = "https://www.guerrilla-games.com/media/News/Files/VUA07_Verweij_Hierarchically-Layered-MP-Bot_System.pdf";
 const CREDIT = "<a href=\"" + TALK + "\" target=\"_blank\" rel=\"noopener\">Straatman et al.<span class=\"nm\">, Killzone 2 Multiplayer Bots (2009)</span></a><span class=\"nm\"> and <a href=\"" + THESIS + "\" target=\"_blank\" rel=\"noopener\">Verweij (2007)</a></span>";
@@ -1739,15 +1911,15 @@ function update() {
     $("distLabel").hidden = s !== S.DOMAIN || state.threat === "none";
     $("downLabel").hidden = s !== S.DOMAIN || !state.medic;
     $("frameLabel").hidden = !anim;
-    $("insideLabel").hidden = s === S.DOMAIN || s === S.CONT;
+    $("insideLabel").hidden = false;
   }
   const what = describe(sc);
   view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". Seed " + state.seed + (anim ? ", " + clock(state.frame) + " into the match" : "") + ": " + what + ".");
   $("frame").value = state.frame; $("frameOut").textContent = clock(state.frame) + " / " + clock(TMAX);
   $("play").textContent = playing ? "❚❚ Pause" : state.frame >= TMAX ? "↺ Replay" : "▶ Play";
   $("play").setAttribute("aria-pressed", String(playing));
-  $("budget").textContent = anim ? "Tick " + state.frame + " of " + TMAX + " · five planning ticks a second" : s === S.DOMAIN ? "This step doesn't use the seed" : "Seed " + state.seed;
-  $("summary").textContent = what.charAt(0).toUpperCase() + what.slice(1) + (playing ? "" : " · worked out and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms");
+  $("budget").textContent = !state.inside ? (s === S.DOMAIN ? "" : "Seed " + state.seed) : anim ? "Tick " + state.frame + " of " + TMAX + " · five planning ticks a second" : s === S.DOMAIN ? "This step doesn't use the seed" : "Seed " + state.seed;
+  $("summary").textContent = what.charAt(0).toUpperCase() + what.slice(1) + (playing || !state.inside ? "" : " · worked out and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms");
   if (!playing) {
     syncCompact();
     writeHash();                                             // while it plays, the address keeps the frame it started from
