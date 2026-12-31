@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (167 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (137 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (138 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -248,7 +248,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-53 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+54 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -267,6 +267,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [An act's map from six walks](spire-map.html) | How Slay the Spire makes its map: six paths up a grid, then rooms from a shuffled list. | How the game does it | [Slay the Spire](../examples/slay-the-spire/README.md) |
 | 8 | [One list for a hundred floors](one-list-for-a-hundred-floors.html) | How one ordered list makes both easy and hard floors: the higher the floor, the more lines are read. | How the game does it | [Obstacle Tower](../examples/obstacle-tower/README.md) |
 | 8 | [Rogue's nine rooms](rogue-levels.html) | How Rogue builds a level: nine cells, a room in most, and corridors only between neighbouring cells. | How the game does it | [Rogue](../examples/rogue/README.md) |
+| 8 | [A house built door by door](a-house-built-door-by-door.html) | How a program that only answers one door at a time makes houses that still feel like your own. | How the game does it, in outline | [Blue Prince](../examples/blue-prince/README.md) |
 | 8 | [A map from a chain of small changes](chain-of-mutators.html) | How Rift Wizard gets very different maps from one recipe: a row of small random changes, then repairs. | How the game does it, in outline | [Rift Wizard](../examples/rift-wizard/README.md) |
 | 8 | [A map with holes in it](a-fair-with-holes-in-it.html) | How chance fills the holes of a hand-drawn map, and how each condition leaves fewer fitting pieces. | How the game does it, in outline | [XCOM 2](../examples/xcom-2/README.md) |
 | 8 | [A mission from rooms in order](a-mission-from-rooms-in-order.html) | A mission follows an order that people wrote; chance only picks rooms inside it, most freely on side paths. | How the game does it, in outline | [Minecraft Dungeons](../examples/minecraft-dungeons/README.md) |

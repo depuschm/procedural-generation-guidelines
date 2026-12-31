@@ -57,6 +57,14 @@ The table follows one day in the house, from version 1.0 of April 2025 to 1.7.3.
 | 10 | **Spend steps.** Walking from one room to another costs one step, and time costs nothing. Food and some rooms give steps back, for example two at each visit to a Bedroom in the version of 2024. Without steps the day is over. Early in the game a day ends more often because every way is blocked than because the steps run out | A budget for walking | Developer (Dev Blog #3, 2024); Observed (dead ends) | [Dev Blog #3, 2024](https://steamcommunity.com/games/1569580/announcements/detail/4142827871717837086), [GamesRadar+, tips](https://www.gamesradar.com/games/puzzle/blue-prince-tips/) |
 | 11 | **Throw the house away.** The next day begins with another house. Knowledge stays, and so do a few lasting changes, such as gates that remain open or more steps at the start. Leaving the game in the middle of a day ends that day | A new level for each try, with some progress that stays | Developer; Observed (lasting changes, leaving) | [PlayStation Blog, 2025](https://blog.playstation.com/2025/04/08/a-tour-of-blue-princes-shifting-rooms-available-april-10-with-playstation-plus-game-catalog/), [PC Gamer, review](https://www.pcgamer.com/games/puzzle/blue-prince-review/), [GamesRadar+, tips](https://www.gamesradar.com/games/puzzle/blue-prince-tips/) |
 
+In the demo you build such a house yourself, with 24 plain rooms of our own. Steps 1 to 6 bring in steps 3 to 6 of the table one after another, and step 7 lets the page play a hundred days. All odds in it are ours:
+
+<div class="demo" data-demo="a-house-built-door-by-door" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: a house built door by door, steps 1 to 8](../../demos/a-house-built-door-by-door.html#step=1&steps=1-8)
+
+</div>
+
 ### Why the choice should stay open
 
 Ros didn't want a fixed ranking of rooms from best to worst, because then nobody has to think at a door any more. So a room's worth depends on the day. The easy answer would be to make all rooms equally strong. Ros finds three unequal ones more interesting, as long as there is some day on which even a Lavatory is worth taking ([AIAS, 2025](https://www.youtube.com/watch?v=xhggQry2J7M)). A Foyer makes hallways better. The clue that a player remembers makes one certain room better, whatever it does ([Vice, 2025](https://www.vice.com/en/article/my-interview-with-the-master-of-mayhem-himself-tonda-ros-creator-of-blue-prince/)). A room without a second door is bad for the way north, but it can hold tools. It also leaves the pool once it is built, and then can't turn up later, when a way on is needed most ([Game Informer, 2025](https://gameinformer.com/review/blue-prince/mystery-mastery), [GamesRadar+, tips](https://www.gamesradar.com/games/puzzle/blue-prince-tips/)).

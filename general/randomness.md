@@ -81,6 +81,14 @@ A bag is one answer among several. Tetris has used many ways of choosing one of 
 
 </div>
 
+Some bags are never refilled during a game, and they only make an offer. In [Blue Prince](../examples/blue-prince/README.md) three rooms come from a pool when a door is opened, and the player builds one of them. Most rooms exist only once, so each choice also changes what can still come that day ([Dev Blog #2, 2024](https://steamcommunity.com/games/1569580/announcements/detail/4196868529807943358), [Game Informer, 2025](https://gameinformer.com/review/blue-prince/mystery-mastery), [1.6, September 2025](https://steamcommunity.com/games/1569580/announcements/detail/543369627969782403)). In the demo the box beside the plan shows what is left:
+
+<div class="demo" data-demo="a-house-built-door-by-door" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: a house built door by door, steps 1 to 7](../demos/a-house-built-door-by-door.html#step=3&steps=1-7)
+
+</div>
+
 ### How many results a seed can give
 
 Several steps can lie between the world's seed and a result, and the narrowest one limits how many different results there can be ([`SEED-31`](#SEED-31)). A good generator can't bring back seeds that were lost on the way to it. In [Noctis IV](../examples/noctis/README.md), a space simulator, the product of a star's three coordinates is cut to its last four digits before it seeds the planets, and every x is a multiple of 16. That leaves 1,249 seeds for the planets of billions of stars ([NOCTIS-0.CPP](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP)). The demo builds such a chain in a smaller galaxy and counts what is left after each step:
