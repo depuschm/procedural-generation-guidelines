@@ -314,6 +314,14 @@ When everything is made anew now and then, a repair lasts only at its source ([`
 
 </div>
 
+Somebody who may paint over a generated thing needs to see what a stroke does. [Mapgen4](../examples/mapgen4/README.md#what-was-tried-and-dropped) at first kept hidden wishes and worked the land out from them. Its maker dropped that after a test with users, because now and then "nothing happens!" ([Patel, 2018](https://simblob.blogspot.com/2018/09/mapgen4-elevation-painting-revisited.html)). The next demo shows when that is so, and what a wish is good for all the same.
+
+<div class="demo" data-demo="the-lump-that-stayed" data-step="4" data-steps="2-9" markdown>
+
+[Interactive demo: the lump that stayed, steps 2 to 9](../demos/the-lump-that-stayed.html#step=4&steps=2-9)
+
+</div>
+
 How long does it take to find a special place instead of drawing it? In the next demo a tea house needs an island in a garden pond, with four wishes. One pond in about 30 fits, and one search in 20 needs three times as many looks as the average.
 
 <div class="demo" data-demo="a-place-for-the-tea-house" data-step="4" data-steps="3-6" markdown>

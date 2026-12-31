@@ -151,6 +151,14 @@ The plan of 2018 spoke of several workers. The code has one ([Threads](https://s
 
 "I should have started earlier with the user interface", Patel wrote after the third row. "It's driving many decisions in how the rest of the system works" ([Elevation painting revisited](https://simblob.blogspot.com/2018/09/mapgen4-elevation-painting-revisited.html)).
 
+The demo tries both ways on mashed potato. A spoonbill works in the mash with a spoon, or it writes wishes on a slip from which a machine heaps the dish. With an eraser for the wishes, 28 of 100 strokes don't do what one expects, most of them because the lump was the machine's own. The dish, the eraser and the counts are the demo's own.
+
+<div class="demo" data-demo="the-lump-that-stayed" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: the lump that stayed, steps 1 to 10](../../demos/the-lump-that-stayed.html#step=3&steps=1-10)
+
+</div>
+
 ## What the seed fixes, and what the brush
 
 A finished map consists of three things: the sliders, the seed, and 16,384 painted heights. The seed alone gives the map again only as long as nobody has painted. After the first stroke the fields for seed and island shape are locked until one presses Reset (code, and Observed). While testing, Patel had noticed that it was "too easy to lose your painted features" ([painting.ts](https://github.com/redblobgames/mapgen4/blob/860a3ae1c3594abbbf6fc1536ea52500d555119b/painting.ts), [commit of 4 December 2018](https://github.com/redblobgames/mapgen4/commit/7b7f84ed7cbaa51f26e9a5975a09af27fa67e7ae)). The page offers the finished picture for download. We found nothing in the code that saves or loads the painted heights, and no step back other than Reset ([mapgen4.ts](https://github.com/redblobgames/mapgen4/blob/860a3ae1c3594abbbf6fc1536ea52500d555119b/mapgen4.ts)).

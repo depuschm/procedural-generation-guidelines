@@ -100,7 +100,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The branch that nobody misses: a picture's formula as a hanging mobile, and which parts can be cut off without changing the picture (Genetic Images, `SBS-22`)
 - New curtains, same room: stripes drawn from the date, two neighbours that look alike, and a day that has already begun (Tiny Wings, `SEED-50`)
 - Six floors, one pool: known rooms turn grey on the way down, with a limit on each floor and with a memory (Dungeons of Dredmor, `DUNG-11`)
-- The eraser that did nothing: painting wishes on a hidden layer against painting what one sees (Mapgen4)
 - Where does the mountain come from?: peaks by lot, on a shaken grid and evenly spread, and a brush that finds none (Mapgen4, `SAMP-2`)
 - A coat that doesn't stretch: one skin laid on before and after the body is stretched (Species: ALRE, `TEX-8`)
 - Two dials for one sentence: the same curves from a mumble to a shout, and a voice compared with its own average (Cyberpunk 2077, `TAX-40`)
