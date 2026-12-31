@@ -197,6 +197,14 @@ The size of a goal can follow the player too. In [Dorfromantik](../../examples/d
 
 </div>
 
+**Scenes in nearly any order.** In [Road 96](../../examples/road-96/README.md) about 60 scenes can come early or late, so none may lean on the hour or the place unless it has a condition ([Xbox Wire, 2022](https://news.xbox.com/en-us/2022/04/19/every-journey-starts-with-a-single-step/), [`QUEST-35`](#QUEST-35)). The next demo tries it with a deck of its own. Its rules work on each other: with every story in order, three sad scenes in a row are more likely than in a plain shuffle.
+
+<div class="demo" data-demo="nobody-says-good-evening" data-step="3" data-steps="2-8" markdown>
+
+[Interactive demo: nobody says good evening, steps 2 to 8](../../demos/nobody-says-good-evening.html#step=3&steps=2-8)
+
+</div>
+
 **One bag for everything.** [Reigns](../../examples/reigns/README.md) fills a bag with all its cards before every draw, takes out what doesn't fit, and draws by size ([Alliot, 2016](https://www.gamedeveloper.com/design/game-design-deep-dive-creating-an-adaptive-narrative-in-i-reigns-i-)). The demo has such a bag for a hare's winter inn. Ten large letters make a storm without anything being thrown out, a name makes a small game of its own ([`QUEST-38`](#QUEST-38)), and a letter that is alone in the bag makes a fixed story.
 
 <div class="demo" data-demo="ten-fat-letters-make-a-storm" data-step="6" data-steps="4-8" markdown>

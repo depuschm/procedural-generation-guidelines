@@ -70,6 +70,14 @@ The team looked for the system first and for the story later. When the system be
 
 Even so, not every order works. With so many of them "there could be some weird transitions", Fanise admits. The team tried to keep them rare ([Xbox Wire, 2022](https://news.xbox.com/en-us/2022/04/19/every-journey-starts-with-a-single-step/)).
 
+The demo has such a deck for a canal barge, with passengers, scenes and rules of its own. In step 4 one taps the words that a scene can't say. In step 5 every rule takes scenes away, until at some stops nobody gets on.
+
+<div class="demo" data-demo="nobody-says-good-evening" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: nobody says good evening, steps 1 to 6](../../demos/nobody-says-good-evening.html#step=4&steps=1-6)
+
+</div>
+
 ### Tested in words, then by millions of players who don't exist
 
 - **On paper.** Each scene was a few lines of text. Many systems were tried with such summaries, to find the rules under which chance still tells a story ([CNC, 2022](https://www.cnc.fr/jeu-video/actualites/yoan-fanise-road96-est-le-fruit-de-lexperience-acquise-au-cours-des-six-annees-de-vie-de-digixart_1459617), [Vice, 2021](https://www.vice.com/en/article/the-building-block-storytelling-of-road-96/)).
@@ -78,6 +86,14 @@ Even so, not every order works. With so many of them "there could be some weird 
 - **In 3D last.** Only when it worked in text did the team begin with places and figures. Some scenes then had to be rebuilt, because what reads well doesn't always play well ([80 Level, 2021](https://80.lv/articles/road-96-developing-a-narrative-game-with-procedural-mechanics), [Goomba Stomp, 2021](https://goombastomp.com/road-96-interview/)).
 
 This took about two years, out of less than three between the end of 2018 and the release. It had a price that has nothing to do with programming. After two years there was nothing to look at, and publishers said that they couldn't see the game. Public funds and companies such as the computer maker HP kept the project alive ([Game Developer, 2021](https://www.gamedeveloper.com/design/road-96-the-narrative-system-history-of-the-development-and-inspirations), [80 Level, 2021](https://80.lv/articles/road-96-developing-a-narrative-game-with-procedural-mechanics), [Clubic, 2020](https://www.clubic.com/mag/jeux-video/actualite-25905-road-96-on-en-sait-plus-sur-le-jeu-de-road-trip-procedural-developpe-a-montpellier.html)).
+
+What such a night can find is step 8 of the demo: 10,000 made-up travellers, and three scenes that none of them ever gets. One of these scenes asks for two things that never come together, and the other two lie behind it.
+
+<div class="demo" data-demo="nobody-says-good-evening" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: nobody says good evening, steps 7 to 10](../../demos/nobody-says-good-evening.html#step=8&steps=7-10)
+
+</div>
 
 ### What "AI" means here
 
