@@ -50,6 +50,14 @@ Steps 1 to 7 make one level. The numbers are the defaults that the paper of 2017
 | 11 | **Hard: filter again with a better agent.** A larger agent of the same kind learned on a mix of easy and medium levels until it solved around 85%. It then played a separate batch of medium levels. The first 3,332 that it couldn't solve in 10 attempts are the hard set | A stronger player as a second filter | Developer (paper of 2019, section 7 of the appendix) | [Guez et al., 2019](https://arxiv.org/abs/1901.03559) |
 | 12 | **Write the levels as text.** A level is 10 lines of 10 characters, with signs for wall, player, box and target. Up to 1,000 levels share a file. There is no sign for a box on a target, and none is needed, since step 6 gives such positions no points | Plain text | Official data (README) | [README](https://github.com/google-deepmind/boxoban-levels/blob/78011d8c86ad423bfb2e1005012393b4c3c24409/README.md), [hard/000.txt](https://github.com/google-deepmind/boxoban-levels/blob/78011d8c86ad423bfb2e1005012393b4c3c24409/hard/000.txt) |
 
+The demo goes through steps 1 to 7 with a wombat that pushes pumpkins onto straw. In its first burrow the way back had 27 changes from one pumpkin to another, and forwards two are enough. Of 102,000 burrows 87 in 100 are like that. The burrows, with three pumpkins, are the demo's own.
+
+<div class="demo" data-demo="the-wombat-gave-up-ten-times" data-step="5" data-steps="1-5" markdown>
+
+[Interactive demo: the wombat gave up ten times, steps 1 to 5](../../demos/the-wombat-gave-up-ten-times.html#step=5&steps=1-5)
+
+</div>
+
 ### What changed from the older generator
 
 The authors write that they "follow closely" two older methods, by Taylor and Parberry (2011) and by Murase, Matsubara and Hiraga (1996). The table compares only the first. We found no copy of the second that we could open.
@@ -105,6 +113,14 @@ These are results of solvers and trained agents, not properties of the generator
 | Is hard hard for everyone? | The 3,332 hard levels | An agent alone solved 80% in less than 48 minutes. A tree search guided by a small agent solved 94%, but took 10 hours. In 2023 a search with a learned guide that isn't a neural network solved all of them, in 3.3 seconds each on average. That paper calls its comparison with the earlier results cursory | Developer (paper of 2019); Analysis | [Guez et al., 2019](https://arxiv.org/abs/1901.03559), [Orseau et al., 2023](https://arxiv.org/abs/2305.16945) |
 
 What the sources don't say: how many steps the walk took for the published levels, what the walker does at the edge, and what happens if all 100 tries fail. The paper of 2019 doesn't say how many fresh levels were thrown away for each medium one, or whether the limit of 120 steps also held while levels were filtered. DeepMind's generator isn't in the repository. No source found has tested the levels on people, so the grades say nothing about how hard they are for a human player. DeepMind does invite visitors of its project page to try a selection of the hard ones ([project page](https://sites.google.com/view/modelfreeplanning/)).
+
+The second half of the demo tries the filter of steps 10 and 11, with simple rules in place of trained programs. What two players of the same kind had failed, a third with other habits solved in 52 of 100 cases. So its answer to the last question of the table is no.
+
+<div class="demo" data-demo="the-wombat-gave-up-ten-times" data-step="9" data-steps="6-10" markdown>
+
+[Interactive demo: the wombat gave up ten times, steps 6 to 10](../../demos/the-wombat-gave-up-ten-times.html#step=9&steps=6-10)
+
+</div>
 
 ## Family
 

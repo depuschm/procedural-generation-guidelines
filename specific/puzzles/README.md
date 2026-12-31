@@ -166,6 +166,14 @@ A score from a solver depends on the solver's own list of techniques. [SudokuWik
 
 </div>
 
+**A player as a sieve.** A generator that can't aim for a difficulty can still give hard puzzles. For [Boxoban](../../examples/boxoban/README.md) DeepMind kept the levels that a trained program had failed ten times, trained a better one, and kept what that one failed ([Guez et al., 2019](https://arxiv.org/abs/1901.03559); [`PUZZ-34`](#PUZZ-34)). The next demo sieves pumpkin puzzles for a wombat, and asks for whom they are hard.
+
+<div class="demo" data-demo="the-wombat-gave-up-ten-times" data-step="7" data-steps="3-10" markdown>
+
+[Interactive demo: the wombat gave up ten times, steps 3 to 10](../../demos/the-wombat-gave-up-ten-times.html#step=7&steps=3-10)
+
+</div>
+
 A game with chance and with thousands of levels can let a bot do the measuring. For [Candy Crush Saga](../../examples/candy-crush-saga/README.md), King trained a network on recorded moves of players and let it play each new level 100 or 1,000 times. A regression fitted on older levels then turned its success rate into the rate to expect from players ([Gudmundsson et al., 2018](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf)). The demo below shows why one attempt says little, how the curve is fitted, and how far its predictions miss on later levels. Its game is its own, and its players are simulated.
 
 <div class="demo" data-demo="learned-playtester" data-step="8" data-steps="7-9" markdown>
