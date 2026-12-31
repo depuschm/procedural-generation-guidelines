@@ -97,6 +97,14 @@ Graph grammars find a small pattern of nodes and edges and replace it, keeping t
 
 </div>
 
+A whole map can be such a graph, too, with its cells as nodes. For [Unexplored 2](../examples/unexplored-2/README.md) one rule says that a cell may turn into mountain if exactly one of its neighbours is one, near the goal and far from the start. That gives a long range ([Dormans, 2019](https://www.gamedeveloper.com/design/generating-world-maps-for-unexplored-2)). Leave out the word "exactly" in step 4 of the demo, and you get a lump:
+
+<div class="demo" data-demo="a-world-for-one-journey" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: How a world for one journey is grown, steps 3 to 6](../demos/a-world-for-one-journey.html#step=4&steps=3-6)
+
+</div>
+
 More demos on this topic, best first: [all demos on grammars](../demos/README.md#grammars).
 
 ## Techniques

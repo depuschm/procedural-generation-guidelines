@@ -57,6 +57,14 @@ The order follows the game: a new world, the way to a place, the level there, an
 | 13 | **Show chance as a bag of tokens.** What real-time play can't cover, such as climbing or talking, is settled by a "fortune test". The game shows all tokens in the bag. At the start none of them is a success. Some tokens add others: "Make an effort" puts in three successes, but makes the hero tired. The player keeps what they draw, or pays with a spark, a scarce resource, to draw again. Skills give free draws. The first new draw in a round also adds a bad token. In lands that the empire has spoilt, tokens of gloom get in the way. Since 1.3.8 a success gives some sparks | [Odds that players can read](../../specific/game-design/README.md) | Developer (2021 and 2023) | [Dormans, fortune system, 2021](https://www.gamedeveloper.com/design/a-table-top-feel-designing-unexplored-2-s-fortune-system-to-replace-virtual-dice-rolling), [1.3.8](https://steamcommunity.com/games/1095040/announcements/detail/3667655814383472165) |
 | 14 | **Move the world on.** Between two heroes some years pass. A time lapse on the map shows what the last hero caused, how the clans fight and how far the empire gets. Since 1.2 the world also moves while a hero is alive: troops advance, wolves attack a settlement, clans drive bandits out of a ruin. Since 1.4.4 a clan can claim a site only in a region where it has a stronghold, and the hero can tell it about empty keeps and mines. In 1.7 this became a kind of quest. Since 1.6.5 a clock on the screen fills up with hardships, and each time it is full the empire makes a move | A simulation of groups on the map | Developer (2022 to 2024) | [World map devlog, 2022](https://steamcommunity.com/games/1095040/announcements/detail/3127185618177094223), [1.2](https://steamcommunity.com/games/1095040/announcements/detail/3386166695436491413), [1.4.4](https://steamcommunity.com/games/1095040/announcements/detail/3707070361901522096), [1.6.5](https://steamcommunity.com/games/1095040/announcements/detail/3886108111279986327), [1.7](https://steamcommunity.com/games/1095040/announcements/detail/6830352310291279144) |
 
+The first demo grows a map by steps 2 to 5, as the article of 2019 tells them. In step 4 you can switch "exactly one" to "one or more", and the range becomes a lump. The article gives few numbers, so nearly all of them are the demo's own. So are the tortoise and everything it meets:
+
+<div class="demo" data-demo="a-world-for-one-journey" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: How a world for one journey is grown, steps 1 to 8](../../demos/a-world-for-one-journey.html#step=4&steps=1-8)
+
+</div>
+
 The next demo shows steps 7 and 9 with a canal of lock-keepers' houses: a list for each house, hints from the lists, and a house that is built when you arrive.
 
 <div class="demo" data-demo="the-house-that-isnt-built-yet" data-step="4" data-steps="2-6" markdown>

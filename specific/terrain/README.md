@@ -98,6 +98,14 @@ When a generator changes while people play in its worlds, new land can end in a 
 
 ### Land that suits the game
 
+A map can begin with what will happen on it. [Unexplored 2](../../examples/unexplored-2/README.md) starts its world with a journey: sea in the west, a goal in the east, and in every cell two numbers that say how far away both are. Mountains then rise in the way, places off the straight road tempt the player, and rivers grow from the sea inland ([Dormans, 2019](https://www.gamedeveloper.com/design/generating-world-maps-for-unexplored-2)). The demo grows such a map step by step:
+
+<div class="demo" data-demo="a-world-for-one-journey" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: How a world for one journey is grown, steps 1 to 8](../../demos/a-world-for-one-journey.html#step=3&steps=1-8)
+
+</div>
+
 A map for several players must also be fair ([`TERR-15`](#TERR-15), [`TERR-16`](#TERR-16)). Freeciv gives out its islands by what cities there could produce, or copies one island for every player ([Freeciv 3.2.7, startpos.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c), [mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c), [demo](../../demos/freeciv-islands.html#step=12)). If the starts still aren't equal, players can bid for the first choice ([`TERR-54`](#TERR-54), [demo](../../demos/who-pitches-first.html#step=9)).
 
 Another way is to make the land itself alike for all. [OpenRA](../../examples/openra/README.md) adds up the noise at a cell and at all its turned or mirrored copies, so every copy gets the same height. A sum of noise has another range than one reading, so it then ranks the cells and floods the lowest share ([NoiseUtils.cs](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/NoiseUtils.cs), [MatrixUtils.cs](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/MatrixUtils.cs)). Later passes can still break the match ([`TAX-37`](../../general/taxonomy.md#TAX-37)):

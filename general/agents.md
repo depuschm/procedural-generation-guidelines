@@ -48,6 +48,14 @@ Each algorithm leaves its own texture. In Pullen's measurements on orthogonal gr
 
 </div>
 
+Rooms that must exist can come first, and the maze then grows round them. [Eldritch](../examples/eldritch/README.md) puts the entrance, the exit and special rooms into an empty block of 4 × 4 × 3 cells and locks them. Then it takes an open cell again and again and opens a way to a neighbour that hasn't been visited. If it always takes the newest cell, the ways get long; if it takes any, there are many short branches ([Pittman, GDC 2015](https://www.dphrygian.com/bin/dpittman-gdc-2015-procedural-level-design.pdf), slides 25 to 38, [`CONS-5`](constraint-solving.md#CONS-5)). Step 4 of the demo has this dial, and step 8 tries the maze first:
+
+<div class="demo" data-demo="a-maze-round-three-rooms" data-step="4" data-steps="2-8" markdown>
+
+[Interactive demo: A maze grown round three rooms, steps 2 to 8](../demos/a-maze-round-three-rooms.html#step=4&steps=2-8)
+
+</div>
+
 Rooms and mazes combines placement with a maze. Nystrom scatters rooms, fills the rock between them with mazes, opens one connector at a time until every region is joined (a spanning tree, plus a small chance of extra connectors for loops), and then fills the dead ends back in, so that every corridor leads somewhere. He notes that the passages come out windy, and that the maze algorithm is where to tune that ([Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/)). The [rooms-and-mazes demo](../demos/rooms-and-mazes.html) shows the steps, and the dungeon rules on loops and dead ends are [`DUNG-7`](../specific/dungeons/README.md#DUNG-7) and [`DUNG-8`](../specific/dungeons/README.md#DUNG-8).
 
 Agents can shape terrain too. In Doran and Parberry's generator, coastline agents raise a landmass above the sea, splitting into smaller agents until each works on about 1000 points, and each one favours points near a random attractor and away from a random repulsor and the map's edge. Smoothing agents then wander and average heights, beach agents flatten the shore, mountain and hill agents raise ridges as they walk, and river agents climb from the coast to a mountain and dig their way back down. Each agent has a number of tokens, the actions it may take, and each river agent makes one river. Their 512 × 512 heightmaps took about 20 seconds on a 3.2 GHz Pentium 4 ([Doran and Parberry, 2010](https://ianparberry.com/pubs/terrain.pdf)). The textbook presents their work as more controllable than fractal terrain, and describes city generators in which agents build the road network ([PCG book, chapter 4](https://www.pcgbook.com/chapter04.pdf)).

@@ -6,8 +6,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (167 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (149 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it, in outline** (150 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -185,7 +185,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-48 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+49 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -203,6 +203,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 8 | [Ten thousand meadows, and nobody looked](ten-thousand-meadows.html) | How The Sentinel makes 10,000 lands from numbers, and what can go wrong if nobody tests them. | How the game does it | [The Sentinel](../examples/the-sentinel/README.md) |
 | 8 | [A name becomes an island](a-name-becomes-an-island.html) | How a typed name grows into an island, and why a piece that a hole cuts off stays hanging. | How the game does it, in outline | [Worms](../examples/worms/README.md) |
 | 8 | [How a small map turns into thousands of landscapes](a-view-from-every-square.html) | How a program makes thousands of views from one small map and a few drawings, by painting far things first. | How the game does it, in outline | [The Lords of Midnight and Midwinter](../examples/lords-of-midnight/README.md) |
+| 8 | [How a world for one journey is grown](a-world-for-one-journey.html) | How a map can be grown from a few rules about neighbours so that crossing it is a good journey. | How the game does it, in outline | [Unexplored 2](../examples/unexplored-2/README.md) |
 | 8 | [Mountains where plates meet](mountains-where-plates-meet.html) | How to fake moving plates so that mountains stand in ranges along borders and not just anywhere. | How the game does it, in outline | [Around The World](../examples/around-the-world/README.md) |
 | 8 | [A globe from one tetrahedron](globe-from-a-tetrahedron.html) | How the height of any single point on a planet is found by itself, without making the rest. | A known method | [Remnants of the Precursors](../examples/remnants-of-the-precursors/README.md) |
 | 8 | [An erosion filter](erosion-filter.html) | How to draw gullies on a mountain with noise alone, without simulating any water. | A known method |  |
@@ -253,7 +254,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-56 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+57 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -261,6 +262,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 10 | [The mole that counts](the-mole-that-counts.html) | If places are numbered while digging, a key with a smaller number than its lock is always reachable. | How the game does it | [Captive and Liberation](../examples/captive/README.md) |
 | 10 | [Far from the trumpet](far-from-the-trumpet.html) | How to find the two rooms farthest apart on foot, and when the quick search is wrong. | A known method | [The Dungeoning](../examples/the-dungeoning/README.md) |
 | 9 | [A level from a path and room templates](spelunky-rooms.html) | How a Spelunky level is built: first a path through 16 rooms, then a hand-made template for each. | How the game does it | [Spelunky](../examples/spelunky/README.md) |
+| 9 | [A maze grown round three rooms](a-maze-round-three-rooms.html) | Why a program should place the rooms that must exist first, and let a maze grow round them. | How the game does it | [Eldritch](../examples/eldritch/README.md) |
 | 9 | [Brogue's rooms, loops and lakes](brogue-levels.html) | How Brogue builds a level: rooms join door to wall, then extra doorways shorten the long walks. | How the game does it | [Brogue](../examples/brogue/README.md) |
 | 9 | [Rooms on a grid](room-floors.html) | How a Binding of Isaac floor grows from its start room, with the boss in a dead end. | How the game does it | [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) |
 | 9 | [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
