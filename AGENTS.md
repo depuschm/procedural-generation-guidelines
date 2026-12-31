@@ -6,7 +6,7 @@ This repository is a curated, source-linked collection of procedural generation 
 
 - Guidelines live in `general/` (foundations and techniques) and `specific/<content-type>/`. Examples of real games are in `examples/<game>/`.
 - When you apply or cite a guideline, use the rule's ID (for example `SEED-1`, listed in [RULES.md](RULES.md)) and include the rule's source link.
-- Every source and rule has a score from 1 to 10 ([RANKING.md](RANKING.md)), and lists are sorted by it. Read the highest-scored entries first. Use rule scores to weigh findings: 9–10 strongly recommended, 6–8 recommended, 1–5 conditional.
+- Every source, rule and demo has a score from 1 to 10 ([RANKING.md](RANKING.md)), and lists are sorted by it. Read the highest-scored entries first. Use rule scores to weigh findings: 9–10 strongly recommended, 6–8 recommended, 1–5 conditional.
 - When you describe how a game generates its content, say what the evidence is (Developer, Official data, Wiki, Analysis or Observed) and which version it applies to, as the example pages do.
 - Don't invent rules, links or facts about games. If no guideline covers a question, say so.
 

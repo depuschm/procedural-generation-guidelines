@@ -2,7 +2,7 @@
 """Labels and overview of the interactive demos, from demos/demos.csv.
 
 demos/demos.csv has one row for each demo: its short title, its kind, what comes from the sources, what is our own,
-what a reader learns, and the topic it is listed under. The game pages in the overview are those that
+what a reader learns, the topic it is listed under, and its points (RANKING.md, "Scoring demos"). The game pages in the overview are those that
 embed the demo. From that, `fix` writes
   - the label box under the introduction of every demo,
   - the overview by topic in demos/README.md, between the two "overview" comments.
@@ -24,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE = "demos/archive.csv"
 FIELDS = ["demo", "title", "kind", "told", "ours", "learn", "topic"]
+POINTS = {"focus": 2, "insight": 3, "ease": 2}  # the most that a demo gets for each
+BACKING = {"game": 3, "method": 3, "outline": 2, "own": 1}  # points that follow from the label
 KINDS = {
     # kind: (label in the demo, colour of the label, explanation in the overview)
     "game": ("How the game does it", "#2f6f3e",
@@ -44,6 +46,11 @@ OVERVIEW = re.compile(r"(<!-- overview -->\n).*?(<!-- /overview -->)", re.S)
 def rows(path="demos/demos.csv"):
     with open(ROOT / path, newline="", encoding="utf-8") as file:
         return {row["demo"]: row for row in csv.DictReader(file)}
+
+
+def score(row):
+    """From 1 to 10: the sum of the points in RANKING.md."""
+    return BACKING[row["kind"]] + sum(int(row[name]) for name in POINTS)
 
 
 def day(iso):
@@ -123,15 +130,15 @@ def overview(everything, archive):
         if topic.split("/")[0] != part:
             part = topic.split("/")[0]
             out += [f"## {FOLDERS[part]}", ""]
-        rows = sorted((r for r in data.values() if r["topic"] == topic), key=lambda r: (order[r["kind"]], r["title"].lower()))
+        rows = sorted((r for r in data.values() if r["topic"] == topic), key=lambda r: (-score(r), order[r["kind"]], r["title"].lower()))
         if not rows:
             continue
         count = "1 demo" if len(rows) == 1 else f"{len(rows)} demos"
         out += [f"### {name}", "", f"{count}. The guidelines: [{name}]({page}).", "",
-                "| Demo | What you learn | Label | Game page |", "| --- | --- | --- | --- |"]
+                "| Score | Demo | What you learn | Label | Game page |", "| --- | --- | --- | --- | --- |"]
         for r in rows:
             example = game_links(pages.get(r["demo"], []))
-            out.append(f"| [{r['title']}]({r['demo']}.html) | {r['learn']} | {KINDS[r['kind']][0]} | {example} |")
+            out.append(f"| {score(r)} | [{r['title']}]({r['demo']}.html) | {r['learn']} | {KINDS[r['kind']][0]} | {example} |")
         out.append("")
     if archive:
         link = lambda name: f"[{everything[name]['title']}]({name}.html)"
@@ -151,6 +158,9 @@ def problems(data, archive):
     found += [f"{name}: a row in demos/demos.csv, but no demo" for name in sorted(set(data) - files)]
     for name, row in data.items():
         found += [f"{name}: {field} is empty" for field in FIELDS if not row[field].strip()]
+        if name not in archive:
+            found += [f"{name}: {field} must be a number from 0 to {most}" for field, most in POINTS.items()
+                      if row[field] not in map(str, range(most + 1))]
         if row["kind"] not in KINDS:
             found.append(f"{name}: unknown kind {row['kind']!r}")
         if row["topic"] not in known:

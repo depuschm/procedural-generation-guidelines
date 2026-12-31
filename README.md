@@ -533,22 +533,22 @@ To add an example, copy [`examples/_template`](examples/_template/README.md).
 
 Interactive demos that explain one generator step by step. The pages embed them right where the text needs them, and one demo can appear at different steps on different pages. Every demo is deterministic: the seed and the settings are in the address, so a link reproduces exactly what you saw.
 
-**[All demos by topic](demos/README.md)**, each with one sentence on what you learn there and a label: how the game does it, how it does it in outline, a known method, or our own question. A dozen to start with:
+**[All demos by topic](demos/README.md)**, each with one sentence on what you learn there and a label: how the game does it, how it does it in outline, a known method, or our own question. Each has a score from 1 to 10 ([criteria](RANKING.md#scoring-demos)). A dozen of the best to start with:
 
 | Demo | What you learn |
 | --- | --- |
-| [A world from one function](demos/terrain-pipeline.html) | How one function of position gives a whole block world: hills, overhangs and caves. |
-| [The overworld from density functions](demos/minecraft-overworld.html) | How Minecraft shapes its land since 1.18: one function decides for each block whether it is solid. |
-| [Rooms and mazes](demos/rooms-and-mazes.html) | How a dungeon is made from scattered rooms, mazes between them, a few doors and filled-in dead ends. |
+| [Caves from cellular automata](demos/cellular-automata.html) | How random noise becomes caves when each tile copies most of its neighbours, and how to join them. |
+| [Tunnels that cross chunk borders](demos/caves-across-chunks.html) | How tunnels cross separately made map squares: each square repeats all nearby walks and digs its own part. |
+| [How a grain of seed grows its tree](demos/a-tree-that-carries-its-plan.html) | How sixty switches in a seed, four short programs that call each other, decide what tree grows from it. |
+| [The jelly nobody drew](demos/the-jelly-nobody-drew.html) | How one smooth rule on a grid of numbers makes a gliding creature that random starts rarely find. |
+| [The mole that counts](demos/the-mole-that-counts.html) | If places are numbered while digging, a key with a smaller number than its lock is always reachable. |
+| [Far from the trumpet](demos/far-from-the-trumpet.html) | How to find the two rooms farthest apart on foot, and when the quick search is wrong. |
+| [Which way does this face look?](demos/a-mill-by-its-faces.html) | How a generator asks each wall which way it looks before it places doors, wheels and chimneys. |
+| [A turn in slow motion](demos/a-turn-in-slow-motion.html) | In a puzzle engine a key press marks a wish to move; rules change it before anything moves. |
 | [A level from a path and room templates](demos/spelunky-rooms.html) | How a Spelunky level is built: first a path through 16 rooms, then a hand-made template for each. |
 | [Wave Function Collapse](demos/wave-function-collapse.html) | How a computer fills a grid with tiles so that every pair of neighbours fits. |
-| [Raindrops that move the ground](demos/hydraulic-erosion.html) | How thousands of simulated raindrops wear valleys into bumpy land made of noise. |
 | [A world where every pixel falls](demos/falling-sand.html) | How a world of falling pixels works: a rule or two per material, updated from the bottom up. |
-| [Plants from rewriting rules](demos/l-systems.html) | How a few rules for replacing letters grow a string that, read as drawing commands, becomes a plant. |
-| [Seven kinds of luck](demos/seven-kinds-of-luck.html) | How Tetris versions choose the next piece, and why no rule is even, quick and surprising at once. |
 | [Legs that find their own steps](demos/procedural-walk.html) | How legs walk without animation: a foot stays put until the body is too far away, then steps. |
-| [Rhythms spread as evenly as possible](demos/euclidean-rhythms.html) | How spreading strokes as evenly as possible over a cycle gives rhythms that people play worldwide. |
-| [The hedgehog decides](demos/the-hedgehog-decides.html) | How a hero chooses its way through a dungeon that the player lays, and can be steered. |
 
 The same page has the demo contract that every demo follows.
 

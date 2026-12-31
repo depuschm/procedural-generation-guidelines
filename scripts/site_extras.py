@@ -422,7 +422,10 @@ DEMOS_CSS = """/* Embedded demos (demos/README.md). Until a demo loads, its link
 .md-typeset .demo { margin-bottom: .4em; }
 .md-typeset .demo-kind { margin: 0 0 1.5em; text-align: right; line-height: 1; }
 .md-typeset .kind-chip { display: inline-block; padding: .25em .8em; border-radius: 1em; font-size: .68rem; line-height: 1.4; white-space: nowrap; color: #fff; }
-.md-typeset table:has(.kind-chip) td:nth-child(2) { min-width: 11rem; }
+.md-typeset table:has(.kind-chip) td:nth-child(3) { min-width: 11rem; }
+.md-typeset table:has(.kind-chip) th:first-child { min-width: 0; }
+.md-typeset table:has(.kind-chip) :is(th, td) { padding-inline: .6rem; }
+.md-typeset table:has(.kind-chip) td:nth-child(2) { min-width: 7rem; }
 .md-typeset .kind-game { background: #2f6f3e; }
 .md-typeset .kind-outline { color: inherit; outline: 1.5px dashed #2f6f3e; outline-offset: -1.5px; }
 .md-typeset .kind-method { background: #2b5c9e; }
@@ -516,20 +519,20 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
       if (entry.isIntersecting) { observer.unobserve(entry.target); load(entry.target); }
     });
   }, { rootMargin: "600px 0px" }) : null;
-  // The overview of all demos: buttons that show only the rows with one label.
+  // The overview of all demos: buttons that show only the best demos, or the rows with one label.
   function addFilter() {
     var legend = document.querySelector(".md-content ul .kind-chip");
     if (!legend || document.querySelector(".kind-filter")) return;
     legend = legend.closest("ul");
     var rows = Array.prototype.map.call(document.querySelectorAll(".md-content table .kind-chip"), function (chip) {
-      return { row: chip.closest("tr"), label: chip.textContent };
+      return { row: chip.closest("tr"), label: chip.textContent, score: Number(chip.closest("tr").cells[0].textContent) };
     });
     if (!rows.length) return;
     var bar = document.createElement("div");
     bar.className = "kind-filter";
     bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "Show only demos with one label");
-    ["All demos"].concat(Array.prototype.map.call(legend.querySelectorAll(".kind-chip"), function (chip) { return chip.textContent; }))
+    bar.setAttribute("aria-label", "Show only some of the demos");
+    ["All demos", "Best demos (9 and 10)"].concat(Array.prototype.map.call(legend.querySelectorAll(".kind-chip"), function (chip) { return chip.textContent; }))
       .forEach(function (label, index) {
         var button = document.createElement("button");
         button.type = "button";
@@ -537,7 +540,7 @@ DEMOS_JS = """// Turn every <div class="demo" data-demo="name"> block into the l
         button.setAttribute("aria-pressed", String(!index));
         button.addEventListener("click", function () {
           bar.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
-          rows.forEach(function (r) { r.row.hidden = index > 0 && r.label !== label; });
+          rows.forEach(function (r) { r.row.hidden = index === 1 ? r.score < 9 : index > 1 && r.label !== label; });
           // A topic without such a demo disappears with its heading and its line above the table.
           document.querySelectorAll(".md-content table").forEach(function (table) {
             if (!table.querySelector(".kind-chip")) return;

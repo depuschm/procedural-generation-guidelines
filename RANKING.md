@@ -1,16 +1,16 @@
 # Ranking criteria
 
-Every source and every key rule in this repository has a score from 1 to 10. Scores decide the order of each list (highest first). They group entries into three levels, and they give generator reviews a severity hint.
+Every source, every key rule and every [demo](demos/README.md) in this repository has a score from 1 to 10. Scores decide the order of each list (highest first). They group entries into three levels, and they give generator reviews a severity hint.
 
 The criteria follow the sister project, the [Architecture Guidelines](https://github.com/depuschm/architecture-guidelines/blob/main/RANKING.md). The examples below are for procedural generation.
 
 ## Levels
 
-| Score | Sources | Key rules |
-| --- | --- | --- |
-| 9–10 | **Start here**: read these first | **Strongly recommended**: follow unless you have a documented reason not to |
-| 6–8 | **Recommended**: read when working on the topic | **Recommended**: follow in most generators |
-| 1–5 | **Further reading**: for depth or special cases | **Conditional**: follow when the situation calls for it |
+| Score | Sources | Key rules | Demos |
+| --- | --- | --- | --- |
+| 9–10 | **Start here**: read these first | **Strongly recommended**: follow unless you have a documented reason not to | **Start here**: try these first |
+| 6–8 | **Recommended**: read when working on the topic | **Recommended**: follow in most generators | **Recommended**: try them when working on the topic |
+| 1–5 | **Further reading**: for depth or special cases | **Conditional**: follow when the situation calls for it | **For one point**: only if that point is yours |
 
 ## Scoring sources
 
@@ -80,9 +80,22 @@ Judge each rule on four criteria:
 
 Within a topic subsection, rules are sorted by score. Rules with the same score keep their written order.
 
+## Scoring demos
+
+A demo gets points for four things, and its score is their sum. Points for one thing at a time leave less to taste than one number for everything.
+
+| Criterion | Points | What the points mean |
+| --- | --- | --- |
+| **Backing**: whose rules run in it? | 1–3 | Follows from the label ([ADR-0008](docs/decisions/0008-every-demo-says-what-it-is.md)): 3 for "How the game does it" and "A known method", 2 for "How the game does it, in outline", 1 for "Our own question" |
+| **Focus**: does it stay with one question? | 0–2 | 2: every step serves the question of the title. 1: up to three steps leave it. 0: two or more demos in one |
+| **Insight**: what does a reader take away? | 0–3 | 3: something happens on the screen that you wouldn't have guessed, and that helps with other generators too. 2: you see how something works that is hard to get from reading. 1: most of it is what you'd expect, or a sentence would say as much. 0: it teaches nothing, or something doubtful |
+| **Ease**: can everybody use and read it? | 0–2 | 2: the first step is clear at once, there is something to do in nearly every step, and the picture itself shows the point. 1: one or two steps are hard to follow, or the pictures are mostly tables and bars. 0: several steps are hard to follow |
+
+So a question of our own reaches 8 at most, however good it is, because it tells little about a real generator. Judge focus, insight and ease from what a visitor sees, not from the work behind it, and use the whole range. Demos in the [archive](demos/README.md#archive) have no score.
+
 ## How scores are used
 
-- **Ordering**: every list of ranked entries is sorted by score, highest first.
+- **Ordering**: every list of ranked entries is sorted by score, highest first. In the [overview of the demos](demos/README.md) that holds for each topic.
 - **Overview**: [SOURCES.md](SOURCES.md) lists every source in one place, grouped by level.
 - **Reviews**: generator reviews use rule scores as a severity hint. Breaking a 9–10 rule is usually *High*, 6–8 *Medium* and 1–5 *Low*, adjusted for the actual impact.
 
@@ -90,12 +103,15 @@ Within a topic subsection, rules are sorted by score. Rules with the same score 
 
 Scores are judgements, so they are checked with blind second opinions, as in the sister project: after large additions, sample entries across files and score bands, have someone score them blind against this file, and re-check any band where the difference is systematic. The results of each round are recorded here.
 
-No round has been run yet.
+- **Demos, 31 December 2026.** Seven raters (AI agents) shared 536 demos in random order, with the criteria above and six demos rated beforehand as a scale. They saw the texts and pictures, but neither the labels nor each other's points. 84 demos were rated by two of them: 71 got the same points for focus, 63 for insight and 75 for ease, and no pair was more than one point apart on any of the three. The sums were equal for 48 demos, one point apart for 33 and two points apart for 3, which were looked at again. No rater was stricter than the others by more than a fifth of a point. So a difference of one point between two demos means little, and one of two or more means something.
+
+No round has been run yet for sources and rules.
 
 ## Changing a score
 
 - **Sources**: edit the `score` column in [sources.csv](sources.csv).
 - **Key rules**: edit the number at the start of the rule.
+- **Demos**: edit `focus`, `insight` or `ease` in [demos/demos.csv](demos/demos.csv), and run `python3 scripts/demos.py fix`.
 
 Then run `python3 scripts/rank.py fix`. It updates the scores shown in the guideline files, re-sorts the lists and regenerates SOURCES.md. `python3 scripts/rank.py check` (also run in CI) fails if anything is unscored, unsorted or out of sync.
 
