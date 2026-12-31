@@ -145,7 +145,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The next number: doorbells from neighbouring seeds, plain and mixed (crisp-game-lib, `SEED-4`)
 - A clock that gets faster: plain, under a root and by the length of the game (crisp-game-lib, `BUL-14`)
 - A corner for every goal: the same pond with goals in the open and in corners (Ricochet Robots, `PUZZ-47`)
-- Eight faces: four tiles with two sides make 96 yards, and how soon somebody knows them (Ricochet Robots, `SEED-16`)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)
 - Printed once: pictures that are unique by the draw, by a list, and still not at the end of the line (KeyForge)
 - Two good words: names whose words are harmless alone (KeyForge, `GRAM-12`)

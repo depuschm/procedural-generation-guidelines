@@ -207,6 +207,14 @@ Five days after the request a first version of random boards was there for testi
 
 Two remarks by others touch on this. Gebser and co-authors note that people get better during a game, "because they gather knowledge about the board at hand" ([Gebser et al., 2013](https://www.tnt.uni-hannover.de/papers/data/1384/13-LPNMR-gejokaobsascsc13a.pdf)). A reviewer doesn't worry: a solution can be quite different if a robot stands one square further on, so nobody can "solve" a board once and for all ([iSlaytheDragon, 2014](https://islaythedragon.com/game-reviews/bouncin-off-the-walls-a-review-of-ricochet-robots/)). Both can be true. What the players learned wasn't solutions, but the ways into each target, and those are printed on 8 sides.
 
+The demo tries this with four mats that are printed on both sides, and a skunk that walks across them to its supper. The 96 yards last long, but all eight sides have been seen by evening 5 on average. From then on most yards are new only where two mats meet. The mats, the skunk and the counts are the demo's own.
+
+<div class="demo" data-demo="the-skunk-knows-this-corner" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: the skunk knows this corner, steps 1 to 10](../../demos/the-skunk-knows-this-corner.html#step=5&steps=1-10)
+
+</div>
+
 ## How people find solutions
 
 One study is about people who play the game. It is by Butko, Lehmann and Ramenzoni, 2005, and several of the papers here cite it, for example [Hůla et al., 2023](https://people.ciirc.cvut.cz/~janotmik/ICAART-23.pdf). Its address didn't answer, so we can't report it. What is left are players' own accounts:
