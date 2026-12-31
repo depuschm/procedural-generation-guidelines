@@ -85,6 +85,14 @@ Oath has a "selective memory", Wehrle says: some things are kept whole, some in 
 
 The last row was on purpose. Wehrle didn't want to make a game out of writing history. Players should do that when they aren't playing. Some drew comics in the journal, and there is even a cookbook made from the cards with food on them. The holes don't bother him: "the gaps in the record are the thing that makes the record feel so real" ([Wehrle, talk, 2025](https://www.youtube.com/watch?v=HgnvMBVKP0M)).
 
+How fast does such a pool change? In the demo a family of lynxes hangs a tree of 54 ornaments, and six are exchanged each winter by the 3, 2, 1 of step 8. After five winters 30 of the first 54 are left on average, and after twenty 5. The tree and all other rules are its own.
+
+<div class="demo" data-demo="six-fall-six-are-new" data-step="2" data-steps="1-4" markdown>
+
+[Interactive demo: six fall, six are new, steps 1 to 4](../../demos/six-fall-six-are-new.html#step=2&steps=1-4)
+
+</div>
+
 ### A map in a pile
 
 Wehrle's first maps were hard to put away. He planned a scroll that could be rolled up, and thought about stickers. Then he gave up the idea that a board must look like a map. In what he read, authors described land as near, a bit further off, or remote. So the board has three regions, and only the region matters for how far something is. While watching videos on how early computers use memory, he saw that such a map can be written as a one-dimensional list: site, card, card, site, a mark for the next region, and so on. In cards, that list is a pile. It is quickly dealt out, and it goes back into the box without losing anything ([Diary 4, November 2019](https://ledergames.com/blogs/news/oath-designer-diary-4-a-map-that-remembers)).
@@ -130,6 +138,14 @@ He also names a danger. In a random table everything is in plain view. "About th
 They didn't. "Most of Oath's campaign elements were tested only theoretically", Wehrle wrote in 2024. He changed the design too often to hold it still for 20 games. So the team tested single games from hard starts: "we were trying to break the game". If a single game was strong enough, they thought, the history would take care of itself. He traces this to wargames, whose longest scenarios, he suspects, weren't thoroughly tested either ([What Oath Forgets, May 2024](https://ledergames.com/blogs/news/oath-new-foundations-design-diary-2-what-oath-forgets)).
 
 It held, as he reports. Before the game was delivered, people who tested it on a computer had played 20 or 30 games in a row without a breakdown, and later a group reached 50. Only when a suit or two had slowly worn away did it become "a little odd" ([What Oath Forgets, May 2024](https://ledergames.com/blogs/news/oath-new-foundations-design-diary-2-what-oath-forgets)). Suits rise and fall within the first 20 games, and it is rare that one disappears. Players see to that themselves, because they can push a suit or hold it down ([Developer Kit, July 2021](https://ledergames.com/blogs/news/oath-developer-kit)).
+
+The demo runs its tree for a hundred winters. A host who only likes what comes to hand lets kinds wear away without wanting it, and 85 of 100 trees lose one at some time. That number is the demo's and not the game's, where players can hold a suit up. Step 8 has a rule that works for years and then can't be followed.
+
+<div class="demo" data-demo="six-fall-six-are-new" data-step="5" data-steps="5-10" markdown>
+
+[Interactive demo: six fall, six are new, steps 5 to 10](../../demos/six-fall-six-are-new.html#step=5&steps=5-10)
+
+</div>
 
 ### What the maker found wanting
 

@@ -60,6 +60,14 @@ Related pages: [Ropossum](../ropossum/README.md) breeds the rest of a level arou
 
 In a usual demonstration the person drew only "a few sparse platforms", asked for the large gaps to be filled, and tidied up at the end. Nearly all sizes and places came from the machine ([Adam M. Smith and Mateas, 2011](https://adamsmith.as/papers/caricatures.pdf)). No source follows one request from start to end, so the order of steps 7 to 9 is ours.
 
+The demo has two such partners, with a wall, a cat and rules of its own. You hang a few shelves and screw them on, and a beaver hangs the rest so that the cat gets across. With three shelves fixed, 21 of 100 walls can be finished by moving alone, and 63 if the actions may change as well.
+
+<div class="demo" data-demo="shelves-for-an-old-cat" data-step="5" data-steps="1-6" markdown>
+
+[Interactive demo: shelves for an old cat, steps 1 to 6](../../demos/shelves-for-an-old-cat.html#step=5&steps=1-6)
+
+</div>
+
 ## What it promises
 
 **The level can be finished.** The makers write that the generator "will never produce an unplayable level" ([demonstration paper, 2010](https://cdn.aaai.org/ojs/12379/12379-52-15907-1-2-20201228.pdf)). Nobody plays the level to find that out. The promise comes from the conditions: each platform's right end lies to the right of its left end, and each gap is within the reach of a jump ([Adam M. Smith, 2012](https://adamsmith.as/papers/amsmith_dissertation_-_mechanizing_exploratory_game_design.pdf)). So it is as good as the model of the jump, and no better (our remark).
@@ -114,6 +122,14 @@ Now let the person ask for three platforms and also for a certain action in thre
 In 63% of all cases the group is two pinned platforms, nearly always neighbours, that are too far apart in height. In 19% it is two platforms and an action for a beat between them, mostly a flat one ([our model](#how-our-numbers-were-made)). There is a simple reason. In a level that runs in one line, a pinned platform cuts the problem in two, and what lies to its left hardly affects what lies to its right (our reading). We didn't try levels with branches.
 
 This makes a good message possible. If the person only hears "no" and drops one of the six wishes at random, that helps in 34% of the cases. If the tool names a smallest group and the person drops one wish of it, it helps in 88% ([our model](#how-our-numbers-were-made)). The makers of Germinate found that hard to do for their games, because many conditions can fail at the same time ([Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf)). In a level that runs in one line it's easy, at least in our model.
+
+What a named reason is worth can be tried in step 7 of the demo. After a bare "no", taking out one of six wishes at random helps in 34 of 100 cases, and taking out one of those that clash in 88. Tanagra itself, as far as we found, gives no reason.
+
+<div class="demo" data-demo="shelves-for-an-old-cat" data-step="7" data-steps="7-10" markdown>
+
+[Interactive demo: shelves for an old cat, steps 7 to 10](../../demos/shelves-for-an-old-cat.html#step=7&steps=7-10)
+
+</div>
 
 ## Where the accounts differ
 

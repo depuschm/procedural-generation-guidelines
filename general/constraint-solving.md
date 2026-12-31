@@ -135,6 +135,14 @@ Before a long search one can estimate whether there is anything to find. The nex
 
 </div>
 
+**With a person at the same table.** In [Tanagra](../examples/tanagra/README.md) a person fixes some platforms and a program fills in the rest ([Smith, Whitehead and Mateas, 2010](https://cdn.aaai.org/ojs/12379/12379-52-15907-1-2-20201228.pdf)). The next demo does it with shelves for a cat: what's screwed on stays, a repair looks nearby first, and a "no" names the wishes that clash ([`CONS-14`](#CONS-14)).
+
+<div class="demo" data-demo="shelves-for-an-old-cat" data-step="7" data-steps="2-9" markdown>
+
+[Interactive demo: shelves for an old cat, steps 2 to 9](../demos/shelves-for-an-old-cat.html#step=7&steps=2-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

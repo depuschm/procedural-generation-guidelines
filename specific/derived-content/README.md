@@ -58,6 +58,14 @@ The demo below runs a toy campaign against an army in the manner of the Nemesis 
 
 **Shared challenges and records.** A daily challenge gives every player the same seed ([`SEED-13`](../../general/randomness.md#SEED-13)), so that a leaderboard compares results on the same choices ([Mega Crit, Weekly Patch 14](https://steamcommunity.com/games/646570/announcements/detail/1667893138240704350)). Brogue saves a game as its recording: the version and the seed, then every keystroke, which the game replays to load it ([Brogue CE 1.15.1, Recordings.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Recordings.c)). Steam lets a game attach a replay or a ghost to each leaderboard entry, for other players to download ([Steamworks, Leaderboards](https://partner.steamgames.com/doc/features/leaderboards)).
 
+A game can also hand on its whole stock and change a little of it each time, as the board game [Oath](../../examples/oath/README.md) does with six cards of about 54 ([Oath, Playbook, 2020](https://cdn.shopify.com/s/files/1/0106/0162/7706/files/Oath_Playbook_web_Oct_20_2020.pdf)). The next demo asks what people still recognise after some years, what gets lost unnoticed, and which rules get stuck in the long run.
+
+<div class="demo" data-demo="six-fall-six-are-new" data-step="5" data-steps="2-9" markdown>
+
+[Interactive demo: six fall, six are new, steps 2 to 9](../../demos/six-fall-six-are-new.html#step=5&steps=2-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
