@@ -85,6 +85,7 @@ NAV_ICONS = {
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
     "physarum": "lucide/chart-network",
+    "particle-life": "lucide/magnet",
     "deepmimic": "lucide/rotate-ccw",
     "worms": "lucide/eraser",
     "ecosystem": "lucide/shrimp",

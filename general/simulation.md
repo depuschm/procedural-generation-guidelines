@@ -254,6 +254,7 @@ The demo shows [`SIM-29`](#SIM-29) on a planet that turns, on one that never doe
 | [Universe Sandbox](../examples/universe-sandbox/README.md) | Heat, water and gas pass between neighbouring cells on the graphics card, with a limit on what a cell may give in one step, rules in place of what is too fast to compute, and buttons that jump to the settled state (Developer, 2019 to 2026) | [DevLog #8, August 2019](https://universesandbox.com/blog/2019/08/surface-grids-status-8/), [ScienceLog #4, May 2021](https://universesandbox.com/blog/2021/05/simulating-snow-sciencelog-4/) |
 | [Mapgen4](../examples/mapgen4/README.md) | One wind carries moisture over a mesh and leaves rain shadows, and rivers follow the rain, all counted again at every stroke of a brush (Developer, 2018 and code of 2026) | [Patel, Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) |
 | [Physarum](../examples/physarum/README.md) | A simulation without a last step: loops go on closing for as long as it runs, so a user must choose when to stop. Millions of agents on a graphics card, with counters that make the order harmless (Developer) | [Jacob, Organic simulations](https://bleuje.com/physarum-explanation/) |
+| [Particle Life](../examples/particle-life/README.md) | Thousands of dots, sorted into boxes as wide as their reach. All new speeds are worked out before anybody moves, and a step that is too long makes tight clumps shake (Developer) | [Mohr, film of 2023](https://www.youtube.com/watch?v=scvuli-zcRc) |
 
 ## Tutorials and further reading
 

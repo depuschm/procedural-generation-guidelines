@@ -338,6 +338,7 @@ Another demo shows the racing case on a toy track: a search finds exactly what e
 | [Sea of Thieves](../../examples/sea-of-thieves/README.md) | Sharks that never stop and swim to each goal on an arc, skeletons that press the same virtual buttons as players, and a crew that finds its way on a rolling ship by a map kept still on the sea floor (Developer, 2018; Analysis, 2019) | [Bastable, 2018](https://www.youtube.com/watch?v=3DCTqz6lTmI), [Thompson, part 3](https://www.gamedeveloper.com/design/how-megaladons-krakens-and-skeleton-ships-work-in-sea-of-thieves-part-3-of-4-) |
 | [LOVE](../../examples/love/README.md#how-do-the-tribes-build-and-move) | Five tribes plan power grids, build settlements, attack on foot and move away when beaten. Plans may fail, so they were tested by how often they succeed, in fast motion (Developer, 2009) | [Steenberg, Assembly 2009](https://www.youtube.com/watch?v=f90R2taD1WQ) |
 | [S.T.A.L.K.E.R.](../../examples/stalker/README.md) (GSC Game World, 2007) | Places in the world hand out tasks and jobs; far characters only choose, walk and wait, near ones plan their actions (Developer interview, 2008) | [Iassenev, March 2008](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) |
+| [Particle Life](../../examples/particle-life/README.md) | Swarms that chase and flee without any plan: green likes yellow, and yellow avoids green (Developer) | [Ventrella, Intro to Clusters](https://ventrella.com/Clusters/intro.html) |
 
 ## Tutorials and further reading
 
