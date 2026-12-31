@@ -94,6 +94,14 @@ All numbers are medians. Three things stand out:
 
 What is the mirror for, then? The oldest document asks for corridors along one wall, so that the author can "easily create reasonable bilaterally and 4-way symmetric maps, as in a castle" ([RandomMaps.doc, 1999](https://github.com/partmedia/crossfire-server/blob/4ab79956c544965fd4c738a26cf0e5737d52bc31/doc/RandomMaps.doc)). It is about looks. In a mirrored map each quarter has its own mark for the exit. A search from a random corner picks the one that becomes the stair, to avoid "the same damned thing every time" ([exit.cpp](https://github.com/partmedia/crossfire-server/blob/bfe896a799b1131862df192b60018030b82616a6/random_maps/exit.cpp)).
 
+The demo opens such a door. Five of the seven layouts draw themselves there, the mirror folds them over, the old fault of the scattered rooms can be found among a hundred dungeons, and you lock a door yourself and see where the two keys land:
+
+<div class="demo" data-demo="a-dungeon-behind-each-door" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: a dungeon that is made when you open the door, steps 1 to 8](../../demos/a-dungeon-behind-each-door.html#step=7&steps=1-8)
+
+</div>
+
 ## How a designer steers it
 
 A designer needs no program. They set the exit's address to `/!` and write settings into its text, one in each line ([random maps, documentation](https://github.com/partmedia/crossfire-server/blob/bfe896a799b1131862df192b60018030b82616a6/doc/Developers/random-maps.dox)). We counted what the 343 exits in the public maps say. They stand in 42 map files, and many are copies of each other, so there are 96 different texts:

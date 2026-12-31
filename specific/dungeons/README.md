@@ -110,6 +110,14 @@ A key must lie where the player can reach it before its lock. If every place get
 
 Locks and keys can also come in a second pass over a finished level. A prototype of [Heat Signature](../../examples/heat-signature/README.md#build-a-ship-experiments-of-2014-and-2015) puts the keys into dead ends ([Francis, 2015](https://www.pentadact.com/2015-11-28-generating-locks-and-keys-in-heat-signatures-ships/), [demo](../../demos/a-ship-from-rooms.html#step=9)). Or the order of the keys comes first and the map after it. [A Robot Named Fight](../../examples/a-robot-named-fight/README.md) draws an order of abilities, and the next paths start with an obstacle that only the newest one opens ([LayoutGenerator.cs](https://github.com/BartMartner/OpenARNF/blob/91cf2b01c0c5143cac9f343f859447473d201843/Assets/Scripts/LayoutGeneration/LayoutGenerator.cs), [demo](../../demos/map-from-an-item-order.html#step=6)).
 
+Or nobody plans anything. [Crossfire](../../examples/crossfire/README.md#a-key-on-both-sides) leaves two keys for each locked door, "one on either side of the door" ([Mardahl, 2001](https://mailman.metalforge.org/pipermail/crossfire/2001-April/004738.html)). The program fills the space on both sides as far as walls and doors allow, and puts a key in each part. Then it doesn't matter from where a player comes. In step 7 of the demo you choose the door:
+
+<div class="demo" data-demo="a-dungeon-behind-each-door" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: a dungeon that is made when you open the door, steps 1 to 8](../../demos/a-dungeon-behind-each-door.html#step=7&steps=1-8)
+
+</div>
+
 An order that works isn't always enough. If any key opens any lock, a player may spend it on the wrong door ([`DUNG-39`](#DUNG-39)), and a key that is there isn't always found ([`DUNG-55`](#DUNG-55)).
 
 ### A level worth walking through
