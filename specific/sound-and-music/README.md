@@ -66,13 +66,7 @@ Pulse, the system of [No Man's Sky](../../examples/no-mans-sky/README.md), plays
 
 ### Long music from little material
 
-A few short loops can make a long piece if no two have the same length, because their sounds then drift against each other. Eno described such a piece with three notes ([Eno, 1996](https://inmotionmagazine.com/eno1.html)), and Bainter worked out that it would take almost 27 days to repeat ([Bainter, 2019](https://medium.com/@alexbainter/introduction-to-generative-music-91e00e4dba11), [`AUDIO-42`](#AUDIO-42)). In the demo five bells ring at lengths that you can change, and step 5 shows which two meet too soon:
-
-<div class="demo" data-demo="loops-that-drift" data-step="5" data-steps="2-7" markdown>
-
-[Interactive demo: loops that drift apart and meet again, steps 2 to 7](../../demos/loops-that-drift.html#step=5&steps=2-7)
-
-</div>
+A few short loops can make a long piece if no two have the same length, because their sounds then drift against each other. Eno described such a piece with three notes ([Eno, 1996](https://inmotionmagazine.com/eno1.html)), and Bainter worked out that it would take almost 27 days to repeat ([Bainter, 2019](https://medium.com/@alexbainter/introduction-to-generative-music-91e00e4dba11), [`AUDIO-42`](#AUDIO-42)). In [a demo](../../demos/loops-that-drift.html#step=2) five bells ring at lengths that you can change, and [step 5](../../demos/loops-that-drift.html#step=5) shows which two meet too soon.
 
 Something written can also meet a little chance. For [Rhythm Doggo](../../examples/rhythm-doggo/README.md) Nifflas builds devices such as a drum pattern whose reader sometimes jumps, or notes that want to be played more the longer they are silent ([talk, 2025](https://www.youtube.com/watch?v=TztpcVKahYE), [second talk, 2025](https://www.youtube.com/watch?v=WbgdXalXPus), [demo](../../demos/the-tap-drips-the-mice-begin.html#step=4)).
 
@@ -89,6 +83,14 @@ One game can need several rules for that. In the card game [Plants vs. Zombies H
 <div class="demo" data-demo="music-that-waits-for-the-players" data-step="5" data-steps="2-8" markdown>
 
 [Interactive demo: music that waits for the players, steps 2 to 8](../../demos/music-that-waits-for-the-players.html#step=5&steps=2-8)
+
+</div>
+
+A drummer can improvise with finished patterns. In [Ape Out](../../examples/ape-out/README.md) every pattern knows which others are most like it and which least, and the program goes on from there by how wild the game is ([Boch, 2019](https://musictech.com/features/interviews/ape-out-matt-boch-game-soundtrack/), [`AUDIO-15`](#AUDIO-15)). In step 4 of the demo you see why the most similar pattern alone won't do:
+
+<div class="demo" data-demo="drum-patterns" data-step="4" data-steps="2-8" markdown>
+
+[Interactive demo: a drummer made of finished bars, steps 2 to 8](../../demos/drum-patterns.html#step=4&steps=2-8)
 
 </div>
 

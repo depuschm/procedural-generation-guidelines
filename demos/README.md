@@ -42,6 +42,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 10 | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) | How sixty switches in a seed, four short programs that call each other, decide what tree grows from it. | How the game does it | [The Powder Toy](../examples/the-powder-toy/README.md) |
 | 9 | [The bean that keeps asking](the-bean-that-keeps-asking.html) | How a climbing plant grows: try a random piece, keep it if there's room and something to hold. | How the game does it | [Cloud Gardens and Planter](../examples/cloud-gardens/README.md) |
 | 9 | [What happens to an edit when the branch is gone?](edits-that-outlive-the-branch.html) | What becomes of a change by hand when the rules that grow the plant change afterwards. | How the game does it | [SpeedTree](../examples/speedtree/README.md) |
+| 9 | [A wood that closes behind the road](placement-passes.html) | Keep everything you placed in a list and only leave things out: then the road can move every day. | How the game does it, in outline | [Ghost Recon Wildlands](../examples/ghost-recon-wildlands/README.md) |
 | 8 | [A tree from a few columns of numbers](a-tree-from-columns.html) | How a small table, with one column for each level of branches, describes a whole kind of tree. | How the game does it | [Sapling Tree Gen](../examples/sapling-tree-gen/README.md) |
 | 8 | [Stand-ins first, then the view, then the detail](stand-ins-first.html) | How to plan a scene with cheap boxes, choose the view, and only then build what it shows. | How the game does it | [Infinigen](../examples/infinigen/README.md) |
 | 8 | [Trees that grow into empty space](space-colonization.html) | How a tree grows towards scattered points and fills a crown without being told where to branch. | A known method |  |
@@ -52,7 +53,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [One tree in ten](one-tree-in-ten.html) | How to store corrections by hand so that they still hit the right tree after the rules change. | Our own question | [Just Cause](../examples/just-cause/README.md) |
 | 7 | [The path that grew over](the-path-that-grew-over.html) | A coarse plant map loses paths narrower than its cells; keeping the path as a line saves it. | Our own question | [Just Cause](../examples/just-cause/README.md) |
 | 7 | [What the bushes hide](what-the-bushes-hide.html) | How to keep bushes from hiding rocks: check from the rider's eye at the stopping distance. | Our own question | [Pacific Drive](../examples/pacific-drive/README.md) |
-| 5 | [Plants placed per biome, then cleared in one pass](placement-passes.html) | Why it pays to plant everything first and clear roads and villages afterwards in one pass. | How the game does it, in outline | [Ghost Recon Wildlands](../examples/ghost-recon-wildlands/README.md) |
 
 ### Procedural animation
 
@@ -158,6 +158,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [Music that waits for the players](music-that-waits-for-the-players.html) | Written music follows a game nobody can plan: each change has its own rule, and a lead lifts notes. | How the game does it | [Plants vs. Zombies](../examples/plants-vs-zombies/README.md) |
+| 9 | [A drummer made of finished bars](drum-patterns.html) | Always going on with the most similar piece of music gets stuck; a short list to choose from frees it. | How the game does it, in outline | [Ape Out](../examples/ape-out/README.md) |
 | 9 | [How a road is drawn from music](how-a-road-is-drawn-from-music.html) | How a program finds the beats in any music: it compares the sound just now with a moment ago. | How the game does it, in outline | [Vib-Ribbon](../examples/vib-ribbon/README.md) |
 | 9 | [How endless music finds the way out](sample-layers.html) | Endless music from short pieces gets to the next place soon only if the game looks for the way. | How the game does it, in outline | [Anarchy Online](../examples/anarchy-online/README.md) |
 | 8 | [A dance from a table and two dice](a-dance-from-a-table.html) | How dice can write a dance: every bar that may land in a place fits the same chord. | How the game does it | [Musical dice games](../examples/musical-dice-games/README.md) |
@@ -182,7 +183,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [How far is it round the wall?](how-far-round-the-wall.html) | Why a sound behind a wall should follow the length of the way round, not a straight ray. | How the game does it, in outline | [Overwatch](../examples/overwatch-sound/README.md), [Tears of the Kingdom](../examples/tears-of-the-kingdom/README.md) |
 | 6 | [The tap drips, the mice begin](the-tap-drips-the-mice-begin.html) | How chance can still sound like music: a common beat, written patterns, and notes that wait their turn. | How the game does it, in outline | [Rhythm Doggo](../examples/rhythm-doggo/README.md) |
 | 6 | [A melody chosen note by note, by rules and points](scored-melody.html) | How a program writes a tune: try every nearby note, strike out some, score the rest, keep one. | A known method | [Sid Meier's C.P.U. Bach](../examples/cpu-bach/README.md) |
-| 5 | [Drum patterns picked bar by bar](drum-patterns.html) | How Ape Out drums along with a fight: at each bar the next pattern is picked by intensity. | How the game does it, in outline | [Ape Out](../examples/ape-out/README.md) |
 | 5 | [Any valve first](any-valve-first.html) | What musical parts need to fit in any order: each works alone, and each pair fits together. | Our own question | [Portal 2](../examples/portal-2/README.md) |
 
 ### Terrain
