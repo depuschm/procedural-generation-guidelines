@@ -221,6 +221,7 @@ NAV_ICONS = {
     "luna-abyss": "lucide/moon",
     "the-big-forest": "lucide/panda",
     "loop-hero": "lucide/repeat",
+    "guild-of-dungeoneering": "lucide/grid-2x2-plus",
     "everspace": "lucide/satellite-dish",
     "spyder": "lucide/bug",
     "star-of-providence": "lucide/moon-star",
