@@ -211,6 +211,14 @@ If players may turn back, the generator should be able to turn back as well ([`S
 
 </div>
 
+The first numbers after a seed can give it away: neighbouring seeds then start alike ([`SEED-4`](#SEED-4)). The Sentinel draws 81 numbers and doesn't use them for its land ([Moxon, Generating the landscape](https://thesentinel.bbcelite.com/deep_dives/generating_the_landscape.html)). The next demo shows why, with a row of daisies that feeds itself, and two numbers that share the same hills although nobody meant them to.
+
+<div class="demo" data-demo="ten-thousand-meadows" data-step="3" data-steps="1-3" markdown>
+
+[Interactive demo: ten thousand meadows, steps 1 to 3](../demos/ten-thousand-meadows.html#step=3&steps=1-3)
+
+</div>
+
 When every player's computer builds the world itself, a check value shows whether the results are the same ([`SEED-26`](#SEED-26)). When to compare, and what, is a question of its own. [Astroneer](../examples/astroneer/README.md#cracks-in-the-ground) had land that differed between host and guests in 2017 and listed such a fault again in 2025 ([Patch 196](https://steamcommunity.com/games/361420/announcements/detail/1437063363251116989), [July 2025](https://steamcommunity.com/games/361420/announcements/detail/518594755730342021)). In the counts of the next demo, comparing only at the start and after loading notices about half of the faults. A comparison with every dig costs 4 bytes and notices all of them, but only if the check value is made from what the players see, not from the numbers behind it.
 
 <div class="demo" data-demo="two-people-one-dune" data-step="9" data-steps="8-10" markdown>

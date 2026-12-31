@@ -66,6 +66,14 @@ The steps follow Moxon's description of the BBC Micro version. Steps 1 to 7 make
 
 What the sources don't say: why Crammond chose these passes and numbers, or whether they were found by trying; why there are 10,000 landscapes, although four decimal digits suggest an answer; whether anybody at Firebird walked through more than the first landscapes; and how the landscapes of Sentinel Returns were made. A filmed interview of eight minutes, in which Crammond talks about making the game, is on sale ([From Bedrooms to Billions](https://frombedroomstobillions.vhx.tv/videos/geoff-crammond-developing-the-sentinel)). It wasn't seen for this page.
 
+The demo takes over the kind and the order of these passes, with a smaller land and numbers of its own: a row of daisies in place of the 40 bits, owls in place of the enemies and a vole in place of the player.
+
+<div class="demo" data-demo="ten-thousand-meadows" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: ten thousand meadows, steps 1 to 8](../../demos/ten-thousand-meadows.html#step=5&steps=1-8)
+
+</div>
+
 ### More enemies, the same trees
 
 Only the number of enemies grows with the number of the landscape. The factor for the steepness and the number of trees are drawn in the same way everywhere, except that many enemies lower the limit for the trees ([Moxon, Generating the landscape](https://thesentinel.bbcelite.com/deep_dives/generating_the_landscape.html), [Moxon, Adding enemies and trees](https://thesentinel.bbcelite.com/deep_dives/adding_enemies_and_trees_to_the_landscape.html)). Every enemy that is taken in gives energy too: a sentry three units, the Sentinel four, a tree one. The limit keeps the sum at 49 or less ([Moxon, Adding enemies and trees](https://thesentinel.bbcelite.com/deep_dives/adding_enemies_and_trees_to_the_landscape.html)). The player starts with 10 units ([Augmentinel, how to play](https://simonowen.com/spectrum/augmentinel/)).
@@ -103,6 +111,14 @@ Those who wrote generators of their own for this game had to work on the questio
 - **Zenith** (John Valentine, begun in 2005) also makes its land from one number, but in other ways, for more variety. In its beta versions of May 2006 the "likelihood of 'impossible' landscapes" first had to be reduced. A day later levels 40 to 70 were "mostly possible now". Before, the land there had been too high, and the start was often walled in ([Zenith, project news](https://johnvalentine.co.uk/zenith.php?art=project), [Zenith, questions](https://johnvalentine.co.uk/zenith.php?art=faqs)).
 - **Annwn: The Otherworld** (Quantum Soup), a game after the same idea, was shown in 2018 as an unfinished demo whose generator made levels that were "impossible or near-impossible to survive" ([Electron Dance](https://www.electrondance.com/dabbling-with-annwn/)).
 - **Sentry** (Emmanuel Icart and others, 1998) had to repair its generator about two months after release, because level 182 crashed the game ([Sentry, home page](http://eicart.free.fr/sentry/index.htm)).
+
+What untested lands can lead to is counted in the demo's last two steps. In 778 of its 10,000 meadows the vole can't reach any clover. A jump to a random square and a next number that depends on the clover lead past them, but only both together lead to the end. This says nothing about the game, whose rules are others.
+
+<div class="demo" data-demo="ten-thousand-meadows" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: ten thousand meadows, steps 9 to 10](../../demos/ten-thousand-meadows.html#step=9&steps=9-10)
+
+</div>
 
 ### What the maker, reviewers and players said
 
