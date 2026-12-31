@@ -3303,7 +3303,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Owen, sentland.py, read me (January 2026)](https://github.com/simonowen/sentland/blob/1d6da19bf04c1ff6bac39f9513f3f227f920c8cb/ReadMe.md) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 6 | [ozz-animation, Look-at sample (Guillaume Blanc)](https://guillaumeblanc.github.io/ozz-animation/samples/look_at/) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
 | 6 | [Padovani, Ferreira and Lelis, Bardo: Emotion-Based Music Recommendation for Tabletop Role-Playing Games (AIIDE 2017)](https://levilelis.github.io/papers/2017/padovaniFL17.pdf) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
-| 6 | [Palapeli, slicers/goldberg/grid-rect.cpp (commit a38694a, 26 December 2026)](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-rect.cpp) | [examples/palapeli](examples/palapeli/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
+| 6 | [Palapeli, slicers/goldberg/grid-rect.cpp (commit a38694a, 26 December 2026)](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-rect.cpp) | [examples/palapeli](examples/palapeli/README.md), [general/sampling](general/sampling.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 6 | [Palapeli, slicers/slicer-jigsaw.cpp (commit a38694a, 26 December 2026)](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/slicer-jigsaw.cpp) | [examples/palapeli](examples/palapeli/README.md), [general/sampling](general/sampling.md) | 2026-12-26 |
 | 6 | [Pan et al., On Memory Construction and Retrieval for Personalized Conversational Agents (SeCom, ICLR 2025)](https://arxiv.org/abs/2502.05589) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 6 | [Panic, Designing for Playdate](https://help.play.date/developer/designing-for-playdate/) | [examples/return-of-the-obra-dinn](examples/return-of-the-obra-dinn/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md), [specific/textures](specific/textures/README.md) | 2026-12-27 |
@@ -4176,7 +4176,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-10323 sources.
+10324 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -7080,6 +7080,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Pétursson, Hilmar Creator of Eve Online and Eve Frontier (MikoBits, YouTube, 2025)](https://www.youtube.com/watch?v=sVORDcSIEp8) | [examples/elite](examples/elite/README.md), [examples/eve-online](examples/eve-online/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-27 |
 | 5 | [Q&A: NanaOn-Sha's Matsuura On The State Of Music Games (Gamasutra, 2007)](https://www.gamedeveloper.com/game-platforms/q-a-nanaon-sha-s-matsuura-i-parappa-i-on-the-state-of-music-games) | [examples/vib-ribbon](examples/vib-ribbon/README.md) | 2026-12-26 |
 | 5 | [qntm, Loops in HATETRIS (2022)](https://qntm.org/loops) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
+| 5 | [Qt 6 documentation, QPainterPath Class](https://doc.qt.io/qt-6/qpainterpath.html#intersects) | [examples/palapeli](examples/palapeli/README.md) | 2026-12-31 |
 | 5 | [Qt 6 documentation, QRandomGenerator Class](https://doc.qt.io/qt-6/qrandomgenerator.html) | [examples/palapeli](examples/palapeli/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
 | 5 | [Quadrapassel, game.vala](https://github.com/GNOME/quadrapassel/blob/8f022d43116665fa6cd2be78004f6df6a5f98112/src/game.vala) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [Quake III Arena source code at commit dbe4ddb, ai_dmq3.c (kills and deaths)](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/ai_dmq3.c) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |

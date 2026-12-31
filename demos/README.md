@@ -6,7 +6,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (162 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (164 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (133 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (104 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
@@ -496,11 +496,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Puzzles
 
-26 demos. The guidelines: [Puzzles](../specific/puzzles/README.md).
+27 demos. The guidelines: [Puzzles](../specific/puzzles/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A new puzzle every round](a-new-puzzle-every-round.html) | If every goal stands in a corner that stops pieces, puzzles dealt by chance can nearly always be solved. | How the game does it | [Ricochet Robots](../examples/ricochet-robots/README.md) |
+| 10 | [How a picture becomes a jigsaw](how-a-picture-becomes-a-jigsaw.html) | How pieces that all differ are cut without a plan: draw a line, look whether it crosses, draw again. | How the game does it | [Palapeli](../examples/palapeli/README.md) |
 | 9 | [A garden for one flight](a-garden-for-one-flight.html) | Three ways to get solvable physics levels: score them, play them, or start from the actions. | How the game does it | [Ropossum](../examples/ropossum/README.md) |
 | 9 | [Leaves that always get home](leaves-that-always-get-home.html) | How one search finds every position of a puzzle and shows where the player can no longer win. | How the game does it | [Skiddy](../examples/skiddy/README.md) |
 | 9 | [Stacked on the quay](stacked-on-the-quay.html) | A puzzle built from its solution can be solved, but the building decides how often careless players win. | How the game does it | [Mahjong solitaire](../examples/mahjong-solitaire/README.md) |
@@ -529,10 +530,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Game rules and whole games
 
-19 demos. The guidelines: [Game rules and whole games](../specific/game-design/README.md).
+20 demos. The guidelines: [Game rules and whole games](../specific/game-design/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [One number for each gate](one-number-for-each-gate.html) | A game can draw almost nothing and be hard: fixed settings leave the hand too little time for each tap. | How the game does it | [Flappy Bird](../examples/flappy-bird/README.md) |
 | 8 | [New board games, judged by playing themselves](board-games.html) | How a program invents board games: it breeds rules and lets two artificial players test each game. | How the game does it, in outline | [Yavalath](../examples/yavalath/README.md) |
 | 8 | [A button that changes one number](mechanic-miner.html) | How a program finds new game mechanics: a button changes one variable, and a blocked exit becomes reachable. | A known method | [ANGELINA](../examples/angelina/README.md) |
 | 8 | [Which rules wore this board?](worn-board.html) | How worn lines on an old board can point to its lost rules, and how often that fails. | A known method | [Ludii's reconstructions of ancient games](../examples/ludii-reconstructions/README.md) |

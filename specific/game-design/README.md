@@ -73,6 +73,14 @@ For one-player games, a program can look for games that a learning agent gets be
 
 </div>
 
+A program can also say how hard a game is, if it plays as badly as a person. Three researchers gave theirs a hand that taps a little early or late, and let it play a version of [Flappy Bird](../../examples/flappy-bird/README.md) that they had built ([Isaksen et al., 2015](http://www.fdg2015.org/papers/fdg2015_paper_02.pdf)). Nothing changes on the way in that game, so one number is enough: the chance to fail at the next gate ([`DESIGN-48`](#DESIGN-48)). In step 5 of the demo you see how it comes about, and in step 7 how narrow the band of settings is that can be played:
+
+<div class="demo" data-demo="one-number-for-each-gate" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: one number for each gate, steps 1 to 8](../../demos/one-number-for-each-gate.html#step=1&steps=1-8)
+
+</div>
+
 Evolution can also miss a good game. Ludi once came one mutation away from rediscovering Gonnect, one of the best connection games, and there is no guarantee that it will ever try that mutation ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf)).
 
 ### What people like

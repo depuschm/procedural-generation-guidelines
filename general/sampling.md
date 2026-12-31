@@ -74,7 +74,13 @@ Plain Voronoi cells get whatever size the points leave them. If regions must hav
 
 </div>
 
-If the borders themselves are drawn at random, two neighbours need one line between them ([`SAMP-16`](#SAMP-16)), and the lines mustn't cross ([`SAMP-15`](#SAMP-15), [demo](../demos/every-fence-in-its-own-strip.html#step=6)).
+If the borders themselves are drawn at random, two neighbours need one line between them ([`SAMP-16`](#SAMP-16)), and the lines mustn't cross ([`SAMP-15`](#SAMP-15), [demo](../demos/every-fence-in-its-own-strip.html#step=6)). [Palapeli](../examples/palapeli/README.md) cuts jigsaws without such a room. It draws a line, compares it with those that share a corner, and after a hit makes the plug a little smaller and draws again ([grid-rect.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-rect.cpp)). In step 4 of the demo two lines hit, and in step 7 you switch the repairs off:
+
+<div class="demo" data-demo="how-a-picture-becomes-a-jigsaw" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: how a picture becomes a jigsaw, steps 1 to 8](../demos/how-a-picture-becomes-a-jigsaw.html#step=1&steps=1-8)
+
+</div>
 
 ### Paths between points
 

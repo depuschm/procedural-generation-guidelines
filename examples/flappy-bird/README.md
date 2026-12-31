@@ -45,7 +45,15 @@ Related pages, and the comparison is ours: [Canabalt](../canabalt/README.md) get
 
 ## How it works
 
-The steps follow the version that the researchers built, because their paper describes all its parts. Where somebody has looked at the original, the row says so.
+The demo runs the version that the researchers built, with a paper lantern in place of the bird. You fly first. Then you see the one number that chance draws for each gate, a program with a clumsy hand that measures how hard the game is, and which settings can be played at all:
+
+<div class="demo" data-demo="one-number-for-each-gate" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: one number for each gate, steps 1 to 8](../../demos/one-number-for-each-gate.html#step=1&steps=1-8)
+
+</div>
+
+The steps in the table follow the same version, because the paper describes all its parts. Where somebody has looked at the original, the row says so.
 
 | Step | What happens | Evidence | Source |
 | --- | --- | --- | --- |
