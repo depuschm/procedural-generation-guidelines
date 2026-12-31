@@ -39,6 +39,14 @@ There are three classes of evaluation function ([Togelius et al., 2011](https://
 | Simulation-based | An AI agent plays the content and statistics of its play give the score; a static agent stays the same, a dynamic one learns while it plays | More expensive than direct functions; dynamic ones are slow enough to all but rule out online generation | [Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [PCG book, chapter 2](https://www.pcgbook.com/chapter02.pdf) |
 | Interactive | A player scores the content, explicitly by answering questions or implicitly by how they use it | The most relevant judgement, but explicit questions interrupt play and implicit data is noisy | [Togelius et al., 2011](https://julian.togelius.com/Togelius2011Searchbased.pdf), [PCG book, chapter 2](https://www.pcgbook.com/chapter02.pdf) |
 
+A direct score can even stand for a feeling. [Sonancia](../examples/sonancia/README.md) follows the shortest way through a haunted house, adds 1 for each room with a monster, takes away 0.5 for each room without one, and compares the result with a curve that a designer has drawn ([Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf)). In step 1 of the demo you draw the curve, step 3 gives the points, and step 6 shows a hundred houses and their children:
+
+<div class="demo" data-demo="a-house-that-follows-your-fear" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: a house that follows your fear, steps 1 to 8](../demos/a-house-that-follows-your-fear.html#step=1&steps=1-8)
+
+</div>
+
 [Linjat](../examples/linjat/README.md) scores its puzzles with a solver that imitates players. Its search removes the dots of a puzzle and changes its numbers, and the generator adds dots until it can be solved again ([Snellman, 2019](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/)). Step 3 of the demo shows the score, and step 7 the search:
 
 <div class="demo" data-demo="pond-planks" data-step="3" data-steps="1-7" markdown>

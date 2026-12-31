@@ -45,6 +45,14 @@ Related pages: [Left 4 Dead](../left-4-dead/README.md) paces its attacks during 
 
 The steps of the version in the thesis of 2017, in the order in which the program takes them. Steps 2 to 7 happen for each new mansion, before anybody plays.
 
+The demo runs steps 2 to 6 of the table, with ghosts for the monsters and a biscuit tin for the statue. Draw a line of your own, and watch the houses breed until one fits it:
+
+<div class="demo" data-demo="a-house-that-follows-your-fear" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: a house that follows your fear, steps 1 to 8](../../demos/a-house-that-follows-your-fear.html#step=1&steps=1-8)
+
+</div>
+
 | Step | What happens | Technique | Evidence | Source |
 | --- | --- | --- | --- | --- |
 | 1. Rank the sounds | Done once. People compare pairs of sounds. A program learns from the answers and puts the whole library in order, from calm to tense ([below](#how-tense-is-a-sound)) | [Learning](../../general/machine-learning.md) from pairs | Developer (2017) | [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |

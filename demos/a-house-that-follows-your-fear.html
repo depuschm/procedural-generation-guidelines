@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A house that follows your fear: draw a line, and a program breeds the house</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo ---- */
+  .ckey label output, .ckey .ctl output { min-width: 4.6em; } .ckey #kOut { min-width: 2em; } .ckey #takenOut { min-width: 2em; }
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } #run { min-width: 6.6em; } #tide1, #lifeOn { touch-action: manipulation; }
+  .ckey label:has(input[type="range"]) { max-width: 320px; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } #play, #play4 { min-width: 4.4em; touch-action: manipulation; } .ckey label output, .ckey .ctl output { min-width: 4.4em; }
+  .ckey #pupilOut, .ckey #pup4Out, .ckey #genOut { min-width: 1.6em; } .ckey #wOut { min-width: 2.8em; } .ckey #lenOut, .ckey #tlenOut { min-width: 3.7em; } .ckey #swingOut { min-width: 2.4em; }
+  .ckey label:has(input[type="range"]) { max-width: 320px; } .ckey .ctl:has(input[type="range"]) { max-width: 400px; } .ckey .ctl.few { flex: 0 1 auto; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* ---- This demo ---- */
+  #pad { position: absolute; touch-action: none; cursor: ns-resize; border-radius: 8px; } #pad[hidden] { display: none; } #ring { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 3px solid var(--accent); border-radius: 50%; pointer-events: none; }
+  .ckey .ctl output, .controls .ctl output { min-width: 2.6em; text-align: right; } #play, #walk { min-width: 4.6em; } #play, #walk, #again, #nextC, #betterC, #nextR, #firstR, #emptyAll { touch-action: manipulation; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } .legend li { line-height: 1.3; margin: 2px 0; }
+  .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 420px; }
+  .embed canvas#view { touch-action: pan-y pinch-zoom; } .side p { overflow-wrap: break-word; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A house that follows your fear</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>You draw how scared a visitor should be, room by room, and a program builds the haunted house for it. That’s how Sonancia works, a small horror game by Phil Lopes, Antonios Liapis and Georgios N. Yannakakis. How can a program build a house for a feeling? Step by step you can watch it here. <a href="../examples/sonancia/">Our page on Sonancia</a> says more, and the rule behind it is <a href="../general/search-based/#SBS-1">SBS-1</a>, on what a score really measures.</p>
+  <div class="demo-label" data-full-only data-demo-label="game" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2f6f3e; color: #fff; border: 1.5px solid #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it</strong><b>From the sources:</b> Sonancia&#x27;s papers: 14 by 14 tiles, the count of fear, the points as printed, the kinds of change, 100 houses, 100 rounds, the best 3% stay. <b>Our own:</b> all pictures and lines, the first houses, how often each change comes, one change per child, the ghosts.</div>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A house seen from above, and two lines of fear"></canvas>
+      <div id="pad" aria-hidden="true" hidden><div id="ring" hidden></div></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few tog"><span class="lx">A line to begin with (or keys A, D for a room and W, S for its fear)</span><span class="ls">Line</span><div class="line"><button class="btn" data-ready="0" type="button">Two scares</button><button class="btn" data-ready="1" type="button">Hill</button><button class="btn" data-ready="2" type="button">Valley</button></div></div>
+    <div class="ctl few tog"><span class="lx">A line that is too steep (or draw your own)</span><span class="ls">Line</span><div class="line"><button class="btn" data-wild="0" type="button">A jump</button><button class="btn" data-wild="1" type="button">Scared at the door</button></div></div>
+    <div class="ctl few tog"><span class="lx">A tap on a room puts in or takes out (or keys 1 to 8)</span><span class="ls">A tap adds</span><div class="line"><button class="btn" data-tool="0" type="button">a ghost</button><button class="btn" data-tool="1" type="button">a lamp</button></div></div>
+    <div class="ctl few"><span class="lx">Go through the house (or Space)</span><div class="line"><button class="btn go" id="walk" type="button">Walk</button><button class="btn" id="emptyAll" type="button">Empty all</button></div></div>
+    <div class="ctl few tog"><span class="lx">Three of the first houses (or keys A, D)</span><div class="line"><button class="btn" data-which="0" type="button">House 1</button><button class="btn" data-which="1" type="button">House 2</button><button class="btn" data-which="2" type="button">House 3</button></div></div>
+    <label><span class="lx">From the picture to the numbers (or keys A, D)</span><span class="ls">Picture or numbers</span> <input type="range" id="wipe" aria-label="How much of the house is shown as a picture"></label>
+    <div class="ctl few"><span class="lx">Changes, one at a time (or keys A, D)</span><div class="line"><button class="btn go" id="nextC" type="button">Next change</button><button class="btn" id="betterC" type="button">Next better one</button></div></div>
+    <div class="ctl few"><span class="lx">Rounds (or keys W, S; A, D for the next house)</span><div class="line"><button class="btn go" id="nextR" type="button">Next round</button><button class="btn" id="firstR" type="button">Back to the first</button></div></div>
+    <div class="ctl"><span class="lx">Round (or Space)</span><div class="line"><button class="btn go" id="play" type="button">Play</button><input type="range" id="round" aria-label="Round"><output id="roundOut"></output></div></div>
+    <div class="ctl few"><span class="lx">The same line, other chances</span><div class="line"><button class="btn" id="again" type="button">Another house</button></div></div>
+    <label><span class="lx">Name of the house. All chance comes from it (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers of this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What to take from it.</strong> If you can count how good a thing is, you needn’t know how to make it. Change it by chance, count, and let the better ones multiply. But the count has to be right. The program does what brings points and nothing else: draw a wild zigzag in step 8, and it mostly gives up on your line and builds a long row of rooms.</p>
+    <p><strong>From the makers</strong> are the 14 by 14 tiles, the line from 0 to 3, the count (+1, −½ and −0.2, never below 0), the points, the kinds of change, rooms of more than five tiles, 100 houses, 100 rounds and the best 3% that stay. They say monster and tension where we say ghost and fear. For the lamp the thesis has two numbers, 0.5 and 0.2; we took 0.2, which fits its pictures. That doors come and go by lot is in the paper of 2015.</p>
+    <p><strong>The points in full.</strong> A room on the way earns 1 less the gap between the two lines. The program also imagines a second goal, so that side ways arise; the farther of the two is the biscuit tin. Every room on a shortest way to either goal earns 1, and a room without a door costs 1. If the way has more rooms than your line, the line earns nothing. The thesis prints both marks as such sums, but the marks beside its pictures are smaller, so they may have been scaled.</p>
+    <p><strong>Filled in by us</strong>, because we found it nowhere: the first houses (cut in half six times, with doors, ghosts and lamps by lot), exactly one change for each child, and how often each kind comes: in 100 changes 25 move a wall, 15 halve a room, 20 add or take away a ghost or lamp, 15 move one, 20 concern a door and 5 a goal. A new wall gets a door. If the way is shorter than the line, we leave out the end of the line, as the thesis’s pictures do; its text speaks of fitting the line to the rooms.</p>
+    <p><strong>Does it work on people?</strong> The makers write that their numbers should ideally come from tests with players. In their own test, what players said agreed with the count only a little more often than chance would. The game also gives each room a sound that is as tense as the room. We left that out. What happens to somebody who gets lost is the question of <a href="the-museum-night-with-a-wrong-turn.html">another demo</a>.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf" target="_blank" rel="noopener">Lopes, thesis, 2017</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-house-that-follows-your-fear.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are from Phil Lopes, <a href="https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf">Generating Multifaceted Content in Games</a>, doctoral thesis, University of Malta, 2017 (sections 4.2, 4.3 and 5.1), and from Phil Lopes, Antonios Liapis and Georgios N. Yannakakis, <a href="https://cdn.aaai.org/ojs/12778/12778-52-16295-1-2-20201228.pdf">Targeting Horror via Level and Soundscape Generation</a>, AIIDE 2015. The code is our own, and so are all pictures. The demo has no connection with the makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written separately in C++, bred 300 houses with the same lots as this page, and all 300 came out the same, tile for tile. With random numbers of its own it bred 300 houses for each line. For “Two scares” the best house was off by 0.04 a room on average, and so it was here. For a zigzag between 0 and 3 the program gave up on the line in 285 of 300 cases, and here in 283.
+    </p>
+    <p>
+      The name and all settings are in the page’s address, so a copied link brings back the same picture. The first name was chosen because its house is easy to read.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// The model: houses, the count of fear, the points, one change, and a hundred rounds of breeding
+// ---------------------------------------------------------------------------
+const SIDE = 14, TILES = SIDE * SIDE, SMALLEST = 6, CROWD = 100, KEPT = 3, ROUNDS = 100, LAMP = 0.2, FADE = 0.5;
+const KINDS = ["wall", "halve", "put", "move", "door", "goal"], CHANCE = [25, 15, 20, 15, 20, 5];      // how often each kind of change comes, in 100. The papers only say that the goal moves less often
+function seedOf(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; }
+function lots(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const pickOf = (rnd, n) => Math.floor(rnd() * n);
+const NEXT = []; for (let i = 0; i < TILES; i++) { const x = i % SIDE, y = (i / SIDE) | 0; NEXT.push([x > 0 ? i - 1 : -1, x < SIDE - 1 ? i + 1 : -1, y > 0 ? i - SIDE : -1, y < SIDE - 1 ? i + SIDE : -1]); }
+
+// A house: g holds the number of its room for each tile (1 to n), doors[a] has a bit for each room b that a door leads to,
+// ghost, lamp: one bit for each room, goals: two rooms, of which the farther one is the goal
+const copyHouse = h => ({ g: h.g.slice(), n: h.n, doors: h.doors.slice(), ghost: h.ghost, lamp: h.lamp, goals: [h.goals[0], h.goals[1]] });
+function touching(h) { const t = new Array(h.n + 1).fill(0), g = h.g; for (let i = 0; i < TILES; i++) { const a = g[i]; if (i % SIDE < SIDE - 1) { const b = g[i + 1]; if (a !== b) { t[a] |= 1 << b; t[b] |= 1 << a; } } if (i < TILES - SIDE) { const b = g[i + SIDE]; if (a !== b) { t[a] |= 1 << b; t[b] |= 1 << a; } } } return t; }
+function setDoor(h, a, b, on) { if (on) { h.doors[a] |= 1 << b; h.doors[b] |= 1 << a; } else { h.doors[a] &= ~(1 << b); h.doors[b] &= ~(1 << a); } }
+function closest(h, tiles, own) {      // the room that shares the longest wall with these tiles
+  const c = new Array(h.n + 1).fill(0), inside = new Set(tiles); for (const i of tiles) for (const j of NEXT[i]) if (j >= 0 && !inside.has(j) && h.g[j] !== own) c[h.g[j]]++;
+  let best = 0; for (let r = 1; r <= h.n; r++) if (c[r] > 0 && (!best || c[r] > c[best])) best = r; return best;
+}
+function repair(h) {      // rooms stay in one piece and have at least six tiles; what is smaller goes to a neighbour, with all that stands in it
+  for (let again = true; again;) {
+    again = false; const seen = new Uint8Array(TILES), parts = [];
+    for (let i = 0; i < TILES; i++) if (!seen[i]) { const r = h.g[i], l = [i]; seen[i] = 1; for (let k = 0; k < l.length; k++) for (const j of NEXT[l[k]]) if (j >= 0 && !seen[j] && h.g[j] === r) { seen[j] = 1; l.push(j); } parts.push({ r, l }); }
+    if (parts.length === 1) break; const main = new Array(h.n + 1).fill(null); for (const p of parts) if (!main[p.r] || p.l.length > main[p.r].l.length) main[p.r] = p;
+    for (const p of parts) if (main[p.r] !== p) { const to = closest(h, p.l, p.r); if (to) { for (const i of p.l) h.g[i] = to; again = true; break; } } if (again) continue;
+    for (const p of parts) if (p.l.length < SMALLEST) { const a = p.r, to = closest(h, p.l, a); for (const i of p.l) h.g[i] = to; for (let b = 1; b <= h.n; b++) if (h.doors[a] >> b & 1) { setDoor(h, a, b, false); if (b !== to) setDoor(h, to, b, true); } if (h.ghost >> a & 1) h.ghost |= 1 << to; if (h.lamp >> a & 1) h.lamp |= 1 << to; for (const k of [0, 1]) if (h.goals[k] === a) h.goals[k] = to; h.ghost &= ~(1 << a); h.lamp &= ~(1 << a); again = true; break; }
+  }
+  const used = new Array(h.n + 1).fill(0), to = new Array(h.n + 1).fill(0); for (let i = 0; i < TILES; i++) used[h.g[i]] = 1; let n = 0; for (let r = 1; r <= h.n; r++) if (used[r]) to[r] = ++n;      // the numbers close up, in the same order
+  if (n < h.n) { for (let i = 0; i < TILES; i++) h.g[i] = to[h.g[i]]; const re = bits => { let o = 0; for (let r = 1; r <= h.n; r++) if (used[r] && bits >> r & 1) o |= 1 << to[r]; return o; }, d = new Array(n + 1).fill(0); for (let r = 1; r <= h.n; r++) if (used[r]) d[to[r]] = re(h.doors[r]); h.doors = d; h.ghost = re(h.ghost); h.lamp = re(h.lamp); h.goals = h.goals.map(q => to[q] || 1); h.n = n; }
+  const t = touching(h); for (let r = 1; r <= h.n; r++) h.doors[r] &= t[r]; return h;      // a door needs a wall between its two rooms
+}
+const MOST_ROOMS = 30;
+function halve(h, r) {      // across the longer side; the half that keeps its number keeps ghost, lamp and goal, and the new wall gets a door
+  let x0 = 99, x1 = -1, y0 = 99, y1 = -1; for (let i = 0; i < TILES; i++) if (h.g[i] === r) { const x = i % SIDE, y = (i / SIDE) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const w = x1 - x0 + 1, t = y1 - y0 + 1, q = h.n + 1, old = h.doors[r]; if (q > MOST_ROOMS) return false; for (let i = 0; i < TILES; i++) if (h.g[i] === r && (w >= t ? i % SIDE - x0 >= Math.ceil(w / 2) : ((i / SIDE) | 0) - y0 >= Math.ceil(t / 2))) h.g[i] = q;
+  h.n = q; h.doors.push(0); const n = touching(h); for (let b = 1; b < q; b++) if (old >> b & 1 && !(n[r] >> b & 1)) { setDoor(h, r, b, false); if (n[q] >> b & 1) setDoor(h, q, b, true); } if (n[r] >> q & 1) setDoor(h, r, q, true); return true;
+}
+function pairsOf(h) { const t = touching(h), l = []; for (let a = 1; a <= h.n; a++) for (let b = a + 1; b <= h.n; b++) if (t[a] >> b & 1) l.push([a, b]); return l; }
+function change(h0, rnd) {      // one change, drawn by lot. Returns the new house and what was done
+  let x = rnd() * 100, k = 0; while (x >= CHANCE[k]) x -= CHANCE[k++]; const h = copyHouse(h0), kind = KINDS[k], did = { kind };
+  if (kind === "wall") { const l = pairsOf(h); if (l.length) { let [a, b] = l[pickOf(rnd, l.length)]; if (rnd() < 0.5) [a, b] = [b, a]; const ways = [0, 1, 2, 3].filter(d => { for (let i = 0; i < TILES; i++) if (h.g[i] === a) { const j = NEXT[i][d]; if (j >= 0 && h.g[j] === b) return true; } return false; }), d = ways[pickOf(rnd, ways.length)], moved = []; for (let i = 0; i < TILES; i++) if (h.g[i] === a) { const j = NEXT[i][d]; if (j >= 0 && h.g[j] === b) moved.push(j); } for (const j of moved) h.g[j] = a; did.tiles = moved; } }
+  else if (kind === "halve") { did.room = 1 + pickOf(rnd, h.n); halve(h, did.room); }
+  else if (kind === "put") { const r = 1 + pickOf(rnd, h.n), what = rnd() < 0.5 ? "ghost" : "lamp"; h[what] ^= 1 << r; did.what = what; did.room = r; did.on = !!(h[what] >> r & 1); }
+  else if (kind === "move") { const l = []; for (const what of ["ghost", "lamp"]) for (let r = 1; r <= h.n; r++) if (h[what] >> r & 1) l.push([what, r]); if (l.length) { const [what, r] = l[pickOf(rnd, l.length)], free = []; for (let q = 1; q <= h.n; q++) if (!(h[what] >> q & 1)) free.push(q); if (free.length) { const q = free[pickOf(rnd, free.length)]; h[what] ^= 1 << r | 1 << q; did.what = what; did.from = r; did.room = q; } } }
+  else if (kind === "door") { const l = pairsOf(h); if (l.length) { const [a, b] = l[pickOf(rnd, l.length)], on = !(h.doors[a] >> b & 1); setDoor(h, a, b, on); did.a = a; did.b = b; did.on = on; } }
+  else { const w = pickOf(rnd, 2), r = 1 + pickOf(rnd, h.n); did.from = h.goals[w]; h.goals[w] = r; did.room = r; did.which = w; }
+  return { h: repair(h), did };
+}
+function firstHouse(rnd) {      // cut in half six times, then doors, ghosts and lamps by lot
+  const h = { g: new Uint8Array(TILES).fill(1), n: 1, doors: [0, 0], ghost: 0, lamp: 0, goals: [1, 1] }; for (let k = 0; k < 6; k++) halve(h, 1 + pickOf(rnd, h.n)); repair(h);
+  for (const [a, b] of pairsOf(h)) setDoor(h, a, b, rnd() < 0.5); for (let r = 1; r <= h.n; r++) { if (rnd() < 0.3) h.ghost |= 1 << r; if (rnd() < 0.2) h.lamp |= 1 << r; } h.goals = [1 + pickOf(rnd, h.n), 1 + pickOf(rnd, h.n)]; return h;
+}
+function wayTo(from, goal) { if (from[goal] < 0) return []; const l = [goal]; while (l[0] !== 1) l.unshift(from[l[0]]); return l; }
+function lookAt(h) {      // the shortest way to the farther of the two goals. Room 1 is where the visitor starts
+  const from = new Array(h.n + 1).fill(-1), q = [1]; from[1] = 0; for (let k = 0; k < q.length; k++) { const a = q[k]; for (let b = 1; b <= h.n; b++) if (h.doors[a] >> b & 1 && from[b] < 0) { from[b] = a; q.push(b); } }
+  const A = wayTo(from, h.goals[0]), B = wayTo(from, h.goals[1]), way = B.length > A.length ? B : A, other = way === A ? B : A, on = new Set([...A, ...B]); let shut = 0; for (let r = 1; r <= h.n; r++) if (!h.doors[r]) shut++; return { way, other, rooms: on.size, shut };
+}
+const tenth = x => Math.round(x * 1000) / 1000;
+function fearAlong(way, h) { let t = 0; return way.map(r => { t += h.ghost >> r & 1 ? 1 : -FADE; if (h.lamp >> r & 1) t -= LAMP; t = Math.max(0, tenth(t)); return t; }); }
+function judge(h, line) {      // two marks, as printed in the thesis: 1 minus the gap for each room on the way, and one point for each room on a way, less one for each room without a door
+  const o = lookAt(h), fear = fearAlong(o.way, h), n = line.length, gaps = fear.slice(0, n).map((f, i) => Math.abs(f - line[i])), tooLong = o.way.length > n, fit = tooLong ? 0 : gaps.reduce((s, g) => s + 1 - g, 0), plan = o.rooms - o.shut;
+  return { way: o.way, other: o.other, rooms: o.rooms, shut: o.shut, fear, gaps, tooLong, fit, plan, points: tenth(fit + plan) };
+}
+// A breeding run goes on in small portions: each call of grow() makes the next round
+function startRun(name, line) {
+  const rnd = lots(seedOf(name + "/house")), first = []; for (let i = 0; i < CROWD; i++) { const h = firstHouse(rnd); first.push({ h, j: judge(h, line), kids: 0 }); } const run = { name, line, rnd, crowd: first, best: [], early: [] }; settle(run); return run;
+}
+function settle(run) { run.crowd = run.crowd.map((c, i) => [c, i]).sort((a, b) => b[0].j.points - a[0].j.points || a[1] - b[1]).map(c => c[0]); run.best.push(run.crowd[0]); if (run.best.length <= 11) run.early.push(run.crowd); }
+function grow(run) {
+  const { crowd, rnd, line } = run, w = crowd.map(c => Math.max(0, c.j.points)), sum = w.reduce((a, b) => a + b, 0), next = []; for (let i = 0; i < KEPT; i++) next.push({ h: crowd[i].h, j: crowd[i].j, kids: 0, old: true });      // the best three stay as they are
+  while (next.length < CROWD) { let i = 0; if (sum > 0) { let x = rnd() * sum; while (i < CROWD - 1 && x >= w[i]) x -= w[i++]; } else i = pickOf(rnd, CROWD); crowd[i].kids++; const c = change(crowd[i].h, rnd); next.push({ h: c.h, j: judge(c.h, line), kids: 0, parent: i, did: c.did }); }
+  run.crowd = next; settle(run);
+}
+const meanGap = j => (j.gaps.length ? j.gaps.reduce((a, b) => a + b, 0) / j.gaps.length : 0);
+// ---------------------------------------------------------------------------
+// The state, which is the address
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, S_ = { DRAW: 0, COUNT: 1, POINTS: 2, TILES: 3, CHANGE: 4, CHILDREN: 5, BREED: 6, STEEP: 7 };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), range = n => [...Array(n).keys()], TAU = Math.PI * 2;
+const ROOMS = 8, HIGHEST = 12, TRIES = 100, BASE = 10;      // a line has eight values, in quarter steps from 0 to 12. Step 5 changes the best house of round 10
+const READY = [["Two scares", "04863159"], ["Hill", "048a7531"], ["Valley", "4852037a"]], WILD = [["A jump", "0000cccc"], ["Scared at the door", "ca864200"]];
+const DEFAULTS = { seed: "Lantern Corner 3", no: 1, line: READY[0][1], wish: WILD[0][1], put: "01102000", which: 0, wipe: 7, room: 0, change: 1, crowd: 1, pick: 0, round: -1, tool: 0, inside: false };      // round -1: the last one. put: for each room on the way 1 for a ghost, 2 for a lamp, 3 for both
+const NUMBERS = { no: [1, 999], which: [0, 2], wipe: [0, SIDE], room: [0, MOST_ROOMS], change: [1, TRIES], crowd: [0, 9], pick: [0, CROWD - 1], round: [-1, ROUNDS], tool: [0, 1] }, TICKBOX = ["inside"], WORDS = { line: /^[0-9a-c]{8}$/, wish: /^[0-9a-c]{8}$/, put: /^[0-3]{8}$/ };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole_ = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole_(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole_(q.get(k), a, b) ?? DEFAULTS[k]; for (const [k, ok] of Object.entries(WORDS)) state[k] = ok.test(q.get(k) || "") ? q.get(k) : DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of [...Object.keys(NUMBERS), ...Object.keys(WORDS)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+const valuesOf = text => [...text].map(c => parseInt(c, 13) / 4), textOfLine = v => v.map(x => Math.round(x * 4).toString(13)).join("");
+const lineKey = s => (s === S_.STEEP ? "wish" : "line"), nameOf = P => P.seed + (P.no > 1 ? " / " + P.no : "");
+const roundsFor = P => (P.step === S_.POINTS ? 0 : P.step === S_.CHANGE ? BASE : P.step === S_.CHILDREN ? P.crowd + 1 : ROUNDS);
+const runs = new Map(); function runFor(P) { const text = P[lineKey(P.step)], key = nameOf(P) + "\n" + text; let r = runs.get(key); if (!r) { r = startRun(nameOf(P), valuesOf(text)); runs.set(key, r); if (runs.size > 4) runs.delete(runs.keys().next().value); } return r; }
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [360, 660], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#f6f4ef", ink: "#25222d", muted: "#575462", line: "#d8d4ca", card: "#fffefa", halo: "#fffefa", fear: ["#f6e9c4", "#dccbe6", "#b196d6", "#7f5bb5"], side: "#e3e0d9", wall: "#3a3446", door: "#c0793a", wish: "#c75a10", wishSoft: "#f0a868", house: "#5a3a99", ghost: "#ffffff", ghostEdge: "#3a3446", glow: "rgba(255, 205, 70, .42)", lamp: "#f2b81f", lampEdge: "#6b4a10", tin: "#c23b34", tinLid: "#8f2722", cap: "#2f6fb0", skin: "#f0c9a0", shirt: "#fdfdfd", bad: "#b3261e", good: "#23743a", same: "#8b8794", badSoft: "#f0b4ac", mark: "#0c7a86", moth: "#b9a98c", paper: "#fffdf4" },
+  dark: { bg: "#191a22", ink: "#eceaf1", muted: "#aeabba", line: "#3b3c49", card: "#23242e", halo: "#101117", fear: ["#57513c", "#5c4a70", "#7a51a6", "#a164dc"], side: "#2b2d37", wall: "#c5bfd4", door: "#e0a062", wish: "#ff9d4d", wishSoft: "#a8612a", house: "#c4a2ff", ghost: "#f7f5ff", ghostEdge: "#1c1a26", glow: "rgba(255, 214, 90, .30)", lamp: "#ffcf4a", lampEdge: "#2a200a", tin: "#e0605a", tinLid: "#ff9a90", cap: "#6fa9ea", skin: "#f0c9a0", shirt: "#e9e9f2", bad: "#ff8f84", good: "#7fd698", same: "#8d8a99", badSoft: "#7c3b36", mark: "#4fd0dc", moth: "#d8cbb2", paper: "#24252d" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, hits = [], phone = false, chartAt = null;      // labels: filled only while a test looks for labels that touch each other. hits: the places in the picture that can be tapped. chartAt: where the line can be drawn
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = Math.max(o.size || 13, 12.6); setFont(ctx, size, o.bold); if (o.max) while (size > 12 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.3, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x: q, y: y - size * 0.55, w, h: size * 1.1, size }); } return w;
+}
+function tell(ctx, s, x, y, width, o = {}) { const size = o.size || 13, gap = o.gap || size * 1.36; setFont(ctx, size, o.bold); let row = "", rows = []; for (const w of s.split(" ")) { const t = row ? row + " " + w : w; if (row && ctx.measureText(t).width > width) { rows.push(row); row = w; } else row = t; } rows.push(row); rows.forEach((r, i) => say(ctx, r, x, y + i * gap, o)); return y + rows.length * gap; }      // text over several lines; gives back where the next one goes
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function stroke(ctx, p, c, w = 1, dash) { if (p.length < 2) return; trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function shape(ctx, p, fill, edge, w = 1) { trace(ctx, p, true); ctx.lineJoin = "round"; if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = w; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, edge, w = 1) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = w; ctx.stroke(); } }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go });
+const hexOf = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+function fearColour(pal, f) { const x = clamp(f, 0, 3), k = Math.min(2, Math.floor(x)), a = hexOf(pal.fear[k]), b = hexOf(pal.fear[k + 1]), t = x - k; return "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")"; }
+// ---- the small figures ----
+function ghost(ctx, pal, x, y, r) {
+  ctx.beginPath(); ctx.moveTo(x - r * 0.82, y + r); ctx.lineTo(x - r * 0.82, y - r * 0.15); ctx.bezierCurveTo(x - r * 0.82, y - r * 1.3, x + r * 0.82, y - r * 1.3, x + r * 0.82, y - r * 0.15); ctx.lineTo(x + r * 0.82, y + r); for (let i = 0; i < 3; i++) { const q = x + r * (0.82 - 0.547 * i); ctx.quadraticCurveTo(q - r * 0.137, y + r * 0.55, q - r * 0.273, y + r * 0.72); ctx.quadraticCurveTo(q - r * 0.41, y + r * 0.9, q - r * 0.547, y + r); } ctx.closePath();
+  ctx.fillStyle = pal.ghost; ctx.fill(); ctx.strokeStyle = pal.ghostEdge; ctx.lineWidth = Math.max(1, r * 0.13); ctx.lineJoin = "round"; ctx.stroke(); for (const q of [-1, 1]) disc(ctx, x + q * r * 0.3, y - r * 0.25, r * 0.13, "#2a2536"); disc(ctx, x, y + r * 0.16, r * 0.14, "#2a2536");
+}
+function lamp(ctx, pal, x, y, r, dim) {
+  if (!dim) disc(ctx, x, y - r * 0.1, r * 1.65, pal.glow); shape(ctx, [[x - r * 0.42, y - r * 0.85], [x + r * 0.42, y - r * 0.85], [x + r * 0.8, y + r * 0.1], [x - r * 0.8, y + r * 0.1]], pal.lamp, pal.lampEdge, Math.max(0.8, r * 0.1)); stroke(ctx, [[x, y + r * 0.12], [x, y + r * 0.8]], pal.lampEdge, r * 0.17); stroke(ctx, [[x - r * 0.42, y + r * 0.86], [x + r * 0.42, y + r * 0.86]], pal.lampEdge, r * 0.2);
+  if (!dim && r > 9) { const u = x + r * 1.05, v = y - r * 0.85, q = r * 0.3; for (const e of [-1, 1]) shape(ctx, [[u, v + q * 0.2], [u + e * q * 1.3, v - q], [u + e * q * 0.9, v + q * 0.7]], pal.moth, pal.lampEdge, 0.7); }      // a moth
+}
+function tin(ctx, pal, x, y, r) { box(ctx, x - r * 0.8, y - r * 0.45, r * 1.6, r * 1.3, pal.tin, pal.ghostEdge, Math.max(0.8, r * 0.09), r * 0.16); box(ctx, x - r * 0.9, y - r * 0.75, r * 1.8, r * 0.42, pal.tinLid, pal.ghostEdge, Math.max(0.8, r * 0.09), r * 0.14); disc(ctx, x, y + r * 0.24, r * 0.38, "#f3d9a4"); for (const [a, b] of [[-0.14, 0.14], [0.14, 0.2], [0, 0.4]]) disc(ctx, x + a * r, y + b * r, r * 0.075, "#6b3f1d"); }
+function visitor(ctx, pal, x, y, r) {      // somebody in a nightcap, with a candle
+  shape(ctx, [[x - r * 0.35, y - r * 0.05], [x + r * 0.35, y - r * 0.05], [x + r * 0.62, y + r], [x - r * 0.62, y + r]], pal.shirt, pal.ghostEdge, Math.max(0.8, r * 0.1)); for (const q of [0.35, 0.68]) stroke(ctx, [[x - r * (0.3 + q * 0.27), y + r * q], [x + r * (0.3 + q * 0.27), y + r * q]], pal.cap, r * 0.1); disc(ctx, x, y - r * 0.3, r * 0.38, pal.skin, pal.ghostEdge, Math.max(0.8, r * 0.09)); shape(ctx, [[x - r * 0.42, y - r * 0.42], [x + r * 0.42, y - r * 0.42], [x - r * 0.5, y - r * 1.15]], pal.cap, pal.ghostEdge, Math.max(0.8, r * 0.09)); disc(ctx, x - r * 0.55, y - r * 1.08, r * 0.15, "#ffffff", pal.ghostEdge, 0.8);
+  for (const q of [-1, 1]) disc(ctx, x + q * r * 0.13, y - r * 0.24, r * 0.06, "#2a2536"); stroke(ctx, [[x + r * 0.78, y + r * 0.45], [x + r * 0.78, y + r * 0.08]], "#f7f1dd", r * 0.2); disc(ctx, x + r * 0.78, y - r * 0.12, r * 0.15, pal.lamp, pal.lampEdge, 0.7);
+}
+function badge(ctx, pal, x, y, n, r = 9) { disc(ctx, x, y, r, pal.card, pal.wall, 1.4); say(ctx, String(n), x, y + 0.5, { color: pal.ink, bold: true, align: "center", size: 12.6 }); }
+// ---- where things stand in a house: the doors, the way from tile to tile, a place for each thing ----
+const places = new WeakMap();
+function placesOf(h, j) {
+  let o = places.get(h); if (o) return o; const g = h.g, at = i => [i % SIDE + 0.5, ((i / SIDE) | 0) + 0.5], tilesOf = range(h.n + 1).map(() => []); for (let i = 0; i < TILES; i++) tilesOf[g[i]].push(i);
+  const doors = [], edges = new Map(); for (let i = 0; i < TILES; i++) for (const d of [1, 3]) { const k = NEXT[i][d]; if (k < 0 || g[k] === g[i]) continue; const a = Math.min(g[i], g[k]), b = Math.max(g[i], g[k]), key = a * 64 + b; if (!edges.has(key)) edges.set(key, []); const [x, y] = at(i); edges.get(key).push({ x: x + (d === 1 ? 0.5 : 0), y: y + (d === 3 ? 0.5 : 0), up: d === 1, ta: g[i] === a ? i : k, tb: g[i] === a ? k : i }); }
+  const middle = l => { const x = l.reduce((s, e) => s + e.x, 0) / l.length, y = l.reduce((s, e) => s + e.y, 0) / l.length; return l.reduce((m, e) => (Math.hypot(e.x - x, e.y - y) < Math.hypot(m.x - x, m.y - y) - 1e-9 ? e : m)); };      // the door stands as near to the middle of the shared wall as it can
+  for (let a = 1; a <= h.n; a++) for (let b = a + 1; b <= h.n; b++) if (h.doors[a] >> b & 1) doors.push({ a, b, ...middle(edges.get(a * 64 + b)) });
+  const doorOf = (a, b) => doors.find(d => d.a === Math.min(a, b) && d.b === Math.max(a, b)), open_ = i => { const x = i % SIDE, y = (i / SIDE) | 0; let c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = x + dx, v = y + dy; if (u >= 0 && v >= 0 && u < SIDE && v < SIDE && g[v * SIDE + u] === g[i]) c += dx && dy ? 0.6 : 1; } return c; };
+  const atDoor = new Set(doors.flatMap(d => [d.ta, d.tb])), spots = range(h.n + 1).map(() => ({})), taken = new Set(), used = [], free = (r, far) => { let best = -1, top = -1e9; for (const i of tilesOf[r]) { const [x, y] = at(i); let v = open_(i) - (taken.has(i) ? 3.2 : 0) - (atDoor.has(i) ? 1.7 : 0); for (const u of used) { const d = Math.hypot(u[0] - x, u[1] - y); if (d < 1.9) v -= (1.9 - d) * 6; } if (far) v += 0.35 * Math.hypot(far[0] - x, far[1] - y); if (v > top + 1e-9) { top = v; best = i; } } used.push(at(best)); return best; };
+  const way = j.way, route = [], first = way.length > 1 ? doorOf(way[0], way[1]) : null, last = way.length > 1 ? doorOf(way[way.length - 2], way[way.length - 1]) : null, startAt = free(1, first && [first.x, first.y]); spots[1].who = at(startAt); const goal = way.length ? way[way.length - 1] : 0, tinAt = goal ? free(goal, last && [last.x, last.y]) : -1; if (goal) spots[goal].tin = at(tinAt);
+  const walk = (a, b) => {      // inside one room from tile to tile, with few turns
+    if (a === b) return [a]; const cost = new Map([[a * 5 + 4, 0]]), from = new Map(), todo = [[0, a, 4]]; while (todo.length) { let m = 0; for (let k = 1; k < todo.length; k++) if (todo[k][0] < todo[m][0]) m = k; const [c, i, d] = todo.splice(m, 1)[0]; if (c > cost.get(i * 5 + d)) continue; if (i === b) { const p = [i]; let k = i * 5 + d; while (from.has(k)) { k = from.get(k); p.unshift((k / 5) | 0); } return p; } for (let e = 0; e < 4; e++) { const q = NEXT[i][e]; if (q < 0 || g[q] !== g[a]) continue; const v = c + 1 + (d < 4 && d !== e ? 0.7 : 0), key = q * 5 + e; if (v < (cost.get(key) ?? 1e9) - 1e-9) { cost.set(key, v); from.set(key, i * 5 + d); todo.push([v, q, e]); } } } return [a, b];
+  };
+  way.forEach((r, k) => { const into = k ? doorOf(way[k - 1], r) : null, out = k < way.length - 1 ? doorOf(r, way[k + 1]) : null, a = into ? (into.a === r ? into.ta : into.tb) : startAt, b = out ? (out.a === r ? out.ta : out.tb) : tinAt, tiles = walk(a, b), pts = tiles.map(at); if (into) pts.unshift([into.x, into.y]); if (out) pts.push([out.x, out.y]); tiles.forEach(i => taken.add(i)); route.push({ r, tiles, pts }); });
+  route.forEach(({ r, tiles }) => { const ok = tiles.filter(i => { const [x, y] = at(i); return used.every(u => Math.hypot(u[0] - x, u[1] - y) > 0.9); }), i = ok.length ? ok[(ok.length / 2) | 0] : free(r); spots[r].no = at(i); used.push(at(i)); });
+  for (let r = 1; r <= h.n; r++) for (const what of ["ghost", "lamp"]) spots[r][what] = at(free(r));
+  places.set(h, o = { doors, route, spots, tilesOf }); return o;
+}
+function wallsOf(h) { const w = new Set(); for (let i = 0; i < TILES; i++) { if (NEXT[i][1] >= 0 && h.g[NEXT[i][1]] !== h.g[i]) w.add(i * 2); if (NEXT[i][3] >= 0 && h.g[NEXT[i][3]] !== h.g[i]) w.add(i * 2 + 1); } return w; }      // the wall to the right of tile i has the number 2i, the one below it 2i + 1
+const wallEnds = (k, X, Y, c) => { const i = k >> 1, x = i % SIDE, y = (i / SIDE) | 0; return k & 1 ? [[X + x * c, Y + (y + 1) * c], [X + (x + 1) * c, Y + (y + 1) * c]] : [[X + (x + 1) * c, Y + y * c], [X + (x + 1) * c, Y + (y + 1) * c]]; };
+function floors(ctx, h, X, Y, c, colour) { const o = range(h.n + 1).map(() => []); for (let i = 0; i < TILES; i++) { const x = i % SIDE, y = (i / SIDE) | 0, l = o[h.g[i]], p = l[l.length - 1]; if (p && p[1] === y && p[0] + p[2] === x) p[2]++; else l.push([x, y, 1]); } for (let r = 1; r <= h.n; r++) { ctx.beginPath(); for (const [x, y, n] of o[r]) ctx.rect(X + x * c, Y + y * c, n * c + (c < 6 ? 0.4 : 0), c + (c < 6 ? 0.4 : 0)); ctx.fillStyle = colour(r); ctx.fill(); } }
+function house(ctx, pal, X, Y, c, h, j, o = {}) {
+  const at = placesOf(h, j), fear = o.fear || j.fear, tint = range(h.n + 1).map(() => pal.side); j.way.forEach((r, i) => { if (o.reach == null || i <= o.reach) tint[r] = fearColour(pal, fear[i]); }); const S = SIDE * c, px = ([x, y]) => [X + x * c, Y + y * c];
+  floors(ctx, h, X, Y, c, r => tint[r]); ctx.globalAlpha = 0.09; for (let k = 1; k < SIDE * 2; k++) stroke(ctx, [[X, Y + k * c / 2], [X + S, Y + k * c / 2]], pal.wall, 1); ctx.globalAlpha = 1;      // floorboards
+  if (o.room) { ctx.beginPath(); for (const i of at.tilesOf[o.room]) ctx.rect(X + (i % SIDE) * c, Y + ((i / SIDE) | 0) * c, c, c); ctx.globalAlpha = 0.35; ctx.fillStyle = pal.mark; ctx.fill(); ctx.globalAlpha = 1; }
+  const pts = at.route.flatMap(q => q.pts).map(px); if (pts.length > 1 && !o.noWay) { stroke(ctx, pts, pal.halo, 5.5); stroke(ctx, pts, pal.wall, 2.6, [0.1, 6.2]); }
+  ctx.beginPath(); for (const k of wallsOf(h)) { const [a, b] = wallEnds(k, X, Y, c); ctx.moveTo(...a); ctx.lineTo(...b); } ctx.strokeStyle = pal.wall; ctx.lineWidth = 3; ctx.lineCap = "square"; ctx.stroke(); ctx.lineCap = "butt"; box(ctx, X, Y, S, S, null, pal.wall, 5, 2);
+  for (const d of at.doors) doorAt(ctx, pal, ...px([d.x, d.y]), c, d.up);
+  const R = c * 0.47; for (let r = 1; r <= h.n; r++) { const s = at.spots[r]; if (h.lamp >> r & 1) lamp(ctx, pal, ...px(s.lamp), R * 0.86); if (s.no && !o.noWay) badge(ctx, pal, ...px(s.no), j.way.indexOf(r) + 1); if (s.tin) tin(ctx, pal, ...px(s.tin), R * 0.92); if (h.ghost >> r & 1) ghost(ctx, pal, ...px(s.ghost), R * 1.06); }
+  visitor(ctx, pal, ...(o.who || px(at.spots[1].who)), R * 1.06); return at;
+}
+function doorAt(ctx, pal, x, y, c, up) { const l = c * 0.68; if (up) box(ctx, x - 3.5, y - l / 2, 7, l, pal.door, pal.bg, 1.2, 1.5); else box(ctx, x - l / 2, y - 3.5, l, 7, pal.door, pal.bg, 1.2, 1.5); }
+function mini(ctx, pal, X, Y, S, h, j) { const c = S / SIDE, tint = range(h.n + 1).map(() => pal.side); j.way.forEach((r, i) => { tint[r] = fearColour(pal, j.fear[i]); }); floors(ctx, h, X, Y, c, r => tint[r]); ctx.beginPath(); for (const k of wallsOf(h)) { const [a, b] = wallEnds(k, X, Y, c); ctx.moveTo(...a); ctx.lineTo(...b); } ctx.strokeStyle = pal.wall; ctx.lineWidth = S < 45 ? 0.8 : 1.2; ctx.stroke(); box(ctx, X, Y, S, S, null, pal.wall, S < 45 ? 1.1 : 1.6); }
+// ---- the two lines ----
+const CEIL = 3.7;      // the chart shows a little more than 3, because a house can go beyond
+function chart(ctx, pal, B, wish, o = {}) {
+  const L = 48, x0 = B.x + L, w = B.w - L - 4, y0 = B.y + B.h - 26, y1 = B.y + 2, n = wish.length, X = i => x0 + (i + 0.5) * w / n, Y = f => y0 - f / CEIL * (y0 - y1), pt = (f, i) => [X(i), Y(f)]; chartAt = { x0, w, y0, y1, n, X, Y };
+  for (let v = 0; v <= 3; v++) stroke(ctx, [[x0, Y(v)], [x0 + w, Y(v)]], pal.line, v ? 1 : 1.6); say(ctx, "scared", B.x + L - 8, Y(3), { color: pal.muted, align: "right" }); say(ctx, "calm", B.x + L - 8, Y(0), { color: pal.muted, align: "right" }); say(ctx, "room", B.x + L - 8, y0 + 16, { color: pal.muted, align: "right" });
+  const fear = o.fear || [], shown = fear.slice(0, Math.min(n, o.reach == null ? n : o.reach + 1)); if (o.gaps) shown.forEach((f, i) => { const g = Math.abs(f - wish[i]); if (g > 0.02) { ctx.beginPath(); ctx.rect(X(i) - 5, Math.min(Y(f), Y(wish[i])), 10, Math.abs(Y(f) - Y(wish[i]))); ctx.fillStyle = pal.badSoft; ctx.fill(); } });
+  stroke(ctx, wish.map(pt), pal.wishSoft, 9); stroke(ctx, wish.map(pt), pal.wish, 2.2); if (o.steep) for (const i of o.steep) { const p = i ? [pt(wish[i - 1], i - 1), pt(wish[i], i)] : [[X(0) - w / n * 0.42, Y(0)], pt(wish[0], 0)]; stroke(ctx, p, pal.bad, 5); }
+  ctx.save(); ctx.beginPath(); ctx.rect(x0 - 2, y1 - 6, w + 6, y0 - y1 + 12); ctx.clip(); if (o.before) { stroke(ctx, o.before.slice(0, n).map(pt), pal.same, 2, [5, 4]); } ctx.globalAlpha = o.faint ? 0.35 : 1; stroke(ctx, shown.map(pt), pal.house, 2.8); shown.forEach((f, i) => disc(ctx, X(i), Y(f), 4.6, fearColour(pal, f), pal.house, 2)); ctx.globalAlpha = 1; ctx.restore();
+  if (o.handles) wish.forEach((f, i) => disc(ctx, X(i), Y(f), 7, pal.wish, pal.card, 2)); for (let i = 0; i < n; i++) badge(ctx, pal, X(i), y0 + 16, i + 1, 8.5);
+  if (o.effects) { say(ctx, "adds", B.x + L - 8, y0 + 37, { color: pal.muted, align: "right" }); shown.forEach((f, i) => say(ctx, o.effects[i], X(i), y0 + 37, { color: o.effects[i][0] === "+" ? pal.house : pal.ink, align: "center", bold: true })); }
+  return chartAt;
+}
+function keyLine(ctx, pal, x, y, both = "this house") { stroke(ctx, [[x, y], [x + 20, y]], pal.wishSoft, 8); stroke(ctx, [[x, y], [x + 20, y]], pal.wish, 2.2); const a = say(ctx, "your line", x + 29, y, { color: pal.wish, bold: true }), q = x + 29 + a + 20; if (!both) return; stroke(ctx, [[q, y], [q + 20, y]], pal.house, 2.8); disc(ctx, q + 10, y, 4, pal.card, pal.house, 2); say(ctx, both, q + 28, y, { color: pal.house, bold: true }); }
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const one = x => { const v = Math.round(x * 10) / 10; return (v < 0 ? "−" : "") + String(Math.abs(v)); }, many = (n, a, b) => n + " " + (n === 1 ? a : b), stop_ = t => (/[.?!”]$/.test(t) ? "" : "."), num = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const effectOf = (put, i) => (put & 1 ? (put & 2 ? "+0.8" : "+1") : put & 2 ? "−0.7" : "−½");
+function whatChanged(did, before, after) {
+  const w = { ghost: "ghost", lamp: "lamp" }[did.what]; let t = did.kind === "wall" ? (did.tiles ? "A wall moves by one tile" : "Nothing happens") : did.kind === "halve" ? "A room is cut in half" : did.kind === "put" ? (did.on ? "A " + w + " comes" : "A " + w + " goes away") : did.kind === "move" ? (did.what ? "A " + w + " moves to another room" : "Nothing happens") : did.kind === "door" ? (did.on ? "A new door" : "A door is walled up") : "A goal moves"; if (did.kind === "halve" && after.n === before.n) t += ", but a half that is too small joins the next room"; else if ((did.kind === "wall" && after.n < before.n) || (did.kind === "halve" && after.n < before.n)) t += ", and a room that is too small joins the next one"; return t;
+}
+function whyPoints(a, b) {      // the reason that weighs most
+  const fit = tenth(b.fit - a.fit), plan = b.plan - a.plan; if (!fit && !plan) return "To the program both are equally good.";
+  if (b.tooLong && !a.tooLong) return "More rooms than your line has: no points for the line."; if (b.points > a.points) return fit >= plan && fit > 0 ? "It fits your line better." : b.shut < a.shut ? "A room without a door got one." : "One more room to walk through."; if (b.points === a.points) return "A plus and a minus cancel out.";
+  if (b.way.length < a.way.length) return "The way got shorter."; return fit <= plan ? "It fits your line less well." : b.shut > a.shut ? "Now a room has no door at all." : "One room less to walk through.";
+}
+const tooSteep = v => range(v.length).filter(i => { const d = v[i] - (i ? v[i - 1] : 0); return d > 1 || d < -FADE - LAMP - 0.001; });
+// the changes of step 5, all tried on the same house
+const trials = new WeakMap(); function trialsOf(run) { const base = run.best[BASE]; let l = trials.get(base.h); if (!l) { const rnd = lots(seedOf(run.name + "/try")); l = range(TRIES).map(() => { const c = change(base.h, rnd), j = judge(c.h, run.line); return { h: c.h, did: c.did, j, d: Math.sign(tenth(j.points - base.j.points)) }; }); trials.set(base.h, l); } return l; }
+function threeOf(run) {      // three of the first houses with the same points for their rooms, so that only the line makes the difference: a middling one, the worst and the best
+  if (run.three) return run.three; const ok = run.early[0].filter(c => c.j.way.length >= 4 && !c.j.tooLong), groups = new Map(); for (const c of ok) { if (!groups.has(c.j.plan)) groups.set(c.j.plan, []); groups.get(c.j.plan).push(c); }
+  let l = null, wide = -1; for (const g of groups.values()) if (g.length >= 3) { g.sort((a, b) => b.j.fit - a.j.fit); const w = g[0].j.fit - g[g.length - 1].j.fit; if (w > wide) { wide = w; l = g; } } if (!l) l = [...run.early[0]].sort((a, b) => b.j.fit - a.j.fit); return (run.three = [l[(l.length / 2) | 0], l[l.length - 1], l[0]]);
+}
+function withPut(h, way, put) { const q = copyHouse(h); q.ghost = q.lamp = 0; way.slice(0, ROOMS).forEach((r, i) => { const v = +put[i]; if (v & 1) q.ghost |= 1 << r; if (v & 2) q.lamp |= 1 << r; }); return q; }
+// ---------------------------------------------------------------------------
+// One picture. film: {round} while the breeding is on show, {walk} while the visitor walks, {stale} while a line is being drawn
+// ---------------------------------------------------------------------------
+function draw(canvas, P, run, film = {}) {
+  const t0 = performance.now(), pal = palette(), size = P.narrow ? PHONE : WIDE, dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(size[0] * dpr), H = Math.round(size[1] * dpr); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.lineJoin = "round"; ctx.lineCap = "butt"; ctx.lineWidth = 1; ctx.setLineDash([]); phone = P.narrow; hits = []; chartAt = null; box(ctx, 0, 0, size[0], size[1], pal.bg);
+  const s = P.step, wish = valuesOf(P[lineKey(s)]), c = phone ? 23 : 27, X = phone ? 19 : 15, Y = phone ? 32 : 36, B = phone ? { x: 10, y: 388, w: 338, h: 150 } : { x: 408, y: 42, w: 284, h: 196 }, Z = phone ? { x: 19, y: 556, w: 324 } : { x: 414, y: 262, w: 272 }, keyY = phone ? 374 : 24, headY = phone ? 16 : 18, D = { s, P, run, wish };
+  const last_ = run.best.length - 1, need = roundsFor(P), at = film.round != null ? Math.min(film.round, last_) : Math.min(s === S_.BREED && P.round >= 0 ? P.round : need, last_), ready = last_ >= need; let now = film.stale || run.best[at]; D.at = at; D.ready = ready; D.film = film;
+  const head = (a, b, good) => { say(ctx, a, X, headY, { color: pal.ink, bold: true, max: b ? SIDE * c - 120 : SIDE * c }); if (b) say(ctx, b, X + SIDE * c, headY, { color: good ? pal.good : pal.muted, bold: good, align: "right" }); }, small = { color: pal.muted, size: 13 };
+  if (s === S_.COUNT && ready) { const h = withPut(run.best[ROUNDS].h, now.j.way, P.put); if (!D.run.putHouse || D.run.putHouse.put !== P.put) run.putHouse = { put: P.put, h, j: judge(h, wish) }; now = run.putHouse; }
+  if (s === S_.POINTS) { D.three = threeOf(run); now = D.three[P.which]; } if (s === S_.CHANGE && ready) { D.trials = trialsOf(run); D.base = run.best[BASE]; now = D.trials[P.change - 1]; } if (s === S_.CHILDREN && ready) { D.crowd = run.early[P.crowd]; now = D.crowd[P.pick]; } D.now = now; const { h, j } = now;
+  const opts = { fear: j.fear };
+  // ---- left, or on top: the house ----
+  if (s === S_.CHILDREN) {
+    head(P.crowd ? "A hundred houses, round " + P.crowd : "The first hundred houses", "best first"); if (ready) D.crowd.forEach((q, i) => { const p = SIDE * c / 10, S = p - (phone ? 7.5 : 9), x = X + (i % 10) * p + 1, y = Y + ((i / 10) | 0) * p + 1, chosen = i === P.pick; ctx.globalAlpha = q.kids || i < KEPT ? 1 : 0.28; mini(ctx, pal, x, y, S, q.h, q.j); ctx.globalAlpha = 1; for (let k = 0; k < Math.min(q.kids, 6); k++) disc(ctx, x + 2.5 + k * 5.4, y + S + 4.6, 2.2, pal.good); if (i < KEPT) box(ctx, x - 1.5, y - 1.5, S + 3, S + 3, null, pal.lamp, 2.6, 2); if (chosen) box(ctx, x - 3, y - 3, S + 6, S + 6, null, pal.mark, 2.6, 4); tap(x - 2, y - 2, p, p, () => { state.pick = i; }); });
+  } else if (s === S_.TILES) {
+    head("The same house, twice"); const cut = P.wipe, xc = X + cut * c; ctx.save(); ctx.beginPath(); ctx.rect(X - 6, Y - 6, cut * c + 6, SIDE * c + 12); ctx.clip(); house(ctx, pal, X, Y, c, h, j, { room: P.room <= h.n ? P.room : 0, noWay: true }); ctx.restore();
+    box(ctx, xc, Y, (SIDE - cut) * c, SIDE * c, pal.paper); for (let i = 0; i < TILES; i++) if (i % SIDE >= cut) { const x = X + (i % SIDE) * c, y = Y + ((i / SIDE) | 0) * c, on = h.g[i] === P.room; if (on) box(ctx, x, y, c, c, pal.mark); say(ctx, String(h.g[i]), x + c / 2, y + c / 2 + 0.5, { color: on ? pal.card : pal.ink, align: "center", size: 13, bold: on }); } box(ctx, xc, Y, (SIDE - cut) * c, SIDE * c, null, pal.line, 1.5); if (cut > 0 && cut < SIDE) stroke(ctx, [[xc, Y - 5], [xc, Y + SIDE * c + 5]], pal.mark, 3); for (let i = 0; i < TILES; i++) tap(X + (i % SIDE) * c, Y + ((i / SIDE) | 0) * c, c, c, () => { state.room = state.room === h.g[i] ? 0 : h.g[i]; });
+  } else {
+    const at_ = placesOf(h, j); if (film.walk != null) { const pts = at_.route.flatMap((q, k) => q.pts.map(p => [...p, k])); let left = film.walk * pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0), k = 0; opts.who = [X + pts[0][0] * c, Y + pts[0][1] * c]; opts.reach = 0; while (k < pts.length - 1) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]), t = l ? Math.min(1, left / l) : 1; opts.who = [X + (pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t) * c, Y + (pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t) * c]; opts.reach = pts[k][2]; if (left < l) break; left -= l; k++; opts.reach = pts[k][2]; } }
+    const title = { [S_.DRAW]: "The house from above", [S_.COUNT]: "The house from above", [S_.POINTS]: "House " + (P.which + 1) + ", made by pure chance", [S_.CHANGE]: "Change no. " + P.change, [S_.BREED]: "The best house of round " + at, [S_.STEEP]: "The best house for this line" }[s]; const busy = !ready || (film.round != null && s !== S_.BREED); const met = s === S_.COUNT && ready && film.walk == null && j.fit >= ROOMS - 0.5; if (met) head(title, "You’ve met the line!", true); else head(title, film.stale || s === S_.BREED ? "" : busy ? "round " + at + " of " + ROUNDS : "");
+    ctx.globalAlpha = film.stale ? 0.35 : 1; house(ctx, pal, X, Y, c, h, j, opts); ctx.globalAlpha = 1;
+    if (s === S_.CHANGE && ready) {      // what is new, in one colour: walls that came, walls that went (dashed), a ring around everything else
+      const a = wallsOf(D.base.h), b = wallsOf(h), did = now.did, ring = (p, r = 0.8) => { const q = [X + p[0] * c, Y + p[1] * c]; disc(ctx, q[0], q[1], r * c, null, pal.halo, 6); disc(ctx, q[0], q[1], r * c, null, pal.mark, 3); }; for (const k of b) if (!a.has(k)) stroke(ctx, wallEnds(k, X, Y, c), pal.mark, 6); for (const k of a) if (!b.has(k)) stroke(ctx, wallEnds(k, X, Y, c), pal.mark, 3, [1, 6]); for (const d of at_.doors) doorAt(ctx, pal, X + d.x * c, Y + d.y * c, c, d.up);
+      const was = placesOf(D.base.h, D.base.j), roomNow = r => { const i = D.base.h.g.indexOf(r); return i < 0 ? 0 : h.g[i]; }, spot = (p, r, w) => p.spots[r] && p.spots[r][w]; if (did.kind === "put" && did.room) ring(did.on ? spot(at_, roomNow(did.room), did.what) : spot(was, did.room, did.what)); if (did.kind === "move" && did.what) { const f = spot(was, did.from, did.what), t = spot(at_, did.room, did.what); ring(f, 0.55); ring(t); }
+      if (did.kind === "door" && did.a) { const d = (did.on ? at_ : was).doors.find(q => q.a === did.a && q.b === did.b); if (d) ring([d.x, d.y]); } if (did.kind === "goal") { for (const r of new Set([h.goals[did.which]])) ring(at_.spots[r].tin || at_.spots[r].lamp); }
+    }
+    if (s === S_.COUNT && ready && film.walk == null) j.way.slice(0, ROOMS).forEach((r, i) => { for (const t of at_.tilesOf[r]) tap(X + (t % SIDE) * c, Y + ((t / SIDE) | 0) * c, c, c, () => flip(i)); });
+  }
+  // ---- right, or below: the two lines, and what this step is about ----
+  if (s === S_.TILES) {
+    const x = phone ? X : 414, w = phone ? SIDE * c : 272; let y = phone ? 376 : 24; say(ctx, "Everything else is a list", x, y, { color: pal.ink, bold: true }); y += phone ? 26 : 34; const list = r => (r.length ? r.join(", ") : "none"), roomsWith = bits => range(h.n + 1).filter(r => r && bits >> r & 1), row = (mark, name, text) => { mark(x + 13, y + 1); say(ctx, name, x + 34, y, { color: pal.muted }); y = tell(ctx, text, x + 34, y + 18, w - 34, { color: pal.ink, size: 13.5 }) + (phone ? 7 : 14); };
+    row((a, b) => ghost(ctx, pal, a, b, 11), "ghosts in room", list(roomsWith(h.ghost))); row((a, b) => lamp(ctx, pal, a, b, 9), "lamps in room", list(roomsWith(h.lamp))); row((a, b) => tin(ctx, pal, a, b, 10), "biscuit tin in room", String(j.way[j.way.length - 1] || "none")); row((a, b) => box(ctx, a - 4, b - 10, 8, 20, pal.door, pal.wall, 1, 1.5), "doors between", placesOf(h, j).doors.map(d => d.a + "–" + d.b).join(", ")); D.room = P.room <= h.n ? P.room : 0;
+  } else {
+    const handles = [S_.DRAW, S_.BREED, S_.STEEP].includes(s), steep = s === S_.STEEP ? tooSteep(wish) : null; D.steep = steep; D.climbs = !!steep && steep.some(i => wish[i] > (i ? wish[i - 1] : 0)); keyLine(ctx, pal, Z.x, keyY, s === S_.CHANGE ? "after the change" : "this house");
+    const C = chart(ctx, pal, B, wish, { fear: j.fear, handles, faint: !!film.stale, gaps: s === S_.POINTS || s === S_.STEEP, reach: opts.reach, steep, before: s === S_.CHANGE && ready ? D.base.j.fear : null, effects: s === S_.COUNT ? j.way.map((r, i) => effectOf(+P.put[i] || 0, i)) : null }); let y = Z.y; const x = Z.x, w = Z.w, put_ = (t, o = {}) => { y = tell(ctx, t, x, y, w, { color: pal.ink, size: 14, ...o }); };
+    if (s === S_.COUNT && film.walk == null) range(Math.min(ROOMS, j.way.length)).forEach(i => tap(C.X(i) - C.w / 16, C.y1 - 10, C.w / 8, C.y0 - C.y1 + 36, () => flip(i)));
+    if (s === S_.DRAW) { const made = q => { if (!film.stale) tell(ctx, film.round != null || !ready ? num(CROWD + (CROWD - KEPT) * at) + " houses made so far" : "The program made " + num(CROWD + (CROWD - KEPT) * ROUNDS) + " houses to find this one.", x, q, w, small); }; if (!phone) { hand(ctx, pal, x + 10, y + 4); y = tell(ctx, "Drag the orange line up or down. Then the house is built anew.", x + 34, y, w - 34, { color: pal.ink, size: 14 }) + 12; key(ctx, pal, x, y, w); made(y + 40); } else { hand(ctx, pal, x + 10, y + 2); y = tell(ctx, "Drag the orange line up or down. Then the house is built anew.", x + 32, y, w - 32, { color: pal.ink, size: 14 }) + 6; key(ctx, pal, x, y, w); made(y + 32); } }
+    if (s === S_.COUNT) { y += phone ? 16 : 26; const row = (mark, a, b) => { mark(x + 14, y); say(ctx, a, x + 38, y, { color: pal.ink, size: 14 }); say(ctx, b, x + w - 6, y, { color: pal.ink, size: 15, bold: true, align: "right" }); y += phone ? 30 : 38; }; row((a, b) => ghost(ctx, pal, a, b, 12), "a ghost in the room", "+1"); row((a, b) => box(ctx, a - 11, b - 11, 22, 22, pal.fear[0], pal.wall, 1.6, 2), phone ? "no ghost, but never below calm" : "no ghost in the room", "−½"); row((a, b) => lamp(ctx, pal, a, b, 10), "a lamp on top of that", "−0.2"); if (!phone) say(ctx, "Never below calm.", x + 38, y, small); }
+    if (s === S_.POINTS) {
+      wish.forEach((v, i) => { const p = i < j.gaps.length && !j.tooLong ? 1 - j.gaps[i] : null, q = C.X(i), t = y - 10, hh = phone ? 18 : 24; box(ctx, q - 8, t, 16, hh, pal.card, p == null ? pal.line : pal.muted, 1.2); if (p != null && p > 0) box(ctx, q - 7, t + 1 + (hh - 2) * (1 - p), 14, (hh - 2) * p, pal.good); if (p != null && p < 0) stroke(ctx, [[q - 4, t + hh / 2], [q + 4, t + hh / 2]], pal.bad, 2.6); }); say(ctx, "points", C.x0 - 8, y + 2, { color: pal.muted, align: "right" }); y += phone ? 24 : 32;
+      const S = phone ? 34 : 62, gap = phone ? 112 : 95; D.three.forEach((q, i) => { const a = x + i * gap, chosen = i === P.which; if (phone) { mini(ctx, pal, a, y - 6, S, q.h, q.j); say(ctx, one(q.j.points), a + S + 8, y + 4, { color: pal.ink, bold: true }); say(ctx, "points", a + S + 8, y + 20, { color: pal.muted }); if (chosen) box(ctx, a - 4, y - 10, S + 8, S + 8, null, pal.mark, 3, 4); tap(a - 6, y - 12, 108, S + 12, () => { state.which = i; }); } else { mini(ctx, pal, a, y, S, q.h, q.j); say(ctx, one(q.j.points) + " points", a + S / 2, y + S + 17, { color: pal.ink, bold: chosen, align: "center" }); if (chosen) box(ctx, a - 4, y - 4, S + 8, S + 8, null, pal.mark, 3, 4); tap(a - 8, y - 6, 88, S + 34, () => { state.which = i; }); } }); y += S + 42; if (!phone) tell(ctx, one(j.fit) + " for the line, " + one(j.plan) + " for the rooms", x, y, w, small);
+    }
+    if (s === S_.CHANGE && ready) {
+      const v = now.d, col = v > 0 ? pal.good : v < 0 ? pal.bad : pal.muted; const what = whatChanged(now.did, D.base.h, h); put_((phone ? what.split(",")[0] : what) + ".", { bold: true }); y += 2; put_(v ? (v > 0 ? "Better: " : "Worse: ") + one(D.base.j.points) + " → " + one(j.points) + " points" : "No difference: " + one(j.points) + " points", { bold: true, color: col }); put_(whyPoints(D.base.j, j), { size: 13, color: pal.muted }); D.tally = [1, 0, -1].map(k => D.trials.filter(t => t.d === k).length);
+      const cols = 25, p = w / cols, top = phone ? 624 : 384; D.trials.forEach((t, i) => { const a = x + (i % cols + 0.5) * p, b = top + ((i / cols) | 0) * (phone ? 0 : p), r = i + 1 === P.change; if (phone) return; disc(ctx, a, b, r ? 4.6 : 3.8, t.d > 0 ? pal.good : t.d < 0 ? pal.bad : pal.same); if (r) disc(ctx, a, b, 6.6, null, pal.mark, 2.2); tap(a - p / 2, b - p / 2, p, p, () => { state.change = i + 1; }); }); if (phone) D.trials.forEach((t, i) => { const q = w / TRIES, a = x + (i + 0.5) * q, r = i + 1 === P.change; box(ctx, a - q * 0.38, top - (t.d > 0 ? 9 : 5), q * 0.76, t.d > 0 ? 18 : 10, t.d > 0 ? pal.good : t.d < 0 ? pal.bad : pal.same); if (r) disc(ctx, a, top - 13, 3.4, pal.mark); tap(a - q / 2, top - 16, q, 32, () => { state.change = i + 1; }); });
+      const [g, e, b] = D.tally; let q = x; const ty = phone ? 646 : 364; q += say(ctx, g + " better", q, ty, { color: pal.good, bold: true }) + 14; q += say(ctx, e + " the same", q, ty, { color: pal.muted, bold: true }) + 14; say(ctx, b + " worse", q, ty, { color: pal.bad, bold: true });
+    }
+    if (s === S_.CHILDREN && ready) {
+      put_(P.pick === 0 ? "The best house of the round" : "House " + (P.pick + 1) + " of " + CROWD, { bold: true }); y += 2; put_(one(j.points) + " points, " + (now.kids ? many(now.kids, "child", "children") : "no child"), { bold: true, color: now.kids ? pal.good : pal.bad }); put_(P.pick < KEPT ? "It’s one of the best three, so it stays as well." : now.kids ? "Its children go on. The house itself is gone." : "Its lot was never drawn. It’s gone.", { size: 13, color: pal.muted }); const top_ = D.crowd.slice(0, 50).reduce((a, q) => a + q.kids, 0), low = CROWD - KEPT - top_; D.half = [top_, low];
+      if (!phone) { y = 366; say(ctx, "children of the better half", x, y, { color: pal.ink }); say(ctx, String(top_), x + w, y, { color: pal.good, bold: true, align: "right" }); box(ctx, x, y + 11, w, 7, pal.line, null, 1, 3); box(ctx, x, y + 11, w * top_ / 97, 7, pal.good, null, 1, 3); y += 38; say(ctx, "children of the other half", x, y, { color: pal.ink }); say(ctx, String(low), x + w, y, { color: pal.good, bold: true, align: "right" }); box(ctx, x, y + 11, w, 7, pal.line, null, 1, 3); box(ctx, x, y + 11, w * low / 97, 7, pal.good, null, 1, 3); } else say(ctx, "Better half: " + many(top_, "child", "children") + ", other half: " + low, x, 632, { color: pal.ink });
+    }
+    if (s === S_.BREED) {
+      const marks = [0, 5, 20, 50, 100], S = phone ? 44 : 46, gap = (w - S) / 4; put_("Points for the line (8 is a perfect fit)", { size: 13 }); y += phone ? 0 : 6; marks.forEach((r, i) => { const a = x + i * gap, b = run.best[r]; if (!b || (film.round != null && r > film.round)) { box(ctx, a, y, S, S, null, pal.line, 1.5, 2); } else { mini(ctx, pal, a, y, S, b.h, b.j); say(ctx, one(b.j.fit), a + S / 2, y + S + 13, { color: pal.good, bold: true, align: "center", size: 14 }); if (r === at) box(ctx, a - 4, y - 4, S + 8, S + 8, null, pal.mark, 3, 4); if (film.round == null) tap(a - 4, y - 4, S + 8, S + 40, () => { state.round = r === ROUNDS ? -1 : r; }); } if (!phone) say(ctx, i ? String(r) : "round 0", i ? a + S / 2 : a, y + S + 31, { color: pal.muted, align: i ? "center" : "left" }); }); if (!phone) { y += S + 54; tell(ctx, num(CROWD + (CROWD - KEPT) * at) + " houses made so far", x, y, w, small); }
+    }
+    if (s === S_.STEEP) {
+      if (film.stale || !ready || film.round != null) put_("The program does what it can …", { size: 14 }); else { if (steep.length) { stroke(ctx, [[x + 2, y], [x + 22, y]], pal.bad, 5); y = tell(ctx, "steeper than any house can go", x + 32, y, w - 32, { color: pal.bad, bold: true, size: 13.5 }) + 4; } else put_("Nowhere too steep: this line can be followed.", { bold: true, color: pal.good, size: 13.5 }); if (j.tooLong) put_("The program gave up on your line. It built " + j.way.length + " rooms in a row instead, for the points that rooms earn.", { size: 13.5 }); else put_("This is the best it found: " + one(j.fit) + " of 8 points for the line.", { size: 13.5 }); if (!phone) { y += 12; ghost(ctx, pal, x + 12, y + 8, 12); tell(ctx, "One ghost at most in a room: up by 1 at most, down by 0.7 at most.", x + 36, y, w - 36, { ...small }); } }
+    }
+  }
+  D.ms = performance.now() - t0; return D;
+}
+function hand(ctx, pal, x, y) { stroke(ctx, [[x, y - 13], [x, y + 13]], pal.wish, 2.4); for (const q of [-1, 1]) stroke(ctx, [[x - 5, y + q * 8], [x, y + q * 13], [x + 5, y + q * 8]], pal.wish, 2.4); disc(ctx, x, y, 6.5, pal.wish, pal.card, 2); }
+function key(ctx, pal, x, y, w) { const n = 60; for (let i = 0; i < n; i++) box(ctx, x + 40 + i * (w - 98) / n, y, (w - 98) / n + 0.6, 12, fearColour(pal, i / (n - 1) * 3)); box(ctx, x + 40, y, w - 98, 12, null, pal.wall, 1); say(ctx, "calm", x, y + 6, { color: pal.muted }); say(ctx, "scared", x + w, y + 6, { color: pal.muted, align: "right" }); }
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most five short sentences), caption, and what the picture shows for those who can't see it
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Draw", () => "Draw how scared a visitor should be", () => "Somebody sneaks through an old house at night, to the biscuit tin. How scared should they be in each room? Drag the orange line, and a program builds a house for it. The next steps show how it does that.",
+    () => "Drag the orange line up or down, and a house is built for it.", "A house from above with a dotted way through eight rooms, and beside it the drawn line of fear and the line of this house"],
+  ["Count", () => "Ghosts scare, empty rooms calm", () => "The program can’t feel fear, so it counts along the way. A ghost makes the visitor one step more scared, and a room without a ghost calms them by half a step. Tap the rooms to put ghosts in: can you meet the orange line?",
+    () => "Tap the rooms to put ghosts in. Can you meet the orange line?", "The house with a few ghosts on the way, and the line of fear that goes up with each ghost and down without one"],
+  ["Points", () => "The closer to your line, the more points", () => "These three houses were made by pure chance. The smaller the red gap in a room, the more points the room gets. Every room to walk through brings a point as well. These points are all that the program gets to know.",
+    () => "Compare the three houses: the smaller the red gaps, the more points.", "A house made by chance, the gaps between its line and the drawn one, and the points of three houses"],
+  ["Numbers", () => "For the program, a house is a page of numbers", () => "Move the slider. The floor has 14 by 14 tiles, and each tile holds the number of its room. Where two different numbers meet, there’s a wall. So to move a wall, the program only has to change a few numbers.",
+    () => "Move the slider. Where two different numbers meet, there’s a wall.", "The house on the left as a picture and on the right as a grid of room numbers, with lists of ghosts, lamps and doors"],
+  ["Change", () => "One thing changes, by pure chance", D => "Press “Next change”. The program moves a wall, halves a room or adds a ghost, without knowing whether that’s any good. Only then does it count the points. Each dot is one try on the same house: " + (D.tally && !D.tally[0] ? "here not one of the hundred helps." : "can you find a green one?"),
+    () => "Press “Next change”. The program tries things blindly and counts the points afterwards.", "The house after one change by chance, with the change marked, and a hundred dots for a hundred tries"],
+  ["Children", () => "More points, more children", () => "The program always keeps a hundred houses. The best three stay, and for the other 97 places it draws lots: more points mean more tickets. Whoever is drawn gets a child, a copy with one thing changed. Faded houses had no luck and are gone.",
+    () => "Each green dot is a child: a copy with one thing changed. Faded houses are gone.", "A hundred small houses in order of their points, with a green dot for each child"],
+  ["Breed", D => (D.fit >= 7 ? "After a hundred rounds, the lines nearly meet" : "Round by round, the lines come closer"), () => "Press Play and watch the best house of each round. Walls, doors and ghosts keep changing, and the violet line moves towards yours. Nobody told the program where to put a ghost. It only knew the points, and houses with more points had more children.",
+    () => "Press Play. Nobody tells the program where to put a ghost: it only knows the points.", "The best house of a round, its line beside the drawn one, and five small houses from the first round to the last"],
+  ["Too steep", D => (D.steep && !D.steep.length ? "This line can be built" : "Some lines can’t be built"), D => (D.steep && !D.steep.length ? "Your line is nowhere too steep, so a house can follow it. Now break it: let it jump from calm to scared between two rooms. A room holds one ghost at most, and one ghost lifts the fear by one step only." : "The red part asks for too much. " + (D.climbs ? "A room holds one ghost at most, and one ghost lifts the fear by one step only." : "Fear fades slowly: by half a step in a room without a ghost, and a little more with a lamp.") + " So no house can follow, however many rounds the program runs. Draw a line of your own: when does it break?"),
+    D => (D.steep && !D.steep.length ? "Nowhere too steep: a house can follow this line. Now break it." : D.climbs ? "One ghost at most in a room: no house can climb as fast as the red part." : "Fear fades slowly: no house can calm down as fast as the red part."), "The best house for a line that is too steep, and the gaps that stay"],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+const SOURCE = [      // for each step: what is told, and what we filled in
+  ["The designer gives one value from 0 to 3 for each room on the way, or picks one of three shapes.", "The three lines here have the same shapes, with values of our own. Eight rooms: the makers’ houses have 8 to 10 on the way."],
+  ["All of it: +1 for a monster, −½ without one, −0.2 for a lamp, never below 0. Only the shortest way to the goal counts.", "Our ghost is the makers’ monster."],
+  ["Both sums of points, as printed in the thesis.", "The first houses: a square cut in half six times by chance."],
+  ["The 14 by 14 tiles, the numbers and the lists.", "Nothing but the pictures."],
+  ["The kinds of change, and that rooms of five tiles or fewer join the next room.", "How often each kind comes, and that a child gets exactly one change."],
+  ["A hundred houses, the lots drawn by points, and the best 3% that stay.", "Nothing but the pictures."],
+  ["A hundred rounds. The makers’ best houses are off by 0.2 to 0.4 a room, read off their pictures.", "The first houses and how often each change comes, so our houses may come nearer or less near than theirs."],
+  ["The makers write that a jump from 0 to 3 between two rooms can’t be built.", "The two lines, and the red colour."],
+];
+// ---------------------------------------------------------------------------
+// The page around the picture
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view"), pad = $("pad");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep_ = [labels, phone, hits, chartAt]; labels = null; phone = false; hits = []; paint(); [labels, phone, hits, chartAt] = keep_; }      // drawing outside the picture leaves no trace in it
+const perRoom = (D, more = []) => [["room", "yours", "house", "gap", ...more.map(m => m[0])], range(Math.max(D.wish.length, D.now.j.way.length)).map(i => [i + 1, D.wish[i] ?? "–", D.now.j.fear[i] ?? "–", D.now.j.gaps[i] == null ? "–" : tenth(D.now.j.gaps[i]), ...more.map(m => m[1](i))])];
+const INSIDE = [
+  D => ["How scared the visitor is in each room, from 0 (calm) to 3: on your line, and in this house.", ...perRoom(D)],
+  D => ["The count, room by room. It starts at 0.", ["room", "adds", "fear"], D.now.j.way.map((r, i) => [i + 1, effectOf(+state.put[i] || 0), D.now.j.fear[i]])],
+  D => ["Points of a room: 1 less the gap. House " + (state.which + 1) + ": " + one(D.now.j.fit) + " for the line. " + D.now.j.rooms + " rooms lie on a way, " + D.now.j.shut + " have no door: " + one(D.now.j.plan) + " points.", ...perRoom(D, [["points", i => (D.now.j.gaps[i] == null ? "–" : tenth(1 - D.now.j.gaps[i]))]])],
+  D => ["The rooms in the order of their numbers. Room 1 is where the visitor starts.", ["room", "tiles", "doors to"], range(D.now.h.n).map(i => [i + 1, D.now.h.g.reduce((a, g) => a + (g === i + 1), 0), range(D.now.h.n + 1).filter(b => D.now.h.doors[i + 1] >> b & 1).join(" ") || "none"])],
+  D => ["All hundred changes, and the points after each. Before it’s " + one(D.base.j.points) + ".", ["no.", "change", "points"], D.trials.map((t, i) => [i + 1, { wall: "wall", halve: "halve", put: t.did.what, move: "move", door: "door", goal: "goal" }[t.did.kind], tenth(t.j.points)])],
+  D => ["The chance to be drawn, in 100 lots, goes with the points.", ["house", "points", "chance", "children"], D.crowd.map((c, i) => [i + 1, c.j.points, (Math.max(0, c.j.points) / D.crowd.reduce((a, q) => a + Math.max(0, q.j.points), 0) * 100).toFixed(1), c.kids])],
+  D => ["The best house of each round. Points for the line, for the rooms, and together.", ["round", "line", "rooms", "all"], D.run.best.slice(0, ROUNDS + 1).map((b, i) => [i, tenth(b.j.fit), b.j.plan, b.j.points])],
+  D => ["From one room to the next a house can go up by 1 or 0.8 and down by 0.5 or 0.7, but not below 0.", ...perRoom(D)],
+];
+function renderSide(D) {
+  const box_ = $("side"), { s } = D, pal = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend");
+  aside(() => {
+    const lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 56; c.height = 48; c.style.width = "28px"; c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 14, 12); li.append(c, el("span", text)); lg.append(li); };
+    if (s !== S_.TILES) { item((c, x, y) => { stroke(c, [[x - 10, y], [x + 10, y]], pal.wishSoft, 8); stroke(c, [[x - 10, y], [x + 10, y]], pal.wish, 2.2); }, "your line: how it should be"); item((c, x, y) => { stroke(c, [[x - 11, y], [x + 11, y]], pal.house, 2.8); disc(c, x, y, 4.5, pal.card, pal.house, 2); }, "this house’s line"); }
+    if (s !== S_.CHILDREN) { item((c, x, y) => visitor(c, pal, x, y + 1, 10), "the visitor"); item((c, x, y) => tin(c, pal, x, y, 10), "the biscuit tin, the goal"); item((c, x, y) => ghost(c, pal, x, y, 10), "a ghost: +1"); item((c, x, y) => lamp(c, pal, x, y, 8), "a lamp: −0.2"); item((c, x, y) => box(c, x - 9, y - 3.5, 18, 7, pal.door, pal.wall, 1, 1.5), "a door"); }
+    item((c, x, y) => { for (let i = 0; i < 4; i++) box(c, x - 12 + i * 6, y - 7, 6.4, 14, fearColour(pal, i)); box(c, x - 12, y - 7, 24, 14, null, pal.wall, 1); }, "from calm to scared"); item((c, x, y) => box(c, x - 9, y - 7, 18, 14, pal.side, pal.wall, 1.2), "a room off the way");
+    if (s === S_.CHANGE) { item((c, x, y) => stroke(c, [[x - 10, y], [x + 10, y]], pal.mark, 5), "what is new"); item((c, x, y) => stroke(c, [[x - 10, y], [x + 10, y]], pal.mark, 3, [1, 6]), "a wall that was here"); item((c, x, y) => stroke(c, [[x - 10, y], [x + 10, y]], pal.same, 2, [5, 4]), "the line before the change"); }
+    if (s === S_.CHILDREN) { item((c, x, y) => box(c, x - 8, y - 8, 16, 16, null, pal.lamp, 2.6, 2), "one of the best three"); item((c, x, y) => disc(c, x, y, 3, pal.good), "a child in the next round"); } if (s === S_.POINTS || s === S_.STEEP) item((c, x, y) => box(c, x - 5, y - 9, 10, 18, pal.badSoft), "the gap"); if (s === S_.POINTS) { item((c, x, y) => { box(c, x - 6, y - 9, 12, 18, pal.card, pal.muted, 1.2); box(c, x - 5, y - 1, 10, 9, pal.good); }, "points of a room, 1 at most"); item((c, x, y) => { box(c, x - 6, y - 9, 12, 18, pal.card, pal.muted, 1.2); stroke(c, [[x - 3, y], [x + 3, y]], pal.bad, 2.6); }, "a gap so wide that it costs points"); } if (s === S_.STEEP) item((c, x, y) => stroke(c, [[x - 9, y + 7], [x + 9, y - 7]], pal.bad, 5), "too steep"); box_.append(lg);
+  });
+  h3("From the makers"); p(SOURCE[s][0]); h3("Filled in by us"); p(SOURCE[s][1]); if (!state.inside) return; h3("The inside"); const [text, hd, rows] = INSIDE[s](D); p(text);
+  const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(r => r.map(String)), wd = hd.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => c.padEnd(wd[i])).join("  ").trimEnd()).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); box_.append(w);
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const ALL = range(N_STEPS), SHOWN = { ready0: [0, 6], wild0: [7], tool0: [1], walk: [1], which0: [2], wipe: [3], nextC: [4], nextR: [5], round: [6], again: ALL }, KEYS = [["ready0", "again"], ["tool0", "walk"], ["which0", "again"], ["wipe", "again"], ["nextC"], ["nextR"], ["round", "again"], ["wild0", "again"]];
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return; const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+const GROUPS = { which: "which", tool: "tool" };      // rows of buttons, one of which is pressed
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); for (const k of ["ready", "wild", "tool", "which"]) document.querySelector("[data-" + k + "='0']").id = k + "0"; $("wipe").min = 0; $("wipe").max = SIDE; $("round").min = 0; $("round").max = ROUNDS; }
+// ---------------------------------------------------------------------------
+// Work in small portions. Breeding goes on for at most 12 ms at a time, so the page never stands still; what is ready is on show in between.
+// A film shows the rounds, or the walk through the house. If less motion is wished for, there are no films
+// ---------------------------------------------------------------------------
+let film = null, frame_ = 0, timer_ = 0, soon_ = 0, startAt = 0, shown = null, stale = null, renderCount = 0;
+function halt() { cancelAnimationFrame(frame_); clearTimeout(timer_); clearTimeout(soon_); frame_ = timer_ = soon_ = 0; film = null; }
+function growFor(run, upTo, ms) { const t = performance.now(); while (run.best.length - 1 < upTo && performance.now() - t < ms) grow(run); return run.best.length - 1 >= upTo; }
+function startFilm(kind, from = 0) { halt(); if (calm.matches) { update(); return; } film = { kind, from, secs: kind === "walk" ? 6 : state.step === S_.BREED ? 9 : 3.2 }; startAt = 0; paint(); frame_ = requestAnimationFrame(goOn); }
+function goOn(now) {
+  if (!film) return; if (!startAt) startAt = now; const u = Math.min(1, (now - startAt) / 1000 / film.secs), run = runFor(state); if (film.kind === "walk") film.walk = u; else { const want = Math.floor(film.from + (ROUNDS - film.from) * u ** 1.5); growFor(run, want, 12); film.round = Math.min(want, run.best.length - 1); }
+  if (u >= 1 && (film.kind === "walk" || run.best.length > ROUNDS)) { if (film.kind !== "walk") state.round = -1; halt(); update(); return; } paint(); frame_ = requestAnimationFrame(goOn);
+}
+function paint() { const D = draw(view, state, runFor(state), film ? { round: film.kind === "walk" ? null : film.round || 0, walk: film.kind === "walk" ? film.walk || 0 : null } : stale ? { stale } : {}); if (!stale) shown = D; const r = D.at; if (state.step === S_.BREED) { $("round").value = r; $("roundOut").textContent = String(r); } return D; }
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+function sync() {      // everything on the page that doesn't depend on the breeding
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); document.querySelectorAll("[data-ready]").forEach(b => b.setAttribute("aria-pressed", String(READY[b.dataset.ready][1] === state.line))); document.querySelectorAll("[data-wild]").forEach(b => b.setAttribute("aria-pressed", String(WILD[b.dataset.wild][1] === state.wish)));
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("wipe").value = state.wipe; $("wipe").setAttribute("aria-valuetext", state.wipe + " of " + SIDE + " columns as a picture"); $("firstR").disabled = state.crowd === 0; $("nextR").disabled = state.crowd >= 9; $("play").textContent = film && film.kind === "breed" ? "Stop" : "Play"; $("walk").textContent = film && film.kind === "walk" ? "Stop" : "Walk"; syncLayout();
+}
+function words(D) { D.fit = (D.s === S_.BREED ? D.run.best[D.run.best.length - 1] : D.now).j.fit; for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; syncCaption(D); $("budgetLine").textContent = "“" + (state.seed.length > 22 ? state.seed.slice(0, 21) + "…" : state.seed) + "”" + (state.no > 1 ? ", house " + state.no : ""); }
+function update() {      // the whole page. If the breeding isn't ready yet, it goes on in portions, and the finished picture comes at the end
+  sync(); writeHash(); clearTimeout(timer_); if (film) { words(paint()); placePad(); return; } const run = runFor(state), need = roundsFor(state); if (!growFor(run, need, 12)) { words(paint()); placePad(); timer_ = setTimeout(later, 0); return; } finish();
+}
+function later() { const run = runFor(state); let ok = false; ok = growFor(run, roundsFor(state), 12); if (ok) { finish(); return; } if (run.best.length % 4 === 0) paint(); timer_ = setTimeout(later, 0); }
+function finish() {
+  const D = paint(), title_ = titleOf((D.fit = 0, words(D), D)); if (!state.embed || state.more) renderSide(D); const s = D.s; if (s === S_.CHANGE) $("betterC").disabled = !D.tally[0]; $("summary").textContent = "drawn in " + (D.ms < 10 ? D.ms.toFixed(1) : Math.round(D.ms)) + " ms"; view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + STEPS[s][4] + "."); placePad();
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms: D.ms };
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); stale = null; state.step = to; if (to === S_.BREED && state.round === -1 && !calm.matches) { film = { kind: "breed" }; update(); startFilm("breed"); sync(); } else update(); }
+function set(k, v) { halt(); state[k] = v; update(); }
+// ---- Drawing the line, with a finger, the mouse or the keys ----
+let point = -1, pen = null; const handsOn = () => [S_.DRAW, S_.BREED, S_.STEEP].includes(state.step);
+function placePad() { const on = handsOn() && chartAt; pad.hidden = !on; $("ring").hidden = point < 0; if (!on) return; const r = view.getBoundingClientRect(), b = view.parentElement.getBoundingClientRect(), k = r.width / (state.narrow ? PHONE : WIDE)[0], C = chartAt; pad.style.left = r.left - b.left + (C.x0 - 6) * k + "px"; pad.style.top = r.top - b.top + (C.y1 - 14) * k + "px"; pad.style.width = (C.w + 12) * k + "px"; pad.style.height = (C.y0 - C.y1 + 28) * k + "px"; if (point >= 0) { $("ring").style.left = (C.X(point) - C.x0 + 6) * k + "px"; $("ring").style.top = (C.Y(valuesOf(state[lineKey(state.step)])[point]) - C.y1 + 14) * k + "px"; } }
+function penAt(e) { const r = pad.getBoundingClientRect(), k = r.width / (chartAt.w + 12), C = chartAt, x = (e.clientX - r.left) / k - 6, y = (e.clientY - r.top) / k - 14 + C.y1; return [clamp(Math.floor(x / C.w * ROOMS), 0, ROOMS - 1), clamp((C.y0 - y) / (C.y0 - C.y1) * CEIL, 0, 3)]; }
+function drawTo([i, v]) { const k = lineKey(state.step), l = valuesOf(state[k]), [i0, v0] = pen || [i, v], n = Math.abs(i - i0); for (let q = 0; q <= n; q++) { const a = i0 + Math.sign(i - i0) * q; if (n && q === 0) continue; l[a] = Math.round((n ? v0 + (v - v0) * q / n : v) * 4) / 4; } state[k] = textOfLine(l); pen = [i, v]; paint(); }
+function newLine(k, text) { halt(); stale = null; const same = state[k] === text; state[k] = text; state.round = -1; if (same) { update(); return; } film = calm.matches ? null : { kind: "breed" }; update(); if (film) { startFilm("breed"); sync(); } }
+function rebuild() { stale = null; const k = lineKey(state.step), text = state[k]; state[k] = ""; newLine(k, text); }
+pad.addEventListener("pointerdown", e => { if (e.button) return; e.preventDefault(); if (document.activeElement && document.activeElement !== view) document.activeElement.blur(); const old = shown && shown.now; halt(); point = -1; $("ring").hidden = true; stale = old; pen = null; pad.setPointerCapture(e.pointerId); pad.dataset.was = state[lineKey(state.step)]; drawTo(penAt(e)); });
+pad.addEventListener("pointermove", e => { if (pen) drawTo(penAt(e)); });
+const lift = () => { if (!pen) return; pen = null; if (pad.dataset.was === state[lineKey(state.step)]) { stale = null; update(); } else rebuild(); }; pad.addEventListener("pointerup", lift); pad.addEventListener("pointercancel", lift);
+function byLine(dx, dy) { const k = lineKey(state.step), old = shown && shown.now; if (dx || point < 0) { point = point < 0 ? 0 : clamp(point + dx, 0, ROOMS - 1); placePad(); if (!dy) return; } const l = valuesOf(state[k]), v = clamp(l[point] + dy / 4, 0, 3); if (v === l[point]) return; halt(); stale = old; l[point] = v; state[k] = textOfLine(l); paint(); placePad(); soon_ = setTimeout(rebuild, 600); }
+// ---- By hand: tap, or the keys ----
+function flip(i) { const l = [...state.put], bit = state.tool ? 2 : 1; l[i] = String(+l[i] ^ bit); state.put = l.join(""); }
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under_ = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+function nextBetter() { if (!shown || !shown.trials) return; for (let i = 1; i <= TRIES; i++) { const k = (state.change - 1 + i) % TRIES; if (shown.trials[k].d > 0) return set("change", k + 1); } }
+function playOrStop() { const kind = state.step === S_.COUNT ? "walk" : "breed"; if (film) { if (film.kind === "breed" && state.step === S_.BREED) { const r = film.round || 0; halt(); state.round = r >= ROUNDS ? -1 : r; } else halt(); update(); return; } if (kind === "breed" && state.step !== S_.BREED) return; const from = kind === "breed" && state.round > 0 ? state.round : 0; film = calm.matches ? null : { kind }; if (kind === "breed") state.round = -1; update(); if (film) { startFilm(kind, from); sync(); } }
+function byKey(e) {      // true if the key was for the picture
+  const key_ = e.key.toLowerCase(), s = state.step, dx = key_ === "d" ? 1 : key_ === "a" ? -1 : 0, dy = key_ === "w" ? 1 : key_ === "s" ? -1 : 0; if (s === S_.COUNT && /^[1-8]$/.test(key_)) { halt(); flip(+key_ - 1); update(); return true; } if (!dx && !dy) return false;
+  if (handsOn()) byLine(dx, dy); else if (s === S_.POINTS && dx) set("which", (state.which + dx + 3) % 3); else if (s === S_.TILES && dx) set("wipe", clamp(state.wipe + dx, 0, SIDE)); else if (s === S_.CHANGE && dx) set("change", (state.change - 1 + dx + TRIES) % TRIES + 1); else if (s === S_.CHILDREN && dx) set("pick", (state.pick + dx + CROWD) % CROWD); else if (s === S_.CHILDREN) { state.pick = 0; set("crowd", clamp(state.crowd + dy, 0, 9)); } return true;
+}
+function newHouse(no, seed = state.seed) { halt(); stale = null; Object.assign(state, { seed, no: clamp(no, 1, 999), round: -1, room: 0, change: 1, pick: 0 }); film = [S_.DRAW, S_.BREED, S_.STEEP].includes(state.step) && !calm.matches ? { kind: "breed" } : null; update(); if (film) { startFilm("breed"); sync(); } }
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("play", playOrStop); on("walk", playOrStop); on("again", () => newHouse(state.no >= 999 ? 1 : state.no + 1)); on("emptyAll", () => set("put", "00000000")); on("nextC", () => set("change", state.change % TRIES + 1)); on("betterC", nextBetter); on("nextR", () => { state.pick = 0; set("crowd", clamp(state.crowd + 1, 0, 9)); }); on("firstR", () => { state.pick = 0; set("crowd", 0); });
+  document.querySelectorAll("[data-ready]").forEach(b => b.addEventListener("click", () => { point = -1; newLine("line", READY[b.dataset.ready][1]); })); document.querySelectorAll("[data-wild]").forEach(b => b.addEventListener("click", () => { point = -1; newLine("wish", WILD[b.dataset.wild][1]); }));
+  on("reroll", () => { const a = ["Moth", "Cobweb", "Candle", "Raven", "Thistle", "Lantern", "Attic", "Cellar", "Willow", "Foggy", "Owl", "Crooked"], b = ["Corner", "Lane", "End", "Hill", "Hall", "Cottage", "Gate", "Bend"], r = crypto.getRandomValues(new Uint32Array(3)); newHouse(1, a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const v = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; newHouse(1, v); e.target.value = state.seed; }); $("wipe").addEventListener("input", e => set("wipe", clamp(parseInt(e.target.value, 10) || 0, 0, SIDE))); $("round").addEventListener("input", e => { const v = parseInt(e.target.value, 10) || 0; set("round", v >= ROUNDS ? -1 : v); });
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const [x, y] = placeAt(e); view.style.cursor = under_(x, y) ? "pointer" : ""; }); view.addEventListener("click", e => { const [x, y] = placeAt(e), h = under_(x, y); if (h) { halt(); h.go(x, y); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (e.key === " " && [S_.COUNT, S_.BREED].includes(state.step) && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) playOrStop(); return; } if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); stale = null; point = -1; const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash !== written) return; if (isNarrow() !== state.narrow) { halt(); update(); } else placePad(); }); darkQuery.addEventListener("change", () => { halt(); update(); }); calm.addEventListener("change", () => { halt(); update(); });
+  if ("ResizeObserver" in window) new ResizeObserver(() => { if (shown) placePad(); }).observe(view); if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
