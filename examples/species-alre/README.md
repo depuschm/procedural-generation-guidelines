@@ -87,6 +87,14 @@ The demo weighs café benches with four uneven legs in the same way: once, witho
 | Legs waved about beside the body | Their movement only guessed where the torso was | Legs are bound to the bones of the torso (0.11.0, 2018). Walking could now be watched in the gene editor, which made tuning quick | [Swimming, 2018](https://speciesdevblog.wordpress.com/2018/07/02/just-keep-swimming/), [Animation polish, 2018](https://speciesdevblog.wordpress.com/2018/10/12/animation-polish/) |
 | A leg grew without end until the game crashed | Widths were saved and applied again in every frame. Quasar never found out when | The whole animation was rewritten so that nothing is kept from one frame to the next (0.12.0.10, 2019) | [Arithmetic exception, 2019](https://speciesdevblog.wordpress.com/2019/05/10/0-12-0-8-10-the-saga-of-the-arithmetic-exception/) |
 
+The demo takes the third row apart, with blind olms that copy each other's hats in the dark. Of all colours that red, green and blue can make, 51 of 100 are garish by its measure and 10 are grey. So a line of copies that nobody steers is garish half of the time. With hue, saturation and brightness it's 15, but 53 are grey and 25 dark. The hats, the measure and the numbers are the demo's own.
+
+<div class="demo" data-demo="nobody-asked-for-pink-hats" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: nobody asked for pink hats, steps 1 to 10](../../demos/nobody-asked-for-pink-hats.html#step=3&steps=1-10)
+
+</div>
+
 **A floor without a ceiling.** A routine that can't prefer a side still pushes a value up a little if there is a lowest value and no highest one. We worked this out for one width with the numbers of [October 2013](https://speciesdevblog.wordpress.com/2013/10/20/proramming-stuff-genome/): it starts at 1, each birth changes it by up to 0.05 either way, and it can't fall below 0.01. Nothing selects. After 500 births in a line the mean is still 1.03, after 2,000 it's 1.32. With ten times the mutation rate it's 5.1 after 500 births, for ten times the rate spreads the widths as far as a hundred times the births.
 
 All of this didn't remove one limit. In 2016 Quasar found their own game "weirdly predictable and samey": people are good at patterns, and once they see that all creatures are "vertebrate hexopods", "their appearance becomes a lot less interesting" ([0.10.0 plan, 2016](https://speciesdevblog.wordpress.com/2016/06/10/where-to-next-species-0-10-0/)).

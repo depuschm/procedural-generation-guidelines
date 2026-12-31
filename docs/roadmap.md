@@ -102,7 +102,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Six floors, one pool: known rooms turn grey on the way down, with a limit on each floor and with a memory (Dungeons of Dredmor, `DUNG-11`)
 - The eraser that did nothing: painting wishes on a hidden layer against painting what one sees (Mapgen4)
 - Where does the mountain come from?: peaks by lot, on a shaken grid and evenly spread, and a brush that finds none (Mapgen4, `SAMP-2`)
-- Why all the birds turn garish: the same flock drifts with red, green and blue and with hue, saturation and brightness (Species: ALRE)
 - A coat that doesn't stretch: one skin laid on before and after the body is stretched (Species: ALRE, `TEX-8`)
 - Two dials for one sentence: the same curves from a mumble to a shout, and a voice compared with its own average (Cyberpunk 2077, `TAX-40`)
 - What did the counter count?: a creature in front of a wall, a jump key and two counters, one of which stops at the first key that is down (MarioGAN, `SBS-1`)

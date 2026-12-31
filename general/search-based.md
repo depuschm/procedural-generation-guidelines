@@ -115,6 +115,14 @@ The kinds don't have to form a grid. [Thrive](../examples/thrive/README.md) buil
 
 </div>
 
+**Where does a value end up if nobody chooses?** Fair changes have an end too: the whole range, each part as often as it is large. In [Species](../examples/species-alre/README.md#what-looked-wrong-and-how-it-was-mended) all creatures turned from grey to garish colours, though colour had no use ([Quasar, 2013](https://speciesdevblog.wordpress.com/2013/06/27/colourful-creatures-and-genetic-drift/)). The next demo shows why, and what other dials do.
+
+<div class="demo" data-demo="nobody-asked-for-pink-hats" data-step="6" data-steps="4-9" markdown>
+
+[Interactive demo: nobody asked for pink hats, steps 4 to 9](../demos/nobody-asked-for-pink-hats.html#step=6&steps=4-9)
+
+</div>
+
 **Next door or anywhere.** Where a new candidate may land in the population decides how fast one success takes over ([`SBS-28`](#SBS-28)). In [Avida](../examples/avida/README.md) it can grow exponentially if offspring go to any place, and more slowly on a grid with neighbours ([Ofria and Wilke, 2004](https://authors.library.caltech.edu/records/2h3br-gvn73/files/OFRal04.pdf)). The demo counts five aims in a small model of its own. Landing anywhere is faster; landing next door leaves more different results to choose from.
 
 <div class="demo" data-demo="next-door-or-anywhere" data-step="10" data-steps="8-10" markdown>
