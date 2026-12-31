@@ -135,6 +135,14 @@ Before a long search one can estimate whether there is anything to find. The nex
 
 </div>
 
+A solver without favourites has favourites all the same: the pieces that fit nearly everywhere ([`CONS-23`](#CONS-23)). In [crosswords](../examples/crosswords/README.md#where-the-tired-words-come-from) they are the tired words that crossings bring up, as [MacKay, 2003](https://www.inference.org.uk/itprnn/book.pdf) remarked. The next demo shows it with invented languages, and what taking the easiest word first, a limit, a longer list and fewer crossings change.
+
+<div class="demo" data-demo="nobody-ordered-that-word" data-step="7" data-steps="4-9" markdown>
+
+[Interactive demo: nobody ordered that word, steps 4 to 9](../demos/nobody-ordered-that-word.html#step=7&steps=4-9)
+
+</div>
+
 **With a person at the same table.** In [Tanagra](../examples/tanagra/README.md) a person fixes some platforms and a program fills in the rest ([Smith, Whitehead and Mateas, 2010](https://cdn.aaai.org/ojs/12379/12379-52-15907-1-2-20201228.pdf)). The next demo does it with shelves for a cat: what's screwed on stays, a repair looks nearby first, and a "no" names the wishes that clash ([`CONS-14`](#CONS-14)).
 
 <div class="demo" data-demo="shelves-for-an-old-cat" data-step="7" data-steps="2-9" markdown>

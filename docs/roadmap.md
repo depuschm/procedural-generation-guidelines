@@ -71,7 +71,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Four stepping stones that must stay: a child pins stones in a stream, and a beaver fills in the way, by shifting alone or with other actions (Tanagra, `CONS-17`, `TAX-61`)
 - Proved, or tired of looking?: a search with a clock and two kinds of no (Tanagra, `CONS-21`)
 - Please, no brown garlands: a wish against a limit, on a loose and on a tight frame (crosswords, `CONS-22`)
-- Nobody chose the buffalo: which words of an invented language turn up by themselves (crosswords, `CONS-23`)
 - One behaviour for a dwarf and a giant: lengths, mass and time scaled one after the other (Euphoria, `ANIM-49`)
 - When is nothing new any more?: a bead stringer whose motifs are known long before their neighbours are (Super Hexagon, `TAX-77`)
 - Seen from the short side: visitors walk towards a cat in the middle of a wide window (Super Hexagon, `BUL-17`)

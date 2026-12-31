@@ -201,6 +201,14 @@ The twelve most used words of four letters are OLEA, ALEE, ALOE, ESES, ALAE, OLE
 
 GNOME's developers saw it happen. Their filler prefers words whose letters are frequent in the crossing slots, and it now makes grids "where every crossing letter is either a vowel or extremely common letters". The next step is "to try and generate a good grid, not just find the first possible match", by adding a mark for how interesting a word is ([Word Solver, 2025](https://crosswords-4703fe.pages.gitlab.gnome.org/devel-docs/word-solver.html)).
 
+The demo makes the same thing happen in a language that nobody speaks, so that habit can't be the cause. Small buffaloes knit blankets of four by four letters, and every row and column must be a word. The language and its numbers are the demo's own, but the effect is the one counted above: words that begin with a vowel are 22% of the list and 45% of the places.
+
+<div class="demo" data-demo="nobody-ordered-that-word" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: nobody ordered that word, steps 1 to 10](../../demos/nobody-ordered-that-word.html#step=4&steps=1-10)
+
+</div>
+
 ## What people keep for themselves
 
 | Who | What the program does | What stays with the person | Source |
