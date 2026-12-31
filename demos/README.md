@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (169 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (162 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (163 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -191,6 +191,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [How random ground becomes a map for trains](openttd-tgp.html) | How random ground gets the ordered sea, height and slopes: it's counted, stretched and cut, never steered. | How the game does it | [OpenTTD](../examples/openttd/README.md) |
 | 9 | [A coast that keeps its word](a-coast-that-keeps-its-word.html) | How to add detail to a coarse map so that land, sea and every harbour stay as promised. | How the game does it | [Around The World](../examples/around-the-world/README.md) |
 | 9 | [Same seed, another walk](same-seed-another-walk.html) | Why two worlds from one seed can differ: across a border, the thing that is made first wins. | How the game does it |  |
 | 9 | [The same land for every player](same-land-for-all.html) | How to make land alike for every player, and why each later pass can break the match again. | How the game does it | [OpenRA](../examples/openra/README.md) |
@@ -235,7 +236,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [Six pictures a second](six-pictures-a-second.html) | How to split a fixed amount of work per second between land and figures while somebody moves. | Our own question | [Rescue on Fractalus!](../examples/rescue-on-fractalus/README.md) |
 | 6 | [The brook that jumped](the-brook-that-jumped.html) | Why a small change in one corner can move a river far away, although nothing is random. | Our own question | [Mapgen4](../examples/mapgen4/README.md) |
 | 6 | [Who pitches first?](who-pitches-first.html) | If one start is best, selling the first choice evens out wild maps, but does harm on even ones. | Our own question | [Offworld Trading Company](../examples/offworld-trading-company/README.md) |
-| 5 | [A map from value noise and a histogram](openttd-tgp.html) | How OpenTTD makes a map: noise, then sea and peaks set by rule, rivers, and towns that grow. | How the game does it | [OpenTTD](../examples/openttd/README.md) |
 | 5 | [The last low tide](the-last-low-tide.html) | If a map changes during play, test its last stage too: a good start says little about it. | How the game does it, in outline | [Humankind](../examples/humankind/README.md) |
 | 5 | [A hop between two posts](a-hop-between-two-posts.html) | Measured heights lose small ramps and invent bumps, and even exact heights rarely give a good ride. | Our own question | [SSX](../examples/ssx/README.md) |
 | 5 | [Past the edge of the drawing](past-the-edge-of-the-drawing.html) | How a program continues a hand-drawn map: a wide strip mixed in patches hides the seam. | Our own question | [Project Zomboid](../examples/project-zomboid/README.md) |
@@ -258,7 +258,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-58 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+57 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -317,7 +317,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [How many cabins must the carpenter build?](how-many-cabins.html) | How many hand-made rooms of each shape a generator needs, and how many a player still sees twice. | Our own question | [Eldritch](../examples/eldritch/README.md) |
 | 6 | [The museum night with a wrong turn](the-museum-night-with-a-wrong-turn.html) | A house tuned to a curve of tension works on the shortest way, but not for somebody lost. | Our own question | [Sonancia](../examples/sonancia/README.md) |
 | 5 | [An expedition map from a few settings](darkest-expedition.html) | How a designer's list of smallest and largest counts decides what each Darkest Dungeon map holds. | How the game does it, in outline | [Darkest Dungeon](../examples/darkest-dungeon/README.md) |
-| 5 | [Tunnelers that dig from planned exits](cogmind-tunnelers.html) | How Cogmind digs a map from planned exits and tests the bare layout before anything is put in. | How the game does it, in outline | [Cogmind](../examples/cogmind/README.md) |
 | 5 | [Two paths mown last](two-paths-mown-last.html) | Two crooked paths drawn last over random obstacles always join all corners; drawn first they do nothing. | Our own question | [MiniHack](../examples/minihack/README.md) |
 | 4 | [A house you needn't empty](a-house-you-neednt-empty.html) | With a guaranteed way out nobody gets stuck, but going on is always right unless a clock runs. | Our own question | [The Swindle](../examples/the-swindle/README.md) |
 
@@ -394,12 +393,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Characters and NPCs
 
-13 demos. The guidelines: [Characters and NPCs](../specific/characters/README.md).
+14 demos. The guidelines: [Characters and NPCs](../specific/characters/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [Leaves learned from leaves](learned-from-leaves.html) | How a generator is computed from examples: take their average and the main ways in which they differ. | How the game does it | [FaceGen](../examples/facegen/README.md) |
 | 9 | [A billion cats from numbered drawings](a-billion-cats-from-numbered-drawings.html) | How a few numbered drawings give a billion different cats, and why one walk is enough for all of them. | How the game does it, in outline | [Mewgenics](../examples/mewgenics/README.md) |
+| 9 | [A child for any two animals](a-child-for-any-two.html) | How a program mixes two animals, why pieces need someone who counts, and why averaging evens out a herd. | How the game does it, in outline | [Critter Crosser](../examples/critter-crosser/README.md) |
 | 8 | [Stories cast from the heroes](wildermyth-casting.html) | How a game picks a written story: it looks for one whose roles the player's heroes can fill. | How the game does it | [Wildermyth](../examples/wildermyth/README.md) |
 | 8 | [How one creature is made from two animals](one-creature-from-two-animals.html) | Why the best parts of two animals rarely make the best creature: size and gaps belong to the pair. | How the game does it, in outline | [Impossible Creatures](../examples/impossible-creatures/README.md) |
 | 8 | [Long legs, short neck, no supper](long-legs-short-neck-no-supper.html) | Drawing related sizes from a shared parent value makes nearly all random animals work, without making them alike. | How the game does it, in outline | [The Big Forest](../examples/the-big-forest/README.md) |
@@ -761,10 +761,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Agents and random walks
 
-5 demos. The guidelines: [Agents and random walks](../general/agents.md).
+6 demos. The guidelines: [Agents and random walks](../general/agents.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [How a rough sketch steers diggers that have never seen it](cogmind-tunnelers.html) | With a few strokes, a person can plan what all maps have in common, though chance digs each of them. | How the game does it, in outline | [Cogmind](../examples/cogmind/README.md) |
 | 9 | [Mazes from random walks](mazes.html) | Different ways to carve a maze without loops, and the texture that each one leaves behind. | A known method |  |
 | 9 | [When do you stop the slime?](when-do-you-stop-the-slime.html) | How simple walkers that follow each other's trail draw a network, and why it never stays the same. | A known method | [Physarum](../examples/physarum/README.md) |
 | 8 | [A river from a brush](river-from-a-brush.html) | How SimCity draws a river: a brush on a random walk that sometimes returns to its course. | How the game does it | [SimCity](../examples/simcity/README.md) |

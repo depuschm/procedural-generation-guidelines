@@ -52,6 +52,14 @@ If every size of a body is drawn for itself, long legs meet a short neck. Rune S
 
 Looks can also say how a creature will behave, as in [No Man's Sky](../../examples/no-mans-sky/README.md) ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [`CHAR-8`](#CHAR-8), [demo](../../demos/creature-blueprints.html#step=8)). And if a child inherits from its parents with some variation, players can see who is related ([`CHAR-15`](#CHAR-15), [demo](../../demos/creature-blueprints.html#step=10)).
 
+[Critter Crosser](../../examples/critter-crosser/README.md) makes such a child by averaging. Both parents are rows of numbers, and the child lies in between, with small changes by chance ([RujiK, April 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I)). That works for lengths and colours. But how many eyes and legs there are belongs to the whole animal, and no single segment knows it. The demo shows what comes out if nobody counts, and what averaging does to a herd in the end:
+
+<div class="demo" data-demo="a-child-for-any-two" data-step="5" data-steps="3-8" markdown>
+
+[Interactive demo: a child for any two animals, steps 3 to 8](../../demos/a-child-for-any-two.html#step=5&steps=3-8)
+
+</div>
+
 ### A body from ready-made parts
 
 The other way is to build a body from finished parts. In [Impossible Creatures](../../examples/impossible-creatures/README.md) each part comes from one of two animals. Most numbers are added up, sight comes from the head alone, and size from the larger parent ([Ghoul King, 2018](https://vigaroeentertainment.blogspot.com/2018/09/impossible-creatures-customization.html), a player's analysis). So the parts can't be judged one by one: a tiny part of a giant can make the whole creature large. Try it with animals of our own:
@@ -94,13 +102,7 @@ A past can also be simulated, as in Dwarf Fortress ([demo](../../demos/df-histor
 
 Many games keep a one-way score from each character to each other one ([`CHAR-9`](#CHAR-9)). In Talk of the Town it grows or falls with each meeting by how well the two personalities match, and less when they differ in sex, age or job status. A separate romantic "spark" depends on personality, age and job ([Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). In RimWorld the score comes from "dozens of memories and situations" ([Ludeon, Alpha 13](https://ludeon.com/blog/2016/04/alpha-13-released/)). [A demo](../../demos/characters-town.html#step=6) builds a small town whose people get names that fit their culture and family ([`CHAR-5`](#CHAR-5)), and later scores, memories and grudges.
 
-The past can also change what a character wants. In [Prom Week](../../examples/prom-week/README.md) every wish is a sum of weighted rules, and some of them ask what happened within the last few turns. So a character can refuse an offer of friendship because of a recent insult, and say so ([McCoy et al.](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf)). Step 2 of the demo adds up one wish, and step 9 shows what the record changes. The neighbours and their rules are the demo's own:
-
-<div class="demo" data-demo="weighted-wishes" data-step="2" data-steps="1-9" markdown>
-
-[Interactive demo: what everyone wants from each other, steps 1 to 9](../../demos/weighted-wishes.html#step=2&steps=1-9)
-
-</div>
+The past can also change what a character wants. In [Prom Week](../../examples/prom-week/README.md) every wish is a sum of weighted rules, and some of them ask what happened within the last few turns. So a character can refuse an offer of friendship because of a recent insult, and say so ([McCoy et al.](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf)). Step 2 of [the demo](../../demos/weighted-wishes.html#step=2) adds up one wish, and [step 9](../../demos/weighted-wishes.html#step=9) shows what the record changes. The neighbours and their rules are the demo's own.
 
 Characters who remember the player, like Shadow of Mordor's orcs, are in [derived content](../derived-content/README.md#how-it-works) ([demo](../../demos/nemesis-army.html#step=10)).
 

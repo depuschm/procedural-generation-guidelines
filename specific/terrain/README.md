@@ -20,6 +20,8 @@ Scope: the ground of the game space layer of the [Hendrikx pyramid](../../genera
 
 A heightmap stores one number per column. Red Blob Games builds one from noise: noise at several frequencies is added up (octaves), raised to a power to flatten the valleys, and cut at a water level. A second noise for moisture helps to choose biomes. Every position is computed on its own, so the map is fast and can be infinite. The same article names the limits: places do not relate to each other, every part of the map feels the same, and there are no global features such as a river that runs from the highest peak to the sea.
 
+Where should the water stand? If 30% of the map should be sea, a fixed height won't do, because no two maps are alike. [OpenTTD](../../examples/openttd/README.md) counts instead: it lets the water rise until the wanted share is covered ([tgp.cpp, 15.3](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp), [`TERR-24`](#TERR-24)). In [the demo](../../demos/openttd-tgp.html#step=3) you can dig pits as deep as you like and never get more sea.
+
 To make an island, the noise is mixed with a shape, and that shape shows in every result ([`TERR-6`](#TERR-6)). The maker of [Perilous Shores](../../examples/procgen-arcana/README.md) noticed only after hundreds of islands that all were roundish ([Dolya, 2024](https://www.patreon.com/watawatabou/posts/perilous-shores-99908396)). In the demo more noise makes the islands only a little longer, and land reaches the edge of three maps in four. Another shape helps:
 
 <div class="demo" data-demo="why-are-all-my-islands-round" data-step="6" data-steps="3-8" markdown>

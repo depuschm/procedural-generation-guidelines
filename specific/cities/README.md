@@ -136,7 +136,7 @@ A city can also be simulated instead of drawn. In [SimCity](../../examples/simci
 
 </div>
 
-The value of a place can also come from what people reach on foot ([demo](../../demos/how-far-is-a-quarter-of-an-hour.html#step=2)). And towns can grow from their own roads, without a plan. [OpenTTD](../../examples/openttd/README.md)'s towns walk along the roads they already have and, at each step, extend a road, start one or build a house ([OpenTTD 15.3, town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp), [demo](../../demos/openttd-tgp.html#step=14)).
+The value of a place can also come from what people reach on foot ([demo](../../demos/how-far-is-a-quarter-of-an-hour.html#step=2)). And towns can grow from their own roads, without a plan. [OpenTTD](../../examples/openttd/README.md)'s towns walk along the roads they already have and, at each step, extend a road, start one or build a house ([OpenTTD 15.3, town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp)).
 
 A paper of 2009 lets streets, uses and houses grow together: a weighted draw proposes a street, the land corrects it, traffic decides whether it's built, and each plot tries other uses, sometimes for the worse ([Weber et al., 2009](https://cgl.ethz.ch/Downloads/Publications/Papers/2009/Web09/Web09.pdf)). Its first author later led the studio of [Transport Fever](../../examples/transport-fever/README.md#a-town-from-a-thesis). In the demo you shape the valley, and the town does the rest:
 

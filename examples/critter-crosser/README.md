@@ -100,6 +100,14 @@ Breeding came out of growing up. The child is a blend that stops between two mon
 
 Both faults have the same cause. Each piece was mixed for itself, and a number that belongs to the whole animal was in nobody's care. The repair is a rule for the whole: never more than the parent with more, never fewer than the one with fewer. How the program picks a number in between, and which leg it takes away, the film doesn't say.
 
+The demo does all this with six animals of its own, from a mole to a crocodile. Steps 5 and 6 show the two faults, and in step 7 you choose the parents. Step 8 lets two equal herds go on breeding, which is [the next section](#what-happens-after-many-generations). There, part of the first jump in the length of the legs comes from the choice of the first pair. How much the stronger parent counts, how large the small changes are and which legs are taken away are our own guesses, after [RujiK, Breeding, April 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I).
+
+<div class="demo" data-demo="a-child-for-any-two" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: A child for any two animals, steps 1 to 8](../../demos/a-child-for-any-two.html#step=5&steps=1-8)
+
+</div>
+
 **Four children** of one pair are shown at the end, and RujiK finds "a pretty good variation between them". The film also promises that bugs in the breeding will be squashed "all the way up until release" ([RujiK, Breeding, April 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I)). One of the first was in the choice of the sex. Chance had three outcomes in place of two, and the third took the next small picture in the row, which was a cheese.
 
 **What we didn't find.** No source that we read says how patterns, horns or shells are passed on, or whether a child inherits skills. None speaks of hidden genes that skip a generation. In the film on growing, wings that only one of two forms has come slowly out of nothing ([RujiK, Evolution, January 2021](https://www.youtube.com/watch?v=tv0cRCcvyUs)). Whether a child with one winged parent gets wings of half the size isn't said. PC Gamer wrote in 2022 of "animation cycles for a host of different animals" that are blended ([PC Gamer, April 2022](https://www.pcgamer.com/and-now-a-cute-monster-breeding-game-from-a-former-genetic-engineering-tech/)). The same article shows a post by RujiK that says "Nothing is pre-rigged", and the films describe steps that are worked out. We follow the films.

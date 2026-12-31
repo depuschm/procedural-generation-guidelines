@@ -59,11 +59,11 @@ These steps follow the order in which a run is generated, from the world seed to
 
 So the robots, items (apart from the Scrap Engine's parts since Beta 12), machines, prefabs, encounters, layout plans and the rules of the world are hand-made. The world's links, the layout of every procedural map, its furniture, and which encounters and objects appear where change with the seed. When Ge sorted the map types in 2019, static, mixed and procedural types were about equally common, with slightly more mixed ones; counted by maps in a world rather than by types, the procedural and mixed maps are each at least twice as many as the static ones ([Ge, Static or Procedural?](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-static-procedural/)).
 
-The demo below follows steps 5 to 12 and the caves of step 8 from Ge's posts. Where the posts give no numbers, such as the chances of the tunnelers, the sizes of rooms and the weights of compositions, its values are its own: a plan, prefabs first, tunnelers that dig from the exits, rooms, junctions and offspring, the tests of the bare layout, the routes and each room's seclusion, furnishing and encounters, and caves from a rule on random cells.
+The demo is about steps 5, 7 and 9: a person's sketch, diggers that start from its exits, and the test of the bare map ([Ge, Procedural Layouts](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/)). Four badgers dig a hill, and none of them has seen the sketch. In step 5 two arrows make a long way between two neighbours, and in step 6 one line makes it longer still. Step 8 lays 100 maps on top of each other, and the sketch shows through. The posts give hardly any numbers, so the numbers are ours. Ge keeps the main exits far apart, while ours are neighbours, to show what arrows and a line can do alone.
 
-<div class="demo" data-demo="cogmind-tunnelers" data-step="4" data-steps="1-14" markdown>
+<div class="demo" data-demo="cogmind-tunnelers" data-step="5" data-steps="1-8" markdown>
 
-[Interactive demo: tunnelers that dig from planned exits, steps 1 to 14](../../demos/cogmind-tunnelers.html#step=4&steps=1-14)
+[Interactive demo: How a rough sketch steers diggers that have never seen it, steps 1 to 8](../../demos/cogmind-tunnelers.html#step=5&steps=1-8)
 
 </div>
 

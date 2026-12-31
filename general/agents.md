@@ -24,9 +24,11 @@ Diggers carve rooms as well as corridors. The textbook's blind digger turns and 
 
 Cogmind's tunnelers dig a map from the exits that a hand-made plan marks: each has a width, a direction and chances to turn and to dig rooms along its sides, and it sometimes builds a junction where it turns or changes its width ([Ge, Mapgen: Tunneling Algorithm](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/), [Ge, Procedural Layouts](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/)).
 
-<div class="demo" data-demo="cogmind-tunnelers" data-step="4" data-steps="4-7" markdown>
+The diggers themselves know nothing of the plan. Still, two arrows and a line are enough to decide how far it is from one exit to the next:
 
-[Interactive demo: tunnelers that dig from planned exits, steps 4 to 7](../demos/cogmind-tunnelers.html#step=4&steps=4-7)
+<div class="demo" data-demo="cogmind-tunnelers" data-step="5" data-steps="3-8" markdown>
+
+[Interactive demo: how a rough sketch steers diggers, steps 3 to 8](../demos/cogmind-tunnelers.html#step=5&steps=3-8)
 
 </div>
 

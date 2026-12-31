@@ -33,9 +33,11 @@ A note on evidence: this page reads the source code of release 15.3, tagged on 4
 
 The steps in the order the game runs them, for a new game generated with TGP in version 15.3. Steps 1 to 23 run once, before the game starts; step 24 runs during play. The other ways to make a map follow in the next table.
 
-<div class="demo" data-demo="openttd-tgp" data-step="3" data-steps="1-16" markdown>
+The demo runs the part that turns random ground into the map that was ordered: the noise, the water level, the stretch to the highest peak and the two walks that cut slopes. In step 3 you dig pits and try to get more sea than you ordered. In step 6 you change one point and see how far that reaches. Towns, rivers and climates aren't in it.
 
-[Interactive demo: a map from value noise and a histogram, steps 1 to 16](../../demos/openttd-tgp.html#step=3&steps=1-16)
+<div class="demo" data-demo="openttd-tgp" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: How random ground becomes a map for trains, steps 1 to 8](../../demos/openttd-tgp.html#step=3&steps=1-8)
 
 </div>
 
