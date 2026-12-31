@@ -55,6 +55,14 @@ The steps follow Andres's talk of March 2019, for the first two sets. Rows with 
 | 11 | **Make the name.** The cards decide which of 18 word lists the deck may use, for example whether it is aggressive. Words from these lists fill the gaps in a pattern. The name is compared with all others, too | [Names from what defines the thing](../../specific/items/README.md#ITEM-15), [patterns with gaps](../../general/grammars.md) | Developer | [Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI) |
 | 12 | **Render the cards and send the files to the factory.** Each deck is printed by itself on digital presses. Its code is checked again at every step | Checks after generation | Developer | [Andres, 2018 (repost)](https://miniaturegamingguide.com/quixo-the-adventurer/), [Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI) |
 
+The demo makes a deck by the same steps, for a village fair with seven teams and 21 cards. Three teams are drawn, each card first gets a rarity, the bear brings its honey jar, and a deck with too few faces is thrown away. Then it gets a picture and a name, and is compared with all the others. The cards, the words and every chance are the demo's own:
+
+<div class="demo" data-demo="a-deck-that-exists-only-once" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: A deck that exists only once, steps 1 to 8](../../demos/a-deck-that-exists-only-once.html#step=1&steps=1-8)
+
+</div>
+
 Why three of seven? Andres remembers talking with Garfield about how often two opponents share a house, because a shared house makes a different game. The figure in the talk, from memory and with an "I think", is 60 to 70%. If all houses are equally likely, it is 31 of 35, or 89%. In 51% of games it is exactly one house (this page's sum, after [Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI)).
 
 ## Can two decks be the same?

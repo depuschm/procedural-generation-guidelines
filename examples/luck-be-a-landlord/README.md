@@ -56,6 +56,14 @@ One run, in the order of play. The sources don't tell it in one piece; the order
 | 11 | **Steal a token, leave an Essence.** The landlord steals the player's Essence Tokens, and for each one the player gets an Essence. These have a pool of their own and no rarity: every one that isn't held is equally likely. They came in July 2021 and must be unlocked first, by a win on floor 6 or by seven wins | An even draw from a second pool | Developer (2021) | [Content Patch #9, July 2021](https://steamcommunity.com/games/1404850/announcements/detail/5510701238793103300) |
 | 12 | **Fight the landlord.** Since November 2022 the run ends in a fight, once it is unlocked. During it the landlord adds *fine print*, conditions such as one coin less for a symbol. The game first draws the condition and then looks for a fitting symbol among those that the player owns. As DiIorio remembered it in 2022, it takes the one that they have most of, and draws another condition if none fits. The docs of 2024 speak of a random pick among what is owned. Harder conditions come only from floor 15 on | [Only attacks that fit](../../specific/bullet-patterns/README.md#BUL-5) | Developer (2022, from memory); Official data (2024) | [Content Patch #18, November 2022](https://steamcommunity.com/games/1404850/announcements/detail/5938586960563999075), [Olexa, interview, 2022](https://www.youtube.com/watch?v=W6UpGWUoufk), [Modding docs, Fine Print](https://github.com/TrampolineTales/LBAL-Modding-Docs/wiki/Fine-Print) |
 
+The demo follows steps 1 to 7 on the shelf of a toy shop. The whole shelf is mixed every night, toys side by side help each other, and the player takes one of three offers or none. In step 5, ten more toys make the average morning worse, because they take places from better ones. In step 8 a hundred shops get the same offers: 6 reach the goal when they choose blindly, and 74 when they choose toys that fit together. The toys and all numbers are the demo's own:
+
+<div class="demo" data-demo="twenty-places-every-morning" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: Twenty places, and every morning the toys sit somewhere else, steps 1 to 8](../../demos/twenty-places-every-morning.html#step=3&steps=1-8)
+
+</div>
+
 Who has won can go on in an endless mode, which came in February 2021 ([Content Patch #2, February 2021](https://steamcommunity.com/games/1404850/announcements/detail/3051721152650359038)).
 
 Mod makers can switch the first kind of chance off. A floor with the setting `consistent_spins` doesn't shuffle its reels ([Modding docs, Apartment Floors](https://github.com/TrampolineTales/LBAL-Modding-Docs/wiki/Apartment-Floors)). And with version 1.2 DiIorio put "Single Spin Puzzles" on the Steam Workshop, made with nothing but his modding tools ([The Magnificent Modding Update, 2024](https://blog.trampolinetales.com/the-magnificent-modding-update-patch-notes/)).

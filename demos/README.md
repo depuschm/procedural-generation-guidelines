@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (167 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (141 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (143 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -15,12 +15,14 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Items and loot
 
-11 demos. The guidelines: [Items and loot](../specific/items/README.md).
+13 demos. The guidelines: [Items and loot](../specific/items/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [Shake it once more](shake-it-once-more.html) | What it costs to get a wished item by running parts of its generator again, tool by tool. | How the game does it | [Path of Exile](../examples/path-of-exile/README.md) |
 | 8 | [Weapons bred from what the player fires](weapon-evolution.html) | How a game breeds new weapons from the ones a player fires most, without asking for any rating. | How the game does it | [Galactic Arms Race](../examples/galactic-arms-race/README.md) |
+| 8 | [A deck that exists only once](a-deck-that-exists-only-once.html) | How a program can make decks that all differ and can still all be played. | How the game does it, in outline | [KeyForge](../examples/keyforge/README.md) |
+| 8 | [Twenty places, and every morning the toys sit somewhere else](twenty-places-every-morning.html) | How chance can lay out a whole board in every round while the player's choices still decide the result. | How the game does it, in outline | [Luck be a Landlord](../examples/luck-be-a-landlord/README.md) |
 | 7 | [A gun from parts](borderlands-guns.html) | How Borderlands 2 builds a gun: kind and rarity by weight, then one part for each slot. | How the game does it | [Borderlands](../examples/borderlands/README.md) |
 | 7 | [Loot, one roll at a time](loot-tables.html) | How a monster's drop is made roll by roll: table, item level, rarity, bonuses, values and name. | A known method | [Diablo](../examples/diablo/README.md), [Path of Exile](../examples/path-of-exile/README.md) |
 | 7 | [What the bulb does while it waits](what-the-bulb-does-while-it-waits.html) | A small chance can ruin most players although the average is fine; a fixed count or income helps. | Our own question | [Luck be a Landlord](../examples/luck-be-a-landlord/README.md) |

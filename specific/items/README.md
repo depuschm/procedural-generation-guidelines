@@ -67,6 +67,16 @@ Budget systems put a price on every stat and give each item an amount to spend. 
 
 A budget works as long as strengths add up. If players join parts themselves and one strength multiplies another, price tags on the parts can leave bargains, and which formula repairs that depends on the ground ([`ITEM-32`](#ITEM-32), [demo](../../demos/a-pillow-fight-on-a-footbridge.html#step=4)).
 
+### A whole deck at once
+
+In [KeyForge](../../examples/keyforge/README.md) a program makes finished decks that nobody changes. So it isn't enough that each card is good: the cards have to work together. Some rules act while the deck is being filled, such as a card that always brings its partner. Others look at the finished deck and throw it away if something is wrong ([Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI)). The demo shows both, with 21 cards for a village fair:
+
+<div class="demo" data-demo="a-deck-that-exists-only-once" data-step="5" data-steps="2-8" markdown>
+
+[Interactive demo: A deck that exists only once, steps 2 to 8](../../demos/a-deck-that-exists-only-once.html#step=5&steps=2-8)
+
+</div>
+
 ### Luck that is kept in bounds
 
 The chance of each rarity can follow the player's progress. In Brotato's shop each tier opens at a set wave and gains a fixed chance each wave up to a cap. The player's Luck multiplies those chances, still under the caps ([Brotato Wiki, Shop](https://brotato.wiki.spellsandguns.com/Shop), Wiki):
@@ -87,15 +97,17 @@ A small chance has an average, but a player doesn't live on averages. In [Luck b
 
 ### What players know and what they have
 
-Names that are hidden once per game are all known sooner or later ([`ITEM-17`](#ITEM-17)). In the demo, one jar that swaps all the labels leaves 52 of 100 jars a question. A neighbour who reads a label for a small price takes nearly all of the questions away again:
-
-<div class="demo" data-demo="the-jar-that-swaps-the-labels" data-step="10" data-steps="7-10" markdown>
-
-[Interactive demo: The jar that swaps the labels, steps 7 to 10](../../demos/the-jar-that-swaps-the-labels.html#step=10&steps=7-10)
-
-</div>
+Names that are hidden once per game are all known sooner or later ([`ITEM-17`](#ITEM-17)). In [the demo](../../demos/the-jar-that-swaps-the-labels.html#step=10), one jar that swaps all the labels leaves 52 of 100 jars a question. A neighbour who reads a label for a small price takes nearly all of the questions away again.
 
 An offer can also leave out what can't help this player now ([`ITEM-28`](#ITEM-28)). The other question is what the rest is worth to them. Szanton draws a line between any two cards that are better together than apart, and looks at the net ([Szanton, 2025](https://www.youtube.com/watch?v=JfNeYtH7xI4), [`ITEM-30`](#ITEM-30), [demo](../../demos/what-goes-with-the-gherkins.html#step=6)).
+
+Such pairs give the player a say even where chance does the rest. In [Luck be a Landlord](../../examples/luck-be-a-landlord/README.md) every spin mixes the whole board, and only the choice of one piece out of three is the player's ([Olexa, interview, 2022](https://www.youtube.com/watch?v=W6UpGWUoufk)). The demo does the same with toys on a shelf. Each new ball makes it more likely that the puppy sits beside one, and a toy that fits nothing takes a place away from one that does:
+
+<div class="demo" data-demo="twenty-places-every-morning" data-step="4" data-steps="2-8" markdown>
+
+[Interactive demo: Twenty places, and every morning the toys sit somewhere else, steps 2 to 8](../../demos/twenty-places-every-morning.html#step=4&steps=2-8)
+
+</div>
 
 ### Items bred from use
 
