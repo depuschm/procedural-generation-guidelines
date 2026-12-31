@@ -6,8 +6,8 @@ what a reader learns, and the topic it is listed under. The game pages in the ov
 embed the demo. From that, `fix` writes
   - the label box under the introduction of every demo,
   - the overview by topic in demos/README.md, between the two "overview" comments.
-A demo that no longer teaches enough isn't deleted: a row in demos/archive.csv (since when, why, what to see
-instead) puts it into the archive at the end of the overview, and the reason into its box.
+A demo that no longer teaches enough isn't deleted: a row in demos/archive.csv (which game pages it was on, since
+when, why, what to see instead) puts it into the archive at the end of the overview, and the reason into its box.
 `check` changes nothing and fails if a demo has no row, a row is incomplete, a page still embeds a demo from
 the archive, or `fix` would change something. `npm test` runs it first, so a demo without an honest label doesn't pass.
 
@@ -90,12 +90,17 @@ def topics():
     return found
 
 
+def game_links(folders):
+    """Links to the example pages in these folders."""
+    return ", ".join(f"[{heading(ROOT / 'examples' / folder / 'README.md').split(': ')[0]}](../examples/{folder}/README.md)" for folder in folders)
+
+
 def games():
-    """The example pages that embed each demo: {demo: [(folder, title)]}."""
+    """The folders of the example pages that embed each demo: {demo: [folder]}."""
     found = {}
     for page in sorted((ROOT / "examples").glob("[!_]*/README.md")):
         for name in dict.fromkeys(re.findall(r'data-demo="([a-z0-9-]+)"', page.read_text(encoding="utf-8"))):
-            found.setdefault(name, []).append((page.parent.name, heading(page).split(": ")[0]))
+            found.setdefault(name, []).append(page.parent.name)
     return found
 
 
@@ -125,14 +130,14 @@ def overview(everything, archive):
         out += [f"### {name}", "", f"{count}. The guidelines: [{name}]({page}).", "",
                 "| Demo | What you learn | Label | Game page |", "| --- | --- | --- | --- |"]
         for r in rows:
-            example = ", ".join(f"[{game}](../examples/{folder}/README.md)" for folder, game in pages.get(r["demo"], []))
+            example = game_links(pages.get(r["demo"], []))
             out.append(f"| [{r['title']}]({r['demo']}.html) | {r['learn']} | {KINDS[r['kind']][0]} | {example} |")
         out.append("")
     if archive:
         link = lambda name: f"[{everything[name]['title']}]({name}.html)"
         out += ["## Archive", "", "Demos that no page shows any more. They still work, and each says why it is here.", "",
-                "| Demo | Since | Why it is here | See instead |", "| --- | --- | --- | --- |"]
-        out += [f"| {link(name)} | {day(row['since'])} | {row['why']} | {', '.join(map(link, row['instead'].split()))} |"
+                "| Demo | Game page | Since | Why it is here | See instead |", "| --- | --- | --- | --- | --- |"]
+        out += [f"| {link(name)} | {game_links(row['pages'].split())} | {day(row['since'])} | {row['why']} | {', '.join(map(link, row['instead'].split()))} |"
                 for name, row in sorted(archive.items(), key=lambda item: (item[1]["since"], item[0]))]
         out.append("")
     return "\n".join(out) + "\n"
@@ -155,6 +160,8 @@ def problems(data, archive):
     for name, row in archive.items():
         found += [f"{name}: {field} is empty in {ARCHIVE}" for field in ("since", "why") if not row[field].strip()]
         found += [f"{name}: {ARCHIVE} names the unknown demo {other}" for other in [name, *row["instead"].split()] if other not in data]
+        found += [f"{name}: {ARCHIVE} names the unknown game page {folder}" for folder in row["pages"].split()
+                  if not (ROOT / "examples" / folder / "README.md").exists()]
     found += [f"{name}: in the archive, but {page} still embeds it" for name, page in embedded(archive)]
     return found
 
