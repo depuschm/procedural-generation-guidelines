@@ -4181,7 +4181,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-10340 sources.
+10341 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -11500,6 +11500,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [r_b_bergstrom, Interior Dredmorating, page 17 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-17) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [r_b_bergstrom, Interior Dredmorating, page 6 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-6) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [r_b_bergstrom, Interior Dredmorating, page 7 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-7) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [r_b_bergstrom, Interior Dredmorating, page 9 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-9) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2027-01-01 |
 | 4 | [Race The Sun 2 on Steam (store page, announced for 2027)](https://store.steampowered.com/app/4872750/Race_The_Sun_2/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 4 | [Race The Sun on Steam (store page)](https://store.steampowered.com/app/253030/Race_The_Sun/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 4 | [RacingGames, How EA Sports WRC is Reinventing the Rally Game (2023)](https://racinggames.gg/article/ea-sports-wrc-interview-reinventing-the-rally-game) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |

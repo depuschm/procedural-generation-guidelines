@@ -48,7 +48,15 @@ The first version was "some kind of traditionally roguelike random dungeon gener
 
 In its place came rooms as text. In the example a # is a wall, a dot is floor, and d and D are doors ([Baumgart, 2010](https://archive-gaslamp.dredmor.com/2010/07/08/dungeon-creation-and-beautification/)). Letters are taller than wide, so a room looks squeezed while one types it. Baumgart wrote a small program that turns a tiny picture into rows of letters, because "I pretty much think in Photoshop anyway" ([Baumgart, 2010](https://archive-gaslamp.dredmor.com/2010/07/08/dungeon-creation-and-beautification/)).
 
-That didn't end the sameness. In January 2011 he wished for places that break the rules of the game, "if only to break the gray noise of completely random gameplay topology up into some peaks and valleys" ([Baumgart, comment, January 2011](https://archive-gaslamp.dredmor.com/2011/01/23/gameplay-as-a-hierarchy-of-cycles/)). In April came rooms with scripts ([Beta 0.94.1](https://archive-gaslamp.dredmor.com/2011/04/11/dredmor-beta-v0-94-1/)). Vining calls them "scriptable ones, driven by XML used as a domain-specific language", which means a small language for one purpose ([Vining, April 2011](https://archive-gaslamp.dredmor.com/2011/04/24/on-the-commercialization-of-roguelikes/)).
+Nobody has to program anything for a new room, but a wrong letter also goes unnoticed. In March 2012 a player who wrote many rooms mentioned one among the game's own "that has no doors". By their understanding "rooms without doors don't spawn", and they had been told that it would be mended ([r_b_bergstrom, March 2012](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-9), Observed). In the demo you write a room yourself, for mice under a kitchen floor, and look for it in the finished house. One of the other rooms has no door: in 100 houses the program picks it 18,108 times and never builds it. How rooms are picked and joined is ours, because the makers haven't told it.
+
+<div class="demo" data-demo="a-room-written-with-letters" data-step="2" data-steps="1-7" markdown>
+
+[Interactive demo: How a room written with letters gets into a building, steps 1 to 7](../../demos/a-room-written-with-letters.html#step=2&steps=1-7)
+
+</div>
+
+That didn't end the sameness. In January 2011 Baumgart wished for places that break the rules of the game, "if only to break the gray noise of completely random gameplay topology up into some peaks and valleys" ([Baumgart, comment, January 2011](https://archive-gaslamp.dredmor.com/2011/01/23/gameplay-as-a-hierarchy-of-cycles/)). In April came rooms with scripts ([Beta 0.94.1](https://archive-gaslamp.dredmor.com/2011/04/11/dredmor-beta-v0-94-1/)). Vining calls them "scriptable ones, driven by XML used as a domain-specific language", which means a small language for one purpose ([Vining, April 2011](https://archive-gaslamp.dredmor.com/2011/04/24/on-the-commercialization-of-roguelikes/)).
 
 ## How it works
 

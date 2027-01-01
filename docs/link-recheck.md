@@ -13296,6 +13296,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.youtube.com/watch?v=j9IEhJnh0Bw | oEmbed address by curl on 2026-12-31: HTTP 200, right title and channel; captions read through Subscribr, "create an animal kind of like this, but not exactly like this" | monster generator, seed, scorpion tail | examples/critter-crosser/README.md |
 | https://www.youtube.com/watch?v=tv0cRCcvyUs | oEmbed address by curl on 2026-12-31: HTTP 200, right title and channel; captions read through Subscribr, "the width height and length of every body and limb segment are just a number" | numbers, colours, long limbs, wings, half forms | examples/critter-crosser/README.md |
 | https://lodev.org/cgtutor/fire.html | curl on 2026-12-31: HTTP 200, page read | each pixel becomes the sum of three pixels below it and one two rows below, divided by slightly more than 4; the bottom row gets new random values every frame, otherwise the flames "stay still" | [textures](../specific/textures/README.md), [unreal](../examples/unreal/README.md) |
+| https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-9 | curl on 2027-01-01: HTTP 200, no redirect; "There _is_ a room in the default rooms.xml (not a mod) that has no doors" | a room without a door | examples/dungeons-of-dredmor/README.md |
 
 ## Only partly checked
 

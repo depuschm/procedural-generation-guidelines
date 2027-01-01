@@ -54,11 +54,11 @@ The table follows the way of a puzzle from the plan to the open world. The figur
 
 **How good must a generator be?** When a person picks from its output, less than one might think. If half of the puzzles are great and half are "garbage", that is probably enough, Grant says. To find a hundred good ones, it is probably less work to test 50 more than to improve the program ([Grant, ThinkyCon, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY)). His verdict on generators in general runs from puzzles "better than a human could ever make" to a large effort that yields nothing. He says that the team met all of it.
 
-**What does the filter for key moves find?** The demo repeats the idea of step 7 with a ewe, hay bales and hurdles on a small pasture. In its random puzzles most articulation points only cut off a corner, so it looks for a *gap*: a position that every way to the gate has to pass. Asking for several movable pieces throws out the gaps that are too easy. Its simple players don't get stuck longer at the others than elsewhere on the way. So the filter shows where a puzzle has a key position. It doesn't show how hard the puzzle is. Whether people like such puzzles better, as Grant found, a program can't count.
+**What does the filter for key moves find?** The demo follows step 7 with a sofa that has to get out of a full attic. You slide first, and then see on the map of all positions where you crossed the bridge. In its random puzzles 72 of 100 articulation points only cut off a corner, so the demo asks that every way to the stairs passes the point. At almost half of the points that remain there is just one move on and one back, so nobody can miss it. Asking for three or more movable things throws these out, and 5 to 18 of 500 attics stay. The filter shows where everybody has to pass, not how hard that is. An [older demo](../../demos/the-one-gap-in-the-hedge.html#step=10) sent simple players through such puzzles, and they didn't get stuck longer there than elsewhere. Whether people like such puzzles better, as Grant found, a program can't count. All limits and counts are ours.
 
-<div class="demo" data-demo="the-one-gap-in-the-hedge" data-step="5" data-steps="4-10" markdown>
+<div class="demo" data-demo="the-move-that-everything-hangs-on" data-step="2" data-steps="1-8" markdown>
 
-[Interactive demo: The one gap in the hedge, steps 4 to 10](../../demos/the-one-gap-in-the-hedge.html#step=5&steps=4-10)
+[Interactive demo: The move that everything hangs on, steps 1 to 8](../../demos/the-move-that-everything-hangs-on.html#step=2&steps=1-8)
 
 </div>
 

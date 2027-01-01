@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The move that everything hangs on, and how a program finds it</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 480px; } .ckey .ctl output, .controls .ctl output { min-width: 3.2em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; } .ckey .ctl:has(input[type="range"]) .line { flex-wrap: nowrap; } .ckey input[type="range"] { min-height: 34px; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons. A tap goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 8px; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 5.8em; }
+  /* ---- This demo: things can be dragged, and a legend with two columns ---- */
+  canvas#view { touch-action: pan-x pan-y pinch-zoom; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .side p { max-width: 60ch; }
+  .embed.narrow .ccap { min-height: 5.8em; } .embed.narrow .ckey { min-height: 92px; }
+  .embed.narrow .tog .btn { min-width: 48px; }
+  .nt, .embed.narrow .xt { display: none; } .embed.narrow .nt { display: inline; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The move that everything hangs on, and how a program finds it</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>A program can make hundreds of sliding puzzles by chance. But how can it tell which of them have one clever move, if nobody has solved them yet? The makers of the game Islands of Insight found a way: the program looks at a map of all positions. Here you can follow it with a sofa that has to get out of a full attic. <a href="../examples/islands-of-insight/">Our page on Islands of Insight</a> tells more about the game.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Elyot Grant on Islands of Insight: chance puzzles, changed if too easy or too hard, their graph of positions, and a cut point where several pieces can move. <b>Our own:</b> the attics, how they are drawn and changed, the limits of the sieves, and every number.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="440" role="img" aria-label="An attic from above, full of things, with a sofa and a staircase"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few tog"><div class="line"><button class="btn" id="fun1" type="button">Keep</button><button class="btn" id="bin1" type="button">Throw out</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="hint" type="button" aria-label="Show a good move"><span class="xt">Show a good move</span><span class="nt">Good move</span></button><button class="btn" id="undo" type="button">Take back</button><button class="btn" id="anew" type="button">Start again</button></div></div>
+    <div class="ctl"><span class="lx">Follow the way, move by move</span><span class="ls">Move</span><div class="line"><input type="range" id="at" min="0" max="20" step="1" aria-label="After how many moves"><output id="atOut"></output></div></div>
+    <div class="ctl"><span class="lx">Which dot is taken away? Or tap one in the map</span><span class="ls">Dot</span><div class="line"><input type="range" id="gone" min="1" max="100" step="1" aria-label="Which dot is taken away"><output id="goneOut"></output></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="every" type="button">Test every dot</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="change" type="button">Change one thing</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="another" type="button">Another attic</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="again" type="button">Forget what I tried</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="sieve0" data-sieve="0" type="button">All</button><button class="btn" data-sieve="1" type="button">Fit to play</button><button class="btn" data-sieve="2" type="button">A bridge</button><button class="btn" data-sieve="3" type="button">A choice</button></div></div>
+    <label><span class="lx">Name of the house. It decides every attic</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the house, which decides every attic"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what the program counts)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What is told.</strong> Elyot Grant, who directed Islands of Insight, describes the program for its sliding puzzles in a talk. It makes puzzles by chance with some rules of thumb, works out the graph of positions, and changes a puzzle a bit if it’s too easy or too hard. From hundreds, those are chosen that don’t have too many positions but have a key move. Such a move shows as an articulation point, and what helped was to ask that several pieces can move there. The idea came from a paper on Sokoban. A couple of hundred of these puzzles are in the game.</p>
+    <p><strong>What is ours.</strong> Grant doesn’t give the rules of thumb, the size of the board, the way a puzzle is changed, or any limit. So these are ours: 5 × 4 squares, three or four of them free at first, one small box at most, at least eight moves, at most 100 positions, ten changes, and three things that can move at the bridge, away from the first and the last move. We also ask that the bridge lies on every way to the stairs. Your attic is the one of those that stay whose map suits the steps best. That people pick the last ones, Grant says of generators in general.</p>
+    <p><strong>In more detail.</strong> A position counts once, whichever way it was reached, and things of the same shape count as the same. The search goes outwards from the start, one move at a time, so it also gives the shortest way. Testing every dot by taking it away is slow on large maps. Tarjan’s method finds all articulation points in a single walk through the graph. (In graph theory a bridge is a line. Here it’s our word for the dot.) The method needs the whole map, and that is its limit: a classic puzzle of this kind can have hundreds of thousands of positions, Grant thinks. The more things have to be movable at the bridge, the fewer puzzles are left.</p>
+    <p><strong>What it can’t show.</strong> That these puzzles are better is the experience of Grant’s team, who found “real gems” among them. This page has counted arrows and asked nobody. A bridge says where everybody has to pass, and not how hard that is.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.youtube.com/watch?v=Q2H1SjdkdBY" target="_blank" rel="noopener">Elyot Grant, ThinkyCon 2024</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-move-that-everything-hangs-on.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The method is told by Elyot Grant in <a href="https://www.youtube.com/watch?v=Q2H1SjdkdBY">How we put 10,000 handmade puzzles in Islands of Insight</a>, ThinkyCon, 2024 (read as a machine-made transcript): chance and rules of thumb, the graph of positions, the changes, the articulation point, the trivial moves at the start or the end, the several pieces that can move, and the remark on garbage. Nothing from the game is used here, and the demo has no connection with its makers.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in Python, made the 500 attics for each of 20 names. It found the same ones, with the same numbers of positions, moves and bridges. For the bridges it uses Tarjan’s method, while this page takes the dots away one by one.</p>
+    <p>
+      The name of the house and all your moves are in the page’s address, so a copied link brings back the same picture. The first name was chosen because its map is easy to read. See also <a href="car-puzzle-states.html">Sliding-car puzzles from their whole state space</a>, which looks for the position farthest from the goal, and <a href="box-puzzles.html">Box puzzles that can always be solved</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every roll follows from a text and a counter, so the same address gives the same attics ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function dice(key) { const h = hash(key); let u = 0; return n => Math.floor(stir(h + Math.imul(++u, 0x9E3779B9)) / 4294967296 * n); }      // roll(n) gives a whole number from 0 to n - 1
+
+// ---------------------------------------------------------------------------
+// The attic: 5 × 4 squares, numbered row by row. A thing has a shape and a place, which is the square of its upper left
+// corner. What it covers is a number with one bit for each square. Thing 0 is the sofa
+// ---------------------------------------------------------------------------
+const COLS = 5, ROWS = 4, SQUARES = COLS * ROWS, SHAPES = [[1, 1], [2, 1], [1, 2], [3, 1], [1, 3], [2, 2]], KIND = ["box", "trunk", "trunk", "carpet", "carpet", "wardrobe"];
+const STOCK = 500, MOST_DOTS = 100, LEAST_MOVES = 8, MOST_CHANGES = 10, CHOICE = 3;      // attics in the stock; above this a map is too jumbled; below this an attic is too easy; how often an attic is changed; how many things have to be movable at the bridge
+const COVER = SHAPES.map(([w, h]) => range(SQUARES).map(a => { const x = a % COLS, y = (a - x) / COLS; if (x + w > COLS || y + h > ROWS) return 0; let m = 0; for (let b = 0; b < h; b++) for (let c = 0; c < w; c++) m |= 1 << a + b * COLS + c; return m; }));
+const areaOf = s => SHAPES[s][0] * SHAPES[s][1], coverOf = things => things.reduce((m, [s, a]) => m | COVER[s][a], 0), freeIn = things => SQUARES - things.reduce((n, [s]) => n + areaOf(s), 0);
+const roomFor = (s, used) => range(SQUARES).filter(a => COVER[s][a] && !(COVER[s][a] & used));
+function addThing(things, roll, leave) {      // one more thing: first a shape, then a place for it. So many squares stay free. There is at most one small box
+  const used = coverOf(things), free = freeIn(things), boxes = things.some(t => t[0] === 0), l = []; for (let s = 0; s < 6; s++) if (areaOf(s) <= free - leave && (s || !boxes)) { const places = roomFor(s, used); if (places.length) l.push([s, places]); }
+  if (!l.length) return null; const [s, places] = l[roll(l.length)], t = [s, places[roll(places.length)]]; things.push(t); return t;
+}
+function drawAttic(roll) {      // the sofa, its goal on the stairs, and then things until three or four squares are free
+  const s = 1 + roll(2), all = roomFor(s, 0), at = all[roll(all.length)], ends = all.filter(a => !(COVER[s][a] & COVER[s][at])), goal = ends[roll(ends.length)], leave = 3 + roll(2), things = [[s, at]]; while (freeIn(things) > leave && addThing(things, roll, leave)); return { things, goal };
+}
+
+// ---------------------------------------------------------------------------
+// The map: every position that can be reached, found breadth first, so that far is the number of moves from the start. A move is one
+// thing by one square. Things of the same shape count as the same. With the sofa on the stairs the puzzle is over
+// ---------------------------------------------------------------------------
+const RIGHT = 0, LEFT = 1, DOWN = 2, UP = 3, WAYS = ["right", "left", "down", "up"], STRIDE = [1, -1, COLS, -COLS];
+function mapOf(B) {
+  const [sofa, ...rest] = B.things; rest.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const T = [sofa[0], ...rest.map(t => t[0])], m = T.length, twin = T.map((s, p) => p > 1 && s === T[p - 1]), id = new Map(), at = [], out = [], far = [];
+  const reach = (v, d) => { let key = 0; for (const a of v) key = key * SQUARES + a; let q = id.get(key); if (q === undefined) { q = at.length; id.set(key, q); at.push(v); far.push(d); } return q; }; reach([sofa[1], ...rest.map(t => t[1])], 0); let big = false;
+  for (let i = 0; i < at.length; i++) {
+    if (at.length > MOST_DOTS) { big = true; break; } const v = at[i], go = []; out.push(go); if (v[0] === B.goal) continue; let used = 0; for (let p = 0; p < m; p++) used |= COVER[T[p]][v[p]];
+    for (let p = 0; p < m; p++) { const a = v[p], C = COVER[T[p]], x = a % COLS, others = used & ~C[a]; for (let d = 0; d < 4; d++) { if (d === RIGHT && x + SHAPES[T[p]][0] >= COLS || d === LEFT && !x) continue; const b = a + STRIDE[d]; if (b < 0 || b >= SQUARES || !C[b] || C[b] & others) continue;
+      const q = v.slice(); q[p] = b; for (let j = p; twin[j] && q[j] < q[j - 1]; j--) [q[j], q[j - 1]] = [q[j - 1], q[j]]; for (let j = p; j + 1 < m && twin[j + 1] && q[j] > q[j + 1]; j++) [q[j], q[j + 1]] = [q[j + 1], q[j]]; go.push({ p, d, to: reach(q, far[i] + 1) }); } }
+  }
+  return { goal: B.goal, T, at, out, far, n: at.length, big };
+}
+function measureMap(A) {      // the lines between the dots, and how many moves each dot is away from the stairs
+  if (A.nb) return A; const { n } = A, nb = range(n).map(() => new Set()); A.out.forEach((go, i) => go.forEach(e => { nb[i].add(e.to); nb[e.to].add(i); })); A.nb = nb.map(s => [...s]); A.over = A.at.map(v => v[0] === A.goal); const left = A.left = Array(n).fill(-1), q = range(n).filter(i => A.over[i]);
+  for (const i of q) left[i] = 0; for (const i of q) for (const j of A.nb[i]) if (left[j] < 0) { left[j] = left[i] + 1; q.push(j); } A.least = left[0]; return A;
+}
+function nearSide(A, gone) {      // the dots that can still be reached from the start if one dot is taken away
+  const side = Array(A.n).fill(false), q = [0]; side[0] = true; for (const i of q) if (!A.over[i]) for (const j of A.nb[i]) if (j !== gone && !side[j]) { side[j] = true; q.push(j); } return side;
+}
+const holds = (A, side) => A.over.some((o, i) => o && side[i]), thingsAt = (A, i) => new Set(A.out[i].map(e => e.p)).size;
+function bridgesOf(A) {      // the dots without which no way leads from the start to the stairs. Each of them lies on every way, so on the shortest one, too
+  const l = []; for (let i = 1; i < A.n; i++) { if (A.over[i] || A.far[i] + A.left[i] !== A.least) continue; const side = nearSide(A, i); if (holds(A, side)) continue; const near = side.filter(Boolean).length; l.push({ i, from: A.far[i], left: A.left[i], things: thingsAt(A, i), moves: A.out[i].length, on: A.out[i].filter(e => !side[e.to]).length, near, beyond: A.n - 1 - near }); } return l.sort((a, b) => a.from - b.from);
+}
+const atEnd = b => b.from < 2 || b.left < 2, clever = b => !atEnd(b) && b.things >= CHOICE;      // the first or the last move; a bridge that the program keeps
+
+// ---------------------------------------------------------------------------
+// One attic of the stock: drawn, looked at, changed, looked at again. Each stage remembers what came in and what went out
+// ---------------------------------------------------------------------------
+const FINE = "fine", SHUT = "shut", EASY = "easy", JUMBLED = "jumbled";
+function makeAttic(seed, k, stages) {
+  const roll = dice(seed + "#" + k), B = drawAttic(roll), takeOut = () => B.things.splice(1 + roll(B.things.length - 1), 1)[0]; let gone = null, come = null;
+  for (let c = 0; ; c++) {
+    const A = mapOf(B); let why = JUMBLED; if (!A.big) { measureMap(A); why = A.least < 0 ? SHUT : A.least < LEAST_MOVES ? EASY : FINE; } if (stages) stages.push({ A, why, gone, come, things: B.things.map(t => [...t]) }); if (why === FINE || c === MOST_CHANGES) return { k, why, A, changes: c };
+    gone = come = null; if (why === SHUT) gone = takeOut(); else { come = addThing(B.things, roll, 2); if (!come) { gone = takeOut(); come = addThing(B.things, roll, 2); } }
+  }
+}
+const STORE = new Map(); function keep(key, make) { if (!STORE.has(key)) { if (STORE.size > 80) STORE.clear(); STORE.set(key, make()); } return STORE.get(key); }
+const stagesOf = (seed, k) => keep("stages|" + k + "|" + seed, () => { const l = []; makeAttic(seed, k, l); return l; });
+const wrong = b => b.moves - b.on;      // how many moves at a bridge lead back
+function stockOf(seed) {
+  return keep("stock|" + seed, () => {
+    const fine = []; for (let k = 1; k <= STOCK; k++) { const a = makeAttic(seed, k); if (a.why === FINE) fine.push(a); }
+    for (const a of fine) { a.bridges = bridgesOf(a.A); const l = a.bridges.filter(clever); a.key = l.sort((a, b) => wrong(b) - wrong(a) || b.things - a.things || Math.min(b.near, b.beyond) - Math.min(a.near, a.beyond))[0] || null; }
+    const bridged = fine.filter(a => a.bridges.length), kept = fine.filter(a => a.key), all = fine.flatMap(a => a.bridges);
+    // The attic of steps 1 to 3 and 6: one that is kept, with a map that is easy to read
+    const calm_ = a => a.A.n >= 30 && a.A.n <= 80 && a.A.least <= 20 && Math.min(a.key.near, a.key.beyond) >= 10, rank = (a, b) => wrong(b.key) - wrong(a.key) || b.key.things - a.key.things || a.bridges.length - b.bridges.length || Math.min(b.key.near, b.key.beyond) - Math.min(a.key.near, a.key.beyond) || a.k - b.k;
+    const good = kept.filter(calm_), star = [...(good.length ? good : kept)].sort(rank)[0];
+    // The attic of step 5: a bridge with one move back and one move on, at the start or the end. If possible the last move, and an attic that isn't kept
+    const dull = []; for (const a of fine) if (a !== star) for (const b of a.bridges) if (b.moves === 2 && b.on === 1) dull.push({ a, b }); dull.sort((p, q) => atEnd(q.b) - atEnd(p.b) || (q.b.left === 1) - (p.b.left === 1) || !!p.a.key - !!q.a.key || p.b.things - q.b.things || p.a.k - q.a.k);
+    return { fine, bridged, kept, star, dull: dull[0], good: good.length, bridges: all.length, narrow: all.filter(b => b.moves === 2).length, ends: all.filter(atEnd).length };
+  });
+}
+function shortestFrom(A, i) { const l = [i]; while (A.left[i] > 0) { i = A.nb[i].find(j => A.left[j] === A.left[i] - 1); l.push(i); } return l; }
+
+// ---- The map on paper: dots that are few moves apart lie close together (stress majorization). Then it's turned, so that the start is on the left ----
+function layOut(A) {
+  if (A.xy) return A.xy; const { n, nb } = A, D = range(n).map(s => { const d = Array(n).fill(-1), q = [s]; d[s] = 0; for (const i of q) for (const j of nb[i]) if (d[j] < 0) { d[j] = d[i] + 1; q.push(j); } return d; });
+  const far = D[0].indexOf(Math.max(...D[0])); let side = 0, most = -1; for (let i = 0; i < n; i++) { const v = Math.min(D[0][i], D[far][i]); if (v > most) { most = v; side = i; } }
+  const X = range(n).map(i => (D[0][i] - D[far][i]) / 2), Y = range(n).map(i => D[side][i] - (D[0][i] + D[far][i]) / 2 + (i * 37 % 101 / 101 - 0.5) * 0.3);
+  for (let t = 0; t < 110; t++) for (let i = 0; i < n; i++) { let sx = 0, sy = 0, sw = 0; for (let j = 0; j < n; j++) if (j !== i) { const d = D[i][j], w = 1 / (d * d), dx = X[i] - X[j], dy = Y[i] - Y[j], r = d / (Math.sqrt(dx * dx + dy * dy) || 1e-3); sx += w * (X[j] + dx * r); sy += w * (Y[j] + dy * r); sw += w; } X[i] = sx / sw; Y[i] = sy / sw; }
+  const mean = l => [l.reduce((s, i) => s + X[i], 0) / l.length, l.reduce((s, i) => s + Y[i], 0) / l.length], b = (A.bridges || [])[0], near = b ? nearSide(A, b.i) : D[0].map(d => d * 2 < D[0][far]), [ax, ay] = mean(range(n).filter(i => near[i])), [bx, by] = mean(range(n).filter(i => !near[i])), turn = -Math.atan2(by - ay, bx - ax), c = Math.cos(turn), s = Math.sin(turn);
+  return A.xy = range(n).map(i => [X[i] * c - Y[i] * s, X[i] * s + Y[i] * c]);
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: colours and small tools
+// ---------------------------------------------------------------------------
+const PALETTES = {
+  light: { bg: "#f7f5ee", panel: "#fffdf7", ink: "#25282e", muted: "#5a5f69", line: "#d5d1c4", faint: "#e4e1d6", edge: "#b3b6ba", dot: "#8b96a3", near: "#3f7fc0", far: "#3c9560", goal: "#cf4a3d", bridge: "#f2b01e", bad: "#b3261e", good: "#2f7048", accent: "#2b6cb0", shade: 0 },
+  dark: { bg: "#191b21", panel: "#23262e", ink: "#e9e9ea", muted: "#b0b5bf", line: "#424753", faint: "#30343d", edge: "#596070", dot: "#8f9aa8", near: "#6ba7e8", far: "#66c48b", goal: "#f07a6c", bridge: "#f5bd3f", bad: "#f0705f", good: "#7fcf95", accent: "#7fb2f2", shade: 0.14 },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', DARK = "#2b2622", PAPER = "#fffefa", RED = "#b3261e", GREEN = "#2f7048", SOFA = "#d2584a";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, hits = [], board = null, labels = null;      // shape: the layout in use, hits: what can be tapped, board: the attic whose things can be moved, labels: for the check that no two texts overlap
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "", max = 0 } = {}) {      // one line of text, y is its middle
+  setFont(ctx, size, bold); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); setFont(ctx, size, bold); w = ctx.measureText(text).width; }
+  ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function oval(ctx, x, y, a, b, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function poly(ctx, p, fill, stroke, w = 1) { trace(ctx, p, true); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); } }
+function line(ctx, p, c, w = 1) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt"; }
+function mark(ctx, x, y, r, ok) {      // a tick on green or a cross on red
+  disc(ctx, x, y, r, ok ? GREEN : RED, "#fff", Math.max(1.2, r * 0.16)); const a = r * 0.42; if (ok) line(ctx, [[x - a * 1.05, y + a * 0.05], [x - a * 0.25, y + a * 0.85], [x + a * 1.15, y - a * 0.8]], "#fff", r * 0.24); else { line(ctx, [[x - a, y - a], [x + a, y + a]], "#fff", r * 0.24); line(ctx, [[x - a, y + a], [x + a, y - a]], "#fff", r * 0.24); }
+}
+
+// ---------------------------------------------------------------------------
+// The things, seen from above. Each is drawn lying, w wide and h high, around (0, 0), with u as the side of a square
+// ---------------------------------------------------------------------------
+function cat(ctx, u) {      // asleep on the box, of which there is never more than one
+  const r = 0.27 * u, w = Math.max(1, u * 0.022); oval(ctx, 0, 0, r * 1.15, r * 0.95, "#8d8f98", DARK, w); ctx.beginPath(); ctx.arc(-r * 0.1, r * 0.12, r * 0.92, 0.25, 2.2); ctx.strokeStyle = "#6c6e78"; ctx.lineWidth = r * 0.3; ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt";
+  const x = -r * 0.62, y = r * 0.12; for (const s of [-1, 1]) poly(ctx, [[x + s * r * 0.44, y - r * 0.18], [x + s * r * 0.42, y - r * 0.68], [x + s * r * 0.04, y - r * 0.4]], "#8d8f98", DARK, w * 0.8); disc(ctx, x, y, r * 0.47, "#9a9ca6", DARK, w); for (const s of [-1, 1]) line(ctx, [[x + s * r * 0.3, y + r * 0.02], [x + s * r * 0.12, y + r * 0.08]], DARK, w); disc(ctx, x, y + r * 0.2, r * 0.07, "#e59a9a");
+}
+const LOOK = {
+  sofa(ctx, w, h, u, e) { box(ctx, -w / 2, -h / 2, w, h, SOFA, DARK, e, u * 0.16); box(ctx, -w / 2 + u * 0.03, -h / 2 + u * 0.03, w - u * 0.06, u * 0.2, "#b74538", null, 0, u * 0.1); for (const s of [-1, 1]) box(ctx, s < 0 ? -w / 2 + u * 0.04 : w / 2 - u * 0.24, -h / 2 + u * 0.08, u * 0.2, h - u * 0.14, "#c04c3f", DARK, e * 0.6, u * 0.09); for (const s of [0, 1]) box(ctx, -w / 2 + u * 0.27 + s * (w - u * 0.54) / 2, -h / 2 + u * 0.27, (w - u * 0.58) / 2, h - u * 0.36, "#e8786a", DARK, e * 0.6, u * 0.08); },
+  box(ctx, w, h, u, e, pet) { box(ctx, -w / 2, -h / 2, w, h, "#d9b27c", DARK, e, u * 0.05); box(ctx, -u * 0.07, -h / 2 + e / 2, u * 0.14, h - e, "#eed9ae"); line(ctx, [[0, -h / 2], [0, h / 2]], "#a98350", e * 0.7); line(ctx, [[u * 0.17, u * 0.26], [u * 0.33, u * 0.26]], "#8a6638", e); line(ctx, [[u * 0.17, u * 0.33], [u * 0.29, u * 0.33]], "#8a6638", e); if (pet) cat(ctx, u); },
+  trunk(ctx, w, h, u, e) { box(ctx, -w / 2, -h / 2, w, h, "#4d8a8b", DARK, e, u * 0.12); box(ctx, -w / 2 + u * 0.09, -h / 2 + u * 0.09, w - u * 0.18, h - u * 0.18, null, "#6fa9a7", e, u * 0.06); for (const s of [-1, 1]) box(ctx, s * w * 0.27 - u * 0.07, -h / 2 + e / 2, u * 0.14, h - e, "#8a5a35", DARK, e * 0.5); box(ctx, -u * 0.09, h / 2 - u * 0.24, u * 0.18, u * 0.17, "#e3bf55", DARK, e * 0.6, u * 0.03); },
+  carpet(ctx, w, h, u, e) { box(ctx, -w / 2 + u * 0.04, -h / 2, w - u * 0.08, h, "#84608f", DARK, e, u * 0.2); for (const x of [-0.34, -0.12, 0.12, 0.34]) { line(ctx, [[x * w, -h / 2 + e], [x * w, h / 2 - e]], "#b793c0", u * 0.05); } for (const s of [-1, 1]) line(ctx, [[s * w * 0.23, -h / 2 + e], [s * w * 0.23, h / 2 - e]], "#e2c46c", u * 0.045); oval(ctx, w / 2 - u * 0.16, 0, u * 0.12, h * 0.42, "#a884b1", DARK, e * 0.7); oval(ctx, w / 2 - u * 0.16, 0, u * 0.055, h * 0.2, null, DARK, e * 0.7); },
+  wardrobe(ctx, w, h, u, e) { box(ctx, -w / 2, -h / 2, w, h, "#9b6b43", DARK, e, u * 0.07); for (const s of [-1, 1]) { box(ctx, s < 0 ? -w / 2 + u * 0.1 : u * 0.05, -h / 2 + u * 0.1, w / 2 - u * 0.15, h - u * 0.2, "#b98557", "#6f4a2c", e * 0.8, u * 0.04); disc(ctx, s * u * 0.14, h * 0.1, u * 0.05, "#e3bf55", DARK, e * 0.5); } line(ctx, [[0, -h / 2], [0, h / 2]], DARK, e * 0.8); },
+};
+function thing(ctx, s, name, x, y, u, o = {}) {      // x, y: its upper left corner
+  const [a, b] = SHAPES[s], gap = u * 0.045, lying = a >= b, w = Math.max(a, b) * u - 2 * gap, h = Math.min(a, b) * u - 2 * gap, e = Math.max(0.8, u * 0.024); ctx.save(); ctx.globalAlpha *= o.alpha || 1; ctx.translate(x + a * u / 2, y + b * u / 2); if (!lying) ctx.rotate(-Math.PI / 2);
+  if (!o.flat) { const k = lying ? [u * 0.035, u * 0.05] : [-u * 0.05, u * 0.035]; box(ctx, -w / 2 + k[0], -h / 2 + k[1], w, h, "rgba(40,28,16,0.28)", null, 0, u * 0.1); } LOOK[name](ctx, w, h, u, e, o.pet); if (o.ring) box(ctx, -w / 2 - u * 0.02, -h / 2 - u * 0.02, w + u * 0.04, h + u * 0.04, null, o.ring, Math.max(2.5, u * 0.07), u * 0.1); ctx.restore();
+}
+function room(ctx, x, y, u) {      // the floor and the wall around it
+  const w = COLS * u, h = ROWS * u, f = Math.max(2, u * 0.13); box(ctx, x - f, y - f, w + 2 * f, h + 2 * f, "#7b6148", DARK, Math.max(1, u * 0.02), f * 0.7); box(ctx, x, y, w, h, "#ead9b8");
+  for (let i = 0; i < ROWS * 2; i++) { if (i % 2) box(ctx, x, y + i * u / 2, w, u / 2, "#e3d0ab"); if (u > 24) { line(ctx, [[x, y + i * u / 2], [x + w, y + i * u / 2]], "#cdb78c", 0.8); const j = x + ((i * 0.37 + 0.21) % 1) * w; line(ctx, [[j, y + i * u / 2], [j, y + (i + 1) * u / 2]], "#cdb78c", 0.8); } }
+}
+function stairs(ctx, s, a, x, y, u) {      // a hole in the floor with steps that lead down
+  const [w, h] = SHAPES[s], X = x + a % COLS * u, Y = y + Math.floor(a / COLS) * u, n = 6, g = u * 0.05; box(ctx, X + g, Y + g, w * u - 2 * g, h * u - 2 * g, "#5b4836", DARK, Math.max(0.8, u * 0.02));
+  for (let i = 0; i < n; i++) { const t = ["#a98e6d", "#997e5f", "#876e52", "#745d45", "#624e3a", "#4f3e2e"][i], L = Math.max(w, h) * u - 2 * g; if (w > h) box(ctx, X + g + L * i / n, Y + g, L / n, h * u - 2 * g, t, "#43352a", 0.8); else box(ctx, X + g, Y + g + L * i / n, w * u - 2 * g, L / n, t, "#43352a", 0.8); }
+}
+const placeOf = (a, x, y, u) => [x + a % COLS * u, y + Math.floor(a / COLS) * u];
+// An attic in position v. o: anim { p, d, t } for a thing on its way; ring: a thing that has just come in; ghost: one that went out; small: without outlines around the stairs
+function attic(ctx, { T, goal }, v, x, y, u, o = {}) {
+  room(ctx, x, y, u); stairs(ctx, T[0], goal, x, y, u); if (o.ghost) { const [s, a] = o.ghost, [X, Y] = placeOf(a, x, y, u); ctx.setLineDash([6, 5]); box(ctx, X + 4, Y + 4, SHAPES[s][0] * u - 8, SHAPES[s][1] * u - 8, "rgba(255,255,255,0.35)", "#7a2a20", 2.2, 6); ctx.setLineDash([]); }
+  T.forEach((s, p) => { let [X, Y] = placeOf(v[p], x, y, u); if (o.anim && o.anim.p === p) { const { d, t } = o.anim; X += (d === RIGHT ? t : d === LEFT ? -t : 0) * u; Y += (d === DOWN ? t : d === UP ? -t : 0) * u; } thing(ctx, s, p ? KIND[s] : "sofa", X, Y, u, { pet: !s, flat: u < 20, ring: o.ring && p && o.ring[0] === s && o.ring[1] === v[p] ? palette().bridge : "" }); });
+  const [X, Y] = placeOf(goal, x, y, u), [w, h] = SHAPES[T[0]]; ctx.setLineDash(u < 20 ? [2.5, 2] : [u * 0.13, u * 0.09]); box(ctx, X + 1, Y + 1, w * u - 2, h * u - 2, null, "#fff", Math.max(1.6, u * 0.075), u * 0.06); box(ctx, X + 1, Y + 1, w * u - 2, h * u - 2, null, "#c23f32", Math.max(1.2, u * 0.05), u * 0.06); ctx.setLineDash([]); if (palette().shade) box(ctx, x, y, COLS * u, ROWS * u, "rgba(12,14,22," + palette().shade + ")");
+}
+const nameOf = (A, e) => (e.p ? KIND[A.T[e.p]] : "sofa"), hit = (id, x, y, w, h, label, go, on) => hits.push({ id, x, y, w, h, label, go, on });
+function arrows(ctx, A, i, x, y, u, act, tried = 0) {      // a round arrow on the edge between each thing and a free square; tried: which of them have been tried at a bridge
+  const r = clamp(u * 0.19, 10.5, 15), side = tried ? nearSide(A, i) : null; board = { x, y, u, A, i, act }; A.out[i].forEach((e, k) => {
+    const s = A.T[e.p], [w, h] = SHAPES[s], [X, Y] = placeOf(A.at[i][e.p], x, y, u), cx = X + (e.d === RIGHT ? w : e.d === LEFT ? 0 : w / 2) * u, cy = Y + (e.d === DOWN ? h : e.d === UP ? 0 : h / 2) * u, known = tried >> k & 1, R = Math.max(r + 5, 21);
+    if (known) mark(ctx, cx, cy, r, !side[e.to]); else { disc(ctx, cx, cy, r, PAPER, DARK, 1.5); const [vx, vy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][e.d], q = r * 0.55; poly(ctx, [[cx + vx * q, cy + vy * q], [cx - vx * q * 0.55 - vy * q * 0.85, cy - vy * q * 0.55 - vx * q * 0.85], [cx - vx * q * 0.55 + vy * q * 0.85, cy - vy * q * 0.55 + vx * q * 0.85]], "#2b6cb0"); }
+    const c = A.at[i][e.p]; hit("arrow " + k, cx - R, cy - R, 2 * R, 2 * R, "Slide the " + nameOf(A, e) + " in row " + (Math.floor(c / COLS) + 1) + ", column " + (c % COLS + 1) + " " + WAYS[e.d] + (known ? side[e.to] ? ". Tried: it leads back" : ". Tried: it leads across" : ""), () => act(k)); });
+}
+
+// ---------------------------------------------------------------------------
+// The map. F.map is its place. o: color(i); path, the dots of a way, of which the first own + 1 are the reader's; gone: a dot taken away;
+// here: the position that the attic beside it shows; amber: dots to stress; tried: [dot, leads across?] from here
+// ---------------------------------------------------------------------------
+function map(ctx, A, [mx, my, mw, mh], o = {}) {
+  const c = palette(), xy = layOut(A), xs = xy.map(q => q[0]), ys = xy.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = 13, k = Math.min((mw - 2 * pad) / Math.max(x1 - x0, 1), (mh - 2 * pad) / Math.max(y1 - y0, 1), 44), X = i => mx + mw / 2 + (xy[i][0] - (x0 + x1) / 2) * k, Y = i => my + mh / 2 + (xy[i][1] - (y0 + y1) / 2) * k, r = clamp(k * 0.24, 3.2, 6.2), at = i => [X(i), Y(i)];
+  const lost = i => i === o.gone, tone = o.color || (() => c.dot); ctx.lineCap = "round"; for (let i = 0; i < A.n; i++) for (const j of A.nb[i]) if (j > i && !lost(i) && !lost(j)) line(ctx, [at(i), at(j)], c.edge, 1.3);
+  if (o.path) { const own = o.path.slice(0, o.own + 1), rest = o.path.slice(o.own); if (rest.length > 1) { ctx.setLineDash([2, 6]); line(ctx, rest.map(at), c.ink, 3.2); ctx.setLineDash([]); } if (own.length > 1) line(ctx, own.map(at), c.ink, 3.6); }
+  for (const [j, ok] of o.tried || []) line(ctx, [at(o.here), at(j)], ok ? c.good : c.bad, 4.5);
+  for (let i = 0; i < A.n; i++) { const [x, y] = at(i); if (lost(i)) continue; const q = tone(i); if (A.over && A.over[i]) box(ctx, x - r * 0.95, y - r * 0.95, r * 1.9, r * 1.9, o.pale && o.pale(i) ? c.bg : c.goal, c.goal, 1.6); else if (o.pale && o.pale(i)) disc(ctx, x, y, r * 0.85, c.bg, q, 1.8); else disc(ctx, x, y, r, q); if (o.cuts && o.cuts[i]) disc(ctx, x, y, r + 2.6, null, c.ink, 1.3); }
+  for (const i of o.amber || []) if (!lost(i)) disc(ctx, X(i), Y(i), r + 2.6, c.bridge, DARK, 1.6); if (!lost(0)) { disc(ctx, X(0), Y(0), r + 2.4, c.panel, c.ink, 2.4); disc(ctx, X(0), Y(0), r * 0.55, tone(0)); }
+  if (o.gone > 0) { const [x, y] = at(o.gone); ctx.setLineDash([3, 3]); disc(ctx, x, y, r + 4.5, c.bg, c.bad, 2); ctx.setLineDash([]); const q = r * 0.6; line(ctx, [[x - q, y - q], [x + q, y + q]], c.bad, 2.2); line(ctx, [[x - q, y + q], [x + q, y - q]], c.bad, 2.2); }
+  if (o.here !== undefined && o.here !== o.gone) disc(ctx, X(o.here), Y(o.here), r + 6.6, null, c.accent, 2.8); for (const [j, ok] of o.tried || []) mark(ctx, X(j), Y(j), Math.max(6.8, r + 1.2), ok); if (o.dotAt) { const [i, j, t] = o.dotAt; disc(ctx, X(i) + (X(j) - X(i)) * t, Y(i) + (Y(j) - Y(i)) * t, r + 3, c.accent, "#fff", 1.6); }
+  if (o.tag) { const [i, t] = o.tag, [x, y] = at(i); setFont(ctx, 14, true); const w = ctx.measureText(t).width + 12, spots = [[0, -28], [0, 28], [0, -44], [0, 44], [0, -62], [0, 62], [-30, -34], [30, -34], [-30, 34], [30, 34]].map(([a, b]) => [clamp(x + a, mx + w / 2, mx + mw - w / 2), clamp(y + b, my + 12, my + mh - 12), Math.abs(b)]), cost = ([a, b, d]) => range(A.n).filter(j => Math.abs(X(j) - a) < w / 2 + r + 1 && Math.abs(Y(j) - b) < 11 + r).length * 100 + d, [a, b] = spots.sort((p, q) => cost(p) - cost(q))[0]; line(ctx, [[x, y + Math.sign(b - y) * (r + 8)], [a, b - Math.sign(b - y) * 11]], c.ink, 1.4); box(ctx, a - w / 2, b - 11, w, 22, c.panel, c.ink, 1.2, 6); say(ctx, t, a, b, { size: 14, bold: true, align: "center" }); }
+  if (o.tap) range(A.n).forEach(i => { if (i) hit("dot " + i, X(i) - 11, Y(i) - 11, 22, 22, "Take away dot " + i, () => o.tap(i)); }); return { X, Y, r };
+}
+function keyRow(ctx, items, x, y, w) {      // a short legend in one row, centred
+  const c = palette(), size = 13; setFont(ctx, size); const ws = items.map(q => ctx.measureText(q[1]).width + 18), gap = Math.min(20, (w - ws.reduce((a, b) => a + b, 0)) / Math.max(1, items.length - 1)); let X = x + (w - ws.reduce((a, b) => a + b, 0) - gap * (items.length - 1)) / 2;
+  items.forEach(([kind, t], i) => { const a = X + 6; if (kind === "start") { disc(ctx, a, y, 6, c.panel, c.ink, 2.2); disc(ctx, a, y, 2, c.dot); } else if (kind === "goal") box(ctx, a - 5, y - 5, 10, 10, c.goal); else if (kind === "here") { disc(ctx, a, y, 6, null, c.accent, 2.6); } else if (kind === "bridge") disc(ctx, a, y, 5.6, c.bridge, DARK, 1.4); else if (kind === "gone") { ctx.setLineDash([2.5, 2.5]); disc(ctx, a, y, 5.6, null, c.bad, 1.8); ctx.setLineDash([]); } else if (kind === "frame") box(ctx, a - 7, y - 5, 13, 10, null, c.ink, 2.2, 3); else if (kind === "cut") { disc(ctx, a, y, 3.4, c.dot); disc(ctx, a, y, 6, null, c.ink, 1.2); } else disc(ctx, a, y, 5, c[kind]); say(ctx, t, X + 17, y, { size, color: c.muted }); X += ws[i] + gap; });
+}
+
+// ---------------------------------------------------------------------------
+// State and address
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "7 Garden Lane", SHELF = 12;
+const DEFAULTS = { seed: HOME, at: -1, gone: 0, all: 0, other: 0, stage: 0, tries: 0, sieve: 0, pick: 0, fun: 0, bin: 0, inside: false };
+// at: which place on the way step 2 shows, -1 is the bridge. gone: the dot taken away in step 3, 0 is the first example; all: the program has tested every dot. other, stage: which attic step 4 shows, and after how many changes.
+// tries: the moves tried at the bridge in steps 5 and 6, one bit each. sieve: how many sieves of step 7 are done. pick: the attic from the shelf in step 8, 0 is the first one; fun, bin: what is kept and thrown out, one bit each
+const NUMBERS = { at: [-1, 999], gone: [0, 999], all: [0, 1], other: [0, 99], stage: [0, MOST_CHANGES], tries: [0, 4095], sieve: [0, 3], pick: [0, SHELF], fun: [0, 4095], bin: [0, 4095] }, WALKS = ["way", "go"], TICKBOX = ["inside"];      // way, go: the moves of steps 1 and 8, one sign each
+const SHOWN = { hint: [0, 7], at: [1], gone: [2], every: [2], change: [3], another: [3], again: [4, 5], sieve0: [6], fun1: [7], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["hint"], ["at"], ["gone", "every"], ["change", "another"], ["again"], ["again"], ["sieve0"], ["fun1", "hint"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, way: "", go: "", step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1"; for (const k of WALKS) state[k] = /^[0-9a-z]{0,400}$/.test(q.get(k) || "") ? q.get(k) || "" : "";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of WALKS) if (state[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+
+// ---------------------------------------------------------------------------
+// Walks: the dots that somebody has passed. In the address each move is the number of an arrow in that position
+// ---------------------------------------------------------------------------
+const walk = (A, text) => { const l = [0]; for (const c of text) { const e = A.out[l[l.length - 1]][parseInt(c, 36)]; if (!e) break; l.push(e.to); } return l; };
+const noted = (A, dots) => dots.slice(1).map((j, n) => A.out[dots[n]].findIndex(e => e.to === j).toString(36)).join("");
+function onward(A, text, k) { let l = walk(A, text); l.push(A.out[l[l.length - 1]][k].to); if (l.length > 240) { const way = []; for (const i of l) { const j = way.indexOf(i); if (j >= 0) way.length = j; way.push(i); } l = way; } return noted(A, l); }      // one more move. After 240 moves all detours are dropped, so that the address stays short
+
+// ---------------------------------------------------------------------------
+// What the program works out for the present state
+// ---------------------------------------------------------------------------
+function measure(P) {
+  const s = P.step, S = stockOf(P.seed), star = S.star, D = { P, s, S, star, A: star.A, key: star.key, yours: true };
+  if (s === 0) { D.dots = walk(D.A, P.way); D.i = D.dots[D.dots.length - 1]; D.done = D.A.over[D.i]; }
+  if (s === 1) {
+    const own = walk(D.A, P.way), side = nearSide(D.A, D.key.i); D.path = [...own, ...shortestFrom(D.A, own[own.length - 1]).slice(1)]; D.own = own.length > 1 ? own.length - 1 : D.path.length - 1; D.moved = own.length - 1; D.done = D.A.over[own[own.length - 1]];
+    for (let k = 0; k + 1 < D.path.length; k++) if (D.path[k] === D.key.i && !side[D.path[k + 1]]) D.cross = k; D.k = P.at < 0 ? D.cross : Math.min(P.at, D.path.length - 1); D.i = D.path[D.k]; D.crossed = D.moved > D.cross;
+  }
+  if (s === 2) {
+    const A = D.A; D.gone = P.gone ? clamp(P.gone, 1, A.n - 1) : keep("first|" + P.seed, () => { const way = shortestFrom(A, 0), cut = i => A.n - 1 - nearSide(A, i).filter(Boolean).length, ok = i => holds(A, nearSide(A, i)); return way.slice(2, -1).find(i => ok(i) && !cut(i)) || way.slice(1, -1).find(ok) || range(A.n).find(i => i && ok(i)); });
+    D.i = D.gone; D.side = nearSide(A, D.gone); D.split = !holds(A, D.side); D.near = D.side.filter(Boolean).length; D.lost = A.n - 1 - D.near; const b = star.bridges; D.row = b.length > 1 && b.every((q, j) => !j || A.nb[q.i].includes(b[j - 1].i));
+  }
+  if (s === 3) {
+    const l = D.list = [...(star.changes > 1 ? [star] : []), ...S.fine.filter(a => a !== star && a.changes > 1 && a.changes < 8)]; if (!l.length) l.push(star); D.now = l[P.other % l.length]; D.stages = stagesOf(P.seed, D.now.k); D.c = Math.min(P.stage, D.stages.length - 1); D.stage = D.stages[D.c]; D.A = measureMap(D.stage.A); D.why = D.stage.why; D.yours = D.now === star;
+  }
+  if (s === 4) { D.A = S.dull.a.A; D.key = S.dull.b; D.yours = false; D.no = S.dull.a.k; }
+  if (s === 4 || s === 5) { const A = D.A; D.i = D.key.i; D.side = nearSide(A, D.i); D.tried = P.tries & (1 << A.out[D.i].length) - 1; D.on = A.out[D.i].filter(e => !D.side[e.to]); D.found = A.out[D.i].some((e, k) => D.tried >> k & 1 && !D.side[e.to]); D.back = A.out[D.i].filter((e, k) => D.tried >> k & 1 && D.side[e.to]).length; }
+  if (s === 6) { D.left = [STOCK, S.fine.length, S.bridged.length, S.kept.length]; const fine = new Set(S.fine.map(a => a.k)), bridged = new Set(S.bridged.map(a => a.k)), kept = new Set(S.kept.map(a => a.k)); D.level = k => (kept.has(k) ? 3 : bridged.has(k) ? 2 : fine.has(k) ? 1 : 0); }
+  if (s === 7) { D.shelf = S.kept.slice(0, SHELF); const first = D.shelf.findIndex(a => a !== star); D.pick = P.pick ? Math.min(P.pick, D.shelf.length) - 1 : Math.max(0, first); D.now = D.shelf[D.pick]; D.A = D.now.A; D.yours = D.now === star; D.dots = walk(D.A, P.go); D.i = D.dots[D.dots.length - 1]; D.done = D.A.over[D.i]; D.over = !nearSide(D.A, D.now.key.i)[D.i] && D.i !== D.now.key.i; const count = m => D.shelf.filter((a, j) => m >> j & 1).length; D.funs = count(P.fun); D.bins = count(P.bin); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const SIZE = { big: [700, 440], emb: [700, 440], phone: [360, 496] };
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => WORDS[n] || String(n), Cap = t => t[0].toUpperCase() + t.slice(1), many = (n, one, more) => word(n) + " " + (n === 1 ? one : more || one + "s"), a_ = t => "a " + t;
+const two = phone => (phone ? { u: 46, x: 65, y: 36, head: [180, 15], under: 0, map: [6, 236, 348, 222], row: [6, 479, 348] } : { u: 52, x: 18, y: 92, head: [148, 62], under: 332, map: [296, 10, 396, 388], row: [296, 419, 396] });      // an attic and its map
+function moving(D, ctx, x, y, u, o, act, tried) {      // the attic with its arrows, or with one thing on its way
+  const { A } = D; if (o.anim) { arrows(ctx, A, D.i, x, y, u, act, tried); attic(ctx, A, A.at[o.anim.i], x, y, u, { anim: o.anim }); } else { attic(ctx, A, A.at[D.i], x, y, u); arrows(ctx, A, D.i, x, y, u, act, tried); }      // on its way the attic covers the arrows, but they can be tapped already
+}
+function goalSign(ctx, x, y, u) { thing(ctx, 1, "sofa", x - u * 2.9, y - u / 2, u); const c = palette(); line(ctx, [[x - u * 0.55, y], [x + u * 0.5, y]], c.ink, 3); poly(ctx, [[x + u * 0.72, y], [x + u * 0.36, y - u * 0.24], [x + u * 0.36, y + u * 0.24]], c.ink); stairs(ctx, 1, 0, x + u * 0.95, y - u / 2, u); }
+function scenePlay(D, F, ctx, o) {
+  const phone = F.form === "phone", u = phone ? 66 : 86, x = (F.W - 5 * u) / 2, y = phone ? 112 : 24, n = D.dots.length - 1; if (phone) goalSign(ctx, F.W / 2, 52, 44); moving(D, ctx, x, y, u, o, slide);
+  say(ctx, D.done ? "On the stairs, after " + many(n, "move") : n ? many(n, "move").replace(/^./, c => c.toUpperCase()) + " so far" : "No move yet", F.W / 2, y + 4 * u + (phone ? 40 : 38), { size: 16, bold: true, align: "center", color: D.done ? palette().good : "" });
+}
+function sceneWay(D, F, ctx) {
+  const L = two(F.form === "phone"), { A } = D, n = D.path.length - 1; say(ctx, D.k ? "The attic after " + many(D.k, "move") : "The attic at the start", ...L.head, { size: 15.5, bold: true, align: "center" }); attic(ctx, A, A.at[D.i], L.x, L.y, L.u);
+  if (L.under) say(ctx, D.i === D.key.i ? "This is the bridge." : D.k === n ? "The sofa is on the stairs." : D.k > D.cross ? "On the far side of the bridge" : "On the near side of the bridge", L.head[0], L.under, { size: 15, align: "center" });
+  map(ctx, A, L.map, { path: D.path, own: D.own, here: D.i, amber: [D.key.i], tag: [D.key.i, "the bridge"], cuts: D.P.inside ? cutsOf(A) : null }); keyRow(ctx, [["start", "start"], ["here", "this attic"], ["goal", "sofa on the stairs"]], ...L.row);
+}
+const cutsOf = A => A.cuts || (A.cuts = range(A.n).map(i => i > 0 && !A.over[i] && nearSide(A, i).filter(Boolean).length < A.n - 1));      // all dots whose loss cuts something off, even if it’s only a corner
+function sceneGone(D, F, ctx, o) {
+  const L = two(F.form === "phone"), { A } = D, c = palette(), i = o.scan || D.gone, side = o.scan ? nearSide(A, i) : D.side, split = o.scan ? !holds(A, side) : D.split, blocks = D.star.bridges.map(b => b.i).filter(b => (o.scan ? b < o.scan : D.P.all)); say(ctx, o.scan ? "Testing dot " + o.scan + " of " + A.n : "The position taken away", ...L.head, { size: 15.5, bold: true, align: "center" }); attic(ctx, A, A.at[i], L.x, L.y, L.u);
+  if (L.under) say(ctx, split ? "Without it, no way to the stairs" : "Without it, there are other ways", L.head[0], L.under, { size: 15, bold: true, align: "center", color: split ? c.bad : c.good });
+  map(ctx, A, L.map, { gone: i, color: j => (side[j] ? c.near : split ? c.far : c.dot), pale: j => !side[j] && !split, amber: blocks.filter(b => b !== i), cuts: D.P.inside ? cutsOf(A) : null, tap: take });
+  const other = D.lost ? [[split ? "far" : "dot", "cut off"]] : []; keyRow(ctx, [["gone", "gone"], ["near", "still in reach"], ...other, ...(blocks.length ? [["bridge", "needed"]] : [["goal", "on the stairs"]])], ...L.row);
+}
+const VERDICT = { [SHUT]: () => "no way to the stairs", [EASY]: A => "too easy, " + many(A.least, "move") + (A.least === 1 ? " is" : " are") + " enough", [JUMBLED]: () => "more than " + MOST_DOTS + " positions", [FINE]: A => "at least " + many(A.least, "move") };
+function sceneChange(D, F, ctx) {
+  const phone = F.form === "phone", L = two(phone), { A, stage, why } = D, c = palette(); say(ctx, D.c ? "After " + many(D.c, "change") : "Drawn by chance", ...L.head, { size: 15.5, bold: true, align: "center" }); attic(ctx, A, A.at[0], L.x, L.y, L.u, { ring: stage.come, ghost: stage.gone });
+  const news = [stage.gone && Cap(KIND[stage.gone[0]]) + " out", stage.come && (stage.gone ? "" : "New: ") + KIND[stage.come[0]] + (stage.gone ? " in" : "")].filter(Boolean).join(", "); if (L.under) { if (news) say(ctx, news, L.head[0], L.under, { size: 15, align: "center" }); say(ctx, Cap(VERDICT[why](A)), L.head[0], L.under + (news ? 27 : 0), { size: 15.5, bold: true, align: "center", color: why === FINE ? c.good : c.bad }); }
+  map(ctx, A, L.map, { path: why === EASY || why === FINE ? shortestFrom(A, 0) : null, own: 99 }); const size = A.big ? "a tangle of more than " + MOST_DOTS + " dots" : many(A.n, "dot"); keyRow(ctx, [["start", "start"], ...(why === SHUT ? [["dot", size.replace(/^./, q => q.toUpperCase()) + ", none on the stairs"]] : why === JUMBLED ? [["dot", Cap(size)]] : [["dot", A.n + " dots"], ["goal", "sofa on the stairs"]])], ...L.row);
+}
+function sceneBridge(D, F, ctx, o) {
+  const phone = F.form === "phone", L = two(phone), { A } = D, c = palette(), e = o.anim; say(ctx, D.s === 4 ? "Attic " + D.no + ", on its bridge" : "Your attic, on its bridge", ...L.head, { size: 15.5, bold: true, align: "center" }); moving(D, ctx, L.x, L.y, L.u, o, attempt, D.tried);
+  if (L.under) { say(ctx, Cap(many(D.key.things, "thing")) + " can move", L.head[0], L.under, { size: 17, bold: true, align: "center" }); if (D.s === 5) say(ctx, "(in the last step: " + word(D.S.dull.b.things) + ")", L.head[0], L.under + 25, { size: 14, align: "center", color: c.muted }); }
+  map(ctx, A, L.map, { color: i => (i === D.i ? c.bridge : D.side[i] ? c.near : c.far), amber: [D.i], here: D.i, tried: A.out[D.i].map((q, k) => [q.to, !D.side[q.to], k]).filter(q => D.tried >> q[2] & 1), dotAt: e && [D.i, e.to, e.t], tag: [D.i, "you"] }); keyRow(ctx, [["start", "start"], ["near", "this side"], ...(D.key.beyond > 1 ? [["far", "across"]] : []), ["goal", "on the stairs"]], ...L.row);
+}
+function sceneSieve(D, F, ctx) {
+  const phone = F.form === "phone", c = palette(), { sieve } = D.P, cols = phone ? 20 : 25, rows = STOCK / cols, w = phone ? 17 : 25, h = phone ? 16 : 17, x = (F.W - cols * w) / 2, y = phone ? 62 : 74; const n = String(D.left[sieve]), t = sieve ? " of " + STOCK + " attics are left" : " attics, made by the program"; setFont(ctx, 30, true); const wn = ctx.measureText(n).width; setFont(ctx, 16, true); const wt = ctx.measureText(t).width, X = (F.W - wn - wt) / 2; say(ctx, n, X, y / 2 - 1, { size: 30, bold: true }); say(ctx, t, X + wn + 2, y / 2 + 3, { size: 16, bold: true });
+  range(STOCK).forEach(j => { const k = j + 1, l = D.level(k), a = x + j % cols * w, b = y + Math.floor(j / cols) * h, stays = l >= sieve, just = l === sieve - 1; box(ctx, a + 2, b + 2, w - 4, h - 4, stays ? (sieve === 3 ? c.bridge : c.near) : just ? c.edge : c.faint, null, 0, 2.5); if (k === D.star.k) box(ctx, a, b, w, h, null, c.ink, 2.4, 4); });
+  keyRow(ctx, sieve ? [[sieve === 3 ? "bridge" : "near", "left"], ["edge", "just fallen out"], ["frame", "your attic"]] : [["near", "one attic"], ["frame", "your attic"]], 6, y + rows * h + (phone ? 17 : 13), F.W - 12);
+}
+function scenePick(D, F, ctx, o) {
+  const phone = F.form === "phone", c = palette(), n = D.shelf.length, per = phone ? 6 : 12, pw = phone ? 58 : 56, ph = phone ? 50 : 54, u = 9.6, rows = Math.ceil(n / per), U = phone ? 64 : 73, y = phone ? 126 : 82, x = (F.W - 5 * U) / 2;
+  D.shelf.forEach((a, j) => { const r = Math.floor(j / per), m = Math.min(per, n - r * per), X = F.W / 2 - m * pw / 2 + (j % per) * pw + (pw - 5 * u) / 2, Y = (phone ? 9 : 14) + r * ph + (phone && rows < 2 ? 22 : 0), fun = D.P.fun >> j & 1, bin = D.P.bin >> j & 1; ctx.globalAlpha = bin ? 0.4 : 1; attic(ctx, a.A, a.A.at[0], X, Y, u); ctx.globalAlpha = 1; if (j === D.pick) box(ctx, X - 4, Y - 4, 5 * u + 8, 4 * u + 8, null, c.accent, 3, 5); else if (a === D.star) box(ctx, X - 3, Y - 3, 5 * u + 6, 4 * u + 6, null, c.ink, 2, 4); if (fun || bin) mark(ctx, X + 5 * u - 3, Y + 4 * u - 3, 9, !!fun); hit("shelf " + j, X - 4, Y - 4, 5 * u + 8, 4 * u + 8, "Attic " + a.k + (a === D.star ? ", yours" : "") + (fun ? ", kept" : bin ? ", thrown out" : ""), () => fetch_(j + 1), j === D.pick); });
+  moving(D, ctx, x, y, U, o, slide); const m = D.dots.length - 1; say(ctx, "Attic " + D.now.k + (D.yours ? ", yours" : "") + ": " + (D.done ? "on the stairs, after " + many(m, "move") : m ? many(m, "move") + " so far" + (D.over ? ", over the bridge" : "") : "at least " + many(D.A.least, "move")), F.W / 2, y + 4 * U + 32, { size: 16, bold: true, align: "center", color: D.done ? c.good : "" });
+}
+const SCENES = [scenePlay, sceneWay, sceneGone, sceneChange, sceneBridge, sceneBridge, sceneSieve, scenePick];
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), D = measure(P), [W, h] = SIZE[P.form], F = { form: P.form, W, h }; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(W * sharp) || canvas.height !== Math.round(h * sharp)) { canvas.width = Math.round(W * sharp); canvas.height = Math.round(h * sharp); }
+  const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, h, palette().bg); hits = []; board = null; shape = F; ctx.save(); SCENES[D.s](D, F, ctx, o); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most five short sentences), caption
+// ---------------------------------------------------------------------------
+const stop_ = t => (/[.?!”]$/.test(t) ? "" : "."), listed = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+function gist(D) {      // what is wrong with this attic, and what the program does about it
+  const { A, why, stages, c } = D, next = stages[c + 1], room_ = next && next.gone && next.come ? "one thing goes out and another comes in" : "one more thing comes in"; return why === SHUT ? "There’s no way to the stairs, so one thing goes out." : why === EASY ? Cap(many(A.least, "move")) + (A.least === 1 ? " is" : " are") + " enough, which is too easy, so " + room_ + "." : "The things can be jumbled into more than " + MOST_DOTS + " positions, so " + room_ + ".";
+}
+const cellsOf = m => range(SQUARES).filter(a => m >> a & 1), gapTo = (m, n) => Math.min(...cellsOf(m).flatMap(a => cellsOf(n).map(b => Math.abs(a % COLS - b % COLS) + Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS)))));
+function across(D) {      // the moves that lead across, in words. A thing that has to come closer to the sofa is the hardest to think of
+  const { A, i, on } = D, v = A.at[i], sofa = COVER[A.T[0]][v[0]]; if (on.length > 1) return Cap(word(on.length)) + " of the arrows lead across: " + on.map(e => "the " + nameOf(A, e) + " can move " + WAYS[e.d]).join(", or ") + ".";
+  const e = on[0], C = COVER[A.T[e.p]], closer = e.p && gapTo(C[v[e.p] + STRIDE[e.d]], sofa) < gapTo(C[v[e.p]], sofa); return "Only one arrow leads across: the " + nameOf(A, e) + " has to move " + WAYS[e.d] + (closer ? ", towards the sofa, which stays where it is." : e.p ? ", and the sofa stays where it is." : ".");
+}
+const sure = D => D.key.on === 1, beside = () => (state.form === "phone" ? "above" : "on the left");      // sure: only one move leads across, so that nobody can do without it
+const STEPS = [
+  ["Slide", D => (D.done ? "The sofa is on the stairs, after " + many(D.dots.length - 1, "move") : "Get the sofa to the stairs"),
+    D => (D.done ? "At least " + many(D.A.least, "move") + " are needed here. " + (sure(D) ? "One of yours counted for more than all the others: without it, nobody gets this sofa out. Did you notice which one it was?" : "One position on your way counted for more than all the others: nobody gets this sofa out without passing it. Did you notice which one it was?") + " The next step shows where you have been." : "The sofa is to leave this attic by the stairs, but other things are in the way. Everything here slides, one square at a time: tap an arrow, or drag a thing. A program drew this attic by chance. One " + (sure(D) ? "move" : "position") + " in it counts for more than all the others. See if you notice it when you get there."),
+    D => (D.done ? "One of your " + (sure(D) ? "moves" : "positions") + " counted for more than all the others. Did you notice which?" : "Everything slides, one square at a time: tap an arrow, or drag a thing.")],
+  ["The map", D => (D.crossed ? "You crossed a bridge with move " + (D.cross + 1) : "Every way to the stairs crosses one bridge"),
+    D => "Draw a dot for each position the attic can get into, and a line for each move. That makes " + D.A.n + " dots, and such a map is called a state graph. The thick line is " + (D.moved ? "your way" + (D.done ? "" : " so far, and the dotted one the shortest way on") : "the shortest way, since you haven’t moved yet") + ". The dots form two islands with one bridge between them, and " + (D.crossed ? "you have crossed it: with move " + (D.cross + 1) + "," : "move " + (D.cross + 1) + " leads over it,") + " from the position " + beside() + ".",
+    D => "Each dot is a position of the attic, each line a move, and the thick line is " + (D.moved ? "your way." : "the shortest way.")],
+  ["The bridge", D => (D.split ? "Without this dot, no way leads to the stairs" : D.lost ? "Without this dot, only " + (D.lost === 1 ? "one other is" : word(D.lost) + " others are") + " cut off" : "Without this dot, there’s a way round"),
+    D => (D.split ? "The map has come apart, and the stairs are on the other side: everybody who solves this attic has to pass this position. Such a dot is called an articulation point, or cut vertex. The program finds it without solving anything: it takes away one dot after another, and looks whether the map still holds. " + (D.P.all ? "It has tested all " + D.A.n + ", and every way needs " + many(D.star.bridges.length, "dot") + (D.row ? ", which lie in a row, as a bridge." : ".") : "Let it test every dot.") : "How can a program find the bridge? It takes one dot off the map, with all its lines. Here the sofa still gets to the stairs" + (D.lost ? ", and only a corner is cut off" : " another way") + ". Tap other dots, and look for one that the sofa can’t do without. Or let the program test them all."),
+    D => (D.split ? "So every solution has to pass this position, and the program finds it without solving anything." : "Tap other dots, and look for one that the sofa can’t do without.")],
+  ["By chance", D => (D.c ? "After " + many(D.c, "change") + ": " : "Drawn by chance: ") + VERDICT[D.why](D.A),
+    D => (D.c ? "" : (D.yours ? "Your attic began like this" : "This is how attic " + D.now.k + " began") + ", with things put in by chance. The program draws the map, and changes an attic that is too easy or too hard. How the game’s program does that isn’t told; here, one thing goes out or comes in. ") + (D.why === FINE ? "Neither too easy nor too hard: this attic may stay" + (D.yours ? ", and you know it, because it’s the attic of step 1" : "") + ". Next the program looks for a bridge in it, as in step 3." : gist(D) + " Then the program draws the map again."),
+    D => (D.why === FINE ? (D.yours ? "Neither too easy nor too hard, and you know it: it’s the attic of step 1." : "Neither too easy nor too hard, so this attic may stay.") : gist(D))],
+  ["Too narrow", D => (D.found ? "That was the key move, and nobody could miss it" : D.back ? "That one leads back. What is left?" : "Another attic on its bridge: find the move across"),
+    D => (D.found ? "This dot cuts the map in two, just like yours. But there was only one arrow back and one arrow on" + (D.key.left === 1 ? ", and on meant onto the stairs" : D.key.from === 1 ? ", right after the start" : "") + ". Grant’s team met the same: alone, such a point was often just a trivial move at the start or the end. So a bridge alone doesn’t make a clever move. What does your bridge have that this one hasn’t?" : "In this attic the program has found a bridge, too: every way to the stairs passes the position that you see. You’re standing on it. Tap the arrow that leads across."),
+    D => (D.found ? "There was one arrow back and one on. So a bridge alone doesn’t make a clever move." : "Every way to the stairs passes this position. Tap the arrow that leads across.")],
+  ["A choice", D => (D.found ? "At your bridge " + many(D.key.things, "thing") + " can move, and " + (sure(D) ? "one arrow leads" : word(D.on.length) + " arrows lead") + " across" : D.back ? Cap(many(D.back, "arrow")) + " tried, and you’re still on this side" : "Now your own bridge: which arrow leads across?"),
+    D => (D.found ? across(D) + " Here you can go wrong, and that is what helped Grant’s team: to keep bridges at which several pieces can move, since the right move is then harder to see. The program doesn’t have to understand the move. It counts the things that can move, and here it asks for " + word(CHOICE) + " or more." : "This is the bridge that you " + (walk(D.A, D.P.way).includes(D.i) ? "crossed" : "saw") + " in step 2. In the last attic there was only one arrow on and one back. Here " + word(D.key.things) + " things can move. " + (D.back ? "Try another arrow." : "Take a guess before you tap.")),
+    D => (D.found ? "With several things to move, the right move is harder to see. So that is what the program counts." : Cap(word(D.key.things)) + " things can move here. Take a guess before you tap.")],
+  ["The sieve", D => [STOCK + " attics by chance: which of them have a clever move?", D.left[1] + " of " + STOCK + " are neither too easy nor too hard", D.left[2] + " of these have a bridge", D.left[3] + " of " + STOCK + " stay: at their bridge there’s a choice"][D.P.sieve],
+    D => ["Few attics drawn by chance are good ones, so the program makes hundreds. Each little square is an attic, and the frame marks yours. Nobody has solved them. Let the program sift them: it has only their maps to go by.", "The first sieve: there is a way to the stairs, it takes at least " + word(LEAST_MOVES) + " moves, and the map has at most " + MOST_DOTS + " dots. The others weren’t right even after " + word(MOST_CHANGES) + " changes. These limits are ours. About the game we only know that there mustn’t be too many positions.", "The second sieve: there is a dot that every way to the stairs has to pass. The program has found it by taking dots away, as in step 3.", "The third sieve: at least " + word(CHOICE) + " things can move at the bridge, and it isn’t the first or the last move. Yours is among the few that stay. The program has drawn maps, taken dots away and counted things, and that was all."][D.P.sieve],
+    D => ["Nobody has solved them. Let the program sift them: it has only their maps to go by.", "There’s a way to the stairs, but not too short a one, and the map isn’t a tangle.", "In their maps there’s a dot that every way has to pass.", "At least " + word(CHOICE) + " things can move at the bridge, and it isn’t the first or the last move."][D.P.sieve]],
+  ["Your pick", D => (D.funs + D.bins ? "You keep " + D.funs + " and throw out " + D.bins + " of " + D.shelf.length : D.shelf.length < 2 ? "One attic is left, and the last word is yours" : Cap(word(D.shelf.length)) + " attics are " + (D.S.kept.length > SHELF ? "on the shelf" : "left") + ", and the last word is yours"),
+    () => "So that is how a program can tell where a clever move may be: every way has to pass one dot, and several things can move there. Whether an attic is fun, no map shows. Play a few, see if you notice the bridge, and keep what you like. If half of what a generator makes is garbage, that’s probably good enough, says Grant: trying some more is probably less work than improving the program.",
+    () => "The program finds where a clever move may be. Whether it’s fun, a person has to say."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const TIPS = [
+  () => "One move is one thing by one square. Things can’t be turned or lifted.", () => "The places of the dots mean nothing, only the lines do. Positions that are few moves apart are drawn close together.", () => "The start can’t be taken away. You can also choose a dot with the slider.", () => "A dashed outline shows what has just gone out, a yellow frame what has just come in.",
+  () => "After you have tried an arrow, the thing slides back, so that you stay on the bridge.", () => "After you have tried an arrow, the thing slides back, so that you stay on the bridge.", D => "Another name of the house gives another " + STOCK + " attics.", D => (D.S.kept.length > SHELF ? "The sieves have left " + D.S.kept.length + ". These are the first " + word(SHELF) + "." : "These are all that the sieves have left."),
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P, A, S } = D, c = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend"); const lg = el("ul", null, "legend"), row = (draw_, t, cls) => { const li = el("li", null, cls), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = c.panel; ctx.fillRect(0, 0, 28, 28); draw_(ctx); li.append(q, el("span", t)); lg.append(li); }, kept_ = labels; labels = null;
+  const pic = (shape_, name, t) => row(ctx => { const [w, h] = SHAPES[shape_], u = 24 / Math.max(w, h); thing(ctx, shape_, name, 14 - w * u / 2, 14 - h * u / 2, u); }, t), dots = s > 0 && s < 6, key = (kind, t) => row(ctx => { ctx.translate(8, 14); keyRow(ctx, [[kind, ""]], 0, 0, 12); }, t);
+  if (s !== 6) { pic(1, "sofa", "sofa"); row(ctx => stairs(ctx, 1, 0, 2, 8, 12), "stairs"); if (!dots) { pic(0, "box", "box"); pic(1, "trunk", "trunk"); pic(3, "carpet", "carpet"); pic(5, "wardrobe", "wardrobe"); } }
+  if (dots) { key("dot", "a position"); key("start", "the start"); key("goal", "sofa on the stairs"); if (s === 1) { key("here", "the attic beside it"); key("bridge", "the bridge"); } if (s === 2) { key("gone", "taken away"); key("near", "still in reach"); key("far", "cut off"); if (P.all) key("bridge", "every way needs it"); } if (s > 3) { key("near", "this side"); if (D.key.beyond > 1) key("far", "across"); row(ctx => mark(ctx, 14, 14, 9, true), "leads across"); row(ctx => mark(ctx, 14, 14, 9, false), "leads back"); } if (P.inside && (s === 1 || s === 2)) key("cut", "cuts something off"); }
+  if (s === 6) { key(P.sieve === 3 ? "bridge" : "near", "still in"); key("edge", "just fallen out"); key("faint", "fallen out before"); row(ctx => box(ctx, 5, 7, 18, 14, c.near, c.ink, 2.4, 3), "your attic"); } if (s === 7) { row(ctx => box(ctx, 5, 7, 18, 14, null, c.ink, 2.4, 3), "your attic"); row(ctx => mark(ctx, 14, 14, 9, true), "kept"); row(ctx => mark(ctx, 14, 14, 9, false), "thrown out"); } box_.append(lg); labels = kept_;
+  h3("Good to know"); p(TIPS[s](D)); if (!P.inside) return; h3("The inside");
+  if (s === 0 || s === 7) { p("This attic has " + A.n + " positions. You have seen " + new Set(D.dots).size + " of them."); p("From here it takes at least " + many(A.left[D.i], "more move", "more moves") + ", and " + many(D.done ? 0 : thingsAt(A, D.i), "thing") + " can move."); }
+  if (s === 1 || s === 2) { const cut = cutsOf(A).filter(Boolean).length, lines = A.nb.reduce((n, l) => n + l.length, 0) / 2; p(A.n + " dots and " + lines + " lines. The start is " + A.least + " moves away from the stairs."); p(cut + " dots have a thin ring: without one of these, something is cut off. But only " + word(D.star.bridges.length) + " of them " + (D.star.bridges.length === 1 ? "cuts" : "cut") + " off the stairs, the others only a corner."); }
+  if (s === 3) { p("Attic " + D.now.k + " of " + STOCK + ":"); D.stages.forEach((q, i) => p((i === D.c ? "→ " : "") + (i ? "Change " + i : "Drawn") + ": " + VERDICT[q.why](q.A) + ".")); }
+  if (s === 4 || s === 5) { p("All bridges of this attic, from the start to the stairs:"); (s === 4 ? S.dull.a : D.star).bridges.forEach(b => p((b.i === D.i ? "→ " : "") + "After " + many(b.from, "move") + ": " + many(b.things, "thing") + ", " + many(b.moves, "arrow") + ", " + word(b.on) + " across.")); }
+  if (s === 6) { p("The " + S.fine.length + " attics of the right size have " + S.bridges + " bridge dots together. " + S.narrow + " of these have one arrow back and one on, and " + S.ends + " lie one move from the start or the stairs."); p("The attics that stay: " + listed(S.kept.map(a => String(a.k))) + "."); }
+  if (s === 7) p("Its best bridge comes after " + many(D.now.key.from, "move") + " on the shortest way. There " + many(D.now.key.things, "thing") + " can move, and " + word(D.now.key.on) + " of " + many(D.now.key.moves, "arrow") + " " + (D.now.key.on === 1 ? "leads" : "lead") + " across.");
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+const afresh = () => { for (const k of ["at", "gone", "all", "other", "stage", "tries", "sieve"]) state[k] = DEFAULTS[k]; };
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); afresh(); state.step = to; update(); }      // each step begins as it’s meant to be seen first. The reader’s way and choice stay
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+
+// ---------------------------------------------------------------------------
+// What the buttons, taps and drags do. Things slide visibly, unless the reader prefers calm
+// ---------------------------------------------------------------------------
+let film = 0, pending = null, renderCount = 0, shown = null;
+function halt() { cancelAnimationFrame(film); film = 0; if (pending) { const f = pending; pending = null; f(); } }      // whatever is on its way arrives at once
+function play(ms, frame, commit) { pending = commit || null; const end = () => { film = 0; if (pending) { const f = pending; pending = null; f(); } update(); }; if (calm.matches) { end(); return; } let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else end(); }; film = requestAnimationFrame(go); }
+const soft = t => t * t * (3 - 2 * t), walkKey = () => (state.step === 7 ? "go" : "way");
+function slide(k) {      // steps 1 and 8: one thing by one square
+  halt(); const { A } = shown.D, key = walkKey(), dots = walk(A, state[key]), i = dots[dots.length - 1], e = A.out[i][k]; if (!e) return; state[key] = onward(A, state[key], k); update(); play(130, t => draw(view, state, { anim: { i, p: e.p, d: e.d, t: soft(t) } }));
+}
+function attempt(k) {      // steps 5 and 6: try an arrow at the bridge. The thing slides and comes back
+  halt(); const { A, i } = shown.D, e = A.out[i][k]; if (!e) return; play(950, t => draw(view, state, { anim: { i, p: e.p, d: e.d, to: e.to, t: soft(t < 0.35 ? t / 0.35 : t < 0.68 ? 1 : (1 - t) / 0.32) } }), () => { state.tries |= 1 << k; });
+}
+function take(i) { halt(); state.gone = i; update(); }
+function testAll() { halt(); const { A, star } = shown.D; play(Math.min(2600, A.n * 34), t => draw(view, state, { scan: 1 + Math.floor(t * (A.n - 1)) }), () => { state.all = 1; state.gone = star.key.i; }); }
+function fetch_(n) { halt(); state.pick = n; state.go = ""; update(); }
+function hint() {      // one good move, on a shortest way
+  const { A, i } = shown.D; if (A.over[i]) return; slide(A.out[i].findIndex(e => A.left[e.to] === A.left[i] - 1));
+}
+function judge(fun) { halt(); const b = 1 << shown.D.pick, on = fun ? "fun" : "bin", off = fun ? "bin" : "fun"; if (!state.pick) state.pick = shown.D.pick + 1; state[on] ^= b; state[off] &= ~b; update(); }
+const NAME_A = ["Mill", "Rose", "Linden", "Harbour", "Baker", "Station", "Garden", "Chapel", "Orchard", "Market", "Willow", "Weaver", "Canal", "Cherry", "Tanner"], NAME_B = ["Street", "Lane", "Row", "Hill", "Yard", "Square"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["An attic from above, full of things, with a sofa and a staircase", "An attic, and the map of all its positions with a way drawn in", "An attic, and its map with one dot taken away", "An attic that is being changed, and its map", "An attic on its bridge, with two arrows, and its map in two colours", "The attic of step 1 on its bridge, with an arrow for each possible move, and its map in two colours", STOCK + " little squares, one for each attic", "A shelf with little attics, and one of them large"];
+const heard = D => (D.s === 0 || D.s === 7 ? " " + Cap(many(D.dots.length - 1, "move")) + " made. " + (D.done ? "The sofa is on the stairs." : Cap(many(D.A.out[D.i].length, "arrow")) + " can be chosen.") : D.s === 1 ? " " + D.A.n + " dots. The bridge comes after move " + D.cross + "." : D.s === 4 || D.s === 5 ? " " + Cap(many(D.key.things, "thing")) + " can move." : "");
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach. The dots have a slider instead
+  const holder_ = $("hots"), W = [shape.W, shape.h], list = hits.filter(h => !h.id.startsWith("dot")), old = new Map([...holder_.children].map(b => [b.dataset.id, b])); for (const [id, b] of old) if (!list.some(h => h.id === id)) b.remove();
+  list.forEach((h, i) => {
+    let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => { const q = hits.find(k => k.id === h.id); if (q) q.go(); }); }
+    if (b.textContent !== h.label) { b.textContent = h.label; b.setAttribute("aria-label", h.label); } if (h.on === undefined) b.removeAttribute("aria-pressed"); else b.setAttribute("aria-pressed", String(h.on)); b.style.cssText = "left:" + h.x / W[0] * 100 + "%;top:" + h.y / W[1] * 100 + "%;width:" + h.w / W[0] * 100 + "%;height:" + h.h / W[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null);
+  });
+}
+function update(o = {}) {      // quiet: a slider is being moved, so the address waits until it’s let go
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; if (!o.quiet) { syncLayout(); writeHash(); }
+  const { D, ms } = draw(view, state), title_ = titleOf(D); shown = { D };
+  if (s === 0 || s === 7) { $("hint").disabled = D.done; $("undo").disabled = $("anew").disabled = D.dots.length < 2; } if (s === 1) { $("at").max = D.path.length - 1; $("at").value = D.k; $("atOut").textContent = D.k; } if (s === 2) { $("gone").max = D.A.n - 1; $("gone").value = D.gone; $("goneOut").textContent = D.gone; }
+  if (s === 3) { $("change").textContent = D.c < D.stages.length - 1 ? "Change one thing" : "Back to the first draw"; $("another").disabled = D.list.length < 2; } $("again").disabled = !D.tried;
+  document.querySelectorAll("[data-sieve]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.sieve === state.sieve))); if (s === 7) { $("fun1").setAttribute("aria-pressed", String(!!(state.fun >> D.pick & 1))); $("bin1").setAttribute("aria-pressed", String(!!(state.bin >> D.pick & 1))); }
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "The house “" + state.seed + "”" + (s === 6 || s === 3 || s === 4 || s === 7 ? "" : ", attic " + D.star.k + " of " + STOCK); view.setAttribute("aria-label", SEEN_AS[s] + "." + heard(D) + " Step " + (s + 1) + ": " + title_ + stop_(title_));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- Tap, drag, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.h / r.height]; };
+function under_(x, y) { let best = null, near = Infinity; for (const h of hits) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { const d = Math.hypot(x - h.x - h.w / 2, y - h.y - h.h / 2); if (d < near) { near = d; best = h; } } return best; }
+function pieceAt(x, y) {      // the thing under the finger, if it can move
+  if (!board) return -1; const { A, i, u } = board, a = Math.floor((x - board.x) / u), b = Math.floor((y - board.y) / u); if (a < 0 || b < 0 || a >= COLS || b >= ROWS) return -1; const bit = 1 << b * COLS + a, p = A.at[i].findIndex((v, q) => COVER[A.T[q]][v] & bit); return A.out[i].some(e => e.p === p) ? p : -1;
+}
+function pushed(p, dx, dy) {      // the arrow of thing p that points most the way of dx, dy
+  const { A, i } = board; let best = -1, most = -Infinity; A.out[i].forEach((e, k) => { const v = [dx, -dx, dy, -dy][e.d]; if (e.p === p && v > most) { most = v; best = k; } }); return [best, most];
+}
+let held = null;
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("hint", hint); on("undo", () => { halt(); const k = walkKey(); state[k] = noted(shown.D.A, shown.D.dots.slice(0, -1)); update(); }); on("anew", () => set(walkKey(), ""));
+  on("every", testAll); on("change", () => set("stage", shown.D.c < shown.D.stages.length - 1 ? shown.D.c + 1 : 0)); on("another", () => { halt(); state.other = (state.other % shown.D.list.length + 1) % shown.D.list.length; state.stage = 0; update(); }); on("again", () => set("tries", 0)); on("fun1", () => judge(true)); on("bin1", () => judge(false));
+  document.querySelectorAll("[data-sieve]").forEach(b => b.addEventListener("click", () => set("sieve", +b.dataset.sieve))); for (const k of ["at", "gone"]) { $(k).addEventListener("input", e => { halt(); state[k] = +e.target.value; update({ quiet: true }); }); $(k).addEventListener("change", () => update()); } for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = seed => { halt(); afresh(); Object.assign(state, { way: "", go: "", pick: 0, fun: 0, bin: 0 }); set("seed", seed); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(3)); fresh(1 + r[0] % 99 + " " + NAME_A[r[1] % NAME_A.length] + " " + NAME_B[r[2] % NAME_B.length]); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  view.addEventListener("touchstart", e => { const t = e.touches[0]; if (t && shape && (pieceAt(...placeAt(t)) >= 0 || under_(...placeAt(t)))) e.preventDefault(); }, { passive: false });      // a finger on a thing moves the thing, and elsewhere the page
+  view.addEventListener("pointerdown", e => { if (e.button) return; const at = placeAt(e); held = { at, p: pieceAt(...at), moved: false, tap: under_(...at) }; if (held.p >= 0) view.setPointerCapture(e.pointerId); });
+  view.addEventListener("pointermove", e => {
+    const at = placeAt(e); if (!held) { if (e.pointerType === "mouse") view.style.cursor = under_(...at) || pieceAt(...at) >= 0 ? "pointer" : ""; return; } if (held.p < 0 || !board || held.stop) return; const dx = at[0] - held.at[0], dy = at[1] - held.at[1], [k, far] = pushed(held.p, dx, dy); if (far < board.u * 0.5) return; const { A, i, u } = board, move = A.out[i][k], goes = A.at[i][held.p] + STRIDE[move.d], shape_ = A.T[held.p]; held.moved = true;
+    held.at = [held.at[0] + [1, -1, 0, 0][move.d] * u, held.at[1] + [0, 0, 1, -1][move.d] * u]; if (state.step === 4 || state.step === 5) held.stop = true; board.act(k); if (!held.stop) held.p = board.A.at[board.i].findIndex((a, p) => a === goes && board.A.T[p] === shape_ && (p === 0) === (held.p === 0));
+  });
+  const release = e => { const h = held; held = null; if (!h || h.moved || e.type === "pointercancel") return; const at = placeAt(e); if (Math.hypot(at[0] - h.at[0], at[1] - h.at[1]) > 14) return; if (h.tap) { h.tap.go(); return; } if (h.p >= 0 && board) { const { A, i, x, y, u } = board, [a, b] = placeOf(A.at[i][h.p], x, y, u), [w, v] = SHAPES[A.T[h.p]], [k] = pushed(h.p, at[0] - a - w * u / 2, at[1] - b - v * u / 2); board.act(k); } };
+  view.addEventListener("pointerup", release); view.addEventListener("pointercancel", release);
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); else if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

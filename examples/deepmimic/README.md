@@ -55,6 +55,14 @@ The steps follow the paper. Steps 2 to 8 repeat.
 
 What came before? Networks that learned to walk for points alone moved oddly. Controllers written by hand needed somebody's insight for each new skill. An older system, SAMCON, could do acrobatics from clips, but the authors call it complex. The parts of their own "have been known for some time", they write, and only the combination is new ([Peng et al., paper, 2018](https://arxiv.org/abs/1804.02717)).
 
+**Why not just play the clip?** We found nothing about it in the paper, so the demo tries it with a flat ostrich of our own, with weight and a spring in each of six joints. Springs that pull towards the poses of a recorded walk let it fall after 0.8 seconds, although its joints are only 3° off on average. A small network that looks 30 times a second walks. It doesn't ask for the angles of the recording: its requests are 12° off on average, and the body then comes within 2°. Steps 4 to 6 follow the table above, in small and with a simpler way of training. The experiments and all counts are ours.
+
+<div class="demo" data-demo="the-recording-that-falls-over" data-step="1" data-steps="1-8" markdown>
+
+[Interactive demo: The recording that falls over, steps 1 to 8](../../demos/the-recording-that-falls-over.html#step=1&steps=1-8)
+
+</div>
+
 **The public code does it a little differently,** and did so from its first version in October 2018 (our reading):
 
 - **There are five kinds of points.** The fifth is for the pelvis: where it is, how it's turned and how it moves. The shares are 50% angles, 5% speed, 15% hands and feet, 20% pelvis and 10% centre of mass ([SceneImitate.cpp](https://github.com/xbpeng/DeepMimic/blob/1f915c52fcd4b95b5f5f15b759ae91bd81e9a801/DeepMimicCore/scenes/SceneImitate.cpp)).

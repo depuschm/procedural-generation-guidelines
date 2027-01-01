@@ -7,9 +7,9 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (173 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (186 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
-- **A known method** (108 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (148 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **How the game does it, in outline** (188 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **A known method** (109 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
+- **Our own question** (147 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -56,10 +56,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Procedural animation
 
-21 demos. The guidelines: [Procedural animation](../specific/animation/README.md).
+22 demos. The guidelines: [Procedural animation](../specific/animation/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [The recording that falls over](the-recording-that-falls-over.html) | A simulated body can’t simply play a recording: it looks at itself all the time and asks for other angles. | A known method | [DeepMimic](../examples/deepmimic/README.md) |
 | 10 | [Who closes the lips?](who-closes-the-lips.html) | Why overlapping mouth shapes never quite close the lips, and why a rule must have the last word. | A known method | [Cyberpunk 2077](../examples/cyberpunk-2077/README.md) |
 | 9 | [A good grip in the wrong place](a-good-grip-in-the-wrong-place.html) | How fingers close round any shape, joint by joint, and why the hand should hardly move for it. | How the game does it, in outline | [Lone Echo](../examples/lone-echo/README.md) |
 | 9 | [Legs that find their own steps](procedural-walk.html) | How legs walk without animation: a foot stays put until the body is too far away, then steps. | A known method |  |
@@ -263,7 +264,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-60 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+61 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -276,6 +277,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Brogue's rooms, loops and lakes](brogue-levels.html) | How Brogue builds a level: rooms join door to wall, then extra doorways shorten the long walks. | How the game does it | [Brogue](../examples/brogue/README.md) |
 | 9 | [Rooms on a grid](room-floors.html) | How a Binding of Isaac floor grows from its start room, with the boss in a dead end. | How the game does it | [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) |
 | 9 | [Fewer corridors, longer walk](darkest-expedition.html) | With fewer corridors a map takes longer to explore, not shorter: dead ends send you back the same way. | How the game does it, in outline | [Darkest Dungeon](../examples/darkest-dungeon/README.md) |
+| 9 | [How a room written with letters gets into a building](a-room-written-with-letters.html) | How rooms typed as rows of letters join at their doors, and why one without a door is never seen. | How the game does it, in outline | [Dungeons of Dredmor](../examples/dungeons-of-dredmor/README.md) |
 | 9 | [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
 | 9 | [One purse for a crowd and for an empty place](the-same-purse-for-every-place.html) | If every place spends the same points, a place that looks nearly empty hides the most. | How the game does it, in outline | [Everspace](../examples/everspace/README.md) |
 | 9 | [The same library in another house](the-same-library-in-another-house.html) | A room made once by hand becomes a new problem when its doors and guards are decided outside it. | How the game does it, in outline | [Monaco 2](../examples/monaco-2/README.md) |
@@ -553,6 +555,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Leaves that always get home](leaves-that-always-get-home.html) | How one search finds every position of a puzzle and shows where the player can no longer win. | How the game does it | [Skiddy](../examples/skiddy/README.md) |
 | 9 | [Stacked on the quay](stacked-on-the-quay.html) | A puzzle built from its solution can be solved, but the building decides how often careless players win. | How the game does it | [Mahjong solitaire](../examples/mahjong-solitaire/README.md) |
 | 9 | [The bench that wears out](the-bench-that-wears-out.html) | Why a game of finding groups gets poorer during play, found by changing one thing at a time. | How the game does it | [SET](../examples/set-card-game/README.md) |
+| 9 | [The move that everything hangs on](the-move-that-everything-hangs-on.html) | How a program finds sliding puzzles with one clever move by looking at a map of all positions. | How the game does it, in outline | [Islands of Insight](../examples/islands-of-insight/README.md) |
 | 9 | [The wombat gave up ten times](the-wombat-gave-up-ten-times.html) | How to get hard puzzles from a generator that can't aim: keep the ones that a player fails. | How the game does it, in outline | [Boxoban](../examples/boxoban/README.md) |
 | 9 | [Box puzzles that can always be solved](box-puzzles.html) | How to make box-pushing puzzles that can always be solved: start solved, pull backwards, keep the farthest position. | A known method |  |
 | 8 | [Puzzles graded by a solver that imitates players](pond-planks.html) | How a puzzle generator uses a solver that thinks like a player to measure how hard puzzles are. | How the game does it | [Linjat](../examples/linjat/README.md) |
@@ -571,7 +574,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 7 | [Where the stones come to rest](where-the-stones-come-to-rest.html) | Puzzles that start where the last one ended can get longer by themselves, and random tests miss it. | Our own question | [Ricochet Robots](../examples/ricochet-robots/README.md) |
 | 6 | [Fair puzzles made with a solver](solver-puzzles.html) | How a puzzle collection keeps its puzzles fair: a solver that reasons like a player tests every candidate. | How the game does it, in outline | [Simon Tatham's Portable Puzzle Collection](../examples/simon-tathams-puzzles/README.md) |
 | 6 | [Right so far, and wrong](right-so-far-and-wrong.html) | Two puzzles with one solution each can differ fourteenfold in how many wrong answers look right. | Our own question | [Knotwords](../examples/knotwords/README.md) |
-| 6 | [The one gap in the hedge](the-one-gap-in-the-hedge.html) | Some sliding puzzles have one position that every solution must pass, but that doesn't make them hard. | Our own question | [Islands of Insight](../examples/islands-of-insight/README.md) |
 | 6 | [Too many cousins](too-many-cousins.html) | Counting how many answers look alike predicts quite well which guessing puzzles are hard. | Our own question | [Wordle](../examples/wordle/README.md) |
 
 ### Game rules and whole games
@@ -869,6 +871,7 @@ Demos that no page shows any more. They still work, and each says why it is here
 | --- | --- | --- | --- | --- | --- |
 | 7 | [Shelves for an old cat](shelves-for-an-old-cat.html) | [Tanagra](../examples/tanagra/README.md) | 31 December 2026 | The new demo shows the same method where it belongs, in a jumping level. Step 7, on what a named reason is worth after a bare no, is still worth a look. | [A level built round your platforms](a-level-built-round-your-platforms.html) (9) |
 | 6 | [Does the enemy learn, or is it luck?](does-the-enemy-learn-or-is-it-luck.html) | [Phoenix Point](../examples/phoenix-point/README.md) | 31 December 2026 | A question of our own about how long players need to notice that an enemy learns. The new demo follows the game's own plan. | [Whoever wins gets the harder game](whoever-wins-gets-the-harder-game.html) (9) |
+| 6 | [The one gap in the hedge](the-one-gap-in-the-hedge.html) | [Islands of Insight](../examples/islands-of-insight/README.md) | 1 January 2027 | The new demo follows the makers' program in its own order. Here simple players test the chosen puzzles in the last steps, and they don't get stuck longer at the key position than elsewhere. | [The move that everything hangs on](the-move-that-everything-hangs-on.html) (9) |
 | 5 | [Room for one more tent](room-for-one-more-tent.html) | [Populous](../examples/populous/README.md) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) (9) |
 | 5 | [The one behind reads the bends](the-one-behind-reads-the-bends.html) | [DiRT 4](../examples/dirt-4/README.md) | 1 January 2027 | It asks several questions of our own. Two of them aren't in the new demo: how soon the same pieces come back, and when a call comes too late. | [Every bend called, on a road made just now](every-bend-called-on-a-road-made-just-now.html) (9) |
 | 5 | [Two paths mown last](two-paths-mown-last.html) | [MiniHack](../examples/minihack/README.md) | 1 January 2027 | The new demo runs the level file's own rules line by line. Here seven ways to place the paths are compared, among them one that does harm, and a search finds the squares that can't be reached. | [Two lines that keep the promise](two-lines-that-keep-the-promise.html) (10) |
