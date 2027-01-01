@@ -6,10 +6,10 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (172 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (183 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it** (173 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it, in outline** (186 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (108 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
-- **Our own question** (150 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
+- **Our own question** (148 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
 ## Demos by kind of content
 
@@ -133,10 +133,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dialogue and text
 
-15 demos. The guidelines: [Dialogue and text](../specific/dialogue-and-text/README.md).
+16 demos. The guidelines: [Dialogue and text](../specific/dialogue-and-text/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [Every bend called, on a road made just now](every-bend-called-on-a-road-made-just-now.html) | Calls for a road nobody has driven are recorded before it exists, in an even voice that fits any order. | How the game does it, in outline | [DiRT 4](../examples/dirt-4/README.md) |
 | 9 | [How a program writes a card, letter by letter](a-card-letter-by-letter.html) | A program can write believable cards by guessing the next letter without knowing what a word or a price means. | How the game does it, in outline | [RoboRosewater](../examples/roborosewater/README.md) |
 | 8 | [One evening, many tellers](one-evening-many-tellers.html) | How a program tells the same events in many ways by changing who knows, who speaks and when. | How the game does it | [Curveship](../examples/curveship/README.md) |
 | 8 | [Planet descriptions that agree with a model](improv-planets.html) | How a generated description avoids contradicting itself: only phrases that agree with the known facts may be used. | How the game does it | [Voyageur](../examples/voyageur/README.md) |
@@ -262,12 +263,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Dungeons and levels
 
-59 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
+60 demos. The guidelines: [Dungeons and levels](../specific/dungeons/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [A dungeon that is made when you open the door](a-dungeon-behind-each-door.html) | How a program makes a whole dungeon in one moment, and why two keys spare it all planning. | How the game does it | [Crossfire](../examples/crossfire/README.md) |
 | 10 | [The mole that counts](the-mole-that-counts.html) | If places are numbered while digging, a key with a smaller number than its lock is always reachable. | How the game does it | [Captive and Liberation](../examples/captive/README.md) |
+| 10 | [Two lines that keep the promise](two-lines-that-keep-the-promise.html) | A text full of chance can promise a way through, if the lines that clear it come last. | How the game does it | [MiniHack](../examples/minihack/README.md) |
 | 10 | [Far from the trumpet](far-from-the-trumpet.html) | How to find the two rooms farthest apart on foot, and when the quick search is wrong. | A known method | [The Dungeoning](../examples/the-dungeoning/README.md) |
 | 9 | [A level from a path and room templates](spelunky-rooms.html) | How a Spelunky level is built: first a path through 16 rooms, then a hand-made template for each. | How the game does it | [Spelunky](../examples/spelunky/README.md) |
 | 9 | [A maze grown round three rooms](a-maze-round-three-rooms.html) | Why a program should place the rooms that must exist first, and let a maze grow round them. | How the game does it | [Eldritch](../examples/eldritch/README.md) |
@@ -277,6 +279,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [How a ship is put together from rooms](a-ship-from-rooms.html) | How a ship grows so that every room can be reached, and how keys then go into its dead ends. | How the game does it, in outline | [Heat Signature](../examples/heat-signature/README.md) |
 | 9 | [One purse for a crowd and for an empty place](the-same-purse-for-every-place.html) | If every place spends the same points, a place that looks nearly empty hides the most. | How the game does it, in outline | [Everspace](../examples/everspace/README.md) |
 | 9 | [The same library in another house](the-same-library-in-another-house.html) | A room made once by hand becomes a new problem when its doors and guards are decided outside it. | How the game does it, in outline | [Monaco 2](../examples/monaco-2/README.md) |
+| 9 | [Where sixty crabs come out of the sand](where-the-crabs-come-out.html) | Enemies from a few changing places are fairer and more varied, but a polite distance can shut them out. | How the game does it, in outline | [Crab Champions](../examples/crab-champions/README.md) |
 | 9 | [Rooms and mazes](rooms-and-mazes.html) | How a dungeon is made from scattered rooms, mazes between them, a few doors and filled-in dead ends. | A known method |  |
 | 8 | [A building from a list of layers](list-of-layers.html) | How a list of small steps builds a dungeon, and what breaks when two of them swap places. | How the game does it | [Space Station 14](../examples/space-station-14/README.md) |
 | 8 | [A cathedral level from a seed](diablo-cathedral.html) | How Diablo's cathedral levels grow from a central hall and come back the same on every visit. | How the game does it | [Diablo](../examples/diablo/README.md) |
@@ -323,7 +326,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [A house the cat can go round](a-house-the-cat-can-go-round.html) | Rooms joined door to door rarely form loops; more door places and a well-chosen spot change that. | Our own question | [Monaco 2](../examples/monaco-2/README.md) |
 | 6 | [How many cabins must the carpenter build?](how-many-cabins.html) | How many hand-made rooms of each shape a generator needs, and how many a player still sees twice. | Our own question | [Eldritch](../examples/eldritch/README.md) |
 | 6 | [The museum night with a wrong turn](the-museum-night-with-a-wrong-turn.html) | A house tuned to a curve of tension works on the shortest way, but not for somebody lost. | Our own question | [Sonancia](../examples/sonancia/README.md) |
-| 5 | [Two paths mown last](two-paths-mown-last.html) | Two crooked paths drawn last over random obstacles always join all corners; drawn first they do nothing. | Our own question | [MiniHack](../examples/minihack/README.md) |
 | 4 | [A house you needn't empty](a-house-you-neednt-empty.html) | With a guaranteed way out nobody gets stuck, but going on is always right unless a clock runs. | Our own question | [The Swindle](../examples/the-swindle/README.md) |
 
 ### Space: galaxies, stars and planets
@@ -351,7 +353,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Cities, roads and buildings
 
-26 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
+25 demos. The guidelines: [Cities, roads and buildings](../specific/cities/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -379,7 +381,6 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 6 | [A house that fits its hill](a-house-that-fits-its-hill.html) | How to set houses on a slope: pick even ground first, then change only the land you need. | How the game does it, in outline | [Generative Design in Minecraft (GDMC)](../examples/gdmc/README.md) |
 | 6 | [Rooms for every address](address-rooms.html) | How a flat is divided into rooms: the most important room first, each tried in every free spot. | How the game does it, in outline | [Shadows of Doubt](../examples/shadows-of-doubt/README.md) |
 | 5 | [How far is a quarter of an hour?](how-far-is-a-quarter-of-an-hour.html) | A town grows dense where bread, work and school are a short walk away, and thins out beyond. | Our own question | [Transport Fever](../examples/transport-fever/README.md) |
-| 5 | [The one behind reads the bends](the-one-behind-reads-the-bends.html) | Road pieces laid by dice alone soon get stuck; looking one cell ahead and stepping back helps. | Our own question | [DiRT 4](../examples/dirt-4/README.md) |
 | 4 | [A village at the speed of a snail](a-village-at-the-speed-of-a-snail.html) | How large a city, how long its streets and how fine its detail should be follows from speed. | Our own question |  |
 
 ### Ecosystems and economies
@@ -452,7 +453,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Quests, stories and histories
 
-31 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
+32 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -461,6 +462,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Grandpa knows, Grandma seeks](grandpa-knows-grandma-seeks.html) | How a hunter stays near without cheating: a helper knows your place but gives only a rough hint. | How the game does it, in outline | [Alien](../examples/alien-isolation/README.md) |
 | 9 | [How two writers who never met tell one story](two-writers-who-never-met.html) | Stories by strangers join up if each leaves a mark on somebody or looks for one, instead of naming another. | How the game does it, in outline | [Old World](../examples/old-world/README.md) |
 | 9 | [The long pause: before or after the big wave?](a-caterer-on-credit.html) | If a program buys waves first and pays afterwards, the same pauses fall after the big ones, not before. | How the game does it, in outline | [Roche Fusion](../examples/roche-fusion/README.md) |
+| 9 | [The stone that came too early](the-stone-that-came-too-early.html) | Too much luck can break a story, and then a new rule isn't enough: saved games need repair, too. | How the game does it, in outline | [Children of Morta](../examples/children-of-morta/README.md) |
 | 9 | [The true story makes the others false](the-true-story-makes-the-others-false.html) | Nobody has to write false leads: each one is the true clue of another night. | How the game does it, in outline | [Murder on the Zinderneuf and Covert Action](../examples/covert-action/README.md) |
 | 9 | [Four ways to hide the same key](four-ways-to-hide-the-same-key.html) | Each quick way to hide key items favours some results; only throwing until it works is always even. | A known method | [A Link to the Past Randomizer](../examples/alttpr/README.md) |
 | 8 | [Directors that buy monsters with credits](ror2-directors.html) | How Risk of Rain 2 buys its monsters: credits grow with time and are spent on one kind. | How the game does it | [Risk of Rain 2](../examples/risk-of-rain-2/README.md) |
@@ -868,6 +870,8 @@ Demos that no page shows any more. They still work, and each says why it is here
 | 7 | [Shelves for an old cat](shelves-for-an-old-cat.html) | [Tanagra](../examples/tanagra/README.md) | 31 December 2026 | The new demo shows the same method where it belongs, in a jumping level. Step 7, on what a named reason is worth after a bare no, is still worth a look. | [A level built round your platforms](a-level-built-round-your-platforms.html) (9) |
 | 6 | [Does the enemy learn, or is it luck?](does-the-enemy-learn-or-is-it-luck.html) | [Phoenix Point](../examples/phoenix-point/README.md) | 31 December 2026 | A question of our own about how long players need to notice that an enemy learns. The new demo follows the game's own plan. | [Whoever wins gets the harder game](whoever-wins-gets-the-harder-game.html) (9) |
 | 5 | [Room for one more tent](room-for-one-more-tent.html) | [Populous](../examples/populous/README.md) | 31 December 2026 | It counts how an invented warden with invented prices levels invented meadows, and the result is what one expects. Its question, how much of a generated land is left when players may reshape it, is still a good one. | [How a short table becomes five hundred worlds](five-hundred-worlds-from-a-table.html) (9) |
+| 5 | [The one behind reads the bends](the-one-behind-reads-the-bends.html) | [DiRT 4](../examples/dirt-4/README.md) | 1 January 2027 | It asks several questions of our own. Two of them aren't in the new demo: how soon the same pieces come back, and when a call comes too late. | [Every bend called, on a road made just now](every-bend-called-on-a-road-made-just-now.html) (9) |
+| 5 | [Two paths mown last](two-paths-mown-last.html) | [MiniHack](../examples/minihack/README.md) | 1 January 2027 | The new demo runs the level file's own rules line by line. Here seven ways to place the paths are compared, among them one that does harm, and a search finds the squares that can't be reached. | [Two lines that keep the promise](two-lines-that-keep-the-promise.html) (10) |
 | 5 | [Which market shall we open?](which-market-shall-we-open.html) | [Populous](../examples/populous/README.md), [Anno](../examples/anno/README.md) | 31 December 2026 | Most of its steps show what anybody would expect, and sorting by shade only helps because we built a judge who likes shade. Step 8, when to stop looking, is still worth a look. | [The luckiest of a thousand](the-luckiest-of-a-thousand.html) (7), [A place for the tea house](a-place-for-the-tea-house.html) (5) |
 | 4 | [A tree from sixty bits](a-tree-from-sixty-bits.html) | [The Powder Toy](../examples/the-powder-toy/README.md) | 31 December 2026 | It puts growth rules of its own in place of the game's public ones, so its counts differ from the game's. Its second half, on crossing two seeds and breeding towards a goal, is still worth a look. | [How a grain of seed grows its tree](a-tree-that-carries-its-plan.html) (10) |
 | 4 | [Plain rooms, better tools](plain-rooms-better-tools.html) | [Heat Signature](../examples/heat-signature/README.md) | 31 December 2026 | It counts how invented tools do in an invented cellar, although the designer's real rules for building ships are known. Its last step is hard to follow and takes back part of the main idea. | [How a ship is put together from rooms](a-ship-from-rooms.html) (9) |

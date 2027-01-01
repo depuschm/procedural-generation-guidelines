@@ -79,11 +79,11 @@ The demo describes a garden in ten lines, and each detail can be exact, one of a
 
 HideNSeek shows a better habit. Clouds and trees come first, in a room of 11 × 9 squares. Then two crooked lines of plain floor are drawn over them from corner to corner, "to ensure that any corner is accessible from any other" ([Description files](https://minihack.readthedocs.io/en/latest/getting-started/des_files.html)). A small model of these steps, written for this page, made 100,000 levels for each setting. Without the two lines, the goal was out of reach in 1.3% of the levels. With 75% trees instead of 25% it would have been 59%. With the lines it was never out of reach, at either setting (this page's own count, after [hidenseek.des](https://github.com/NetHack-LE/minihack/blob/95b11cc8db68d72a7fe6e7540e75b568b7a811d8/minihack/dat/hidenseek.des)). So the two lines carry the promise, and the share of trees can be changed freely.
 
-The demo repeats this with a rabbit, mist and brambles, and shows when the promise breaks. The paths must be mown after everything that can block them. Mown first, they do nothing at all. Mown between mist and brambles, they even do harm, because they clear away mist that would have kept brambles off: 26 of 100 meadows then have no way, and without any paths it is 18.
+The demo runs the file's rules line by line in a park with fog, bushes and two paths. Twenty parks made without the two paths all look fine, so nobody would miss them while trying the text out. Moved to the top of the text, the two lines do next to nothing: with three times the bushes, 58 of 100 parks then have no way, about as many as without them. Drawn last, they leave none without a way, at any share of bushes. The moved lines and the other shares are our experiments.
 
-<div class="demo" data-demo="two-paths-mown-last" data-step="5" data-steps="1-7" markdown>
+<div class="demo" data-demo="two-lines-that-keep-the-promise" data-step="7" data-steps="1-8" markdown>
 
-[Interactive demo: Two paths mown last, steps 1 to 7](../../demos/two-paths-mown-last.html#step=5&steps=1-7)
+[Interactive demo: Two lines that keep the promise, steps 1 to 8](../../demos/two-lines-that-keep-the-promise.html#step=7&steps=1-8)
 
 </div>
 

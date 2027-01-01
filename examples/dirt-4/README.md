@@ -71,11 +71,11 @@ Read together, they suggest that both are true: the land lies there from the sta
 
 Where the two meet was hard. Evans calls the "integration into the different landscapes" a huge challenge. It took many new techniques and had "initial teething problems", and he doesn't say what the solutions were ([Evans, April 2017](https://www.bsimracing.com/dirt-4-qa-with-lead-technical-designer-jason-evans/)). A presenter of PlayStation Access expected to see joins and saw none ([PlayStation Access, May 2017](https://www.youtube.com/watch?v=19X9WDpgBB8)), and SPOnG's David Turner wrote that the tracks "aren't pieced together with noticeable stitching" ([Turner, SPOnG, 2017](https://spong.com/feature/10111514/Review-DiRT-4/2)). What gave the generator away to the host of the channel FailRace was something else: water splashes that looked like puddles, on a road with banks on both sides, where no stream could be seen ([FailRace, June 2017](https://www.youtube.com/watch?v=U8RINPtA5rI)).
 
-The demo puts the two pictures together with rules of its own: dice, twelve pieces and a land that was there before. Pure chance hardly ever gets through. Looking ahead and stepping back nearly always do. Later steps show how soon the same three pieces in a row come back.
+The demo puts the two pictures together. The land is there first, with marks in it, and the mark under the open end of the road says which pieces may lie there. Dice alone finish 3 of 1,000 roads. Looking one piece ahead and stepping back finishes all of them, but that is our way and not the makers', because theirs is a secret.
 
-<div class="demo" data-demo="the-one-behind-reads-the-bends" data-step="3" data-steps="1-7" markdown>
+<div class="demo" data-demo="every-bend-called-on-a-road-made-just-now" data-step="4" data-steps="1-5" markdown>
 
-[Interactive demo: the one behind reads the bends, steps 1 to 7](../../demos/the-one-behind-reads-the-bends.html#step=3&steps=1-7)
+[Interactive demo: Every bend called, on a road made just now, steps 1 to 5](../../demos/every-bend-called-on-a-road-made-just-now.html#step=4&steps=1-5)
 
 </div>
 
@@ -103,11 +103,11 @@ If the player has never seen the road, the co-driver "has to be excellent". Cole
 
 The even voice may have had its price (this page's link): SPOnG missed emotion in all the voices of the game ([Turner, 2017](https://spong.com/feature/10111514/Review-DiRT-4/2)). The calls themselves were praised. FailRace found them "absolutely spot on", and Sabol "pretty accurate", once they came later than the game had set them ([FailRace, June 2017](https://www.youtube.com/watch?v=U8RINPtA5rI), [Sabol, April 2017](https://www.youtube.com/watch?v=y_P3UYfcHR4)). Notes written by hand can be worse: in those of DiRT Rally 2.0, Armstrong said later, there were "too many errors and outright mistakes" ([Gamereactor, 2023](https://www.gamereactor.eu/we-talk-to-codemasters-about-ea-sports-wrc-1302063/)).
 
-Why calls full of ups and downs sound disjointed in another order can be seen in step 9 of the demo. Step 8 asks when a call comes too late. Choosing the recording that fits the call before is the demo's idea and not reported from the game.
+The later steps of the demo show why calls full of ups and downs sound disjointed in another order. A lively reading fits the road on which it was recorded. On 1,000 other roads its pitch leaps at 6.2 of 11 joins on average, while an even reading never does (our readings and our counts).
 
-<div class="demo" data-demo="the-one-behind-reads-the-bends" data-step="9" data-steps="8-10" markdown>
+<div class="demo" data-demo="every-bend-called-on-a-road-made-just-now" data-step="7" data-steps="6-8" markdown>
 
-[Interactive demo: the one behind reads the bends, steps 8 to 10](../../demos/the-one-behind-reads-the-bends.html#step=9&steps=8-10)
+[Interactive demo: Every bend called, on a road made just now, steps 6 to 8](../../demos/every-bend-called-on-a-road-made-just-now.html#step=7&steps=6-8)
 
 </div>
 

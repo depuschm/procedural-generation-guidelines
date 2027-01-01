@@ -84,11 +84,19 @@ In the end, four kinds of pieces told the story. They got in each other's way, a
 
 ### A chain that runs through chance
 
-Side stories have several steps, and each step may depend on something that turns up by chance. Uncle Ben's machine shows what that takes. It needs special stones, which the heroes get when they free prisoners in the dungeons. Ten days after the release the studio explained the rule, because the chain could break ([Patch 1.0.7, 2019](https://steamcommunity.com/games/330020/announcements/detail/3471635616413300761)):
+Side stories have several steps, and each step may depend on something that turns up by chance. Uncle Ben's machine shows what that takes. It needs special stones, which the heroes get when they free prisoners in the dungeons. Ten days after the release the studio explained the rule, because some players were stuck with all four stones and no scene ([Patch 1.0.7, 2019](https://steamcommunity.com/games/330020/announcements/detail/3471635616413300761)):
 
 - After the first stone, no more prisoners appear until the player has come home and seen Ben begin his work. Then the other three can be found, even on a single trip, and the fourth starts the last scene ([Patch 1.0.7, 2019](https://steamcommunity.com/games/330020/announcements/detail/3471635616413300761)).
 - Some players already had all four stones but had got neither the scene nor the achievement. The patch took the stones away from them and deleted the record that the prisoners had been freed. So the events could come again, in the right order this time ([Patch 1.0.7, 2019](https://steamcommunity.com/games/330020/announcements/detail/3471635616413300761)).
 - In October 2019 mementoes of finished quests, which hadn't been picked up and no longer appeared, were made to appear again. In June 2020 the stones for a "Wine Machine" became more frequent. That these are Ben's stones is this page's reading ([Update 1.0.18, 2019](https://steamcommunity.com/games/330020/announcements/detail/1609399522967354331), [Steam, June 2020](https://steamcommunity.com/games/330020/announcements/detail/2474113571222190616)).
+
+The notes don't say how players came to have four stones without the scene. The demo shows one way that fits the rule: all four turn up on a single walk, before the first scene at home has played. There it is luck that breaks the story, and handing out more stones breaks more of them, 8 of 100 with a chance of 3 in 10 and 74 of 100 with 7 in 10. The last step repairs a story that is already broken, and shows why the stones and the record both had to go. The chances and the exact conditions of the scenes are ours.
+
+<div class="demo" data-demo="the-stone-that-came-too-early" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: The stone that came too early, steps 1 to 7](../../demos/the-stone-that-came-too-early.html#step=3&steps=1-7)
+
+</div>
 
 The new scene with Apan had to think of old saves as well. Whoever had already finished the dungeon in question only had to go to any dungeon and come home again to see it ([Steam, June 2020](https://steamcommunity.com/games/330020/announcements/detail/2474113571222190616)).
 
