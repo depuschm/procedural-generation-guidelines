@@ -4,7 +4,7 @@
 Scope: 3D models that a program builds: meshes made by stacks of modelling operators, surfaces extracted from fields and voxels, models assembled from parts, and the bodies of creatures and characters. Models are game bits in the [Hendrikx pyramid](../../general/taxonomy.md): the survey lists buildings among the game bits, and names .kkrieger, which generates its textures, meshes and sounds, as an example of what procedural techniques can do ([Hendrikx et al., sections 1 and 2.1.4](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). Shape grammars are covered in [grammars](../../general/grammars.md) and buildings in [cities](../cities/README.md), trees in [vegetation](../vegetation/README.md), the fields behind voxel terrain in [density functions](../../general/density-functions.md) and [terrain](../terrain/README.md), skins in [textures](../textures/README.md), motion in [procedural animation](../animation/README.md), and the stats of items made from parts in [items](../items/README.md). Who a generated character is, beyond its looks, is in [characters and NPCs](../characters/README.md). This page adds what is specific to the geometry.
 
 <!-- first -->
-**Good to know first:** [Keep the best and change them](../../general/search-based.md#make-many-keep-the-best-change-them). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+**Good to know first:** nothing, you can start here. The [learning paths](../../general/learning-paths.md) put all ideas in order.
 <!-- /first -->
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.

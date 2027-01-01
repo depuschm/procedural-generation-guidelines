@@ -54,9 +54,11 @@ If every size of a body is drawn for itself, long legs meet a short neck. Rune S
 
 </div>
 
-Looks can also say how a creature will behave, as in [No Man's Sky](../../examples/no-mans-sky/README.md) ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [`CHAR-8`](#CHAR-8), [demo](../../demos/creature-blueprints.html#step=8)). And if a child inherits from its parents with some variation, players can see who is related ([`CHAR-15`](#CHAR-15), [demo](../../demos/creature-blueprints.html#step=10)).
+Looks can also say how a creature will behave, as in [No Man's Sky](../../examples/no-mans-sky/README.md) ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [`CHAR-8`](#CHAR-8), [demo](../../demos/creature-blueprints.html#step=8)).
 
-[Critter Crosser](../../examples/critter-crosser/README.md) makes such a child by averaging. Both parents are rows of numbers, and the child lies in between, with small changes by chance ([RujiK, April 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I)). That works for lengths and colours. But how many eyes and legs there are belongs to the whole animal, and no single segment knows it. The demo shows what comes out if nobody counts, and what averaging does to a herd in the end:
+### A child of two parents
+
+If a child inherits from its parents with some variation, players can see who is related ([`CHAR-15`](#CHAR-15), [demo](../../demos/creature-blueprints.html#step=10)). [Critter Crosser](../../examples/critter-crosser/README.md) makes such a child by averaging. Both parents are rows of numbers, and the child lies in between, with small changes by chance ([RujiK, April 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I)). That works for lengths and colours. But how many eyes and legs there are belongs to the whole animal, and no single segment knows it. The demo shows what comes out if nobody counts, and what averaging does to a herd in the end:
 
 <div class="demo" data-demo="a-child-for-any-two" data-step="5" data-steps="3-8" markdown>
 

@@ -85,9 +85,9 @@ def every_need(name, known):
 
 
 def at_step(idea):
-    """What follows a demo's address to open it at the right step."""
+    """What follows a demo's address to open it at the right step. Without a step, some demos open near their end."""
     first, _, last = idea["step"].partition("-")
-    return f"#step={first}&steps={first}-{last}" if last else f"#step={first}" if first != "1" else ""
+    return f"#step={first}&steps={first}-{last}" if last else f"#step={first}"
 
 
 def play(idea, titles):

@@ -40,19 +40,21 @@ For a whole country it is the same. In March 2024 the maker of [Streets of Rogue
 
 </div>
 
-What if the land is made only where the player walks? In [Cube World](../../examples/cube-world/README.md) Omega a coarse map of the whole region comes first, with roads, rivers, bridges and buildings joined on it. The land is then made from it piece by piece ([Wollay, New World Generation](https://wollay.com/blog/new-world-generation/), [`CITY-3`](#CITY-3)). In step 3 of the demo there's no such map. All roads fit at every border, and still they lead nowhere:
-
-<div class="demo" data-demo="cube-world-zones" data-step="3" data-steps="2-7" markdown>
-
-[Interactive demo: a road into land that isn't there yet, steps 2 to 7](../../demos/cube-world-zones.html#step=3&steps=2-7)
-
-</div>
-
 A city can be much simpler if nobody looks closely. [Pixel City](../../examples/pixel-city/README.md) lays straight streets, sets about 25 tall buildings on free land in the middle, and fills the rest with plainer ones the farther out they stand ([World.cpp](https://github.com/skeeto/pixelcity/blob/ea90760535dd14b0a55d097d0bbfc5264bd30520/World.cpp)). Then it leaves the work to lit windows and lamps. Step 8 of the demo switches on the daylight and shows how little is there:
 
 <div class="demo" data-demo="a-city-from-nine-windows" data-step="7" data-steps="1-8" markdown>
 
 [Interactive demo: how a city at night is built from nine pictures of windows, steps 1 to 8](../../demos/a-city-from-nine-windows.html#step=7&steps=1-8)
+
+</div>
+
+### Roads across land that isn't there yet
+
+What if the land is made only where the player walks? In [Cube World](../../examples/cube-world/README.md) Omega a coarse map of the whole region comes first, with roads, rivers, bridges and buildings joined on it. The land is then made from it piece by piece ([Wollay, New World Generation](https://wollay.com/blog/new-world-generation/), [`CITY-3`](#CITY-3)). In step 3 of the demo there's no such map. All roads fit at every border, and still they lead nowhere:
+
+<div class="demo" data-demo="cube-world-zones" data-step="3" data-steps="2-7" markdown>
+
+[Interactive demo: a road into land that isn't there yet, steps 2 to 7](../../demos/cube-world-zones.html#step=3&steps=2-7)
 
 </div>
 

@@ -86,7 +86,9 @@ One way to place many plants starts from a density map, which says for every poi
 
 Small plants can be placed during play, from the masks that texture the ground. [Battlefield](../../examples/battlefield/README.md): Bad Company fills the cells near the player, with a seed hashed from each cell's position, so that a cell comes back the same ([Andersson, course notes](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf), [demo](../../demos/terrain-splatting.html#step=9)).
 
-Plants can also be placed before the game ships and cleared afterwards. In [Ghost Recon Wildlands](../../examples/ghost-recon-wildlands/README.md) plants are placed without regard for roads or villages, and a later pass leaves out what stands on them ([Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf)). Every plant stays on a list. So when the road moves, the old ones are back in the same places, which step 3 of the demo shows:
+### Plant first, clear away later
+
+Plants can also be placed before the game ships, without a thought for what else will stand there, and cleared away afterwards. In [Ghost Recon Wildlands](../../examples/ghost-recon-wildlands/README.md) plants are placed without regard for roads or villages, and a later pass leaves out what stands on them ([Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf)). Every plant stays on a list. So when the road moves, the old ones are back in the same places, which step 3 of the demo shows:
 
 <div class="demo" data-demo="placement-passes" data-step="3" data-steps="1-7" markdown>
 

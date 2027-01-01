@@ -36,13 +36,19 @@ sfxr makes a sound from about twenty numbers, such as a waveform, the length of 
 
 </div>
 
-The numbers can come from a word, too. In [crisp-game-lib](../../examples/crisp-game-lib/README.md#how-do-you-make-sounds-from-a-number) each small game has a title, the title becomes one number, and that number picks a recipe for each sound and fills it in ([README](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md), [demo](../../demos/a-title-that-makes-its-own-sounds.html)).
+### Sounds from a title
 
-### Notes, chords and rhythms from rules
+The numbers of a sound can come from a word. In [crisp-game-lib](../../examples/crisp-game-lib/README.md#how-do-you-make-sounds-from-a-number) each small game has a title, the title becomes one number, and that number picks a recipe for each sound and fills it in ([README](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md), [demo](../../demos/a-title-that-makes-its-own-sounds.html)).
+
+### Notes and chords from rules
 
 Brian Eno contrasted classical music, which specifies a piece in advance, with generative music, which specifies rules and lets them make the piece ([Eno, Generative Music](https://inmotionmagazine.com/eno1.html)). One such rule keeps all notes in a scale ([`AUDIO-9`](#AUDIO-9)). [This demo](../../demos/sound-effects.html#step=6) moves random notes into a scale, makes a tune of them and changes the key with the mood of the game.
 
 Chords can follow a rule as well. When [Mini Motorways](../../examples/mini-motorways/README.md) asks for a new chord, it draws scales at random from a pool the composer chose, until one shares the requested number of notes with the scale that is playing. That number falls as the city gets busier, and never below one ([Vreeland, Postmortem: Mini Motorways](https://disasterpeace.com/blog/mini-motorways.postmortem), [`AUDIO-19`](#AUDIO-19)). Step 3 of [a demo](../../demos/common-tone-chords.html#step=3) shows the search, and in step 5 you choose the number.
+
+A tune can also be made note by note. A patent by the makers of [Sid Meier's C.P.U. Bach](../../examples/cpu-bach/README.md) tries every note within an octave of the last one. Rules throw some of them out, weighted tendencies give points to the rest, and the highest total stays ([Meier and Briggs, US patent 5,496,962](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5496962), [`AUDIO-50`](#AUDIO-50), [demo](../../demos/scored-melody.html#step=4)). Or the notes come from something that isn't music. [WolframTones](../../examples/wolframtones/README.md) turns the pattern of a cellular automaton on its side, so that time runs along it and the height of a cell gives the pitch ([How It Works](https://tones.wolfram.com/about/how-it-works), [demo](../../demos/a-score-from-a-pattern.html#step=3)).
+
+### Rhythms
 
 For a rhythm, strokes can be spread as evenly as possible. Bjorklund's algorithm, written for the timing systems of neutron accelerators, does it with the same subtractions as Euclid's algorithm for the greatest common divisor. Many rhythms played around the world come out of it. Three strokes in eight steps are the Cuban tresillo, and the Bossa-Nova has five in sixteen, usually started on the third of them ([Toussaint, 2005](https://archive.bridgesmathart.org/2005/bridges2005-47.pdf)):
 
@@ -53,8 +59,6 @@ For a rhythm, strokes can be spread as evenly as possible. Bjorklund's algorithm
 </div>
 
 Chance can place the strokes, too. A bar is split in two, and each half again, with a set chance, down to a shortest note. So notes start where a listener expects them, and seldom run past a stronger beat ([Langston, 1989](https://www.langston.com/Papers/amc.pdf), [demo](../../demos/binary-rhythms.html#step=3)).
-
-A tune can also be made note by note. A patent by the makers of [Sid Meier's C.P.U. Bach](../../examples/cpu-bach/README.md) tries every note within an octave of the last one. Rules throw some of them out, weighted tendencies give points to the rest, and the highest total stays ([Meier and Briggs, US patent 5,496,962](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5496962), [`AUDIO-50`](#AUDIO-50), [demo](../../demos/scored-melody.html#step=4)). Or the notes come from something that isn't music. [WolframTones](../../examples/wolframtones/README.md) turns the pattern of a cellular automaton on its side, so that time runs along it and the height of a cell gives the pitch ([How It Works](https://tones.wolfram.com/about/how-it-works), [demo](../../demos/a-score-from-a-pattern.html#step=3)).
 
 ### Music strung from finished pieces
 
@@ -76,6 +80,8 @@ A few short loops can make a long piece if no two have the same length, because 
 
 Something written can also meet a little chance. For [Rhythm Doggo](../../examples/rhythm-doggo/README.md) Nifflas builds devices such as a drum pattern whose reader sometimes jumps, or notes that want to be played more the longer they are silent ([talk, 2025](https://www.youtube.com/watch?v=TztpcVKahYE), [second talk, 2025](https://www.youtube.com/watch?v=WbgdXalXPus), [demo](../../demos/the-tap-drips-the-mice-begin.html#step=4)).
 
+### Another beginning each time
+
 Where people start again and again, it's enough to vary the start. In [Alto's Odyssey](../../examples/altos-odyssey/README.md) the first minute is put together anew for each run, from four sounds of the button, four swells and five introductions. After it always comes the same long piece, which most runs don't reach ([Baker, 2025](https://www.youtube.com/watch?v=gzhp8Okctlk), [demo](../../demos/the-song-that-never-starts-the-same.html)).
 
 ### Music that follows the play
@@ -83,6 +89,8 @@ Where people start again and again, it's enough to vary the start. In [Alto's Od
 In a game, the music also has to follow the play. It can change in time, from one section to the next, or in layers that play together ([Luo and Reiss](https://arxiv.org/abs/2512.12834)). In [Mini Metro](../../examples/mini-metro/README.md) the player's network itself is the score ([Vreeland, Designing Sound](https://designingsound.org/2016/02/18/the-programmed-music-of-mini-metro-interview-with-rich-vreeland-disasterpeace/), [demo](../../demos/transit-music.html#step=4)). In [Portal 2](../../examples/portal-2/README.md) each machine that the player gets to work adds a part, so the parts must fit in any order ([Wilde, 2011](https://www.gamesradar.com/portal-2s-dynamic-music-an-interview-with-composer-mike-morasky-and-five-tracks-to-listen-to-now/), [`AUDIO-43`](#AUDIO-43), [demo](../../demos/any-valve-first.html#step=2)).
 
 A drum pattern can be thinned out when things are calm. Every place in the bar has a weight, from a formula by Clarence Barlow, and at a lower energy the lightest notes go first, so that the metre stays ([Sioros and Guedes, 2011](https://archive.bridgesmathart.org/2011/bridges2011-233.pdf), [`AUDIO-25`](#AUDIO-25)). The percussion of [Rise of the Tomb Raider](../../examples/rise-of-the-tomb-raider/README.md) also has an energy for each layer, but how it picks its notes isn't published ([Dall'Avanzi, 2016](https://igordallavanzi.wixsite.com/gamenoise/single-post/2016/11/15/Procedural-Music-in-AAA-Rise-of-the-Tomb-Raider-and-the-Dynamic-Percussion-System)). Its developers compose the way from one tempo to another beat by beat ([Grillo and Lamperski, 2015](https://tombraider.tumblr.com/post/131986215580/dev-blog-scoring-dynamic-combat-with-procedural), [`AUDIO-35`](#AUDIO-35)). The [demo](../../demos/percussion-states.html#step=3) turns the energy down in step 3, fades between two tempos in step 8, and composes the change in step 9.
+
+### Marks in the music
 
 Not every moment suits a change. In a patent by Land and McConnell, the composer marks the places that do. The game sets a value, and at the next mark that matches it the music jumps, brings a part in or changes key ([US patent 5,315,057](https://patents.google.com/patent/US5315057A/en), [`AUDIO-20`](#AUDIO-20), [demo](../../demos/music-hooks.html#step=4)). In [Monkey Island 2](../../examples/monkey-island-2/README.md) every place of the town Woodtick plays a variation of one theme in one key ([García Jimeno, 2025](https://uvadoc.uva.es/server/api/core/bitstreams/e88ee46b-922f-4f75-9fb6-0d53ad33d325/content), [`AUDIO-39`](#AUDIO-39), [demo](../../demos/town-in-one-key.html#step=3)). Peggle 2 changes the notes of its hits only when the new phrase has really started ([`AUDIO-21`](#AUDIO-21), [demo](../../demos/shot-music.html#step=6)). And if two versions sound too different for a fade, [NieR:Automata](../../examples/nier-automata/README.md) first bends the sound that is playing towards the other one, and swaps them only then ([Ueda, 2017](https://www.platinumgames.com/official-blog/article/9581), [demo](../../demos/a-tune-in-forty-eight-pitches.html#step=9)).
 

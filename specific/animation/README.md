@@ -89,7 +89,11 @@ Here the joints are motors that try to reach target poses, and balance comes fro
 
 </div>
 
-A network can also learn to move such a body, from the example of a clip ([`ANIM-38`](#ANIM-38)). Or a game plays recordings until a body is hit, and then hands it to physics. [Euphoria](../../examples/euphoria/README.md) didn't leave it limp there. Separate behaviours ask for places of the hands, feet and head, a controller for each limb pushes, and physics decides ([Chapman and Lowe, patent application, filed 2012](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130222433), [`ANIM-16`](#ANIM-16)). In step 3 of the demo a scarecrow holds on to a post, and steps 7 and 8 ask when physics should take over and when it should give the body back ([`ANIM-48`](#ANIM-48)):
+A network can also learn to move such a body, from the example of a clip ([`ANIM-38`](#ANIM-38)).
+
+### Bodies that fall, swing and pull
+
+A game can also play recordings until a body is hit, and then hand it to physics. [Euphoria](../../examples/euphoria/README.md) didn't leave it limp there. Separate behaviours ask for places of the hands, feet and head, a controller for each limb pushes, and physics decides ([Chapman and Lowe, patent application, filed 2012](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/20130222433), [`ANIM-16`](#ANIM-16)). In step 3 of the demo a scarecrow holds on to a post, and steps 7 and 8 ask when physics should take over and when it should give the body back ([`ANIM-48`](#ANIM-48)):
 
 <div class="demo" data-demo="hold-on-to-your-hat" data-step="3" data-steps="1-9" markdown>
 

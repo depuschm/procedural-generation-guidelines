@@ -81,7 +81,9 @@ Scenes don't have to call each other. In [King of Dragon Pass](../../examples/ki
 
 </div>
 
-A scene can also leave a mark on somebody, and another scene looks for people with such a mark. So the writers of [Old World](../../examples/old-world/README.md) don't have to know each other's scenes ([Style guide](https://docs.google.com/document/d/1Id2RskytCz3pjwY-yeUIPYsU7qRI-AbV-PcprmxQhaA/edit), [demo](../../demos/two-writers-who-never-met.html)).
+### Scenes that find their people
+
+A scene can leave a mark on somebody, and another scene looks for people with such a mark. So the writers of [Old World](../../examples/old-world/README.md) don't have to know each other's scenes ([Style guide](https://docs.google.com/document/d/1Id2RskytCz3pjwY-yeUIPYsU7qRI-AbV-PcprmxQhaA/edit), [demo](../../demos/two-writers-who-never-met.html)).
 
 Who the roles of a scene are written for decides how often it can be played at all ([demo](../../demos/any-two-friends-will-do.html#step=4)). [Wildermyth](../../examples/wildermyth/README.md) keeps a library of events for each situation, and casts each event's roles from the heroes, by their personality, hooks and relationships: "One play might require a leader, a hothead, and a goofball" ([Turn Based Lovers, interview with Nate and Annie Austin (2019)](https://turnbasedlovers.com/10-turns-interview/with-wildermyth-developer), [demo](../../demos/wildermyth-casting.html#step=5)).
 
@@ -121,9 +123,13 @@ The storytellers of [RimWorld](../../examples/rimworld/README.md) choose events 
 
 </div>
 
+### Waves from a budget
+
 The directors of [Risk of Rain 2](../../examples/risk-of-rain-2/README.md) pace by budget: they earn credits every second and spend them on a group of one kind of monster ([Risk of Rain 2 Wiki, Directors](https://riskofrain2.wiki.gg/wiki/Directors), [demo](../../demos/ror2-directors.html#step=5)).
 
 A budget can be spent in two orders. The director of [Roche Fusion](../../examples/roche-fusion/README.md) first saved up for each large fight, so the long pause came before it. Then it bought on credit and paid back, and the pause came after the fight ([Roche Fusion, 2014](https://www.moddb.com/games/rochefusion/news/meet-the-mastermind-a-technical-introduction-to-the-gameplay-generation), [demo](../../demos/a-caterer-on-credit.html)).
+
+### A hunter who gets hints
 
 With a single hunter in place of a horde, an estimate of how pressed the player is decides when it goes away and comes back, as in [Alien: Isolation](../../examples/alien-isolation/README.md) ([`QUEST-13`](#QUEST-13)). In the demo Grandma seeks a hidden child. Grandpa knows the place, but gives only a vague hint, and a full thermometer calls her away:
 
