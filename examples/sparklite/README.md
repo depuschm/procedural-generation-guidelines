@@ -76,7 +76,7 @@ A single world can't be explored to the last room, Mabie wrote, except perhaps n
 
 ## A collection that hangs on a draw
 
-One achievement asked for all twenty furnaces. In the first week players wondered whether it was broken. The publisher's account explained the draw and announced an easier goal: all furnaces on one map ([Twenty furnaces, November 2019](https://steamcommunity.com/app/943140/discussions/0/3356799628305699743/#c1661194811510532076)).
+One achievement asked for all twenty furnaces. In the first week players wondered whether it was broken. The publisher's account explained the draw and announced an easier goal: all furnaces on one map. On 25 November the condition had changed ([Twenty furnaces, November 2019](https://steamcommunity.com/app/943140/discussions/0/3356799628305699743/#c1661194811510532076), [Three or four, November 2019](https://steamcommunity.com/app/943140/discussions/0/1661194916745981233/)).
 
 How long would the first version take, if every world has one furnace in each region, and the player clears them all?
 
@@ -85,6 +85,14 @@ How long would the first version take, if every world has one furnace in each re
 | All four furnaces of one region | 8.3 | 13 | [our calculation](#how-our-numbers-were-made) |
 | All twenty | **13.2** | **19** | [our calculation](#how-our-numbers-were-made) |
 | All twenty, if the draw left out beaten ones | 4 | 4 | [our calculation](#how-our-numbers-were-made) |
+
+In the demo, hot springs take the place of the mines, and a family of capybaras wants to bathe in all twenty. Steps 3 to 5 show where the long wait comes from, and step 7 tries the draw that leaves out what is done:
+
+<div class="demo" data-demo="the-last-hot-spring" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: Why the last of twenty stamps takes so long, steps 1 to 8](../../demos/the-last-hot-spring.html#step=5&steps=1-8)
+
+</div>
 
 Real players need more. They can't enter every region at first, and one player counted only three or four furnaces in a world ([Three or four, November 2019](https://steamcommunity.com/app/943140/discussions/0/1661194916745981233/)).
 

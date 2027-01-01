@@ -42,7 +42,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Demo ideas that no demo covers yet.** The page or rule in brackets explains the background.
 
-- Twenty mines, one drawn per region: how long a full collection takes, and what "all on one map" changes (Sparklite; the draw is told by its makers)
 - A teacher who changed the odds (MiniHack)
 - The first rule that fits: cliffs and warmth against a wrong map (X-Plane)
 - A wall of any length from nine panels (X-Plane)

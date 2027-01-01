@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (174 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (188 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (189 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (109 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (147 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -456,7 +456,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Quests, stories and histories
 
-32 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
+33 demos. The guidelines: [Quests, stories and histories](../specific/quests/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -467,6 +467,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [The long pause: before or after the big wave?](a-caterer-on-credit.html) | If a program buys waves first and pays afterwards, the same pauses fall after the big ones, not before. | How the game does it, in outline | [Roche Fusion](../examples/roche-fusion/README.md) |
 | 9 | [The stone that came too early](the-stone-that-came-too-early.html) | Too much luck can break a story, and then a new rule isn't enough: saved games need repair, too. | How the game does it, in outline | [Children of Morta](../examples/children-of-morta/README.md) |
 | 9 | [The true story makes the others false](the-true-story-makes-the-others-false.html) | Nobody has to write false leads: each one is the true clue of another night. | How the game does it, in outline | [Murder on the Zinderneuf and Covert Action](../examples/covert-action/README.md) |
+| 9 | [Why the last of twenty stamps takes so long](the-last-hot-spring.html) | Why the last pieces of a collection that chance hands out take longest, and two ways to shorten the wait. | How the game does it, in outline | [Sparklite](../examples/sparklite/README.md) |
 | 9 | [Four ways to hide the same key](four-ways-to-hide-the-same-key.html) | Each quick way to hide key items favours some results; only throwing until it works is always even. | A known method | [A Link to the Past Randomizer](../examples/alttpr/README.md) |
 | 8 | [Directors that buy monsters with credits](ror2-directors.html) | How Risk of Rain 2 buys its monsters: credits grow with time and are spent on one kind. | How the game does it | [Risk of Rain 2](../examples/risk-of-rain-2/README.md) |
 | 8 | [Three storytellers, one colony](rimworld-storyteller.html) | How RimWorld decides when a raid comes and how large it is, for each of three storytellers. | How the game does it | [RimWorld](../examples/rimworld/README.md) |
