@@ -872,7 +872,8 @@ def family_tree(site, text, staged):
 def learning_map(site, text, staged):
     """Draw the learning paths as lines with stations in place of the table, which readers of the Markdown see."""
     known, titles = learning.ideas(), learning.demos()
-    demos = os.path.relpath("demos", site.page_url(staged).rstrip("/")).replace(os.sep, "/")
+    # As in the Markdown, relative to the file: the site builder turns this into the address on the site.
+    demos = os.path.relpath("demos", staged.parent).replace(os.sep, "/")
     looks = {"1": "pgg-easy", "2": "pgg-longer", "3": "pgg-hard"}
     lines = []
     for path in learning.paths():
