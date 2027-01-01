@@ -3,6 +3,10 @@
 
 Scope: generated ecosystems (which species live where, what each one eats, and populations that grow, shrink and come back) and generated economies (what each place produces, markets and prices, supply and demand, trade routes, vendors and their stock). Both can be made once, when the world is generated, or run as systems during play. They belong to the game systems layer of the [Hendrikx pyramid](../../general/taxonomy.md). The survey describes that layer as systems modelled on real complex systems, which make a game more believable, and lists ecosystems there, which "govern the placement, evolution, and interaction of flora and fauna", with Ultima Online's food chains as its example ([Hendrikx et al., section 2.3](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). The survey doesn't name economies. This page files them in the same layer because they are the same kind of system: flows of resources between many actors, modelled on a real process. Plants on their own are game bits, in [vegetation](../vegetation/README.md); running a process for many steps is in [simulation](../../general/simulation.md); drop tables and item budgets are in [items and loot](../items/README.md); settlements are in [cities](../cities/README.md); and storytellers that send traders and raids are in [quests](../quests/README.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

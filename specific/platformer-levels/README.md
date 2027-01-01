@@ -3,6 +3,10 @@
 
 Scope: side-view levels that the player runs and jumps through, built from the rhythm of the player's actions, from patterns, or from slices of existing levels. Levels belong to the game scenarios layer of the [Hendrikx pyramid](../../general/taxonomy.md): the way and order in which game events unfold. Side-view levels made of rooms on a grid or a graph, such as Spelunky's and Dead Cells', are covered in [dungeons and levels](../dungeons/README.md), and side-view worlds dug out of terrain, such as Terraria's, in [terrain](../terrain/README.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

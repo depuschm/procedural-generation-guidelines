@@ -3,6 +3,10 @@
 
 Scope: where a generator gets its random numbers, and how to keep its output reproducible. It covers seeds, pseudo-random number generators (PRNGs), hash functions used as random number sources, and determinism across runs, platforms and versions. Smooth, coherent noise built on these hashes is covered in [noise](noise.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

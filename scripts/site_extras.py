@@ -1,5 +1,5 @@
 """What this website adds to the shared build_site.py (https://github.com/depuschm/guidelines-tooling): its icons,
-the demos, the examples and the drawing of the families of games.
+the demos, the examples, the drawing of the families of games and the map of the learning paths.
 
 The demos in demos/ are copied to the site as they are, and assets/demos.js turns every
 <div class="demo" data-demo="..."> block into the live demo when the reader scrolls to it
@@ -15,6 +15,7 @@ from pathlib import Path
 
 import demos as demo_labels
 import lineage
+import paths as learning
 
 ROOT = Path(__file__).resolve().parent.parent
 SPECIFIC_LABEL = "Content types"
@@ -25,6 +26,7 @@ EXTRA_JAVASCRIPT = ["assets/demos.js", "assets/family-tree.js"]
 # Sidebar icons from the Lucide set bundled with Zensical, for general topics (by file), content
 # types and examples (by folder). Pages without an entry get the default icon of their kind.
 NAV_ICONS = {
+    "general/learning-paths.md": "lucide/route",
     "general/taxonomy.md": "lucide/layers",
     "general/randomness.md": "lucide/dices",
     "general/noise.md": "lucide/waves",
@@ -755,6 +757,29 @@ FAMILY_TREE_CSS = """
 .pgg-tree-view { overflow: auto; max-height: 80vh; }
 .pgg-tree-view svg { height: auto; }
 """
+LEARNING_CSS = """
+/* The learning paths (general/learning-paths.md) as lines with stations. */
+.pgg-lines { margin: 1rem 0 .6rem; }
+.pgg-line { --line: #3a78c2; margin: 0 0 1.1rem; }
+.pgg-line-name { margin: 0 0 .3rem; font-size: .85rem; font-weight: 700; }
+.md-typeset .pgg-line-name a { display: inline-block; padding: .1em .8em; border-radius: 1em; background: var(--line); color: #fff; text-decoration: none; }
+.md-typeset .pgg-line-name a:hover, .md-typeset .pgg-line-name a:focus { color: #fff; text-decoration: underline; }
+.md-typeset .pgg-line ol { display: flex; flex-wrap: wrap; gap: .7rem 0; margin: 0; padding: 0; list-style: none; }
+.md-typeset .pgg-lines .pgg-line li { position: relative; flex: 0 0 5.7rem; margin: 0; padding: 0 .2rem; text-align: center; font-size: .66rem; line-height: 1.3; }
+.pgg-line li::before { content: ""; position: absolute; top: .68rem; left: 0; right: 0; height: .22rem; background: var(--line); }
+.pgg-line li:first-child::before { left: 50%; }
+.pgg-line li:last-child::before { right: 50%; }
+.md-typeset .pgg-line li a { position: relative; display: block; color: var(--md-default-fg-color); text-decoration: none; }
+.md-typeset .pgg-line li a:hover, .md-typeset .pgg-line li a:focus { color: var(--md-accent-fg-color); text-decoration: underline; }
+.pgg-stop { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.5rem; height: 1.5rem; margin: 0 auto .25rem; border: .2rem solid var(--line); border-radius: 50%; background: var(--md-default-bg-color); color: var(--md-default-fg-color); font-size: .62rem; font-weight: 700; }
+.pgg-easy { background: var(--line); color: #fff; }
+.pgg-hard { border-style: double; }
+.pgg-lines-key { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .7rem; }
+.pgg-lines-key span { display: inline-flex; align-items: center; gap: .35rem; }
+.pgg-lines-key .pgg-stop { --line: #6b7280; width: 1rem; height: 1rem; margin: 0; border-width: .15rem; }
+"""
+LINE_COLOURS = {"short": "#b4481e", "worlds": "#2f7d4f", "levels": "#3a68b0", "stories": "#8a4fa3", "living": "#a3652a", "sound": "#1f7f86"}
+GLANCE_BLOCK = re.compile(r"(<!-- glance -->\n)(.*?)(<!-- /glance -->)", re.S)
 TREE_BLOCK = re.compile(r"(<!-- lineage-tree -->\n)(.*?)(<!-- /lineage-tree -->)", re.S)
 
 
@@ -793,7 +818,7 @@ def write_assets(site):
     sources.write_text(subheadings_by_score(sources.read_text(encoding="utf-8")), encoding="utf-8")
     overview = site.STAGE / "demos" / "README.md"
     overview.write_text(label_overview(overview.read_text(encoding="utf-8")), encoding="utf-8")
-    (assets / "demos.css").write_text(DEMOS_CSS + FAMILY_TREE_CSS, encoding="utf-8")
+    (assets / "demos.css").write_text(DEMOS_CSS + FAMILY_TREE_CSS + LEARNING_CSS, encoding="utf-8")
     (assets / "demos.js").write_text(DEMOS_JS, encoding="utf-8")
     (assets / "family-tree.js").write_text(FAMILY_TREE_JS, encoding="utf-8")
     for demo in demo_files():
@@ -844,6 +869,26 @@ def family_tree(site, text, staged):
     return TREE_BLOCK.sub(lambda m: m.group(1) + f'\n<div class="pgg-family-tree" data-tree="{data}"></div>\n\n' + m.group(3), text)
 
 
+def learning_map(site, text, staged):
+    """Draw the learning paths as lines with stations in place of the table, which readers of the Markdown see."""
+    known, titles = learning.ideas(), learning.demos()
+    demos = os.path.relpath("demos", site.page_url(staged).rstrip("/")).replace(os.sep, "/")
+    looks = {"1": "pgg-easy", "2": "pgg-longer", "3": "pgg-hard"}
+    lines = []
+    for path in learning.paths():
+        stops = []
+        for number, name in enumerate(path["ideas"], start=1):
+            idea = known[name]
+            hint = html.escape(f'{idea["says"]} Play: {titles[idea["demo"]]["title"]} ({learning.LEVELS[idea["level"]]})', quote=True)
+            stops.append(f'<li><a href="{demos}/{idea["demo"]}.html{html.escape(learning.at_step(idea))}" title="{hint}">'
+                         f'<span class="pgg-stop {looks[idea["level"]]}">{number}</span>{html.escape(idea["idea"])}</a></li>')
+        lines.append(f'<div class="pgg-line" style="--line: {LINE_COLOURS[path["id"]]}"><p class="pgg-line-name"><a href="#{learning.slug(path["title"])}">'
+                     f'{html.escape(path["title"])}</a></p><ol>{"".join(stops)}</ol></div>')
+    key = "".join(f'<span><span class="pgg-stop {looks[level]}"></span>{label}</span>' for level, label in learning.LEVELS.items())
+    block = f'<div class="pgg-lines">\n{"".join(lines)}\n<p class="pgg-lines-key">{key}</p>\n</div>\n\nTap a stop to play its demo.\n\n'
+    return GLANCE_BLOCK.sub(lambda m: m.group(1) + "\n" + block + m.group(3), text)
+
+
 def kind_chip(kind, label):
     return f'<span class="kind-chip kind-{kind}">{label}</span>'
 
@@ -872,6 +917,8 @@ def page_text(site, text, staged):
     # A stable anchor for every embed, so the full demo's "Back" link returns to it.
     counter = iter(range(1, 1000))
     text = re.sub(r'<div class="demo"(?![^>]*\bid=)', lambda m: f'<div class="demo" id="demo-{next(counter)}"', text)
+    if staged == Path(learning.PAGE):
+        text = learning_map(site, text, staged)
     return family_tree(site, text, staged) if staged == Path("examples/families.md") else text
 
 

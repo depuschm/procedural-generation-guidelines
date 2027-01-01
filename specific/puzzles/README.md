@@ -3,6 +3,10 @@
 
 Scope: puzzle instances that a generator makes for a fixed set of rules, with a guaranteed solution, often exactly one, and the intended difficulty: logic puzzles with clues, such as Sudoku and Minesweeper, moving-block puzzles such as Sokoban and Rush Hour, puzzles that must make the player use a concept, and sets of puzzles in order. Puzzles belong to the game scenarios layer of the [Hendrikx pyramid](../../general/taxonomy.md), which describes them as problems that players solve from what they know or by exploring the possible solutions, with a difficulty set mostly by the size of the solution space and the player's experience ([Hendrikx et al., section 2.4.1](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). Locks and keys inside a level are covered in [dungeons and levels](../dungeons/README.md), generating the rules of a game in [game design](../game-design/README.md), solvers in [constraint solving](../../general/constraint-solving.md), and search with an evaluation function in [search-based generation](../../general/search-based.md).
 
+<!-- first -->
+**Good to know first:** [Make it, then check it](../../general/taxonomy.md#make-and-test-or-make-in-one-pass). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

@@ -3,6 +3,10 @@
 
 Scope: dungeons and levels made of rooms, such as roguelike floors, Zelda-like dungeons and room-based platformer levels. They belong to the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md). Open caves carved by noise or cellular automata are covered in [caves](../caves/README.md), side-view levels built from rhythm, patterns and slices in [platformer levels](../platformer-levels/README.md), and seeds in [randomness](../../general/randomness.md).
 
+<!-- first -->
+**Good to know first:** [One number decides](../../general/randomness.md#what-a-seed-is). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references
@@ -123,6 +127,10 @@ Or nobody plans anything. [Crossfire](../../examples/crossfire/README.md#a-key-o
 </div>
 
 An order that works isn't always enough. If any key opens any lock, a player may spend it on the wrong door ([`DUNG-39`](#DUNG-39)), and a key that is there isn't always found ([`DUNG-55`](#DUNG-55)).
+
+### A purse for each place
+
+How many dangers belong in a place? Many games give each place a number of points, and every danger has a price ([`DUNG-19`](#DUNG-19)). In [Everspace](../../examples/everspace/README.md) the points depend on the difficulty and on how far the player has come, and stations, wrecks, mines and patrols are bought with them ([Kühl, 2017](https://www.gamedeveloper.com/design/game-design-deep-dive-managing-randomization-frustration-in-i-everspace-i-)). Places with the same points needn't look alike. In [the demo](../../demos/the-same-purse-for-every-place.html) one purse buys a crowd, and the same purse buys a place that looks empty because the rest lies in ambush.
 
 ### A level worth walking through
 

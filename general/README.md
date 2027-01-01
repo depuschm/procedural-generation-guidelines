@@ -4,6 +4,7 @@ Foundations and techniques that apply to any generator, whatever it makes. Guida
 
 ## Topics
 
+- [Learning paths](learning-paths.md): which idea needs which, and in what order to learn them: a short path for everybody, then one each for worlds, levels, stories, living things and sound.
 - [Taxonomy](taxonomy.md): what generators make (the Hendrikx pyramid), how they behave (online or offline, constructive or generate-and-test, …) and how to judge their output (expressive range, the oatmeal problem).
 - [Randomness and seeds](randomness.md): seeded generators, hashing by coordinates, determinism across platforms and versions, seeds as a feature.
 - [Noise](noise.md): value, Perlin, simplex and cellular noise, octaves, ridged noise and domain warping.

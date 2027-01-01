@@ -3,6 +3,10 @@
 
 Scope: generators that run a process over the content for many steps and keep what it leaves behind. The page covers hydraulic and thermal erosion of heightmaps, tectonic uplift, wind and rain that decide climate, biomes and rivers, the growth of plants and ecosystems, and histories made by simulating people. It also covers when to simulate instead of using noise. Agents that dig tunnels or raise terrain one step at a time are in [agents and random walks](agents.md), cellular automata, falling sand among them, in [cellular automata](cellular-automata.md), and erosion as one pass of a terrain generator in [terrain](../specific/terrain/README.md#erosion). Seeds are in [randomness](randomness.md).
 
+<!-- first -->
+**Good to know first:** [Land from numbers](../specific/terrain/README.md#height-from-noise). The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

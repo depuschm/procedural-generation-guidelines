@@ -3,6 +3,10 @@
 
 Scope: generators that make the rules of a game, or a whole game: what the player can do, what they try to achieve, and how the rules are shown and themed. This is the game design layer of the [Hendrikx pyramid](../../general/taxonomy.md), the fifth of its six layers. The survey splits the layer into system design, which is the rules and the mathematical patterns under them, and world design, which is the setting, story and theme ([Hendrikx et al., section 2.5](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). This is the first page in that layer. Content for games whose rules are fixed is on the other pages, such as [dungeons and levels](../dungeons/README.md), [quests](../quests/README.md) and [puzzles](../puzzles/README.md). The search algorithms are explained in [search-based generation](../../general/search-based.md), which already describes Ludi and Yavalath, and solvers in [constraint solving](../../general/constraint-solving.md).
 
+<!-- first -->
+**Good to know first:** [Keep the best and change them](../../general/search-based.md#make-many-keep-the-best-change-them). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references
@@ -34,6 +38,8 @@ Ludi, the program that made Yavalath, writes a game as a tree of rules called lu
 [Interactive demo: a board game written as a tree of rules, playing itself, steps 1 to 4](../../demos/board-games.html#step=2&steps=1-4)
 
 </div>
+
+Cards can be such data, too. In [Dominion](../../examples/dominion/README.md) every kind of card says itself what else it brings to the table. So one short rule sets up a game with hundreds of special cards: shuffle, turn over ten, and do what they say ([rules, second edition](https://www.riograndegames.com/wp-content/uploads/2016/09/Dominion2nd.pdf), [demo](../../demos/ten-cards-lay-the-table.html)).
 
 ### Making many games
 

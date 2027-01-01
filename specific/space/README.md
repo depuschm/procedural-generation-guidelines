@@ -3,6 +3,10 @@
 
 Scope: galaxies, star systems and whole planets: where the stars of a galaxy go, which stars and planets a system holds, how a planet is laid out as a sphere, and how every object stays findable and precise from the scale of a galaxy down to the ground. These belong to the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md). The ground of a planet is in [terrain](../terrain/README.md), and planet descriptions are in [dialogue and text](../dialogue-and-text/README.md).
 
+<!-- first -->
+**Good to know first:** [Own dice for everything](../../general/randomness.md#one-stream-for-everything-or-one-for-each-thing). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

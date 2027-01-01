@@ -3,6 +3,10 @@
 
 Scope: choosing sets of points, such as the positions of trees, spawn points or the seeds of map regions, and dividing space around them. The page covers uniform random points, jittered grids, Poisson-disc sampling and other blue-noise point sets, Lloyd relaxation, Voronoi diagrams and Delaunay triangulations, using the cells as a map graph, and doing all of this in infinite worlds. Placing objects with noise instead is in [noise](noise.md), and seeds in [randomness](randomness.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

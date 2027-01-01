@@ -5,6 +5,10 @@ Scope: attacks that a game puts together from parts: the patterns of bullets in 
 
 A few words that this page uses: *bullet hell*, or *danmaku* in Japanese ("bullet curtain"), is the kind of shooter that fills the screen with slow bullets. A *spawner* or *emitter* is the invisible point that bullets come from. The *hitbox* is the part of the player's ship that a bullet has to touch.
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

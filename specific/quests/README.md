@@ -3,6 +3,10 @@
 
 Scope: what the player is asked to do and why, and the stories a game tells about its world: quests and missions, generated stories and histories, and the directors and drama managers that decide what happens next during play. They belong to the game scenarios layer of the [Hendrikx pyramid](../../general/taxonomy.md), which covers the way and order in which game events unfold. Mission graphs for levels with locks and keys are covered in [dungeons and levels](../dungeons/README.md), text grammars such as Tracery in [grammars](../../general/grammars.md), barks and lines of dialogue chosen by the state of the game in [dialogue and text](../dialogue-and-text/README.md), simulated histories in [simulation](../../general/simulation.md), and news, records and retellings made from what happened in play in [derived content](../derived-content/README.md). The generated characters that stories are cast from are in [characters and NPCs](../characters/README.md).
 
+<!-- first -->
+**Good to know first:** [A purse for each place](../dungeons/README.md#a-purse-for-each-place) and [A world with a past](../../general/simulation.md#histories-and-their-good-moments). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references
@@ -77,7 +81,13 @@ Scenes don't have to call each other. In [King of Dragon Pass](../../examples/ki
 
 </div>
 
+A scene can also leave a mark on somebody, and another scene looks for people with such a mark. So the writers of [Old World](../../examples/old-world/README.md) don't have to know each other's scenes ([Style guide](https://docs.google.com/document/d/1Id2RskytCz3pjwY-yeUIPYsU7qRI-AbV-PcprmxQhaA/edit), [demo](../../demos/two-writers-who-never-met.html)).
+
 Who the roles of a scene are written for decides how often it can be played at all ([demo](../../demos/any-two-friends-will-do.html#step=4)). [Wildermyth](../../examples/wildermyth/README.md) keeps a library of events for each situation, and casts each event's roles from the heroes, by their personality, hooks and relationships: "One play might require a leader, a hothead, and a goofball" ([Turn Based Lovers, interview with Nate and Annie Austin (2019)](https://turnbasedlovers.com/10-turns-interview/with-wildermyth-developer), [demo](../../demos/wildermyth-casting.html#step=5)).
+
+### One crime and its false leads
+
+A mystery needs one true story, clues that lead to it, and false leads that don't. Nobody has to write the false ones. [Murder on the Zinderneuf](../../examples/covert-action/README.md) (1983) keeps several complete stories ready and draws one of them as the crime. The others then become the false leads ([Freeman, 1997](https://dadgum.com/halcyon/BOOK/FREEFALL.HTM), [`QUEST-39`](#QUEST-39), [demo](../../demos/the-true-story-makes-the-others-false.html)).
 
 ### Histories, and what players read into them
 
@@ -112,6 +122,8 @@ The storytellers of [RimWorld](../../examples/rimworld/README.md) choose events 
 </div>
 
 The directors of [Risk of Rain 2](../../examples/risk-of-rain-2/README.md) pace by budget: they earn credits every second and spend them on a group of one kind of monster ([Risk of Rain 2 Wiki, Directors](https://riskofrain2.wiki.gg/wiki/Directors), [demo](../../demos/ror2-directors.html#step=5)).
+
+A budget can be spent in two orders. The director of [Roche Fusion](../../examples/roche-fusion/README.md) first saved up for each large fight, so the long pause came before it. Then it bought on credit and paid back, and the pause came after the fight ([Roche Fusion, 2014](https://www.moddb.com/games/rochefusion/news/meet-the-mastermind-a-technical-introduction-to-the-gameplay-generation), [demo](../../demos/a-caterer-on-credit.html)).
 
 With a single hunter in place of a horde, an estimate of how pressed the player is decides when it goes away and comes back, as in [Alien: Isolation](../../examples/alien-isolation/README.md) ([`QUEST-13`](#QUEST-13)). In the demo Grandma seeks a hidden child. Grandpa knows the place, but gives only a vague hint, and a full thermometer calls her away:
 

@@ -3,6 +3,10 @@
 
 Scope: grids whose cells change state step by step according to the states of their neighbours. The page covers cave levels made from a random fill and a few smoothing steps, the notation and parameters of the rules, smoothing and erosion of other maps, falling-sand simulations, and running a cellular automaton in a world built from chunks. Caves as a kind of content, including noise caves and random walks, are in [caves](../specific/caves/README.md). Checking that a level is connected is in [caves](../specific/caves/README.md) and the [taxonomy](taxonomy.md). Seeds are in [randomness](randomness.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

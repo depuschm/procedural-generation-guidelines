@@ -182,6 +182,7 @@ Run these before opening a pull request:
 python3 scripts/check_citations.py                     # every list item and table row has a link
 python3 scripts/rank.py check                          # scores, IDs, sort order and generated files
 python3 scripts/lineage.py check                       # the family tree of games: sources and generated tables
+python3 scripts/paths.py check                         # the learning paths: nothing comes before what it needs
 python3 scripts/verify_sources.py                      # no broken or retired sources (needs network)
 python3 scripts/verify_sources.py --stale              # sources not verified in the last year
 python3 scripts/check_tables.py                        # no table row is broken (npm test runs it too)

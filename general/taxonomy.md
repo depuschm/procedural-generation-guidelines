@@ -3,6 +3,10 @@
 
 The map of the field: what a generator makes, how it behaves, how to judge what it makes, and which families of technique exist. The other pages use the terms defined here.
 
+<!-- first -->
+**Good to know first:** [One number decides](randomness.md#what-a-seed-is) and [A way that is always there](../specific/dungeons/README.md#one-connected-space). The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references
@@ -52,13 +56,15 @@ Togelius et al. proposed five distinctions in 2011 ([taxonomy and survey](https:
 
 ### Make and test, or make in one pass
 
-A layer and a position on each axis describe a generator well. Take the floors of [The Binding of Isaac](../examples/the-binding-of-isaac/README.md), as [Boris the Brave](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) reconstructs them: game space, generated during play, necessary, because the player must reach the boss, and generate-and-test. The floor is grown room by room at random, then checked. It must have the right number of rooms, and the boss room must not touch the start room. If it fails, the generator starts again:
+There are two ways to a result that works: build it so that it can't go wrong, or build it, test it, and start again if it fails. The floors of [The Binding of Isaac](../examples/the-binding-of-isaac/README.md) take the second way, as [Boris the Brave](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) reconstructs them. The floor is grown room by room at random, then checked. It must have the right number of rooms, and the boss room must not touch the start room. If it fails, the generator starts again:
 
 <div class="demo" data-demo="room-floors" data-step="5" data-steps="1-5" markdown>
 
 [Interactive demo: rooms on a grid, steps 1 to 5, ending with the check and retry](../demos/room-floors.html#step=5&steps=1-5)
 
 </div>
+
+Mending one known cause after another doesn't replace the test. The makers of [Songs of Conquest](../examples/songs-of-conquest/README.md) repaired blocked ways on their random maps for years, and then added a step that looks at the finished map ([change log](https://www.songsofconquest.com/changelogs)). In [a demo](../demos/every-fix-but-the-test.html) with a small town, five repairs still leave some doors shut, and one test finds them all.
 
 Such a loop needs a limit, because it can run forever when good results are rare ([`TAX-4`](#TAX-4)). What it costs also depends on the order of its tests ([`TAX-29`](#TAX-29)). In the demo all 120 orders of five tests keep the same maize fields, but the worst costs nearly six times as much as the best:
 
@@ -136,6 +142,8 @@ More results aren't always more variety ([`TAX-6`](#TAX-6)). In the demo each ne
 </div>
 
 Finer steps did as little in [a demo of keys](../demos/how-many-keys-are-there-really.html#step=8): 32 times as many keys, and hardly any new kinds. A generator can also check for sameness while it runs. If a new result in [Ultima Ratio Regum](../examples/ultima-ratio-regum/README.md) is "too much like something else", it is made again ([Thompson, interview with Johnson, 2021](https://www.gamedeveloper.com/design/the-10-year-journey-of-ultima-ratio-regum-the-culture-generating-roguelike), [demo](../demos/one-culture-many-things.html#step=9)). The opposite question is whether things from one maker are alike enough to be recognised ([`TAX-100`](#TAX-100), [demo](../demos/whose-hat-is-this.html#step=9)).
+
+Where chance sits matters as well. In [Remnant II](../examples/remnant-ii/README.md) one of a few hand-made storylines is drawn first, and only then the smaller things ([Adams, IGN First, 2023](https://www.youtube.com/watch?v=iDW0rQWZYVI)). In [a demo](../demos/one-throw-at-the-top.html#step=4) with the same order, one coin at the top replaces six of nine guests, and 24 dice further down replace two.
 
 ### What a rule costs
 

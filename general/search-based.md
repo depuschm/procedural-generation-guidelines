@@ -3,6 +3,10 @@
 
 Scope: generators that search a space of candidate content and score each candidate with an evaluation function, usually with an evolutionary algorithm. The page covers the parts of such a generator (the search algorithm, the representation of content and the evaluation function), the costs and how they limit online use, constraints, and quality-diversity algorithms such as MAP-Elites, which keep the best content of each kind instead of a single winner. Plain generate-and-test loops are in the [taxonomy](taxonomy.md), solvers that find content satisfying hard rules in [constraint solving](constraint-solving.md), and models trained on existing content in [machine learning](machine-learning.md).
 
+<!-- first -->
+**Good to know first:** [Make it, then check it](taxonomy.md#make-and-test-or-make-in-one-pass). The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

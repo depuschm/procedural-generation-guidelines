@@ -7,7 +7,7 @@ Plans that the maintainer has decided on but not scheduled. Read this before add
 There are enough demos to lose the overview, so for now the ones we have get better before new ones are added ([demo-review.md](demo-review.md) has the list):
 
 1. ~~Rebuild the weak ones on the real rules.~~ Done on 31 December 2026. Seventeen more that had five points or fewer were rebuilt around one question each, and have 7 to 9 now ([RANKING.md](../RANKING.md#calibration)).
-2. Look through the game pages whose demos are all questions of our own, and show how the game does it wherever that is known.
+2. ~~Look through the game pages whose demos are all questions of our own, and show how the game does it wherever that is known.~~ Done on 1 January 2027: 31 pages have a new demo on what the makers told. Downwell keeps its one, because its method, hand-made pieces in random order, is what that demo shows.
 3. ~~Repair the texts on the list.~~ Done on 31 December 2026. Demos that ask two or three questions at once say so, and mark the extra steps.
 4. ~~Shorten the guideline pages that embed more than nine demos.~~ Done on 31 December 2026: 28 pages show 212 demos instead of 504, and link to the others.
 5. Say it in plain words. 86 demos had no point for ease ([RANKING.md](../RANKING.md#scoring-demos)), mostly older ones whose texts were written for programmers. Their pictures and models stay. Plain words weren't enough: the pictures had to hold back, too. In the eighteen that are done, a reader now loses the thread in one step at most, by one of two raters in two ([RANKING.md](../RANKING.md#calibration)). All on guideline pages are rewritten; so are the 53 on game pages. All have been tested. 26 of the 53 lose nobody any more, and only one still loses a visitor in three steps, by one of two raters.
@@ -15,17 +15,14 @@ There are enough demos to lose the overview, so for now the ones we have get bet
 
 New demos follow their sources, one idea per step ([demos/README.md](../demos/README.md)), and say what they are ([ADR-0008](decisions/0008-every-demo-says-what-it-is.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 
-## After the demos: learning paths
+## Learning paths
 
-The maintainer's idea of 31 December 2026, for when the last game pages have their demos: a recommended order in which to read, because some ideas need others first and some are easier than others. "Start here" in the [README](../README.md#start-here) sorts pages by what somebody wants to make, but doesn't say what one should know before.
+The maintainer's idea of 31 December 2026: a recommended order in which to read, because some ideas need others first and some are easier than others. Done on 1 January 2027: [Learning paths](../general/learning-paths.md) has a short path for everybody and five more by goal, every guideline page says at the top what is good to know first, and "Start here" in the [README](../README.md#start-here) points to them. The ideas and their needs are in [learning-ideas.csv](../general/learning-ideas.csv), the paths in [learning-paths.csv](../general/learning-paths.csv), and `scripts/paths.py` checks that nothing comes before what it needs.
 
-What it could look like (details open):
+What could still come:
 
-1. **A map of ideas.** Which idea needs which, such as seeds before noise, and noise before terrain. Only real needs count; "nice to know" is marked as such. Checked against the pages: an idea may not use something that comes later.
-2. **Several paths, not one.** One short path for everybody (about ten stops), and then one for each goal: worlds, levels, stories, living things, sound. Each stop is one idea with one demo to play, the page to read, and how hard it is.
-3. **"Good to know first"** at the top of each guideline page, with one to three links.
-
-It replaces most of "Start here", so that there aren't two lists that say different things.
+- Ideas that have no stop yet. A new one goes into the list of ideas first, and onto a path only if nothing easier shows the same.
+- Plainer openings for the sections that the stops link to. Three test readers found several that begin in the middle; the worst are mended.
 
 ## What could come next (26 December 2026)
 

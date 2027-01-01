@@ -3,6 +3,10 @@
 
 Scope: caves in 2D and 3D, part of the game space layer of the [Hendrikx pyramid](../../general/taxonomy.md): side-view caves under a surface, top-down cave levels, and tunnels and caverns in voxel worlds. It covers noise caves inside a density function, cellular automata, random walks and worm carvers, filling caves with water or lava, and checking that the player can reach them. The ground the caves cut into is in [terrain](../terrain/README.md), and the method of building both as one function of position is in [density functions](../../general/density-functions.md). Room-and-corridor levels are in [dungeons](../dungeons/README.md).
 
+<!-- first -->
+**Good to know first:** [Ask the neighbours](../../general/cellular-automata.md#cells-that-look-at-their-neighbours) and [A way that is always there](../dungeons/README.md#one-connected-space). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

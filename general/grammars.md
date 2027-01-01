@@ -3,6 +3,10 @@
 
 Scope: generators that build content by rewriting symbols with rules: L-systems for plants, shape and split grammars for buildings, L-systems for road networks, graph grammars for missions and levels, and text grammars such as Tracery. Markov chains, which learn their rules from examples instead, are covered for names. Generators that state constraints and let a solver satisfy them are covered in [constraint solving](constraint-solving.md), and mission graphs for dungeons in [dungeons and levels](../specific/dungeons/README.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

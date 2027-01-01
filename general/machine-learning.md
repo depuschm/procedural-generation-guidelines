@@ -3,6 +3,10 @@
 
 Scope: generators that learn from existing content and make more of it, which the field calls procedural content generation via machine learning (PCGML). The page covers Markov chains and n-grams, recurrent and convolutional networks, generative adversarial networks (GANs), fine-tuned large language models (LLMs), reinforcement learning, and learned world models that generate playable video. It also covers the data these models need, how to control and check what they make, and the licence of the training data. Markov name generators are in [grammars](grammars.md), Wave Function Collapse's overlapping model, which learns its rules from one example, in [constraint solving](constraint-solving.md), and searching a model's inputs for good content in [search-based generation](search-based.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

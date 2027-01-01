@@ -3,6 +3,10 @@
 
 Scope: sound effects made from a few synthesis parameters, variation each time a sound plays, sound synthesised during play, and generative and adaptive music, with ways to keep generated audio pleasant and reproducible. Sound is one of the game bits in the [Hendrikx pyramid](../../general/taxonomy.md): music sets the atmosphere and the pace, and sound effects give the player feedback on actions and on changes around them ([Hendrikx et al., section 2.1.2](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). Seeds are covered in [randomness](../../general/randomness.md), music evolved with a fitness function in [search-based generation](../../general/search-based.md), and music from trained models in [machine learning](../../general/machine-learning.md). Which line a character speaks, and when, is in [dialogue and text](../dialogue-and-text/README.md).
 
+<!-- first -->
+**Good to know first:** [One number decides](../../general/randomness.md#what-a-seed-is). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references
@@ -31,6 +35,8 @@ sfxr makes a sound from about twenty numbers, such as a waveform, the length of 
 [Interactive demo: sound effects from a few numbers, steps 1 to 5](../../demos/sound-effects.html#step=4&steps=1-5)
 
 </div>
+
+The numbers can come from a word, too. In [crisp-game-lib](../../examples/crisp-game-lib/README.md#how-do-you-make-sounds-from-a-number) each small game has a title, the title becomes one number, and that number picks a recipe for each sound and fills it in ([README](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md), [demo](../../demos/a-title-that-makes-its-own-sounds.html)).
 
 ### Notes, chords and rhythms from rules
 
@@ -69,6 +75,8 @@ Pulse, the system of [No Man's Sky](../../examples/no-mans-sky/README.md), plays
 A few short loops can make a long piece if no two have the same length, because their sounds then drift against each other. Eno described such a piece with three notes ([Eno, 1996](https://inmotionmagazine.com/eno1.html)), and Bainter worked out that it would take almost 27 days to repeat ([Bainter, 2019](https://medium.com/@alexbainter/introduction-to-generative-music-91e00e4dba11), [`AUDIO-42`](#AUDIO-42)). In [a demo](../../demos/loops-that-drift.html#step=2) five bells ring at lengths that you can change, and [step 5](../../demos/loops-that-drift.html#step=5) shows which two meet too soon.
 
 Something written can also meet a little chance. For [Rhythm Doggo](../../examples/rhythm-doggo/README.md) Nifflas builds devices such as a drum pattern whose reader sometimes jumps, or notes that want to be played more the longer they are silent ([talk, 2025](https://www.youtube.com/watch?v=TztpcVKahYE), [second talk, 2025](https://www.youtube.com/watch?v=WbgdXalXPus), [demo](../../demos/the-tap-drips-the-mice-begin.html#step=4)).
+
+Where people start again and again, it's enough to vary the start. In [Alto's Odyssey](../../examples/altos-odyssey/README.md) the first minute is put together anew for each run, from four sounds of the button, four swells and five introductions. After it always comes the same long piece, which most runs don't reach ([Baker, 2025](https://www.youtube.com/watch?v=gzhp8Okctlk), [demo](../../demos/the-song-that-never-starts-the-same.html)).
 
 ### Music that follows the play
 

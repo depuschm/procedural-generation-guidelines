@@ -3,6 +3,10 @@
 
 Scope: how non-player characters, creatures and opponents get behaviour that no designer wrote line by line: behaviour encoded in a genome and evolved, networks and rule sets trained before release and shipped unchanged, agents that learn during play from rewards, from the player's feedback or by imitating the player, rule sets that re-weight themselves after each encounter, opponents trained by reinforcement learning, plans that a planner composes during play from actions that programmers wrote and designers assigned, and choices scored during play among the actions that objects offer. It also covers what goes wrong: rewards that an agent exploits, behaviour that designers can't control or debug, and agents that only beat the opponent they trained against. It belongs to the game systems layer of the [Hendrikx pyramid](../../general/taxonomy.md), which calls it entity behaviour. This page covers how a character decides what to do; who the character is belongs to [characters and NPCs](../characters/README.md), how its body moves to [animation](../animation/README.md), and directors that pace a whole game to [quests, stories and histories](../quests/README.md).
 
+<!-- first -->
+**Good to know first:** [Keep the best and change them](../../general/search-based.md#make-many-keep-the-best-change-them). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

@@ -3,6 +3,10 @@
 
 Scope: images that a generator makes for surfaces and characters: textures computed from noise and other functions, textures that tile, textures synthesised from an example image, node-based material tools, the tiny procedural textures of the demoscene, textures that players drive, and generated pixel sprites. Textures are game bits in the [Hendrikx pyramid](../../general/taxonomy.md): the survey lists them first among the elementary units of content, and names noise, tiling and layering, pattern-based texturing and evolved texture functions among the methods ([Hendrikx et al., sections 2.1.1 and 4.1.1](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf)). Noise itself is in [noise](../../general/noise.md), Wave Function Collapse in [constraint solving](../../general/constraint-solving.md), and learned models in [machine learning](../../general/machine-learning.md). The models that textures cover are in [meshes and models](../meshes/README.md).
 
+<!-- first -->
+**Good to know first:** [Smooth chance](../../general/noise.md#neighbours-get-similar-numbers). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

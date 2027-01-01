@@ -3,6 +3,10 @@
 
 Scope: settlements and the networks that hold them together: road networks, the blocks and lots between the roads, and the buildings on the lots, from medieval towns to modern cities. They belong to the game systems layer of the [Hendrikx pyramid](../../general/taxonomy.md), which lists road networks and urban environments there. Shape grammars and L-systems in general are covered in [grammars](../../general/grammars.md), tile solvers such as Wave Function Collapse in [constraint solving](../../general/constraint-solving.md), and rooms and corridors inside a level in [dungeons and levels](../dungeons/README.md).
 
+<!-- first -->
+**Good to know first:** [Pieces by hand, order by chance](../dungeons/README.md#a-path-first-and-rooms-from-templates) and [Rules that replace](../../general/grammars.md#a-rule-replaces-a-symbol). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

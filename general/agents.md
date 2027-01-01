@@ -3,6 +3,10 @@
 
 Scope: generators that move one or more agents over a map and let them change it as they go. The page covers the drunkard's walk and digger agents that carve caves and dungeons, maze algorithms built on random walks and the textures they leave, rooms and mazes as a combination, and software agents that raise coastlines, mountains and rivers on a heightmap. Caves and dungeons as kinds of content are in [caves](../specific/caves/README.md) and [dungeons](../specific/dungeons/README.md), and checking that a level is connected is [`CAVE-6`](../specific/caves/README.md#CAVE-6). Seeds are in [randomness](randomness.md), and simulations of whole worlds, such as erosion, in [simulation](simulation.md).
 
+<!-- first -->
+**Good to know first:** nothing, you can start here. The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

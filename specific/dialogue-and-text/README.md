@@ -3,6 +3,10 @@
 
 Scope: the words a game produces while it runs, or drafts for its writers: barks and other short lines chosen by the state of the game, conversations put together line by line, descriptions of generated places and things, generated in-world writing such as books and engravings, and descriptions of generated art forms. It covers how a line is chosen, how a sentence or paragraph is assembled, how text stays consistent with the world and with itself, the tools writers use, and language models that write text. It belongs to the game bits layer of the [Hendrikx pyramid](../../general/taxonomy.md), next to [sound and music](../sound-and-music/README.md): a line presents other content and rarely engages the player on its own. The survey has no text type of its own, so the placement is this repository's. Following Yarn Spinner's split by size, whole scenes and storylets belong to [quests, stories and histories](../quests/README.md), and single lines and parts of lines to this page ([Yarn Spinner, Storylets and saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/storylets-and-saliency-a-primer)). The basics of text grammars and Markov chains are on [grammars](../../general/grammars.md).
 
+<!-- first -->
+**Good to know first:** [Sentences with gaps](../../general/grammars.md#texts-and-names). The [learning paths](../../general/learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

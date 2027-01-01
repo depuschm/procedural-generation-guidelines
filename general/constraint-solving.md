@@ -3,6 +3,10 @@
 
 Scope: generators that describe what valid output looks like and let a solver find it: Wave Function Collapse (WFC) and model synthesis, Wang tiles and herringbone Wang tiles, and answer set programming. It covers contradictions and the ways to recover from them: restarting, backtracking and modifying in blocks. Generate-and-test loops are covered in the [taxonomy](taxonomy.md), seeds in [randomness](randomness.md), and grammars, the other way to encode structure in rules, in [grammars](grammars.md).
 
+<!-- first -->
+**Good to know first:** [Pieces by hand, order by chance](../specific/dungeons/README.md#a-path-first-and-rooms-from-templates). The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references

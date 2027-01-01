@@ -3,6 +3,10 @@
 
 Scope: coherent noise, meaning smooth pseudo-random functions of position, and the usual ways of combining it: octaves (fBm), billow and ridged variants, and domain warping. The hashes that noise is built on are covered in [randomness](randomness.md). Turning noise into solid terrain and caves is covered in [density functions](density-functions.md), [terrain](../specific/terrain/README.md) and [caves](../specific/caves/README.md).
 
+<!-- first -->
+**Good to know first:** [One number decides](randomness.md#what-a-seed-is). The [learning paths](learning-paths.md) put all ideas in order.
+<!-- /first -->
+
 > Entries are sorted by score from 1 to 10 ([criteria](../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
 ## Adopted references
@@ -19,6 +23,12 @@ Scope: coherent noise, meaning smooth pseudo-random functions of position, and t
 - `6` [libnoise glossary](https://libnoise.sourceforge.net/glossary/index.html) (Jason Bevins): short definitions of coherent noise, octave, frequency, lacunarity and persistence. Note that libnoise calls the sum of octaves "Perlin noise".
 
 ## How it works
+
+### Neighbours get similar numbers
+
+If every place on a map throws its own die, the result is dust: a mountain beside a hole beside a mountain. Noise gives each place a number too, but close neighbours get similar ones. So there are slopes, hills and valleys, and the same place always gets the same number ([The Book of Shaders, Noise](https://thebookofshaders.com/11/)). In steps 1 to 5 of [a demo](../demos/terrain-pipeline.html#step=3&steps=1-5) flat land turns first into dust and then into hills.
+
+### How noise is made
 
 Coherent noise returns similar values for nearby positions and unrelated values for distant ones. Most kinds hash the corners of a lattice and interpolate between them. Value noise interpolates random values and tends to look blocky. Gradient noise, of which Perlin noise is the best-known kind, gives each lattice point a random gradient instead, so its value is zero at every lattice point. Simplex noise and OpenSimplex2 place the gradients on a simplex grid, which costs less in higher dimensions and has fewer axis-aligned artifacts. Cellular (Worley) noise measures the distance to the nearest random feature points, which gives cell-like patterns.
 
