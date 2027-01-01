@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a game finds a good place for every castle</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 480px; } .ckey .ctl output, .controls .ctl output { min-width: 3.2em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; } .ckey .ctl:has(input[type="range"]) .line { flex-wrap: nowrap; } .ckey input[type="range"] { min-height: 34px; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons. A tap goes straight to the picture; only the grips take hold of a finger, so that the page doesn't scroll away under it. */
+  #hots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 8px; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button.dot { border-radius: 50%; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  #hots button.grip { pointer-events: auto; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } #hots button.grip:active { cursor: grabbing; } #hots button.grip:focus-visible { outline-offset: -6px; box-shadow: 0 0 0 1px #8a3a22 inset; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 5.8em; }
+  #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #1f2328; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .legend li { align-items: center; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 586px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a game finds a good place for every castle</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>In the strategy game Battle for Wesnoth, every player needs a castle, even on a map that was made by chance. How does a program choose a good place, and why isn’t the game fair all the same? Here you can run its rules in valleys of our own, where snail families look for a camp. <a href="../examples/battle-for-wesnoth/">Our page on Battle for Wesnoth</a> tells more, and the guideline behind it is <a href="../specific/terrain/#TERR-15">TERR-15</a>: compare what every start can offer.</p>
+  <div class="demo-label" data-full-only data-demo-label="game" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2f6f3e; color: #fff; border: 1.5px solid #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it</strong><b>From the sources:</b> the game&#x27;s public code: which tiles are out, points for distance, ground and edge, one castle after another, ten tries; the game&#x27;s own warning. <b>Our own:</b> the snails, the valleys and their size, your own camps, places A and B, all counts.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="584" role="img" aria-label="A valley of six-sided tiles from above"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few"><div class="line"><button class="btn" id="placeA" data-pick="a" type="button">Place A</button><button class="btn" data-pick="b" type="button">Place B</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="nextCamp" type="button">Next camp</button><button class="btn" id="firstCamps" type="button">Back to two camps</button></div></div>
+    <div class="ctl few"><span class="lx">How many families want a camp?</span><span class="ls">Families</span><div class="line"><button class="btn" id="fam2" data-fam="2" type="button" aria-label="2 families">2</button><button class="btn" data-fam="3" type="button" aria-label="3 families">3</button><button class="btn" data-fam="4" type="button" aria-label="4 families">4</button><button class="btn" data-fam="5" type="button" aria-label="5 families">5</button><button class="btn" data-fam="6" type="button" aria-label="6 families">6</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="whoGame" data-who="" type="button">Program’s camps</button><button class="btn" data-who="me" type="button">Your camps</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="another" type="button">Another valley</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn" id="clear" type="button">Take your camps away</button></div></div>
+    <label><span class="lx">Name of the valley. It decides everything that chance does here</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the valley, which decides everything that chance does here"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the points and what’s counted)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What is the game’s.</strong> The order of the steps and the numbers in them. A castle needs good ground on all nine tiles of the small square, a place at least three tiles from the edge of the map, and 12 tiles to every other castle. The points are ten for each tile of the average distance, ten for each tile to the nearest castle, one for each good tile in the large square, and the bonus for the edge. There are up to ten tries. All of this is in the game’s public code and settings (version 1.21.0-dev). Our program is our own, and nothing is copied.</p>
+    <p><strong>What is ours.</strong> The snails and the valleys, with 36 by 22 tiles and four families. The game’s usual random map has 40 by 40 tiles and two players, and its good ground is grass, forest and hills. Your own camps (they go to the nearest tile that isn’t out), places A and B, and the bars are ours, too. The bars use the program’s own count of good tiles. In the real game villages matter as well, because they bring gold. No source that we found says why the points are weighed like this.</p>
+    <p><strong>In more detail.</strong> This is greedy placement by a score: each castle takes the best tile of the moment, and nothing is moved afterwards. For the second castle the average and the nearest distance are the same, so each tile counts 20 points. The bonus for the edge is 48 points in a corner of the allowed area. It shrinks by two to six points with every tile towards the middle, and can fall below zero there. The large square may reach two tiles over the edge, and good ground counts there, although nobody can use it. If the castles had to be 14 tiles apart, the first valley would have room for four families in 202 of 300 cases, instead of 267.</p>
+    <p><strong>What we counted.</strong> In 300 valleys with four families, camp 1 had 112 good tiles around it on average, of 121 that are possible. The others had 85 to 92. In 252 valleys there were four places that keep to all the rules and differ by ten good tiles at most. The program’s four were that close in only 11.</p>
+    <p><strong>What happens later.</strong> When a game with several players starts, the code looks at which side likes the land around which castle, and gives the castles out by that. This matches tastes, but it doesn’t make the land equal. How large the gaps are on the game’s own maps we haven’t measured.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp" target="_blank" rel="noopener">Battle for Wesnoth’s code</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="where-may-the-castles-stand.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. The rules are in the public source code of Battle for Wesnoth, as of 21 December 2026: <a href="https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp">default_map_generator_job.cpp</a> (tiles that are out, points, one castle after another), <a href="https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator.cpp">default_map_generator.cpp</a> (the ten tries), <a href="https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/multiplayer/scenarios/Random_Scenario.cfg">Random_Scenario.cfg</a> (good ground, 12 tiles, and the warning that random maps are often uneven) and <a href="https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/game_state.cpp">game_state.cpp</a> (who gets which castle). We read the code and didn’t run the game.
+    </p>
+    <p><strong>Counted twice.</strong> A second program, written apart in C++, built the same 300 valleys for two to six families. It found the same camps, the same points and the same number of tries in all of them, and the same totals.</p>
+    <p>
+      The name of the valley, your camps and all choices are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it. See also <a href="roads-villages-names.html">Winding roads, good spots and names that fit</a>, on what the same generator does next, and <a href="same-land-for-all.html">The same land for every player</a>, on a way to make a map fair from the start.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i);
+// ---- Chance: every lot follows from a text, so the same address gives the same island ----
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+const lot = (...key) => hash(key.join("|")) / 4294967296;      // a number from 0 up to 1
+
+// ---------------------------------------------------------------------------
+// The valley: ours. Two kinds of soft noise say how high and how wet the ground is. It goes on beyond the edge of the map
+// ---------------------------------------------------------------------------
+const COLS = 36, ROWS = 22, RIM = 7, WIDE = COLS + 2 * RIM, TALL = ROWS + 2 * RIM, TILES = WIDE * TALL, at = (x, y) => (y + RIM) * WIDE + x + RIM;
+const inMap = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
+const WATER = 0, MARSH = 1, ROCK = 2, MEADOW = 3, WOOD = 4, HILL = 5, isGood = t => t >= MEADOW;
+const ease = t => t * t * (3 - 2 * t);
+function cloud(key, wide) {      // value noise: a lot on every crossing of a wide net, and smooth slopes in between
+  const net = new Map(), p = (i, j) => { const k = i + "," + j; if (!net.has(k)) net.set(k, lot(key, i, j)); return net.get(k); };
+  return (x, y) => { const gx = x / wide, gy = y / wide, i = Math.floor(gx), j = Math.floor(gy), u = ease(gx - i), v = ease(gy - j), a = p(i, j) * (1 - u) + p(i + 1, j) * u, b = p(i, j + 1) * (1 - u) + p(i + 1, j + 1) * u; return a * (1 - v) + b * v; };
+}
+const LAND = { big: 6, rock: 0.66, hill: 0.55, lake: 0.72, marsh: 0.66, wood: 0.42 };
+function makeLand(seed, tryNo) {
+  const key = seed + "/" + tryNo, out = new Uint8Array(TILES), P = LAND, high1 = cloud(key + "/high", P.big), high2 = cloud(key + "/high 2", 2.5), wet1 = cloud(key + "/wet", P.big), wet2 = cloud(key + "/wet 2", 2.5);
+  for (let y = -RIM; y < ROWS + RIM; y++) for (let x = -RIM; x < COLS + RIM; x++) {
+    const X = x * 0.866, Y = y + (x & 1) / 2, high = 0.7 * high1(X, Y) + 0.3 * high2(X, Y), wet = 0.7 * wet1(X, Y) + 0.3 * wet2(X, Y);
+    out[at(x, y)] = wet > P.lake ? WATER : wet > P.marsh ? MARSH : high > P.rock ? ROCK : high > P.hill ? HILL : wet < P.wood ? WOOD : MEADOW;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The game's rules for a castle, after its public code, in a program of our own
+// ---------------------------------------------------------------------------
+const APART = 12, MARGIN = 3, REACH = 5, X0 = MARGIN, Y0 = MARGIN, X1 = COLS - 4, Y1 = ROWS - 4;      // X1 and Y1 themselves no longer count
+function tilesApart(a, b) {      // steps from one six-sided tile to another: every second column sits half a tile lower
+  const h = Math.abs(a.x - b.x), low = a.x % 2 === 0 && b.x % 2 === 1 && a.y < b.y || b.x % 2 === 0 && a.x % 2 === 1 && b.y < a.y; return Math.max(h, Math.abs(a.y - b.y) + (low ? 1 : 0) + Math.floor(h / 2));
+}
+function survey(land) {      // for every tile: -1 if a camp can't stand there, or else the good tiles in the 11 by 11 square around it
+  const good = (x, y) => isGood(land[at(x, y)]), out = new Int16Array(TILES).fill(-1);
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+    let fine = true, n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!good(x + i, y + j)) fine = false; if (!fine) continue;
+    for (let j = -REACH; j <= REACH; j++) for (let i = -REACH; i <= REACH; i++) if (good(x + i, y + j)) n++; out[at(x, y)] = n;
+  }
+  return out;
+}
+function edgePoints(x, y) { const a = Math.min(x - X0, X1 - x), b = Math.min(y - Y0, Y1 - y); return 2 * (2 * APART - Math.min(a, b) - a - b); }
+function score(ground, x, y, others) {      // null: out
+  const near = ground[at(x, y)]; if (near < 0) return null; let sum = 0, least = Infinity; for (const o of others) { const d = tilesApart({ x, y }, o); if (d < APART) return null; sum += d; least = Math.min(least, d); }
+  const mean = others.length ? Math.floor(sum / others.length) : 0, nearest = others.length ? least : 0, edge = edgePoints(x, y); return { x, y, near, mean, nearest, edge, far: 10 * mean + 10 * nearest, sum: 10 * mean + 10 * nearest + near + edge };
+}
+function rankAll(ground, others) { const list = []; for (let x = X0; x < X1; x++) for (let y = Y0; y < Y1; y++) { const r = score(ground, x, y, others); if (r) list.push(r); } return list; }      // column by column, as in the game
+const bestOf = list => list.reduce((b, r) => (!b || r.sum > b.sum ? r : b), null);      // of two equal tiles the earlier one wins
+function placeAll(ground, n) { const camps = []; while (camps.length < n) { const best = bestOf(rankAll(ground, camps)); if (!best) break; camps.push(best); } return camps; }
+const TRIES = 10;
+function search(seed, families) {      // island after island, until everybody has a place
+  const tries = []; for (let t = 1; t <= TRIES; t++) { const land = makeLand(seed, t), ground = survey(land), camps = placeAll(ground, families), ok = camps.length === families; tries.push({ t, land, ground, camps, ok }); if (ok) break; } return tries;
+}
+const gapOf = camps => { const v = camps.map(c => c.near); return Math.max(...v) - Math.min(...v); };
+function question(ground, first) {      // step 4: place B is the program's, place A the richest one that is closer to camp 1 and well away from B. Only the question is ours
+  const list = rankAll(ground, [first]), B = bestOf(list); let A = null; for (const r of list) if (r.nearest < B.nearest && tilesApart(r, B) >= 6 && (!A || r.near > A.near || r.near === A.near && r.sum > A.sum)) A = r; return { A: A || B, B, list };
+}
+
+// ---------------------------------------------------------------------------
+// Colours and small drawing tools
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const PALETTES = {
+  light: { tile: ["#8fc8de", "#aaa57c", "#cdc7bb", "#c3db93", "#a9cb80", "#b6d288"], shore: "#d3ebf3", wave: "#b9dfec", grid: "rgba(40,50,20,0.07)", tree: ["#5f9150", "#86b566"], tree2: ["#6f9f4c", "#9cc46c"], bump: "#8fb765", bumpLight: "#a9cb7c", peak: "#8d8980", peakLight: "#b2ada2", reed: "#6d6a45", puddle: "#8fb9bd", tuft: "#93b764", bloom: ["#ffffff", "#f3c74f", "#e88fa8"],
+    veil: "rgba(247,243,234,0.72)", rim: "rgba(251,250,247,0.60)", frame: "#6b5f4a", ink: "#2b2a25", muted: "#675f52", strip: "#fffdf7", line: "#ddd3bf", accent: "#a33a1f", dot: "#ffffff", dotRim: "rgba(40,70,20,0.55)", camp: "#f1e3c0", campRim: "#c9b382", body: "#e6cfa6", bodyInk: "#8a6f47", sign: "rgba(43,42,37,0.90)", track: "#ece4d3", far: "#3f78b5", ground: "#5c9a45", edge: "#c48a2c", good: "#3b7a35", bad: "#b3361d" },
+  dark: { tile: ["#22526c", "#4b4a38", "#595a64", "#425f3b", "#33502f", "#4b6840"], shore: "#3a7390", wave: "#2f6480", grid: "rgba(0,0,0,0.16)", tree: ["#2a4a2c", "#3f6a3c"], tree2: ["#335433", "#4b7743"], bump: "#5c7c4b", bumpLight: "#6f9159", peak: "#7f8089", peakLight: "#a3a4ad", reed: "#8b8862", puddle: "#35616c", tuft: "#55764a", bloom: ["#d9dccf", "#cfae4f", "#b9748a"],
+    veil: "rgba(17,19,24,0.70)", rim: "rgba(21,23,28,0.62)", frame: "#c9bfa9", ink: "#f0ebe0", muted: "#b9b1a2", strip: "#1d2027", line: "#3b404b", accent: "#ff9a78", dot: "#ffffff", dotRim: "rgba(0,0,0,0.65)", camp: "#8f8364", campRim: "#b9ab86", body: "#d8c199", bodyInk: "#6b563a", sign: "rgba(10,11,14,0.92)", track: "#31353f", far: "#6ba3dd", ground: "#7dbb64", edge: "#dfa84c", good: "#8fd07c", bad: "#ff8a6b" },
+}, FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FAMILY = ["#b8322a", "#2463a8", "#7a3fa0", "#a85400", "#0f766e", "#a8326e"], HEAT = ["#fff0b8", "#fdc66a", "#f08a3c", "#cf4423", "#8e1b1b"];
+const palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, hits = [], labels = null;      // shape: the layout in use, hits: what can be reached by keyboard, labels: for the check that no two texts overlap
+const kept = new Map(); function once(key, make, most = 400) { if (!kept.has(key)) { if (kept.size >= most) for (const k of [...kept.keys()].slice(0, most / 3)) kept.delete(k); kept.set(key, make()); } return kept.get(key); }      // what was worked out once isn’t worked out again
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; }, widthOf = (ctx, text, size, bold) => { setFont(ctx, size, bold); return ctx.measureText(text).width; };
+function say(ctx, text, x, y, { size = 13, bold = false, align = "left", color = "", max = 0 } = {}) {      // one line of text, y is its middle
+  let w = widthOf(ctx, text, size, bold); if (max && w > max) { size = Math.max(12, size * max / w); w = widthOf(ctx, text, size, bold); }
+  ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); if (labels) { const m = ctx.getTransform(); labels.push({ s: text, size, x: m.e / sharp + (align === "center" ? x - w / 2 : align === "right" ? x - w : x), y: m.f / sharp + y - size * 0.6, w, h: size * 1.2 }); } return w;
+}
+function disc(ctx, x, y, r, fill, stroke, width = 1.5) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function block(ctx, x, y, w, h, fill, r = 4) { ctx.beginPath(); ctx.roundRect(x, y, Math.max(0, w), h, Math.min(r, Math.max(0, w) / 2)); ctx.fillStyle = fill; ctx.fill(); }
+function pillBox(ctx, text, x, y, size) { const w = widthOf(ctx, text, size, true) + 14; return { x: x - w / 2, y: y - size / 2 - 4, w, h: size + 8 }; }
+function pill(ctx, text, x, y, { size = 12, fill = palette().sign, color = "#fff" } = {}) { const b = pillBox(ctx, text, x, y, size); block(ctx, b.x, b.y, b.w, b.h, fill, b.h / 2); say(ctx, text, x, y, { size, bold: true, align: "center", color }); return b; }
+const canvasOf = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * sharp)); c.height = Math.max(1, Math.round(h * sharp)); const ctx = c.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); return [c, ctx]; };
+function mix(a, b, t) { const n = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)), p = n(a), r = n(b); return "#" + p.map((v, i) => Math.round(v + (r[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+const heat = t => { const q = clamp(t, 0, 1) * (HEAT.length - 1), i = Math.min(HEAT.length - 2, Math.floor(q)); return mix(HEAT[i], HEAT[i + 1], q - i); };
+
+// ---------------------------------------------------------------------------
+// The valley as a picture: six-sided tiles in columns, every second column half a tile lower
+// ---------------------------------------------------------------------------
+const ROOT3 = Math.sqrt(3), CORNER = range(6).map(k => [Math.cos(k * TAU / 6), Math.sin(k * TAU / 6)]);
+const centre = (g, x, y) => [g.ox + g.r * (1 + 1.5 * x), g.oy + g.r * ROOT3 * (y + 0.5 + (x & 1) / 2)];
+const beside = (x, y, k) => { const o = x & 1; return [[x + 1, y + o], [x, y + 1], [x - 1, y + o], [x - 1, y + o - 1], [x, y - 1], [x + 1, y + o - 1]][k]; };      // the tile on the other side of edge k
+function hexPath(ctx, g, x, y, more = 0) { const [cx, cy] = centre(g, x, y); CORNER.forEach(([a, b], k) => (k ? ctx.lineTo(cx + a * (g.r + more), cy + b * (g.r + more)) : ctx.moveTo(cx + a * (g.r + more), cy + b * (g.r + more)))); ctx.closePath(); }
+const tileUnder = (g, X, Y) => { let best = null, near = Infinity; const q = Math.round(((X - g.ox) / g.r - 1) / 1.5); for (let x = q - 1; x <= q + 1; x++) { const p = Math.round((Y - g.oy) / (g.r * ROOT3) - 0.5 - (x & 1) / 2); for (let y = p - 1; y <= p + 1; y++) { if (!inMap(x, y)) continue; const [cx, cy] = centre(g, x, y), d = Math.hypot(cx - X, cy - Y); if (d < near) { near = d; best = { x, y }; } } } return near <= g.r * 1.6 ? best : null; };
+const speck = (x, y, k) => stir(Math.imul(x + 101, 73856093) ^ Math.imul(y + 211, 19349663) ^ Math.imul(k + 1, 83492791)) / 4294967296;      // small differences between tiles, only for the eye
+function outline(ctx, g, has, colour, width, dash) {      // a line around a group of tiles
+  ctx.beginPath(); for (let y = -RIM; y < ROWS + RIM; y++) for (let x = -RIM; x < COLS + RIM; x++) if (has(x, y)) for (let k = 0; k < 6; k++) { const [u, v] = beside(x, y, k); if (has(u, v)) continue; const [cx, cy] = centre(g, x, y), p = CORNER[k], q = CORNER[(k + 1) % 6]; ctx.moveTo(cx + p[0] * g.r, cy + p[1] * g.r); ctx.lineTo(cx + q[0] * g.r, cy + q[1] * g.r); }
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function paintLand(ctx, g, land, rim) {
+  const c = palette(), r = g.r, lo = rim ? -RIM : 0, t_ = (x, y) => land[at(x, y)], small = r < 4, r_ = k => r * k;
+  const each = f => { for (let y = lo; y < ROWS - lo; y++) { for (let x = lo; x < COLS - lo; x++) if (!(x & 1)) f(x, y); for (let x = lo; x < COLS - lo; x++) if (x & 1) f(x, y); } };
+  each((x, y) => { const t = t_(x, y); ctx.beginPath(); hexPath(ctx, g, x, y, small ? 0.35 : 0.4); ctx.fillStyle = mix(c.tile[t], themeName() === "dark" ? "#000000" : "#ffffff", 0.14 * speck(x, y, 0)); ctx.fill(); }); if (small) return;
+  ctx.beginPath(); each((x, y) => hexPath(ctx, g, x, y)); ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.stroke();
+  outline(ctx, g, (x, y) => x >= lo && y >= lo && x < COLS - lo && y < ROWS - lo && t_(x, y) === WATER, c.shore, r_(0.24)); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  each((x, y) => {
+    const t = t_(x, y), [cx, cy] = centre(g, x, y), a = speck(x, y, 1), b = speck(x, y, 2); ctx.lineWidth = Math.max(1, r_(0.11));
+    if (t === WATER && a < 0.4) { ctx.strokeStyle = c.wave; ctx.beginPath(); ctx.moveTo(cx - r_(0.45), cy); ctx.quadraticCurveTo(cx - r_(0.2), cy - r_(0.28), cx, cy); ctx.quadraticCurveTo(cx + r_(0.2), cy - r_(0.28), cx + r_(0.45), cy); ctx.stroke(); }
+    if (t === MARSH) { ctx.strokeStyle = c.puddle; ctx.lineWidth = r_(0.26); ctx.beginPath(); ctx.moveTo(cx - r_(0.45), cy + r_(0.4)); ctx.lineTo(cx + r_(0.4), cy + r_(0.4)); ctx.stroke(); ctx.strokeStyle = c.reed; ctx.lineWidth = Math.max(1, r_(0.12)); ctx.beginPath(); for (const [u, h] of [[-0.35, 0.7], [-0.05, 0.95], [0.28, 0.65]]) { ctx.moveTo(cx + r_(u), cy + r_(0.3)); ctx.lineTo(cx + r_(u + (a - 0.5) * 0.3), cy + r_(0.3 - h)); } ctx.stroke(); }
+    if (t === MEADOW && a < 0.3) { ctx.strokeStyle = c.tuft; ctx.beginPath(); ctx.moveTo(cx - r_(0.25), cy + r_(0.2)); ctx.lineTo(cx - r_(0.35), cy - r_(0.15)); ctx.moveTo(cx - r_(0.1), cy + r_(0.2)); ctx.lineTo(cx - r_(0.05), cy - r_(0.25)); ctx.moveTo(cx + r_(0.05), cy + r_(0.2)); ctx.lineTo(cx + r_(0.22), cy - r_(0.1)); ctx.stroke(); }
+    if (t === MEADOW && a > 0.86) for (let k = 0; k < 3; k++) disc(ctx, cx + r_(speck(x, y, 5 + k) - 0.5), cy + r_(speck(x, y, 9 + k) - 0.5), Math.max(0.8, r_(0.13)), c.bloom[Math.floor(b * 3)]);
+    if (t === HILL) { ctx.beginPath(); ctx.moveTo(cx - r_(0.8), cy + r_(0.45)); ctx.quadraticCurveTo(cx - r_(0.05 + 0.2 * a), cy - r_(1.15), cx + r_(0.8), cy + r_(0.45)); ctx.closePath(); ctx.fillStyle = c.bump; ctx.fill(); ctx.beginPath(); ctx.moveTo(cx - r_(0.8), cy + r_(0.45)); ctx.quadraticCurveTo(cx - r_(0.25 + 0.2 * a), cy - r_(1.15), cx + r_(0.15), cy + r_(0.45)); ctx.closePath(); ctx.fillStyle = c.bumpLight; ctx.fill(); }
+    if (t === ROCK) { const h = 1 + 0.45 * a, m = r_(0.3 * (b - 0.5)); ctx.beginPath(); ctx.moveTo(cx - r_(0.85), cy + r_(0.5)); ctx.lineTo(cx + m, cy + r_(0.5 - h)); ctx.lineTo(cx + r_(0.85), cy + r_(0.5)); ctx.closePath(); ctx.fillStyle = c.peak; ctx.fill(); ctx.beginPath(); ctx.moveTo(cx - r_(0.85), cy + r_(0.5)); ctx.lineTo(cx + m, cy + r_(0.5 - h)); ctx.lineTo(cx + r_(0.1), cy + r_(0.5)); ctx.closePath(); ctx.fillStyle = c.peakLight; ctx.fill(); }
+    if (t === WOOD) for (const [u, v, k] of [[-0.38, -0.2, 0], [0.4, -0.08, 1], [-0.02, 0.38, 2]]) { const [dark_, light_] = speck(x, y, 20 + k) < 0.5 ? c.tree : c.tree2, px = cx + r_(u + 0.16 * (speck(x, y, 30 + k) - 0.5)), py = cy + r_(v); disc(ctx, px, py, r_(0.42), dark_); disc(ctx, px - r_(0.1), py - r_(0.13), r_(0.25), light_); }
+  });
+}
+const SIZE = { big: [700, 584, 12.35, 8], emb: [700, 440, 9.2, 5], phone: [360, 372, 6.45, 4] };      // width, height, half the width of a tile, room above the map
+function frameOf(form) { const [W, h, r, oy] = SIZE[form], g = { r, ox: (W - r * (1.5 * COLS + 0.5)) / 2, oy }, low = Math.round(oy + r * ROOT3 * (ROWS + 0.5) + 6); return { form, W, h, g, low, sx: form === "phone" ? 8 : 14, sy: low + 4, sw: W - (form === "phone" ? 16 : 28), sh: h - low - 8 }; }      // below low comes the strip with the numbers
+function valley(ctx, F, key, land, { veil, frame = true } = {}) {      // the whole land, with what lies beyond the map faded, and tiles that are out under a veil
+  const g = F.g, c = palette(), pic = once(["land", key, F.form, sharp, themeName()].join(), () => { const [q, k] = canvasOf(F.W, F.low); paintLand(k, g, land, true); const w = g.r * (1.5 * COLS + 0.5), h = g.r * ROOT3 * (ROWS + 0.5); k.beginPath(); k.rect(0, 0, F.W, F.low); k.rect(g.ox, g.oy, w, h); k.fillStyle = c.rim; k.fill("evenodd"); return q; }, 60);
+  ctx.drawImage(pic, 0, 0, F.W, F.low); if (veil) { ctx.save(); ctx.beginPath(); ctx.rect(g.ox, g.oy, g.r * (1.5 * COLS + 0.5), g.r * ROOT3 * (ROWS + 0.5)); ctx.clip(); ctx.beginPath(); for (let y = -1; y <= ROWS; y++) for (let x = -1; x <= COLS; x++) if (!inMap(x, y) || veil(x, y)) hexPath(ctx, g, x, y, 0.3); ctx.fillStyle = c.veil; ctx.fill("nonzero"); ctx.restore(); }
+  if (frame) { ctx.strokeStyle = c.frame; ctx.lineWidth = 1.5; ctx.setLineDash([7, 5]); ctx.strokeRect(g.ox, g.oy, g.r * (1.5 * COLS + 0.5), g.r * ROOT3 * (ROWS + 0.5)); ctx.setLineDash([]); }
+  ctx.fillStyle = c.strip; ctx.fillRect(0, F.low, F.W, F.h - F.low); ctx.fillStyle = c.line; ctx.fillRect(0, F.low, F.W, 1);
+}
+function snail(ctx, x, y, s, n, { up = 1, pale = false } = {}) {      // a family: the number stands on the shell
+  if (up <= 0) return; const c = palette(), col = FAMILY[n]; ctx.save(); ctx.translate(x, y + s * 0.2); ctx.scale(up, up); if (pale) ctx.globalAlpha = 0.32; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const body = () => { ctx.beginPath(); ctx.moveTo(-1.45 * s, 0.95 * s); ctx.lineTo(0.75 * s, 0.95 * s); ctx.quadraticCurveTo(1.5 * s, 0.95 * s, 1.5 * s, 0.1 * s); }, horns = () => { ctx.beginPath(); ctx.moveTo(1.45 * s, 0); ctx.lineTo(1.25 * s, -0.62 * s); ctx.moveTo(1.55 * s, 0); ctx.lineTo(1.9 * s, -0.55 * s); };
+  ctx.strokeStyle = c.bodyInk; ctx.lineWidth = 0.66 * s + 2; body(); ctx.stroke(); ctx.lineWidth = 0.14 * s + 1.6; horns(); ctx.stroke(); ctx.strokeStyle = c.body; ctx.lineWidth = 0.66 * s; body(); ctx.stroke(); ctx.lineWidth = Math.max(1, 0.14 * s); horns(); ctx.stroke(); disc(ctx, 1.25 * s, -0.68 * s, 0.17 * s, "#2b2a25"); disc(ctx, 1.92 * s, -0.6 * s, 0.17 * s, "#2b2a25");
+  disc(ctx, 0, 0, s, col, "#fffaf0", 1.6); ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.lineWidth = Math.max(1, 0.12 * s); ctx.beginPath(); ctx.arc(0, 0, 0.76 * s, 0.5, 5.4); ctx.stroke(); const keep = labels; if (up < 1) labels = null; say(ctx, String(n + 1), 0, 0, { size: Math.max(12, s * 1.15), bold: true, align: "center", color: "#fff" }); labels = keep; ctx.restore();
+}
+function camp(ctx, F, tile, n, up = 1) {      // the trodden ground, two leaf tents and the snail
+  const g = F.g, c = palette(), [x, y] = centre(g, tile.x, tile.y), s = Math.max(8.5, g.r * 0.86), tent = (u, v, k) => { ctx.beginPath(); ctx.moveTo(x + (u - 0.62 * k) * s, y + v * s); ctx.lineTo(x + u * s, y + (v - 1.05 * k) * s); ctx.lineTo(x + (u + 0.62 * k) * s, y + v * s); ctx.closePath(); ctx.fillStyle = mix(FAMILY[n], "#ffffff", 0.35); ctx.fill(); ctx.strokeStyle = FAMILY[n]; ctx.lineWidth = 1; ctx.stroke(); };
+  ctx.beginPath(); ctx.ellipse(x - 0.1 * s, y + 0.6 * s, 2.5 * s, 1.35 * s, 0, 0, TAU); ctx.fillStyle = c.camp; ctx.globalAlpha = 0.92; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = c.campRim; ctx.lineWidth = 1; ctx.stroke(); if (F.form !== "phone" && up > 0.5) { tent(-1.95, 0.5, 0.95); tent(-1.45, 0.85, 0.7); } snail(ctx, x, y, s, n, { up });
+}
+const campSize = F => Math.max(8.5, F.g.r * 0.86);
+function pin(ctx, F, tile, letter, strong) { const [x, y] = centre(F.g, tile.x, tile.y), r = F.form === "phone" ? 11 : 14; disc(ctx, x, y, r + 3, "rgba(255,255,255,0.9)"); disc(ctx, x, y, r, strong ? "#1f2328" : "#5a5f68"); say(ctx, letter, x, y, { size: F.form === "phone" ? 13 : 16, bold: true, align: "center", color: "#fff" }); return { x, y, r: r + 3 }; }
+function heatMap(ctx, F, list) { if (!list.length) return; const v = list.map(r => r.sum), lo = Math.min(...v), hi = Math.max(...v); for (const r of list) { ctx.beginPath(); hexPath(ctx, F.g, r.x, r.y, 0.2); ctx.fillStyle = heat(hi > lo ? (r.sum - lo) / (hi - lo) : 1); ctx.globalAlpha = 0.86; ctx.fill(); ctx.globalAlpha = 1; } }
+const offList = list => { const on = new Set(list.map(r => at(r.x, r.y))); return (x, y) => !on.has(at(x, y)); };      // the tiles that are out
+const inSquare = (q, reach) => (x, y) => Math.abs(x - q.x) <= reach && Math.abs(y - q.y) <= reach;
+function countDots(ctx, F, land, q) { const c = palette(); for (let y = q.y - REACH; y <= q.y + REACH; y++) for (let x = q.x - REACH; x <= q.x + REACH; x++) if (isGood(land[at(x, y)])) { const [X, Y] = centre(F.g, x, y); disc(ctx, X, Y, F.form === "phone" ? 1.7 : F.g.r * 0.24, c.dot, c.dotRim, 1); } }      // one dot for each good tile that the program counts
+function wayLines(ctx, F, from, others, boxes, name = "") {      // how far it is from one tile to the camps, in tiles
+  const c = palette(), [x, y] = centre(F.g, from.x, from.y), ends = others.map(o => centre(F.g, o.x, o.y)); for (const [u, v] of ends) for (const [col, w, d] of [["rgba(255,255,255,0.85)", 5, []], [c.sign, 2, [6, 4]]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(d); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke(); } ctx.setLineDash([]);
+  return () => others.forEach((o, i) => { const text = name + tilesApart(from, o) + " tiles", [u, v] = ends[i]; let b = null; const free = () => b.x > 2 && b.x + b.w < F.W - 2 && !boxes.some(q => q.x < b.x + b.w + 2 && b.x < q.x + q.w + 2 && q.y < b.y + b.h + 2 && b.y < q.y + q.h + 2), L = Math.hypot(u - x, v - y); find: for (const off of [0, 13, -13, 24, -24]) for (const t of [0.5, 0.42, 0.58, 0.35, 0.65, 0.28, 0.72, 0.2, 0.8]) { b = pillBox(ctx, text, x + (u - x) * t - (v - y) / L * off, y + (v - y) * t + (u - x) / L * off, 12); if (free()) break find; } boxes.push(b); pill(ctx, text, b.x + b.w / 2, b.y + b.h / 2); });
+}
+
+// ---------------------------------------------------------------------------
+// The strip below the map: sums and bars
+// ---------------------------------------------------------------------------
+function sumRow(ctx, F, y, h, r, most, mark) {      // one place: a bar made of its points, and below it the same points in words
+  const c = palette(), x0 = F.sx + 30, w = F.sw - 30, phone = F.form === "phone", bar = phone ? 11 : 13, by = y + 1, parts = [["distance", r.far, c.far], [phone ? "ground" : "good ground", r.near, c.ground], ["edge", r.edge, c.edge]].filter(p => p[0] !== "distance" || r.far), px = (w - 2) / most; mark(F.sx + 13, y + h / 2 - 1);
+  let x = x0; block(ctx, x0, by, w, bar, c.track); for (const [, v, col] of parts) if (v > 0) { block(ctx, x, by, v * px, bar, col, 2); x += v * px; }
+  x = x0; const ty = by + bar + 9, size = phone ? 12 : 13, gap = phone ? 9 : 16; for (const [name, v, col] of parts) { disc(ctx, x + 4, ty, 4, col); x += 12; x += say(ctx, name + " ", x, ty, { size, color: c.muted }); x += say(ctx, v < 0 ? "−" + -v : String(v), x, ty, { size, bold: true }) + gap; } say(ctx, phone ? "= " + r.sum : r.sum + " points", F.sx + F.sw, ty, { size, bold: true, align: "right" });
+}
+function outRow(ctx, F, y, h, text, mark) { mark(F.sx + 13, y + h / 2 - 1); say(ctx, text, F.sx + 30, y + h / 2, { size: 13, color: palette().bad, bold: true, max: F.sw - 32 }); }
+function groundBars(ctx, F, camps, { gap = false, up = () => 1 } = {}) {      // the good ground around every camp, as the program counted it
+  const c = palette(), n = camps.length, h = F.sh / 4, x0 = F.sx + 30, full = F.sw - 30 - (F.form === "phone" ? 80 : 190), v = camps.map(q => q.near), lo = Math.min(...v), hi = Math.max(...v), px = full / 121, bar = Math.min(14, h * 0.66);
+  camps.forEach((q, i) => { const y = F.sy + h * (i + 0.5); disc(ctx, F.sx + 13, y, 8, FAMILY[i]); say(ctx, String(i + 1), F.sx + 13, y, { size: 12, bold: true, align: "center", color: "#fff" }); block(ctx, x0, y - bar / 2, full, bar, c.track); block(ctx, x0, y - bar / 2, q.near * px * up(i), bar, c.ground); say(ctx, q.near + (i || F.form === "phone" ? "" : " good tiles around camp 1"), x0 + full + 8, y, { size: 13, bold: true }); });
+  if (F.form === "phone") say(ctx, "tiles", F.sx + F.sw, F.sy + h * 0.5, { size: 12, align: "right", color: c.muted });
+  if (gap && n > 1 && hi > lo) { const top = F.sy + 1, low = F.sy + h * n - 1, a = x0 + lo * px, b = x0 + hi * px; ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(a, top); ctx.lineTo(a, low); ctx.moveTo(b, top); ctx.lineTo(b, low); ctx.stroke(); ctx.setLineDash([]); if (F.form !== "phone") { const y = F.sy + h * 3.5, x = x0 + full + 44; say(ctx, "gap: " + (hi - lo), x, y, { size: 14, bold: true, color: c.accent }); } else say(ctx, "gap " + (hi - lo), F.sx + F.sw, F.sy + h * 3.5, { size: 12, bold: true, align: "right", color: c.accent }); }
+}
+function hint(ctx, F, text, color) { say(ctx, text, F.sx, F.sy + F.sh / 2, { size: 14, max: F.sw, color }); }
+function twoLines(ctx, F, x, text, { size = 14, bold = false, color = "" } = {}) {      // text that may need a second line on a phone
+  const room = F.sx + F.sw - x, words = text.split(" "), lines = [""]; for (const w of words) { const next = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (widthOf(ctx, next, size, bold) > room && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = next; } lines.forEach((t, i) => say(ctx, t, x, F.sy + F.sh / 2 + (i - (lines.length - 1) / 2) * size * 1.3, { size, bold, color }));
+}
+
+// ---------------------------------------------------------------------------
+// State and address
+// ---------------------------------------------------------------------------
+const N_STEPS = 7, HOME = "Sorrel Meadows", FAMILIES = 4, WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const DEFAULTS = { seed: HOME, camps: 2, families: 5, look: 0, pick: "", who: "", inside: false };      // camps: how many stand in step 5. families and look: step 6. pick: the answer in step 4. who: whose camps step 7 shows
+const NUMBERS = { camps: [2, 4], families: [2, 6], look: [0, TRIES] }, CHOICES = { pick: ["a", "b"], who: ["me"] }, TICKBOX = ["inside"];
+const SHOWN = { clear: [0, 6], placeA: [3], nextCamp: [4], fam2: [5], whoGame: [6], another: [6], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["clear"], ["inside"], ["inside"], ["placeA"], ["nextCamp"], ["fam2"], ["whoGame", "another"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, mine: [], tile: null, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };      // mine: the reader’s own camps. tile: the tile that is looked at in steps 2 and 3
+const pack = list => list.map(q => q.x + "." + q.y).join("_"), unpack = text => [...(text || "").matchAll(/(\d+)\.(\d+)/g)].slice(0, FAMILIES).map(m => ({ x: +m[1], y: +m[2] }));
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const [k, list] of Object.entries(CHOICES)) state[k] = list.includes(q.get(k)) ? q.get(k) : ""; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  const ground = home(state.seed).ground; state.mine = []; for (const t of unpack(q.get("mine"))) if (roomFor(ground, t, state.mine)) state.mine.push(t); const t = unpack(q.get("tile"))[0]; state.tile = t && inMap(t.x, t.y) ? t : null; if (state.look > search_(state.seed, state.families).length) state.look = 0;
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of [...Object.keys(NUMBERS), ...Object.keys(CHOICES)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.tile) q.set("tile", pack([state.tile])); if (state.mine.length) q.set("mine", pack(state.mine)); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+
+// ---------------------------------------------------------------------------
+// What the program works out for the present state
+// ---------------------------------------------------------------------------
+const search_ = (seed, families) => once(["search", seed, families].join("|"), () => search(seed, families)), TOGETHER = 3;      // the reader’s own camps stand at least 3 tiles apart, so that they don’t cover each other
+const home = seed => once("home|" + seed, () => { const S = search_(seed, FAMILIES), last = S[S.length - 1]; if (last.ok) return last; for (let t = TRIES + 1; ; t++) { const land = makeLand(seed, t), ground = survey(land), camps = placeAll(ground, t < 99 ? FAMILIES : 2); if (camps.length === FAMILIES || t > 99) return { t, land, ground, camps, ok: true }; } });      // the valley of steps 1 to 5 and 7: the first one with room for four
+const roomFor = (ground, t, others) => inMap(t.x, t.y) && ground[at(t.x, t.y)] >= 0 && others.every(o => tilesApart(o, t) >= TOGETHER);
+function snap(ground, t, others) { let best = null, near = Infinity; for (let x = X0; x < X1; x++) for (let y = Y0; y < Y1; y++) { const q = { x, y }; if (!roomFor(ground, q, others)) continue; const X = (x - t.x) * 0.866, Y = y + (x & 1) / 2 - t.y - (t.x & 1) / 2, d = X * X + Y * Y; if (d < near) { near = d; best = q; } } return best; }      // the nearest tile on which a camp can stand
+const asCamp = (ground, t) => ({ ...t, near: ground[at(t.x, t.y)] });
+const inBounds = t => t.x >= X0 && t.y >= Y0 && t.x < X1 && t.y < Y1;
+function culprits(land, t) { const out = []; for (let y = t.y - 1; y <= t.y + 1; y++) for (let x = t.x - 1; x <= t.x + 1; x++) if (!isGood(land[at(x, y)])) out.push({ x, y, kind: land[at(x, y)] }); return out; }
+const example = V => { let best = null, near = Infinity; for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!isGood(V.land[at(x, y)])) continue; const n = culprits(V.land, { x, y }).length, d = Math.abs(x - COLS / 2) + Math.abs(y - ROWS / 2) + (n === 1 ? 0 : 6); if (n && n < 3 && d < near) { near = d; best = { x, y }; } } return best || { x: V.camps[0].x, y: V.camps[0].y }; };      // step 2 begins with a good tile that is out because of its neighbour
+const tooClose = list => { const out = []; list.forEach((a, i) => list.forEach((b, j) => { if (i < j && tilesApart(a, b) < APART) out.push([a, b]); })); return out; };
+function measure(P) {
+  const s = P.step, V = home(P.seed), D = { P, s, V, land: V.land, ground: V.ground, camps: V.camps, mine: P.mine.map(t => asCamp(V.ground, t)) };
+  if (s === 1) { D.tile = P.tile || once("example|" + P.seed, () => example(V)); D.bad = culprits(V.land, D.tile); D.in = V.ground[at(D.tile.x, D.tile.y)] >= 0; D.inside_ = inBounds(D.tile); }
+  if (s === 2) { D.list = once("list1|" + P.seed, () => rankAll(V.ground, [])); D.best = V.camps[0]; D.tile = P.tile && !(P.tile.x === D.best.x && P.tile.y === D.best.y) ? P.tile : null; D.own = D.tile && score(V.ground, D.tile.x, D.tile.y, []); }
+  if (s === 3) { const q = once("question|" + P.seed, () => question(V.ground, V.camps[0])); Object.assign(D, q); D.richer = q.A.near > q.B.near; }
+  if (s === 4) { D.n = P.camps; D.stand = V.camps.slice(0, D.n); D.next = D.n < FAMILIES ? V.camps[D.n] : null; D.list = D.next ? once("list" + D.n + "|" + P.seed, () => rankAll(V.ground, D.stand)) : []; D.firstBest = V.camps[0].near === Math.max(...V.camps.map(q => q.near)); }
+  if (s === 5) { D.tries = search_(P.seed, P.families); D.last = D.tries[D.tries.length - 1]; D.seen = P.look ? D.tries[P.look - 1] : D.last; D.binned = D.tries.filter(t => !t.ok).length; }
+  if (s === 6) { D.own = P.who === "me"; D.gap = gapOf(V.camps); D.full = D.mine.length === FAMILIES; D.myGap = D.full ? gapOf(D.mine) : 0; D.clash = tooClose(D.mine); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const gripAt = (D, F, t, i) => { const [x, y] = centre(F.g, t.x, t.y); hits.push({ id: "mine " + i, x, y, r: F.form === "phone" ? 17 : 21, grip: true, mine: i, label: "Your camp " + (i + 1) + ": move it with the arrow keys" }); };
+function cursorAt(F, t, label) { const [x, y] = centre(F.g, t.x, t.y); hits.push({ id: "tile", x, y, r: F.form === "phone" ? 14 : 18, cursor: true, label }); }
+function sceneMine(D, F, ctx, o) {      // the reader’s own camps, as far as they stand
+  const c = palette(); valley(ctx, F, "home|" + D.P.seed, D.land); if (D.s === 6) for (const [a, b] of D.clash) { const p = centre(F.g, a.x, a.y), q = centre(F.g, b.x, b.y); ctx.strokeStyle = "#fff"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); ctx.strokeStyle = "#c02a1a"; ctx.lineWidth = 3; ctx.stroke(); }
+  D.mine.forEach((t, i) => { camp(ctx, F, t, i, o.pop && i === D.mine.length - 1 ? o.pop : 1); gripAt(D, F, t, i); }); const left = FAMILIES - D.mine.length; if (left) cursorAt(F, o.cursor || cursor || { x: 18, y: 10 }, "Place for camp " + (D.mine.length + 1) + ": move with the arrow keys, set with Enter");
+  if (D.s === 6 && !left) { groundBars(ctx, F, D.mine, { gap: true }); return; }
+  const s = F.form === "phone" ? 11 : 15; let x = F.sx + 1.6 * s; const y = F.sy + F.sh / 2; range(FAMILIES).forEach(i => { snail(ctx, x, y - 2, s, i, { pale: i < D.mine.length }); x += 3.9 * s; });
+  twoLines(ctx, F, x - s * 0.6, left ? (D.mine.length ? "Tap a place for camp " + (D.mine.length + 1) + "." : "All four are waiting. Tap a place for camp 1.") : "All four have a camp. Tap another tile, and the nearest camp moves there.", { size: F.form === "phone" ? 13 : 15 });
+}
+const KINDS = ["water", "marsh", "rock"];
+function sceneOut(D, F, ctx) {
+  const c = palette(), g = F.g, t = D.tile; valley(ctx, F, "home|" + D.P.seed, D.land, { veil: (x, y) => D.ground[at(x, y)] < 0 }); const near = inSquare(t, 1);
+  for (const q of D.bad) { ctx.beginPath(); hexPath(ctx, g, q.x, q.y, -0.5); ctx.fillStyle = c.tile[q.kind]; ctx.fill(); ctx.strokeStyle = c.bad; ctx.lineWidth = F.form === "phone" ? 2 : 3; const [x, y] = centre(g, q.x, q.y), r = g.r * 0.42; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
+  outline(ctx, g, near, "#fff", F.form === "phone" ? 5 : 6); outline(ctx, g, near, D.in ? "#3b7a35" : "#c02a1a", F.form === "phone" ? 2.4 : 3); const [x, y] = centre(g, t.x, t.y); disc(ctx, x, y, Math.max(3, g.r * 0.32), D.in ? "#3b7a35" : "#c02a1a", "#fff", 1.5); cursorAt(F, t, "The tile that is checked: move it with the arrow keys");
+  const kinds = [...new Set(D.bad.map(q => KINDS[q.kind]))], why = !D.inside_ ? "Out: it’s too near the edge of the map." : D.in ? "This tile stays in: there’s only good ground in its square." : "Out: there’s " + (kinds.length > 1 ? kinds.slice(0, -1).join(", ") + " and " + kinds[kinds.length - 1] : kinds[0]) + " in its square.";
+  twoLines(ctx, F, F.sx, why, { size: F.form === "phone" ? 14 : 17, bold: true, color: D.in ? c.good : c.bad });
+}
+function sceneFirst(D, F, ctx, o) {
+  const g = F.g, c = palette(), phone = F.form === "phone", t = D.tile, main = t && D.own ? t : D.best; valley(ctx, F, "home|" + D.P.seed, D.land, { veil: D.P.inside ? null : (x, y) => D.ground[at(x, y)] < 0 && !inSquare(main, REACH)(x, y) });
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, F.W, F.low); ctx.clip(); if (D.P.inside) heatMap(ctx, F, D.list); else countDots(ctx, F, D.land, main); outline(ctx, g, inSquare(main, REACH), "#fff", phone ? 4 : 5); outline(ctx, g, inSquare(main, REACH), main === D.best ? FAMILY[0] : "#1f2328", phone ? 2 : 2.5); ctx.restore();
+  camp(ctx, F, D.best, 0); let spot = null; if (t) { const [x, y] = centre(g, t.x, t.y); disc(ctx, x, y, phone ? 9 : 11, "#fff"); disc(ctx, x, y, phone ? 7 : 8.5, D.own ? "#1f2328" : "#c02a1a"); } cursorAt(F, t || D.best, "The tile that is looked at: move it with the arrow keys");
+  const h = F.sh / 2, most = Math.max(D.best.sum, 1); sumRow(ctx, F, F.sy, h, D.best, most, (x, y) => { disc(ctx, x, y, 9, FAMILY[0]); say(ctx, "1", x, y, { size: 12, bold: true, align: "center", color: "#fff" }); });
+  const mark = (x, y) => { disc(ctx, x, y, 8.5, D.own || !t ? "#1f2328" : "#c02a1a", c.line, 1); }; if (D.own) sumRow(ctx, F, F.sy + h, h, D.own, most, mark); else if (t) outRow(ctx, F, F.sy + h, h, "This tile is out, so it gets no points.", mark); else say(ctx, "Tap another tile to compare.", F.sx + 30, F.sy + h * 1.5, { size: 13, color: c.muted });
+}
+function sceneSecond(D, F, ctx) {
+  const phone = F.form === "phone", first = D.V.camps[0], done = !!D.P.pick, c = palette(), close = (x, y) => tilesApart({ x, y }, first) < APART, boxes = []; valley(ctx, F, "home|" + D.P.seed, D.land, { veil: done ? offList(D.list) : close }); if (done) heatMap(ctx, F, D.list);
+  outline(ctx, F.g, (x, y) => inMap(x, y) && close(x, y), "rgba(255,255,255,0.9)", 4); outline(ctx, F.g, (x, y) => inMap(x, y) && close(x, y), c.sign, 1.6, [5, 4]);
+  for (const t of [D.A, D.B, first]) { const [x, y] = centre(F.g, t.x, t.y); boxes.push({ x: x - 20, y: y - 18, w: 40, h: 36 }); } const tags = [[D.A, "A: "], [D.B, "B: "]].map(([t, l]) => wayLines(ctx, F, t, [first], boxes, l)); camp(ctx, F, first, 0); tags.forEach(f => f());
+  [[D.A, "A"], [D.B, "B"]].forEach(([t, l]) => { const p = pin(ctx, F, t, l, !done || l === "B"); hits.push({ id: "place " + l, x: p.x, y: p.y, r: phone ? 20 : 24, tap: true, go: () => answer(l.toLowerCase()), on: D.P.pick === l.toLowerCase(), label: "Place " + l }); }); if (done) { const [x, y] = centre(F.g, D.B.x, D.B.y); disc(ctx, x, y, phone ? 17 : 21, null, "#fff", 4); disc(ctx, x, y, phone ? 17 : 21, null, FAMILY[1], 2.5); }
+  const h = F.sh / 2; [[D.A, "A"], [D.B, "B"]].forEach(([t, l], i) => { const y = F.sy + h * i, mark = (x, v) => { disc(ctx, x, v, 9, "#1f2328", c.line, 1); say(ctx, l, x, v, { size: 12, bold: true, align: "center", color: "#fff" }); }; if (done) { sumRow(ctx, F, y, h, t, D.B.sum, mark); return; }
+    mark(F.sx + 13, y + h / 2); say(ctx, t.near + " good tiles around it, " + t.nearest + " tiles away from camp 1", F.sx + 30, y + h / 2, { size: phone ? 13 : 15, bold: true, max: F.sw - 32 }); });
+}
+function sceneNext(D, F, ctx, o) {
+  const phone = F.form === "phone", c = palette(); valley(ctx, F, "home|" + D.P.seed, D.land, D.next ? { veil: offList(D.list) } : {}); const up = i => (o.pop && i === D.n - 1 ? o.pop : 1);
+  if (!D.next) { D.stand.forEach((t, i) => camp(ctx, F, t, i, up(i))); groundBars(ctx, F, D.stand, { up }); return; }
+  heatMap(ctx, F, D.list); const boxes = [...D.stand, D.next].map(t => { const [x, y] = centre(F.g, t.x, t.y), s = campSize(F); return { x: x - 2 * s, y: y - 1.5 * s, w: 4 * s, h: 3 * s }; }), tags = wayLines(ctx, F, D.next, D.stand, boxes); D.stand.forEach((t, i) => camp(ctx, F, t, i, up(i)));
+  const [x, y] = centre(F.g, D.next.x, D.next.y), r = phone ? 11 : 14; disc(ctx, x, y, r, "rgba(255,255,255,0.92)", FAMILY[D.n], 3); say(ctx, String(D.n + 1), x, y, { size: phone ? 13 : 15, bold: true, align: "center", color: FAMILY[D.n] }); tags();
+  const h = F.sh / 2; sumRow(ctx, F, F.sy, h, D.next, D.next.sum, (x, y) => { disc(ctx, x, y, 9, FAMILY[D.n]); say(ctx, String(D.n + 1), x, y, { size: 12, bold: true, align: "center", color: "#fff" }); });
+  const parts = "distance " + D.next.far + " = 10 × (" + D.next.mean + " on average + " + D.next.nearest + " to the nearest)"; say(ctx, parts, F.sx + 30, F.sy + h * 1.5, { size: phone ? 12 : 13, color: c.muted, max: F.sw - 32 });
+}
+function bin(ctx, x, y, s, colour) { ctx.strokeStyle = colour; ctx.fillStyle = colour; ctx.lineWidth = Math.max(1.2, s * 0.16); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - s * 0.62, y - s * 0.5); ctx.lineTo(x + s * 0.62, y - s * 0.5); ctx.moveTo(x - s * 0.2, y - s * 0.72); ctx.lineTo(x + s * 0.2, y - s * 0.72); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - s * 0.48, y - s * 0.3); ctx.lineTo(x + s * 0.48, y - s * 0.3); ctx.lineTo(x + s * 0.36, y + s * 0.75); ctx.lineTo(x - s * 0.36, y + s * 0.75); ctx.closePath(); ctx.fill(); }
+function tick(ctx, x, y, s, colour) { ctx.strokeStyle = colour; ctx.lineWidth = s * 0.3; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x - s * 0.55, y); ctx.lineTo(x - s * 0.1, y + s * 0.45); ctx.lineTo(x + s * 0.6, y - s * 0.5); ctx.stroke(); }
+function sceneBin(D, F, ctx, o) {
+  const phone = F.form === "phone", c = palette(), S = D.seen, close = (x, y) => S.ground[at(x, y)] < 0 || S.camps.some(q => tilesApart({ x, y }, q) < APART); valley(ctx, F, D.P.seed + "|" + S.t, S.land, { veil: S.ok ? null : close }); S.camps.forEach((t, i) => camp(ctx, F, t, i));
+  const text = S.ok ? "Valley " + S.t + ": everybody has a place" : "Valley " + S.t + ": no tile left for family " + (S.camps.length + 1); const mid = F.W / 2; pill(ctx, text, mid, F.g.oy + 16, { size: phone ? 13 : 15, fill: S.ok ? "#2f6b2b" : "#a3301c" });
+  const cols = phone ? 5 : 10, rows = TRIES / cols, w = F.sw / cols, h = F.sh / rows, r = Math.min((w - 8) / (1.5 * COLS + 0.5), (h - 16) / (ROOT3 * (ROWS + 0.5))), mw = r * (1.5 * COLS + 0.5), mh = r * ROOT3 * (ROWS + 0.5);
+  for (let i = 0; i < TRIES; i++) { const t = D.tries[i], x = F.sx + w * (i % cols) + (w - mw) / 2, y = F.sy + h * Math.floor(i / cols), on = t && t === S;
+    if (!t) { ctx.strokeStyle = c.line; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.strokeRect(x + 0.5, y + 0.5, mw - 1, mh - 1); ctx.setLineDash([]); say(ctx, String(i + 1), x + mw / 2, y + mh + 8, { size: 12, align: "center", color: c.muted }); continue; }
+    ctx.drawImage(once(["small", D.P.seed, t.t, r, sharp, themeName()].join("|"), () => { const [q, k] = canvasOf(mw, mh); paintLand(k, { r, ox: 0, oy: 0 }, t.land, false); return q; }), x, y, mw, mh); t.camps.forEach((q, n) => { const [X, Y] = centre({ r, ox: x, oy: y }, q.x, q.y); disc(ctx, X, Y, Math.max(3, r * 2.4), FAMILY[n], "#fff", 1); });
+    ctx.strokeStyle = on ? c.accent : c.line; ctx.lineWidth = on ? 3 : 1; ctx.strokeRect(x - (on ? 1 : 0), y - (on ? 1 : 0), mw + (on ? 2 : 0), mh + (on ? 2 : 0)); say(ctx, String(t.t), x + mw / 2 - 9, y + mh + 9, { size: 12, bold: true, align: "center" }); if (t.ok) tick(ctx, x + mw / 2 + 7, y + mh + 9, 6, c.good); else bin(ctx, x + mw / 2 + 7, y + mh + 9, 6.5, c.bad);
+    hits.push({ id: "try " + t.t, x: x + mw / 2, y: y + mh / 2, box: { x: x - 2, y: y - 2, w: mw + 4, h: mh + 16 }, tap: true, go: () => set("look", t === D.last ? 0 : t.t), on, label: "Look at valley " + t.t + (t.ok ? ", which is kept" : ", which went into the bin") }); }
+}
+function sceneFair(D, F, ctx, o) {
+  if (D.own) { sceneMine(D, F, ctx, o); return; } const up = i => (o.pop ? clamp(o.pop * FAMILIES - i, 0, 1) : 1); valley(ctx, F, "home|" + D.P.seed, D.land); D.camps.forEach((t, i) => camp(ctx, F, t, i, up(i))); groundBars(ctx, F, D.camps, { gap: !o.pop, up });
+}
+const SCENES = [sceneMine, sceneOut, sceneFirst, sceneSecond, sceneNext, sceneBin, sceneFair];
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), D = measure(P), F = frameOf(P.form); sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(F.W * sharp) || canvas.height !== Math.round(F.h * sharp)) { canvas.width = Math.round(F.W * sharp); canvas.height = Math.round(F.h * sharp); }
+  const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, F.W, F.h); hits = []; shape = F; ctx.save(); SCENES[D.s](D, F, ctx, o); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption
+// ---------------------------------------------------------------------------
+const stop_ = t => (/[.?!]$/.test(t) ? "" : "."), many = (n, one, more) => n + " " + (n === 1 ? one : more);
+const NEARLY = 15;      // a gap up to this we call nearly alike
+const ASK = "Four snail families are looking for a camp in this valley. They live on the green ground: meadow, woods and hills. Where would you put the four, so that nobody is worse off than the others? Tap the valley four times.";
+const STEPS = [
+  ["Your turn", D => (D.mine.length === FAMILIES ? "Your four camps stand" : "Where would you put four camps?"),
+    D => (D.mine.length === FAMILIES ? "If one family looks worse off than the others, tap a better tile, and the nearest camp moves there. You can also drag a camp. The next steps show how a game’s program does the same job. It doesn’t know your camps, and the last step compares them with its own." : ASK + " After that you’ll see how a game’s program does it."),
+    D => (D.mine.length === FAMILIES ? "Is one family worse off? Tap a better tile, and the nearest camp moves there." : "Tap the valley four times, so that every family gets its share of the green ground.")],
+  ["Out", D => "First, some tiles are out",
+    D => "The program looks at every tile. It checks a small square around it, three tiles wide and three high. If there’s water, marsh or rock in the square, no camp may stand in its middle. Tiles close to the edge of the map are out, too. Everything under the pale veil is out, and only the bright tiles are left. Tap a tile to see why it’s in or out.".replace("pale veil", themeName() === "dark" ? "dark veil" : "pale veil"),
+    D => "Bad ground beside a tile, or the edge too near, and it’s out. Tap a tile to see why."],
+  ["Camp 1", D => "Camp 1 goes where the good ground is",
+    D => (D.own ? "Your tile gets " + D.own.sum + " points: one for each good tile in the large square around it" + (D.P.inside ? "" : " (the white dots)") + ", and " + (D.own.edge < 0 ? "a few less, because it’s so far from the edge of the map" : "a bonus for being near the edge of the map") + ". Camp 1 has " + D.best.sum + ", and no other tile has more. So that’s where the program puts it. Try some more tiles." : "Every tile that’s left gets points. The program looks at a large square around it, eleven tiles wide and eleven high, and gives one point for each good tile" + (D.P.inside ? "" : " (the white dots)") + ". There’s a bonus for being near the edge of the map, too. " + (D.P.inside ? "The redder a tile, the more points it has. " : "") + "The tile with the most points gets the camp. Tap another tile. Can you find a better one?"),
+    D => (D.own ? "Your tile gets " + D.own.sum + " points, camp 1 has " + D.best.sum + "." : "One point for every good tile in the large square, and a bonus near the edge. Can you beat it?")],
+  ["A or B?", D => (!D.P.pick ? "Where does camp 2 go: A or B?" : D.richer ? "Distance beats good ground" : "B is farther away, and that decides"),
+    D => (!D.P.pick ? "Camp 1 stands. Closer than 12 tiles to it nobody else may camp: that’s the veiled part inside the dashed line. Place A has " + D.A.near + " good tiles around it. Place B has " + (D.richer ? "only " + D.B.near + ", but" : D.B.near + ", and") + " it’s farther away. Which one does the program take? Tap A or B." : (D.P.pick === "b" ? "Right, the program takes B. " : "No, the program takes B. ") + "Each tile of distance brings 20 points, and each good tile only 1. So B gets " + D.B.far + " points for its distance, and A gets " + D.A.far + "." + (D.richer ? " The better ground around A can’t make up for that." : "") + " The redder a tile, the more points it has: they grow in rings around camp 1."),
+    D => (!D.P.pick ? "Good ground close by, or a place far away? Tap the one that the program takes." : "A tile of distance brings 20 points, a good tile only 1. So B wins.")],
+  ["One by one", D => (D.n === 2 ? "Camp 3 has to keep away from both" : D.n === 3 ? (D.list.length > 40 ? "" : "Only ") + many(D.list.length, "tile is", "tiles are") + " left for camp 4" : D.firstBest ? "Whoever came first has the best ground" : "Each camp was chosen without a look ahead"),
+    D => (D.n === 2 ? "Now there are two distances, and each counts ten points a tile: how far the other camps are on average, and how far the nearest one is. The redder a tile, the more points it has. The ring with the 3 marks the best one. Press “Next camp”." : D.n === 3 ? "Everything closer than 12 tiles to one of the three camps is out. So the last family gets the best of what’s left, however good or bad that is. Press “Next camp” once more." : "Camp 1 could go straight to the good ground, because nobody else was there. Every later camp had to keep away from the others first. And no camp moves again, even if another place would have been better for all. Such a method is called greedy: it takes what is best right now, and never looks back."),
+    D => (D.n === 2 ? "Now two distances count: the average, and the nearest camp. Press “Next camp”." : D.n === 3 ? "The last family gets the best of what’s left. Press “Next camp” once more." : "The bars show the good ground around each camp. Nobody moves again.")],
+  ["The bin", D => (!D.last.ok ? "Ten valleys, and none has room for " + WORDS[D.P.families] : D.binned ? (D.binned === 1 ? "One valley" : WORDS[D.binned][0].toUpperCase() + WORDS[D.binned].slice(1) + " valleys") + " went into the bin" : "The first valley has room for everybody"),
+    D => "Now " + WORDS[D.P.families] + " families want a camp. If there’s no tile left for one of them, the whole valley goes into the bin, and a new one is made, up to ten times. " + (!D.last.ok ? "Here it gives up after the tenth. " : D.binned ? "Here valley " + D.last.t + " is the first with room for all. " : "Here that wasn’t needed. ") + "Tap a small valley to look at it, or change the number of families. Nothing goes into the bin for being unfair.",
+    D => (!D.last.ok ? "After the tenth valley the program gives up. Try fewer families." : "A valley is only thrown away if somebody has no place, never for being unfair.")],
+  ["Fair?", D => (!D.own ? (D.gap > NEARLY ? "Nobody compares the four camps" : "Nearly alike this time, but only by luck") : !D.full ? "Your turn: where does camp " + (D.mine.length + 1) + " go?" : D.myGap < D.gap ? "Your camps are more alike: a gap of " + D.myGap + ", not " + D.gap : D.myGap === D.gap ? "The same gap as the program’s: " + D.gap : "Your camps have a gap of " + D.myGap + ", the program’s " + D.gap),
+    D => (!D.own ? "The program gave points for the good ground around every camp, so it has the four numbers. But it never compares them. " + (D.gap > NEARLY ? "It’s content with this valley, although the best camp has " + D.gap + " good tiles more than the poorest." : "A gap of only " + D.gap + " is luck.") + " The game itself warns players that its random maps are often uneven, and advises them to make new ones until one is good. Try that with “Another valley”" + (D.full ? ". Your own camps have a gap of " + D.myGap + "." : ", or do better yourself with “Your camps”.") : !D.full ? "Place four camps of your own in this valley. Then the bars show the good ground around each of them, and you can compare them with the program’s." : "You can do what the program doesn’t do: look at all four at the end, and move a camp until the bars are alike. In most valleys that’s possible, even with 12 tiles between the camps. Tap a tile, and the nearest camp moves there." + (D.clash.length ? " The red line joins two camps that are closer than 12 tiles. The program wouldn’t allow that." : "")),
+    D => (!D.own ? (D.gap > NEARLY ? "The best has " + D.gap + " good tiles more than the poorest. Make another valley, or do better yourself." : "Luck, because the program never compares the four. Make another valley.") : !D.full ? "Tap the valley to place your camps." : D.clash.length ? "Red line: closer than 12 tiles, which the program wouldn’t allow." : "Tap a tile: the nearest camp moves there. In most valleys the bars can be made alike.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const LAND_NAMES = ["water", "marsh", "rock", "meadow", "wood", "hills"];
+function renderSide(D) {
+  const box = $("side"), { s, P, V } = D, c = palette(), p = x => box.append(el("p", x)), h3 = t => box.append(el("h3", t)), keep = labels; labels = null; box.textContent = "";
+  const group = (name, rows) => { h3(name); const lg = el("ul", null, "legend"); for (const [draw_, t] of rows) { const li = el("li"), q = el("canvas", null, "sw"); q.width = q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); draw_(ctx); li.append(q, el("span", t)); lg.append(li); } box.append(lg); };
+  const patch = t => ctx => { const land = new Uint8Array(TILES).fill(t); ctx.save(); paintLand(ctx, { r: 9, ox: -9 * 1.5 * 3 - 1, oy: -9 * ROOT3 * 3 - 2 }, land, false); ctx.restore(); }, flat = col => ctx => { ctx.fillStyle = col; ctx.fillRect(0, 0, 28, 28); };
+  group("Good ground", [3, 4, 5].map(t => [patch(t), LAND_NAMES[t]])); group("Bad ground", [0, 1, 2].map(t => [patch(t), LAND_NAMES[t]]));
+  const more = []; if (s !== 1) more.push([ctx => { flat(c.tile[3])(ctx); snail(ctx, 12, 13, 8, 0); }, "a camp with its number"]); more.push([ctx => { flat(c.tile[3])(ctx); ctx.strokeStyle = c.frame; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(14, 28); ctx.stroke(); ctx.fillStyle = c.rim; ctx.fillRect(0, 0, 14, 28); }, "the edge of the map"]); if (s === 2 && P.inside || s === 3 && P.pick || s === 4 && D.next) more.push([ctx => HEAT.forEach((q, i) => { ctx.fillStyle = q; ctx.fillRect(i * 5.6, 0, 6, 28); }), "few points to many points"]); group("Signs", more);
+  if (P.inside) {
+    h3("The inside"); const list = rows => { const w = el("div", null, "long"), pre = el("pre"); pre.textContent = rows.join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Numbers"); w.append(pre); box.append(w); }, pad = (v, n) => String(v).padStart(n), line_ = r => pad(r.sum, 4) + pad(r.far, 6) + pad(r.near, 6) + pad(r.edge, 6), head = " sum  dist  good  edge", top5 = L => [...L].sort((a, b) => b.sum - a.sum).slice(0, 8).map(line_);
+    if (s === 0) { if (D.mine.length) list(["camp  good tiles around", ...D.mine.map((q, i) => pad(i + 1, 4) + pad(q.near, 6))]); else p("Your camps can stand on the same tiles as the program’s. A tap on any other tile goes to the nearest of them."); }
+    if (s === 1) { const all = COLS * ROWS, rim = all - (X1 - X0) * (Y1 - Y0), left = V.ground.reduce((n, v) => n + (v >= 0), 0); list([pad(all, 4) + " tiles on the map", pad(-rim, 4) + " too near the edge", pad(left + rim - all, 4) + " bad ground in the square", pad(left, 4) + " are left"]); }
+    if (s === 2) { p("The colour shows the points of every tile. The eight best:"); list([head, ...top5(D.list)]); }
+    if (s === 3) { if (!P.pick) p("The sums come after your answer."); else { p("With one other camp, the average and the nearest distance are the same, so a tile counts ten points twice. The eight best:"); list([head, ...top5(D.list)]); } }
+    if (s === 4) { p("The camps so far, in the order in which they were chosen, with the points that each got at that moment:"); list([head, ...D.stand.map(line_)]); if (D.next) { p("The eight best tiles for camp " + (D.n + 1) + ":"); list([head, ...top5(D.list)]); } }
+    if (s === 5) list(["valley  places found", ...D.tries.map(t => pad(t.t, 6) + "  " + t.camps.length + " of " + P.families + (t.ok ? "  kept" : "  bin"))]);
+    if (s === 6) { const Q = D.own ? D.mine : D.camps; list(["camp  good  nearest other", ...Q.map((q, i) => pad(i + 1, 4) + pad(q.near, 6) + pad(Q.length > 1 ? Math.min(...Q.filter(o => o !== q).map(o => tilesApart(o, q))) : "", 9))]); p("At most 121 good tiles are possible."); }
+  }
+  labels = keep;
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(el("span", String(i + 1), "num"), el("span", " " + STEPS[i][0], "nm")); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = el("div", null, "cnav"), key_ = el("div", null, "ckey"), cap_ = el("p", null, "ccap"), foot = el("div", null, "cfoot"), more_ = el("div", null, "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), el("span", null, "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = el("button", null, "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = el("div"), right = el("div"); left.append(explain, document.querySelector(".meta"), el("h4", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function fresh_() { for (const k of ["camps", "families", "look", "pick", "who"]) state[k] = DEFAULTS[k]; state.tile = null; cursor = null; }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); fresh_(); state.step = to; update(); }      // each step begins from its own start. Only the reader’s camps stay
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+
+// ---------------------------------------------------------------------------
+// A camp pops up when the reader sets it. Nothing moves by itself, and nothing at all if the reader prefers calm
+// ---------------------------------------------------------------------------
+let film = 0, renderCount = 0, shown = null, cursor = null;      // cursor: where the keyboard would set the next camp
+function halt() { cancelAnimationFrame(film); film = 0; }
+function play(ms) { if (calm.matches) return; let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { draw(view, state, { pop: Math.max(0.02, ease(t)) }); film = requestAnimationFrame(go); } else { film = 0; update(); } }; film = requestAnimationFrame(go); }
+function answer(k) { set("pick", k); }
+function nextCamp() { halt(); if (state.camps >= FAMILIES) return; state.camps++; update(); play(320); }
+const ownView = () => state.step === 0 || state.step === 6 && state.who === "me";
+function tapTile(t) {      // a tap on the map: look at the tile, or set or move a camp of one’s own
+  halt(); if (state.step === 1 || state.step === 2) { state.tile = t; update(); return; } if (!ownView()) return; const ground = home(state.seed).ground;
+  if (state.mine.length < FAMILIES) { const to = snap(ground, t, state.mine); if (to) state.mine = [...state.mine, to]; cursor = null; update(); play(260); return; }
+  const from = state.mine.map((q, i) => [tilesApart(q, t), i]).sort((a, b) => a[0] - b[0])[0][1]; moveMine(from, t); update();
+}
+function moveMine(i, t) { const others = state.mine.filter((_, k) => k !== i), to = snap(home(state.seed).ground, t, others); if (to) state.mine = state.mine.map((q, k) => (k === i ? to : q)); }
+let held = null;      // the camp that a finger or the mouse is holding
+function hold(e, b) { if (e.button > 0 || held) return; const [X, Y] = placeAt(e), h = hits.find(q => q.id === b.dataset.id); if (!h) return; e.preventDefault(); halt(); b.setPointerCapture(e.pointerId); b.focus({ preventScroll: true }); held = { i: h.mine, dx: h.x - X, dy: h.y - Y }; }
+function drag(e) { if (!held) return; e.preventDefault(); const [X, Y] = placeAt(e), t = tileUnder(shape.g, clamp(X + held.dx, shape.g.ox, shape.W - shape.g.ox), clamp(Y + held.dy, shape.g.oy, shape.low - 8)); if (t) { moveMine(held.i, t); update({ quiet: true }); } }
+function release() { if (!held) return; held = null; update(); }
+function arrowMove(h, dx, dy) {
+  halt(); if (h.grip) { const q = state.mine[h.mine], others = state.mine.filter((_, k) => k !== h.mine), ground = home(state.seed).ground; let to = null; for (let n = 1; n < COLS && !to; n++) for (const off of [0, 1, -1, 2, -2]) { const t = { x: q.x + dx * n + (dx ? 0 : off), y: q.y + dy * n + (dy ? 0 : off) }; if (roomFor(ground, t, others)) { to = t; break; } } if (to) state.mine = state.mine.map((c_, k) => (k === h.mine ? to : c_)); update(); return; }
+  const from = ownView() ? cursor || { x: 18, y: 10 } : tileUnder(shape.g, h.x, h.y), t = { x: clamp(from.x + dx, 0, COLS - 1), y: clamp(from.y + dy, 0, ROWS - 1) }; if (ownView()) cursor = t; else state.tile = t; update();
+}
+const NAME_A = ["Clover", "Dewdrop", "Fern", "Moss", "Thistle", "Bramble", "Lettuce", "Puddle", "Drizzle", "Nettle", "Pebble", "Sorrel", "Parsley", "Primrose"], NAME_B = [" Vale", " Bottom", " Hollow", " Dell", " Combe", " Meadows", " Dale"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A valley of six-sided tiles from above, with meadows, woods, hills, water, marsh and rock, for four camps of your own", "The same valley. Tiles on which no camp may stand lie under a veil, and a small square shows why one of them is in or out", "The valley with camp 1, and a large square around it in which the good tiles are counted", "The valley with camp 1 and two places, A and B", "The valley with the camps that stand so far", "One of up to ten valleys, and below it a row with all of them", "The valley with four camps, and four bars for the good ground around them"];
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach. The reader’s camps are also what a finger drags
+  const holder_ = $("hots"), W = [shape.W, shape.h], want = hits, old = new Map([...holder_.children].map(b => [b.dataset.id, b])); for (const [id, b] of old) if (!want.some(h => h.id === id)) b.remove();
+  want.forEach((h, i) => {
+    let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => { const q = hits.find(k => k.id === h.id); if (q && q.go) q.go(); else if (q && q.cursor && ownView()) tapTile(cursor || { x: 18, y: 10 }); }); if (h.grip) { b.addEventListener("pointerdown", e => hold(e, b)); b.addEventListener("pointermove", drag); b.addEventListener("pointerup", release); b.addEventListener("pointercancel", release); b.addEventListener("lostpointercapture", release); } }
+    const r = h.box || { x: h.x - h.r, y: h.y - h.r, w: 2 * h.r, h: 2 * h.r }; b.className = (h.box ? "" : "dot") + (h.grip ? " grip" : ""); if (b.textContent !== h.label) { b.textContent = h.label; b.setAttribute("aria-label", h.label); } if (h.on === undefined) b.removeAttribute("aria-pressed"); else b.setAttribute("aria-pressed", String(h.on)); b.style.cssText = "left:" + r.x / W[0] * 100 + "%;top:" + r.y / W[1] * 100 + "%;width:" + r.w / W[0] * 100 + "%;height:" + r.h / W[1] * 100 + "%"; if (holder_.children[i] !== b && !held) holder_.insertBefore(b, holder_.children[i] || null);
+  });
+}
+function update(o = {}) {      // quiet: a camp is being dragged, so the address waits until it’s let go
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); holder("clear").hidden = !ownView(); for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; if (!o.quiet) { syncLayout(); writeHash(); }
+  const { D, ms } = draw(view, state, o), title_ = titleOf(D); shown = D; $("clear").disabled = !state.mine.length; $("nextCamp").disabled = state.camps >= FAMILIES; $("firstCamps").disabled = state.camps <= 2; document.querySelectorAll("[data-pick]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pick === state.pick))); document.querySelectorAll("[data-fam]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.fam === state.families))); document.querySelectorAll("[data-who]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.who === state.who)));
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = state.seed; view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- Tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.h / r.height]; }, under_ = (x, y) => hits.filter(h => h.tap && (h.box ? x >= h.box.x && y >= h.box.y && x <= h.box.x + h.box.w && y <= h.box.y + h.box.h : Math.hypot(h.x - x, h.y - y) <= h.r)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0], tappable = () => ownView() || state.step === 1 || state.step === 2;
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what), all = (q, what) => document.querySelectorAll(q).forEach(b => b.addEventListener("click", () => what(b))); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("clear", () => { state.mine = []; cursor = null; set("tile", null); }); on("nextCamp", nextCamp); on("firstCamps", () => set("camps", 2));
+  all("[data-pick]", b => answer(b.dataset.pick)); all("[data-fam]", b => { state.look = 0; set("families", +b.dataset.fam); }); all("[data-who]", b => set("who", b.dataset.who)); for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = seed => { state.mine = []; fresh_(); set("seed", seed); }, anyName = () => { let name; do { const r = crypto.getRandomValues(new Uint32Array(2)); name = NAME_A[r[0] % NAME_A.length] + NAME_B[r[1] % NAME_B.length]; } while (name === state.seed); return name; }; on("reroll", () => fresh(anyName())); on("another", () => { fresh(anyName()); play(620); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; if (to !== state.seed) fresh(to); e.target.value = state.seed; });
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !held) { const [x, y] = placeAt(e); view.style.cursor = under_(x, y) || tappable() && y < shape.low && tileUnder(shape.g, x, y) ? "pointer" : ""; } });
+  view.addEventListener("click", e => { if (film) { halt(); update(); } const [x, y] = placeAt(e), h = under_(x, y); if (h) { h.go(); return; } if (y < shape.low && tappable()) { const t = tileUnder(shape.g, x, y); if (t) tapTile(t); } });
+  all("[data-theme-btn]", b => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!way) return; const b = e.target.closest && e.target.closest("#hots button"), h = b && hits.find(q => q.id === b.dataset.id); if (h && (h.grip || h.cursor)) { e.preventDefault(); arrowMove(h, ...way); return; } if (way[0]) goTo(state.step + way[0]); });
+  window.addEventListener("hashchange", () => { halt(); held = null; cursor = null; const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (173 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it** (174 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
 - **How the game does it, in outline** (188 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (109 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (147 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
@@ -192,11 +192,12 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-51 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+52 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A coast that keeps its word](a-coast-that-keeps-its-word.html) | How to add detail to a coarse map so that land, sea and every harbour stay as promised. | How the game does it | [Around The World](../examples/around-the-world/README.md) |
+| 9 | [How a game finds a good place for every castle](where-may-the-castles-stand.html) | How a program scores places for castles one by one, and why good places still don't make a fair game. | How the game does it | [Battle for Wesnoth](../examples/battle-for-wesnoth/README.md) |
 | 9 | [How random ground becomes a map for trains](openttd-tgp.html) | How random ground gets the ordered sea, height and slopes: it's counted, stretched and cut, never steered. | How the game does it | [OpenTTD](../examples/openttd/README.md) |
 | 9 | [Same seed, another walk](same-seed-another-walk.html) | Why two worlds from one seed can differ: across a border, the thing that is made first wins. | How the game does it |  |
 | 9 | [The same land for every player](same-land-for-all.html) | How to make land alike for every player, and why each later pass can break the match again. | How the game does it | [OpenRA](../examples/openra/README.md) |
@@ -803,11 +804,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | --- | --- | --- | --- | --- |
 | 10 | [A house that follows your fear](a-house-that-follows-your-fear.html) | How a program finds a house for a feeling: change by chance, count points, and let the better ones multiply. | How the game does it | [Sonancia](../examples/sonancia/README.md) |
 | 9 | [Genes that can only grow](genes-that-only-grow.html) | If changes can only make a gene longer, everything drifts to extremes, even when nobody chooses. | How the game does it, in outline | [Wobbledogs](../examples/wobbledogs/README.md) |
+| 9 | [How random bodies come to swim](random-bodies-learn-to-swim.html) | Asked only to get far, random bodies come to swim, but whether they can aim is left to luck. | How the game does it, in outline | [Ecosystem](../examples/ecosystem/README.md) |
 | 9 | [Levels by search: one winner, or the best of every kind](map-elites.html) | How a search improves levels bit by bit, and how a map keeps the best of every kind. | A known method |  |
 | 9 | [Sixteen dice full of words](sixteen-dice-full-of-words.html) | How a program finds all words at once, and why accepting a poorer board can lead to a better one. | A known method | [Boggle](../examples/boggle/README.md) |
 | 9 | [Two groups in every cell: what broken scripts are good for](two-groups-per-cell.html) | Why a search should keep broken candidates: two broken parents can have a child that works. | A known method | [Talakat](../examples/talakat/README.md) |
 | 8 | [A tree of niches, and creatures bred to fill it](niche-tree.html) | How a game keeps many species alive: every way to make a living has room for one. | How the game does it | [Thrive](../examples/thrive/README.md) |
-| 8 | [How random bodies come to swim](random-bodies-learn-to-swim.html) | Asked only to get far, random bodies come to swim, but whether they can aim is left to luck. | How the game does it, in outline | [Ecosystem](../examples/ecosystem/README.md) |
 | 8 | [The score they asked for](the-score-they-asked-for.html) | A search gives what its score pays for: asked for speed, tall figures simply fall over. | How the game does it, in outline | [Evolved Virtual Creatures](../examples/evolved-virtual-creatures/README.md) |
 | 8 | [Images evolved from expressions](evolved-images.html) | How pictures are bred: a formula paints each one, small changes make children, and you pick the parent. | A known method | [Genetic Images](../examples/genetic-images/README.md) |
 | 8 | [Next door or anywhere](next-door-or-anywhere.html) | Where a new candidate lands decides how fast one success takes over and how much choice is left. | A known method | [Avida](../examples/avida/README.md) |
