@@ -153,7 +153,7 @@ The makers' numbers aren't published. In our model a kill has a 10% chance for a
 | Forced, counter halved | 15.2 | 37 | 0.5% | this page's own model, after [Less is more, 2014](https://rochefusion.com/devlog/242/less-is-more) |
 | Ours: an empty draw leaves the counter alone, forced after 25 kills | 15.3 | 30 | less than 0.001% | this page's own model, after [Less is more, 2014](https://rochefusion.com/devlog/242/less-is-more) |
 
-A forced draw that may give nothing is no limit. Halving makes long waits rare, but a lucky draw that comes out empty also halves the counter, and so moves the forced one away. If empty draws leave it alone, orbs come about as often, and the long waits nearly vanish. A second program agrees ([Less is more, 2014](https://rochefusion.com/devlog/242/less-is-more); this page's own model). In the real game the rule felt "quite balanced" to Rijnbeek, while testers disliked that orbs came in bunches ([Less is more, 2014](https://rochefusion.com/devlog/242/less-is-more)).
+A forced draw that may give nothing is no limit. Halving makes long waits rare, but a lucky draw that comes out empty also halves the counter, and so moves the forced one away. If empty draws leave it alone, orbs come about as often, and the long waits nearly vanish. A second program agrees ([Less is more, 2014](https://rochefusion.com/devlog/242/less-is-more); this page's own model). In the real game the version with the counter back to 0 already felt "quite balanced" to Rijnbeek, and with the halved counter Rijnbeek was "pretty happy about the current drop rates". People disliked, though, that orbs came in bunches ([Less is more, 2014](https://rochefusion.com/devlog/242/less-is-more)).
 
 ## Was it fair?
 

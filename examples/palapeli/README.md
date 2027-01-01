@@ -237,7 +237,7 @@ The first half of the plan was carried out: the five puzzles that come with the 
 
 ## What the sources don't say
 
-- Why each limit has its value. A comment only calls some of them "magic numbers" that were "carefully fine-tuned" ([goldberg-engine.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/goldberg-engine.cpp)).
+- Why each limit has its value. The code gives no reason. A comment calls only the lengths of the curves' handles "magic numbers", "carefully fine-tuned" ([goldberg-engine.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/goldberg-engine.cpp)).
 - How long a cut takes, and how often players choose which grid ([Majewsky, 9 May 2010](https://majewsky.wordpress.com/2010/05/09/the-goldberg-slicer-for-palapeli/) and the reports don't tell).
 - Whether anybody has measured how hard these puzzles are. What we have are opinions, such as those on the Cairo and the Rotrex grid ([Goldberg slicer, README](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/README)).
 - Why the seed was never brought back ([KDE bug 233784](https://bugs.kde.org/show_bug.cgi?id=233784) ends without a word on it).
